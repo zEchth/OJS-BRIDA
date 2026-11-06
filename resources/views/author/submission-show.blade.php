@@ -24,6 +24,40 @@
         </x-panel>
     @endif
 
+    @can('withdraw', $submission)
+        <x-panel class="mb-6" title="Tarik naskah" subtitle="Naskah dapat ditarik selama belum diterima untuk penyuntingan. Setelah ditarik, naskah tidak diproses lagi.">
+            <form method="POST" action="{{ route('submissions.withdraw', $submission) }}"
+                  x-data="{ open: {{ $errors->has('reason') ? 'true' : 'false' }} }"
+                  onsubmit="return confirm('Tarik naskah ini? Tindakan ini tidak dapat dibatalkan.')"
+                  class="space-y-4 p-5">
+                @csrf
+                <div x-show="! open" class="flex justify-end">
+                    <x-button variant="outline" size="sm" x-on:click="open = true">Tarik naskah&hellip;</x-button>
+                </div>
+                <div x-show="open" x-cloak class="space-y-4">
+                    <x-textarea name="reason" label="Alasan penarikan (opsional)" rows="3" maxlength="1000" />
+                    <div class="flex justify-end gap-2">
+                        <x-button variant="outline" size="sm" x-on:click="open = false">Batal</x-button>
+                        <x-button type="submit" variant="danger" size="sm">Tarik naskah</x-button>
+                    </div>
+                </div>
+            </form>
+        </x-panel>
+    @endcan
+
+    @can('delete', $submission)
+        <x-panel class="mb-6" title="Hapus draft">
+            <form method="POST" action="{{ route('submissions.destroy', $submission) }}"
+                  onsubmit="return confirm('Hapus draft ini beserta semua berkasnya secara permanen?')"
+                  class="flex flex-wrap items-center justify-between gap-4 p-5">
+                @csrf
+                @method('DELETE')
+                <p class="max-w-md text-sm text-ink/80">Draft dan semua berkas yang sudah diunggah dihapus permanen. Untuk pindah jurnal, hapus draft lalu mulai yang baru.</p>
+                <x-button type="submit" variant="danger" size="sm"><x-icon name="trash" class="h-4 w-4" /> Hapus draft</x-button>
+            </form>
+        </x-panel>
+    @endcan
+
     <div class="grid items-start gap-6 xl:grid-cols-3">
         <div class="space-y-6 xl:col-span-2">
             <x-panel title="Metadata">

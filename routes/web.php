@@ -105,6 +105,8 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
     // Naskah Saya. Didaftarkan setelah grup wizard agar /submissions/new tidak tertangkap {submission}.
     Route::get('/submissions', [MySubmissionController::class, 'index'])->name('submissions.index');
     Route::get('/submissions/{submission}', [MySubmissionController::class, 'show'])->name('submissions.show');
+    Route::delete('/submissions/{submission}', [MySubmissionController::class, 'destroy'])->name('submissions.destroy');
+    Route::post('/submissions/{submission}/withdraw', [MySubmissionController::class, 'withdraw'])->name('submissions.withdraw');
 
     // Unduh berkas naskah milik sendiri (juga dipakai Naskah Saya)
     Route::get('/submissions/{submission}/files/{file}', [SubmissionFileController::class, 'download'])

@@ -7,9 +7,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
+use App\Services\SubmissionWithdrawer;
 use App\Support\Countries;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /** Naskah Saya: daftar dan detail naskah milik author yang login. */
@@ -36,6 +39,46 @@ class MySubmissionController extends Controller
             'status'        => $status,
             'statusOptions' => collect(SubmissionStatus::cases())->mapWithKeys(fn (SubmissionStatus $case) => [$case->value => $case->label()])->all(),
         ]);
+    }
+
+    /** Menghapus draft beserta semua berkasnya (baris dan objek S3). Naskah terkirim tidak bisa dihapus. */
+    public function destroy(Submission $submission): RedirectResponse
+    {
+        Gate::authorize('delete', $submission);
+
+        $files = $submission->files()->get(['disk', 'storage_path']);
+
+        // Baris dihapus lebih dulu (penulis, berkas, dan log ikut terhapus lewat cascade); objek S3 sesudahnya
+        $submission->delete();
+
+        foreach ($files as $file) {
+            Storage::disk($file->disk)->delete($file->storage_path);
+        }
+
+        return redirect()->route('submissions.index')->with('status', 'Draft dihapus.');
+    }
+
+    /** Menarik naskah terkirim selama belum diterima; alasan opsional dicatat di riwayat. */
+    public function withdraw(Request $request, Submission $submission, SubmissionWithdrawer $withdrawer): RedirectResponse
+    {
+        // Permintaan ulang oleh pemilik pada naskah yang sudah ditarik cukup kembali ke detail tanpa mengubah apa pun
+        if ($submission->author_id === $request->user()->id && $submission->status === SubmissionStatus::Withdrawn) {
+            return redirect()->route('submissions.show', $submission);
+        }
+
+        Gate::authorize('withdraw', $submission);
+
+        $data = $request->validate(
+            ['reason' => ['nullable', 'string', 'max:1000']],
+            ['reason.max' => 'Alasan maksimal 1000 karakter.'],
+            ['reason' => 'alasan']
+        );
+
+        if (! $withdrawer->withdraw($submission, $request->user(), $data['reason'] ?? null)) {
+            abort(403);
+        }
+
+        return redirect()->route('submissions.show', $submission)->with('status', 'Naskah ditarik.');
     }
 
     public function show(Submission $submission): View
