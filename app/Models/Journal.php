@@ -88,6 +88,21 @@ class Journal extends Model
     | sehingga ID milik jurnal lain otomatis menghasilkan 404.
     */
 
+    public function templates(): HasMany
+    {
+        return $this->hasMany(JournalTemplate::class)->orderBy('label')->orderBy('id');
+    }
+
+    /** URL sampul publik, atau null bila belum ada (dipakai <x-journal-cover>). */
+    public function coverUrl(): ?string
+    {
+        if (! $this->cover_image) {
+            return null;
+        }
+
+        return route('journal.cover', $this).'?v='.($this->updated_at?->timestamp ?? 0);
+    }
+
     /** Alias manuscriptTypes() untuk parameter route {type}. */
     public function types(): HasMany
     {

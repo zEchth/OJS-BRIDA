@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Manage\CoverController;
 use App\Http\Controllers\Manage\DeadlineController;
 use App\Http\Controllers\Manage\JournalSettingsController;
 use App\Http\Controllers\Manage\ManuscriptTypeController;
@@ -18,10 +19,12 @@ use App\Http\Controllers\Manage\PageController;
 use App\Http\Controllers\Manage\RequirementController;
 use App\Http\Controllers\Manage\SectionController;
 use App\Http\Controllers\Manage\StructureController;
+use App\Http\Controllers\Manage\TemplateController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\RoleRegistrationController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\Site\FileController;
 use App\Http\Controllers\Site\JournalPageController;
 use App\Models\Journal;
 use Illuminate\Support\Facades\Route;
@@ -126,14 +129,23 @@ Route::prefix('j/{journal:slug}')
         // Publik (hanya jurnal aktif)
         Route::get('/', function (Journal $journal) {
             return view('public.journal-home', [
-                'journal' => $journal,
-                'menu'    => $journal->pages()->where('is_active', true)->get(['id', 'slug', 'title']),
+                'journal'   => $journal,
+                'menu'      => $journal->pages()->where('is_active', true)->get(['id', 'slug', 'title']),
+                'templates' => $journal->templates()->where('is_active', true)->get(['id', 'label', 'file_name']),
             ]);
         })->middleware('journal')->name('home');
 
         Route::get('p/{slug}', [JournalPageController::class, 'show'])
             ->middleware('journal')
             ->name('page');
+
+        Route::get('sampul', [FileController::class, 'cover'])
+            ->middleware('journal')
+            ->name('cover');
+
+        Route::get('template/{template}', [FileController::class, 'template'])
+            ->middleware('journal')
+            ->name('template.download');
 
         // Admin Jurnal + Admin Sistem (boleh untuk jurnal yang belum aktif agar bisa dikonfigurasi)
         Route::prefix('manage')
@@ -188,6 +200,19 @@ Route::prefix('j/{journal:slug}')
                 Route::put('requirements/{requirement}', [RequirementController::class, 'update'])->name('requirements.update');
                 Route::post('requirements/{requirement}/move', [RequirementController::class, 'move'])->name('requirements.move');
                 Route::delete('requirements/{requirement}', [RequirementController::class, 'destroy'])->name('requirements.destroy');
+
+                // Template manuskrip
+                Route::get('templates', [TemplateController::class, 'index'])->name('templates.index');
+                Route::post('templates', [TemplateController::class, 'store'])->name('templates.store');
+                Route::get('templates/{template}/edit', [TemplateController::class, 'edit'])->name('templates.edit');
+                Route::put('templates/{template}', [TemplateController::class, 'update'])->name('templates.update');
+                Route::delete('templates/{template}', [TemplateController::class, 'destroy'])->name('templates.destroy');
+                Route::get('templates/{template}/download', [TemplateController::class, 'download'])->name('templates.download');
+
+                // Sampul jurnal
+                Route::get('cover', [CoverController::class, 'edit'])->name('cover.edit');
+                Route::post('cover', [CoverController::class, 'update'])->name('cover.update');
+                Route::delete('cover', [CoverController::class, 'destroy'])->name('cover.destroy');
             });
 
         // Editorial (EIC, Section Editor, Admin Jurnal)

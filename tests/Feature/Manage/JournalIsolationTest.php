@@ -3,12 +3,14 @@
 use App\Enums\RoleSlug;
 use App\Models\Journal;
 use App\Models\JournalPage;
+use App\Models\JournalTemplate;
 use App\Models\ManuscriptType;
 use App\Models\Section;
 use App\Models\SubmissionRequirement;
 use App\Models\User;
 use App\Models\UserJournalRole;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 /*
 | Admin Jurnal A memakai URL jurnal A (/j/{a}/manage/...) tetapi mengirim ID data milik $owner.
@@ -39,6 +41,9 @@ function manageRequest(string $case, Journal $urlJournal, Journal $owner): array
         'ubah persyaratan'         => ['put', 'requirements.update', requirement($owner), ['content' => 'Diubah']],
         'pindah persyaratan'       => ['post', 'requirements.move', requirement($owner), ['direction' => 'up']],
         'hapus persyaratan'        => ['delete', 'requirements.destroy', requirement($owner), []],
+        'ubah template (form)'     => ['get', 'templates.edit', JournalTemplate::factory()->for($owner)->create(), []],
+        'ubah template'            => ['put', 'templates.update', JournalTemplate::factory()->for($owner)->create(), ['label' => 'Diubah']],
+        'hapus template'           => ['delete', 'templates.destroy', JournalTemplate::factory()->for($owner)->create(), []],
         'setujui anggota'          => ['post', 'members.approve', assignment($owner, 'pending'), []],
         'tolak anggota'            => ['post', 'members.reject', assignment($owner, 'pending'), []],
         'aktif/nonaktif anggota'   => ['patch', 'members.toggle', assignment($owner, 'active'), []],
@@ -72,6 +77,7 @@ function assignment(Journal $journal, string $status): UserJournalRole
 }
 
 beforeEach(function () {
+    Storage::fake('s3');
     $this->journal      = Journal::factory()->create();
     $this->otherJournal = Journal::factory()->create();
     $this->admin        = userWithRole(RoleSlug::JournalAdmin, $this->journal);
@@ -82,6 +88,7 @@ dataset('route kelola ber-ID', [
     'ubah jenis naskah (form)', 'ubah jenis naskah', 'hapus jenis naskah',
     'ubah halaman (form)', 'ubah halaman', 'hapus halaman',
     'ubah persyaratan (form)', 'ubah persyaratan', 'pindah persyaratan', 'hapus persyaratan',
+    'ubah template (form)', 'ubah template', 'hapus template',
     'setujui anggota', 'tolak anggota', 'aktif/nonaktif anggota', 'hapus anggota',
 ]);
 

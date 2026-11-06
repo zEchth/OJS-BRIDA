@@ -83,6 +83,21 @@
                     </ul>
                 @endif
 
+                @if ($templates->isNotEmpty())
+                    <h2 class="mt-5 border-t border-line pt-4 text-base font-bold text-ink">Template Manuskrip</h2>
+                    <ul class="mt-3 space-y-1">
+                        @foreach ($templates as $template)
+                            <li>
+                                <a href="{{ route('journal.template.download', [$journal, $template]) }}"
+                                   class="block rounded-md px-3 py-2 text-sm font-medium text-ink/80 transition hover:bg-cream">
+                                    {{ $template->label }}
+                                    <span class="block text-xs font-normal text-muted">{{ strtoupper(pathinfo($template->file_name, PATHINFO_EXTENSION)) }}</span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+
                 <p class="mt-4 border-t border-line pt-4 text-xs text-muted">Kontak: {{ $journal->contact_email }}</p>
             </aside>
         </div>

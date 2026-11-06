@@ -64,8 +64,8 @@ Tambahan yang belum ada di diagram dan akan diimplementasikan: author menarik na
 | 3B | Admin Jurnal: pengaturan jurnal, seksi dan jenis naskah (+ section editor), tenggat tahap, pengguna dan persetujuan peran di jurnalnya | ✅ Selesai |
 | 3C-1 | Migrasi timestamp (skema v2.3), Halaman Jurnal (Quick Menu, konten Markdown), checklist persyaratan pengiriman, tampilan publik halaman jurnal | ✅ Selesai |
 | 3D | Hardening sebelum 3C-2: fondasi tes Pest, skema v3.0, isolasi data antarjurnal (scoped bindings), otorisasi dari URL dan Policy, logout akun nonaktif, aturan Admin Sistem terakhir yang aman dari race condition, tolak arsip jurnal dengan naskah berjalan, aturan withdraw | ✅ Selesai |
-| 3C-2 | Template manuskrip dan sampul jurnal (unggah berkas ke S3/RustFS, unduh lewat controller) | ⏳ Berikutnya |
-| 4 | Author: wizard Kirim Naskah 6 langkah, unggah berkas ke S3, co-author, Naskah Saya | ⏳ |
+| 3C-2 | Template manuskrip dan sampul jurnal (unggah berkas ke S3/RustFS, unduh lewat controller) | ✅ Selesai |
+| 4 | Author: wizard Kirim Naskah 6 langkah, unggah berkas ke S3, co-author, Naskah Saya | ⏳ Berikutnya |
 | 5 | EIC: screening, desk reject, penugasan Section Editor | ⏳ |
 | 6 | Section Editor mengundang reviewer. Reviewer menerima/menolak dan mengirim review | ⏳ |
 | 7 | Rekomendasi editor, keputusan EIC, revisi, pemeriksaan revisi, ronde ulang | ⏳ |
@@ -170,6 +170,15 @@ Tambahan yang belum ada di diagram dan akan diimplementasikan: author menarik na
 - **Arsip jurnal:** `Journal::archiveBlocker()` menolak pengarsipan bila ada naskah berjalan. Dipakai di ubah status, form edit, dan aksi massal (yang lolos tetap diarsipkan, yang ditolak dilaporkan).
 - **`SubmissionStatus`:** `Withdrawn` diizinkan dari `awaiting_decision` dan `revision_submitted`. `active()` dan `pipeline()` diturunkan dari case enum.
 
+### Fase 3C-2 (Template manuskrip dan sampul)
+Pola unggah/unduh berkas S3 untuk fase berikutnya. Spec: `.scratch/3c-2-berkas-jurnal/spec.md`.
+- **Template** (`JournalTemplate`, `Manage\TemplateController`): banyak per jurnal; label, bahasa (id/en), jenis naskah (opsional, harus milik jurnal yang sama), aktif/nonaktif. Format DOCX/DOC/ODT/RTF/PDF, maks 10 MB, divalidasi lewat `mimes` (isi berkas). Ganti berkas atau hapus template ikut menghapus objek lama di S3.
+- **Sampul** (`Manage\CoverController`): satu per jurnal, JPG/PNG/WEBP, maks 2 MB, min 300×400 px, tanpa crop di server (tampilan memakai `object-cover`). Hapus sampul kembali ke gradien bawaan. `<x-journal-cover>` memakai `Journal::coverUrl()`.
+- **Penyajian publik** (`Site\FileController`): `/j/{slug}/sampul` (stream dari S3, `Cache-Control: public` + ETag, URL membawa `?v=updated_at`) dan `/j/{slug}/template/{template}` (hanya template aktif, jurnal aktif). Bucket tetap privat. Beranda jurnal menampilkan daftar template aktif. Staf mengunduh semua template lewat `manage/templates/{template}/download`.
+- **Path S3:** `journals/{id}/templates/{uuid}.{ext}`, `journals/{id}/cover/{uuid}.{ext}`; nama asli di `file_name`. Fase 4 melanjutkan dengan `journals/{id}/submissions/...`.
+- Komponen baru `<x-file-field>`. Factory baru `JournalTemplateFactory`. Tes memakai `Storage::fake('s3')`. 161 tes.
+- `.env.example`: komentar dan endpoint dibetulkan ke RustFS.
+
 ### Perbaikan setelah uji pengguna
 - Tombol X dipindah ke dalam kartu login/register (komponen baru `auth-card`).
 - Bug ukuran ikon: kelas `h-4 w-4` yang dikirim ke `<x-icon>` kalah oleh bawaan `h-5 w-5`. Diperbaiki, kelas dari pemanggil sekarang menggantikan bawaan.
@@ -257,4 +266,6 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 - Direktori Jurnal (Admin Sistem) belum punya tautan ke `/j/{slug}/manage`; saat ini URL diketik manual.
 - Di halaman Kelola, sidebar Admin Sistem masih menampilkan menu Admin Sistem, bukan menu Kelola.
 - Uji concurrency sungguhan untuk aturan Admin Sistem terakhir (saat ini disimulasikan di tes service).
+- Berkas S3 jurnal tidak dibersihkan bila jurnal dihapus (saat ini jurnal tidak bisa dihapus, hanya diarsipkan). Tambahkan pembersihan bila fitur hapus jurnal dibuat.
+- Foto profil pengguna bisa memakai pola unggah 3C-2 (belum dikerjakan).
 - Refaktor `DatabaseSeeder` agar memakai `JournalProvisioner` (logika bawaan jurnal masih duplikat).
