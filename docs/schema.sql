@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.0  (Fase 3D: hardening — FK komposit, user_notifications, kolom JSON)
+-- Versi   : 3.1  (Fase 4: submissions.keywords)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,8 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.1  submissions: tambah keywords (JSON, array string; 3 sampai 8 butir, wajib saat kirim). Migration asli diubah
+--       (sebelum Fase 10 diizinkan); database dev perlu migrate:fresh --seed.
 -- v3.0  Migration dirapikan sebelum rilis: tambalan timestamp v2.3 digabung ke migration pembuat tabel.
 --       notifications -> user_notifications (tidak bentrok dengan tabel notifikasi bawaan Laravel / trait Notifiable).
 --       sections, manuscript_types: tambah UNIQUE (id, journal_id) sebagai target FK komposit.
@@ -319,6 +321,7 @@ CREATE TABLE `submissions` (
   `subtitle` VARCHAR(255) NULL,
   `abstract` TEXT NULL COMMENT 'Boleh kosong saat draft, wajib saat submit',
   `comments_for_editor` TEXT NULL,
+  `keywords` JSON NULL COMMENT 'Array string, 3 sampai 8 butir; wajib saat kirim, boleh kosong saat draft',
   `status` VARCHAR(50) NOT NULL DEFAULT 'draft' COMMENT 'draft | submitted | desk_rejected | in_review | awaiting_decision | rejected | revision_required | revision_submitted | in_copyediting | in_production | scheduled | published | withdrawn',
   `current_stage` VARCHAR(30) NULL COMMENT 'Tahap kecil (nilai sama dengan journal_stage_deadlines.stage); NULL untuk draft/status akhir',
   `stage_entered_at` TIMESTAMP NULL,

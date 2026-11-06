@@ -21,6 +21,8 @@ return new class extends Migration
             $table->string('subtitle', 255)->nullable();
             $table->text('abstract')->nullable();
             $table->text('comments_for_editor')->nullable();
+            // Kata kunci sebagai array string (3 sampai 8 butir, wajib saat kirim)
+            $table->json('keywords')->nullable();
 
             // draft | submitted | desk_rejected | in_review | awaiting_decision | rejected
             // | revision_required | revision_submitted | in_copyediting | in_production

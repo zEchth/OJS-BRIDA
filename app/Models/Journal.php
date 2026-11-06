@@ -88,6 +88,11 @@ class Journal extends Model
     | sehingga ID milik jurnal lain otomatis menghasilkan 404.
     */
 
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(Submission::class)->latest('id');
+    }
+
     public function templates(): HasMany
     {
         return $this->hasMany(JournalTemplate::class)->orderBy('label')->orderBy('id');
