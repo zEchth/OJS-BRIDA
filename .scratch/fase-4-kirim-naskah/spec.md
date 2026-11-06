@@ -112,7 +112,7 @@ Isolasi dan keamanan
 
 **Langkah 1 — Persyaratan:**
 - Menampilkan butir persyaratan aktif jurnal dan template aktif yang cocok (jenis naskah sama, atau template untuk semua jenis), dengan unduhan lewat route publik template yang sudah ada.
-- Lanjut hanya bila semua butir wajib dicentang (diperiksa di server). Saat lanjut, butir aktif disalin ke `requirements_snapshot` (`[{content, is_required}]`) bersama `requirements_agreed_at`. Snapshot tidak berubah bila persyaratan jurnal diedit sesudahnya.
+- Lanjut hanya bila semua butir wajib dicentang (diperiksa di server). Saat lanjut, butir yang **dicentang author** (semua butir wajib ditambah butir opsional yang dicentang) disalin ke `requirements_snapshot` (`[{content, is_required}]`) bersama `requirements_agreed_at`. Butir opsional yang dilewati tidak tercatat. Snapshot tidak berubah bila persyaratan jurnal diedit sesudahnya.
 - Bila author kembali ke langkah ini dan menyimpan ulang saat masih draft, snapshot dibuat ulang.
 
 **Langkah 2 — Unggah berkas:**

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Author;
 
 use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Author\AgreeRequirementsRequest;
 use App\Http\Requests\Author\StoreSubmissionRequest;
 use App\Http\Requests\Author\UpdateSubmissionRequest;
 use App\Models\Journal;
@@ -71,8 +72,6 @@ class SubmissionWizardController extends Controller
 
     public function update(UpdateSubmissionRequest $request, Submission $submission): RedirectResponse
     {
-        Gate::authorize('update', $submission);
-
         $submission->update($request->validated());
 
         return redirect()
@@ -80,12 +79,57 @@ class SubmissionWizardController extends Controller
             ->with('status', 'Pilihan disimpan.');
     }
 
-    /** Sementara: tampilan kerangka sampai tiket Langkah 1 (Persyaratan) dibangun. */
+    /** Langkah 1: checklist persyaratan dan template yang cocok. */
     public function requirements(Submission $submission): View
     {
         Gate::authorize('update', $submission);
 
-        return view('author.wizard-pending', ['submission' => $submission, 'current' => 1]);
+        $journal = $submission->journal;
+
+        $agreedContents = collect($submission->requirements_snapshot ?? [])->pluck('content')->all();
+
+        return view('author.wizard-requirements', [
+            'submission'     => $submission,
+            'journal'        => $journal,
+            'requirements'   => $journal->submissionRequirements()->where('is_active', true)->get(),
+            'agreedContents' => $agreedContents,
+            'templates'      => $journal->templates()
+                ->where('is_active', true)
+                ->where(fn ($query) => $query->whereNull('manuscript_type_id')->orWhere('manuscript_type_id', $submission->manuscript_type_id))
+                ->get(),
+        ]);
+    }
+
+    /** Menyetujui persyaratan: menyalin butir yang dicentang ke snapshot lalu lanjut ke unggah berkas. */
+    public function agreeRequirements(AgreeRequirementsRequest $request, Submission $submission): RedirectResponse
+    {
+        // Hanya butir yang benar-benar dicentang author (butir wajib sudah dipastikan oleh request)
+        $snapshot = $submission->journal->submissionRequirements()
+            ->where('is_active', true)
+            ->whereIn('id', array_map('intval', (array) $request->input('agreed', [])))
+            ->get()
+            ->map(fn ($requirement) => ['content' => $requirement->content, 'is_required' => $requirement->is_required])
+            ->values()
+            ->all();
+
+        $submission->update([
+            'requirements_snapshot'  => $snapshot,
+            'requirements_agreed_at' => now(),
+        ]);
+
+        return redirect()->route('wizard.upload', $submission);
+    }
+
+    /** Sementara: kerangka sampai tiket Langkah 2 (Unggah berkas) dibangun. */
+    public function upload(Submission $submission): View|RedirectResponse
+    {
+        Gate::authorize('update', $submission);
+
+        if ($submission->requirements_agreed_at === null) {
+            return redirect()->route('wizard.requirements', $submission);
+        }
+
+        return view('author.wizard-pending', ['submission' => $submission, 'current' => 2, 'back' => route('wizard.requirements', $submission)]);
     }
 
     /**

@@ -227,6 +227,15 @@ describe('mengubah draft', function () {
             ->assertForbidden();
     });
 
+    it('menjawab 403 (bukan pesan validasi) untuk pengguna lain walau datanya kosong', function () {
+        $stranger = userWithRole(RoleSlug::Author, $this->journal);
+
+        $this->actingAs($stranger)->put(route('wizard.update', $this->draft), [])->assertForbidden();
+        $this->actingAs($this->author)
+            ->put(route('wizard.update', Submission::factory()->submitted()->create(['author_id' => $this->author->id])), [])
+            ->assertForbidden();
+    });
+
     it('menolak pengguna lain membuka atau mengubah draft', function () {
         $stranger = userWithRole(RoleSlug::Author, $this->journal);
 

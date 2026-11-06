@@ -78,6 +78,8 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
         Route::get('/{submission}/start', [SubmissionWizardController::class, 'edit'])->name('edit');
         Route::put('/{submission}/start', [SubmissionWizardController::class, 'update'])->name('update');
         Route::get('/{submission}/requirements', [SubmissionWizardController::class, 'requirements'])->name('requirements');
+        Route::post('/{submission}/requirements', [SubmissionWizardController::class, 'agreeRequirements'])->name('requirements.agree');
+        Route::get('/{submission}/upload', [SubmissionWizardController::class, 'upload'])->name('upload');
     });
 
     // Pengaturan akun

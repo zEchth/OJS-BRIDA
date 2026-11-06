@@ -12,9 +12,10 @@ use Illuminate\Validation\Rule;
  */
 class UpdateSubmissionRequest extends FormRequest
 {
+    /** Otorisasi lebih dulu dari validasi: pengguna yang tidak berhak mendapat 403, bukan pesan validasi. */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()->can('update', $this->route('submission'));
     }
 
     /**
