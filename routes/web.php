@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
@@ -69,6 +70,15 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/read', [NotificationController::class, 'markAllRead'])->name('notifications.read');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read-one');
+
+    // Wizard Kirim Naskah (Author). Kelayakan jurnal diperiksa di request, kepemilikan naskah lewat Policy.
+    Route::prefix('submissions')->name('wizard.')->group(function () {
+        Route::get('/new', [SubmissionWizardController::class, 'create'])->name('create');
+        Route::post('/', [SubmissionWizardController::class, 'store'])->name('store');
+        Route::get('/{submission}/start', [SubmissionWizardController::class, 'edit'])->name('edit');
+        Route::put('/{submission}/start', [SubmissionWizardController::class, 'update'])->name('update');
+        Route::get('/{submission}/requirements', [SubmissionWizardController::class, 'requirements'])->name('requirements');
+    });
 
     // Pengaturan akun
     Route::prefix('settings')->name('settings.')->group(function () {

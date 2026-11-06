@@ -59,7 +59,7 @@ class Navigation
             ],
             'author' => [
                 ['Dasbor',       'home',      'dashboard'],
-                ['Kirim Naskah', 'send',      null],
+                ['Kirim Naskah', 'send',      'wizard.create', 'wizard.*'],
                 ['Naskah Saya',  'file-text', null],
             ],
             default => [

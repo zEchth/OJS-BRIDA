@@ -39,6 +39,12 @@ class Submission extends Model
         return Attribute::get(fn (): string => 'BR-'.$this->id);
     }
 
+    /** Judul untuk tampilan; draft yang belum diberi judul memakai teks pengganti. */
+    protected function displayTitle(): Attribute
+    {
+        return Attribute::get(fn (): string => $this->title !== '' ? $this->title : '(Draft tanpa judul)');
+    }
+
     public function isDraft(): bool
     {
         return $this->status === SubmissionStatus::Draft;

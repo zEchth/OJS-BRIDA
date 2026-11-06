@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -43,6 +44,15 @@ class Journal extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_ACTIVE);
+    }
+
+    /** Jurnal aktif tempat pengguna punya penugasan Author yang aktif (boleh mengirim naskah). */
+    public function scopeOpenToAuthor(Builder $query, User $user): Builder
+    {
+        return $query->active()->whereHas('assignments', fn (Builder $assignment) => $assignment
+            ->where('user_id', $user->id)
+            ->where('status', 'active')
+            ->whereHas('role', fn (Builder $role) => $role->where('slug', RoleSlug::Author->value)));
     }
 
     /**

@@ -2,7 +2,7 @@
 
 <x-layouts.app title="Dasbor" heading="Dasbor">
     <x-slot:actions>
-        <x-button variant="gold" size="sm" disabled title="Tersedia di Fase 4">Kirim Naskah</x-button>
+        <x-button variant="gold" size="sm" :href="route('wizard.create')">Kirim Naskah</x-button>
     </x-slot:actions>
 
     <x-stat-grid :stats="$stats" />
