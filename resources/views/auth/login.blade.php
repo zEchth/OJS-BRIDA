@@ -1,0 +1,31 @@
+<x-layouts.auth title="Masuk">
+    <x-auth-card title="Masuk ke OJS BRIDA">
+        <form method="POST" action="{{ route('login.store') }}" class="space-y-5">
+            @csrf
+
+            @if (session('status'))
+                <x-alert type="success">{{ session('status') }}</x-alert>
+            @endif
+
+            <x-input name="email" type="email" label="Email Address" placeholder="editor@academicinstitute.org" required autofocus autocomplete="email" />
+            <x-input name="password" type="password" label="Password" placeholder="••••••••••••" required autocomplete="current-password" />
+
+            <div class="flex items-center justify-between text-sm">
+                <label class="inline-flex items-center gap-2 text-ink/80">
+                    <input type="checkbox" name="remember" value="1" class="h-4 w-4 rounded border-line accent-gold">
+                    Remember me
+                </label>
+                <a href="{{ Route::has('password.request') ? route('password.request') : '#' }}" class="font-medium text-gold hover:text-gold-dark">
+                    Lupa Password?
+                </a>
+            </div>
+
+            <x-button type="submit" class="w-full">Masuk</x-button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-ink/80">
+            Belum Mempunyai Akun?
+            <a href="{{ route('register') }}" class="font-semibold text-gold hover:text-gold-dark">Buat akun</a>
+        </p>
+    </x-auth-card>
+</x-layouts.auth>

@@ -1,0 +1,97 @@
+<?php
+// User.php
+namespace App\Models;
+
+use App\Enums\RoleSlug;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
+
+class User extends Authenticatable
+{
+    use HasFactory, Notifiable;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'email_verified_at',
+        'password',
+        'affiliation',
+        'country',
+        'bio',
+        'orcid',
+        'interests',
+        'photo_path',
+        'is_active',
+        'last_login_at',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'last_login_at'     => 'datetime',
+            'password'          => 'hashed',
+            'is_active'         => 'boolean',
+        ];
+    }
+
+    /** Cache penugasan peran selama satu request. */
+    protected ?Collection $assignmentCache = null;
+
+    public function journalRoles(): HasMany
+    {
+        return $this->hasMany(UserJournalRole::class);
+    }
+
+    /** Notifikasi in-app (tabel notifications milik aplikasi, bukan bawaan Laravel). */
+    public function userNotifications(): HasMany
+    {
+        return $this->hasMany(UserNotification::class);
+    }
+
+    /** Semua penugasan peran yang berstatus active. */
+    public function activeAssignments(): Collection
+    {
+        return $this->assignmentCache ??= $this->journalRoles()
+            ->with(['role', 'journal'])
+            ->where('status', 'active')
+            ->get();
+    }
+
+    /**
+     * Apakah user punya salah satu peran yang diminta?
+     * - Peran scope "system" (Admin Sistem) berlaku global.
+     * - Peran lain hanya berlaku bila cocok dengan jurnal yang sedang dibuka.
+     *
+     * @param array<RoleSlug> $roles
+     */
+    public function hasAnyRole(array $roles, ?Journal $journal = null): bool
+    {
+        $wanted = array_map(fn (RoleSlug $r) => $r->value, $roles);
+
+        return $this->activeAssignments()->contains(function ($assignment) use ($wanted, $journal) {
+            if (! in_array($assignment->role->slug, $wanted, true)) {
+                return false;
+            }
+
+            if ($assignment->role->scope === 'system') {
+                return true;
+            }
+
+            return $journal !== null && $assignment->journal_id === $journal->id;
+        });
+    }
+
+    public function hasRole(RoleSlug $role, ?Journal $journal = null): bool
+    {
+        return $this->hasAnyRole([$role], $journal);
+    }
+}

@@ -1,0 +1,26 @@
+<x-layouts.app title="Tambah Pengguna" heading="Tambah Pengguna">
+    <form method="POST" action="{{ route('admin.users.store') }}" class="max-w-2xl space-y-6">
+        @csrf
+
+        <x-panel title="Data pengguna" subtitle="Pengguna akan menerima email berisi tautan untuk membuat password sendiri.">
+            <div class="space-y-5 p-5">
+                <x-input name="name" label="Nama lengkap" required autofocus />
+                <x-input name="email" type="email" label="Email" required />
+                <x-input name="affiliation" label="Afiliasi / instansi" />
+            </div>
+        </x-panel>
+
+        <x-panel title="Peran awal (opsional)" subtitle="Peran tambahan bisa diatur kapan saja di halaman ubah pengguna.">
+            <div class="grid gap-5 p-5 sm:grid-cols-2">
+                <x-select name="role" label="Peran" placeholder="Tanpa peran" :options="$roleOptions" />
+                <x-select name="journal_id" label="Jurnal" placeholder="Tidak perlu (Admin Sistem)" :options="$journalOptions"
+                          hint="Wajib untuk semua peran kecuali Admin Sistem." />
+            </div>
+        </x-panel>
+
+        <div class="flex justify-end gap-3">
+            <x-button variant="outline" :href="route('admin.users.index')">Batal</x-button>
+            <x-button type="submit" variant="gold">Buat pengguna</x-button>
+        </div>
+    </form>
+</x-layouts.app>

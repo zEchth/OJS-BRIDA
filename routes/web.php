@@ -1,0 +1,187 @@
+<?php
+
+use App\Http\Controllers\Admin\AssignmentController;
+use App\Http\Controllers\Admin\JournalController as AdminJournalController;
+use App\Http\Controllers\Admin\RoleController as AdminRoleController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\ContextController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Manage\DeadlineController;
+use App\Http\Controllers\Manage\JournalSettingsController;
+use App\Http\Controllers\Manage\ManuscriptTypeController;
+use App\Http\Controllers\Manage\MemberController;
+use App\Http\Controllers\Manage\SectionController;
+use App\Http\Controllers\Manage\StructureController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PortalController;
+use App\Http\Controllers\RoleRegistrationController;
+use App\Http\Controllers\SettingsController;
+use App\Models\Journal;
+use Illuminate\Support\Facades\Route;
+
+// ---------------------------------------------------------------
+// Publik
+// ---------------------------------------------------------------
+Route::get('/', HomeController::class)->name('home');
+Route::get('/cari', [PortalController::class, 'index'])->name('portal');
+
+// ---------------------------------------------------------------
+// Auth
+// ---------------------------------------------------------------
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+
+    Route::get('/register', [RegisterController::class, 'create'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
+
+    Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'email'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'store'])->name('password.update');
+});
+
+Route::post('/logout', [LoginController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
+
+// ---------------------------------------------------------------
+// Area login (global): "context" membagikan peran aktif dan menu sidebar ke view
+// ---------------------------------------------------------------
+Route::middleware(['auth', 'context'])->group(function () {
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::post('/context', [ContextController::class, 'update'])->name('context.update');
+
+    // Notifikasi
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read', [NotificationController::class, 'markAllRead'])->name('notifications.read');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read-one');
+
+    // Pengaturan akun
+    Route::prefix('settings')->name('settings.')->group(function () {
+        Route::redirect('/', '/settings/profile');
+
+        Route::get('/profile', [SettingsController::class, 'profile'])->name('profile');
+        Route::put('/profile', [SettingsController::class, 'updateProfile'])->name('profile.update');
+
+        Route::get('/password', [SettingsController::class, 'password'])->name('password');
+        Route::put('/password', [SettingsController::class, 'updatePassword'])->name('password.update');
+
+        Route::get('/roles', [RoleRegistrationController::class, 'index'])->name('roles');
+        Route::post('/roles', [RoleRegistrationController::class, 'store'])->name('roles.store');
+    });
+});
+
+// ---------------------------------------------------------------
+// Admin Sistem (global, tidak terikat jurnal)
+// ---------------------------------------------------------------
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'context', 'role:system_admin'])
+    ->group(function () {
+        Route::get('/', fn () => redirect()->route('dashboard'))->name('index');
+
+        // Jurnal
+        Route::get('journals/export', [AdminJournalController::class, 'export'])->name('journals.export');
+        Route::post('journals/bulk', [AdminJournalController::class, 'bulk'])->name('journals.bulk');
+        Route::resource('journals', AdminJournalController::class)->except(['show', 'destroy']);
+        Route::patch('journals/{journal}/status', [AdminJournalController::class, 'updateStatus'])->name('journals.status');
+        Route::post('journals/{journal}/staff', [AssignmentController::class, 'storeForJournal'])->name('journals.staff.store');
+
+        // Pengguna
+        Route::resource('users', AdminUserController::class)->except(['show', 'destroy']);
+        Route::post('users/{user}/reset-link', [AdminUserController::class, 'sendResetLink'])->name('users.reset-link');
+        Route::post('users/{user}/assignments', [AssignmentController::class, 'storeForUser'])->name('users.assignments.store');
+
+        // Penugasan peran
+        Route::post('assignments/{assignment}/approve', [AssignmentController::class, 'approve'])->name('assignments.approve');
+        Route::post('assignments/{assignment}/reject', [AssignmentController::class, 'reject'])->name('assignments.reject');
+        Route::patch('assignments/{assignment}/toggle', [AssignmentController::class, 'toggle'])->name('assignments.toggle');
+        Route::delete('assignments/{assignment}', [AssignmentController::class, 'destroy'])->name('assignments.destroy');
+
+        // Ringkasan peran
+        Route::get('roles', [AdminRoleController::class, 'index'])->name('roles.index');
+    });
+
+// ---------------------------------------------------------------
+// Terikat jurnal: /j/{slug-jurnal}/...
+// ---------------------------------------------------------------
+Route::prefix('j/{journal:slug}')
+    ->name('journal.')
+    ->group(function () {
+
+        // Publik (hanya jurnal aktif)
+        Route::get('/', function (Journal $journal) {
+            return view('public.journal-home', ['journal' => $journal]);
+        })->middleware('journal')->name('home');
+
+        // Admin Jurnal (boleh untuk jurnal yang belum aktif agar bisa dikonfigurasi)
+        Route::prefix('manage')
+            ->name('manage.')
+            ->middleware(['journal:any', 'auth', 'context', 'role:journal_admin'])
+            ->group(function () {
+                Route::get('/', fn (Journal $journal) => redirect()->route('dashboard'))->name('index');
+
+                // Pengaturan jurnal
+                Route::get('settings', [JournalSettingsController::class, 'edit'])->name('settings.edit');
+                Route::put('settings', [JournalSettingsController::class, 'update'])->name('settings.update');
+
+                // Seksi dan jenis naskah
+                Route::get('structure', [StructureController::class, 'index'])->name('structure');
+
+                Route::post('sections', [SectionController::class, 'store'])->name('sections.store');
+                Route::get('sections/{section}/edit', [SectionController::class, 'edit'])->name('sections.edit');
+                Route::put('sections/{section}', [SectionController::class, 'update'])->name('sections.update');
+                Route::delete('sections/{section}', [SectionController::class, 'destroy'])->name('sections.destroy');
+                Route::post('sections/{section}/editors', [SectionController::class, 'addEditor'])->name('sections.editors.store');
+                Route::delete('sections/{section}/editors/{user}', [SectionController::class, 'removeEditor'])->name('sections.editors.destroy');
+
+                Route::post('types', [ManuscriptTypeController::class, 'store'])->name('types.store');
+                Route::get('types/{type}/edit', [ManuscriptTypeController::class, 'edit'])->name('types.edit');
+                Route::put('types/{type}', [ManuscriptTypeController::class, 'update'])->name('types.update');
+                Route::delete('types/{type}', [ManuscriptTypeController::class, 'destroy'])->name('types.destroy');
+
+                // Tenggat tahap
+                Route::get('deadlines', [DeadlineController::class, 'edit'])->name('deadlines.edit');
+                Route::put('deadlines', [DeadlineController::class, 'update'])->name('deadlines.update');
+
+                // Pengguna dan peran di jurnal ini
+                Route::get('members', [MemberController::class, 'index'])->name('members.index');
+                Route::post('members', [MemberController::class, 'store'])->name('members.store');
+                Route::post('members/{assignment}/approve', [MemberController::class, 'approve'])->name('members.approve');
+                Route::post('members/{assignment}/reject', [MemberController::class, 'reject'])->name('members.reject');
+                Route::patch('members/{assignment}/toggle', [MemberController::class, 'toggle'])->name('members.toggle');
+                Route::delete('members/{assignment}', [MemberController::class, 'destroy'])->name('members.destroy');
+            });
+
+        // Editorial (EIC, Section Editor, Admin Jurnal)
+        Route::prefix('editorial')
+            ->name('editorial.')
+            ->middleware(['journal', 'auth', 'context', 'role:eic,section_editor,journal_admin'])
+            ->group(function () {
+                Route::get('/', fn (Journal $journal) => 'Area Editorial: '.$journal->name)->name('index');
+            });
+
+        // Reviewer
+        Route::prefix('review')
+            ->name('review.')
+            ->middleware(['journal', 'auth', 'context', 'role:reviewer'])
+            ->group(function () {
+                Route::get('/', fn (Journal $journal) => 'Area Reviewer: '.$journal->name)->name('index');
+            });
+
+        // Copy Editor
+        Route::prefix('copyediting')
+            ->name('copyediting.')
+            ->middleware(['journal', 'auth', 'context', 'role:copy_editor'])
+            ->group(function () {
+                Route::get('/', fn (Journal $journal) => 'Area Copy Editor: '.$journal->name)->name('index');
+            });
+    });

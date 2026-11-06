@@ -1,0 +1,604 @@
+-- =====================================================================
+-- OJS BRIDA (Multi-Jurnal) - Skema Database
+-- Versi   : 2.2  (Fase 3A: hanya komentar jenis notifikasi; struktur tabel tidak berubah dari 2.1)
+-- Target  : MySQL 8.4, InnoDB, utf8mb4
+-- Catatan : Sumber kebenaran adalah folder database/migrations.
+--           File ini dokumentasi/referensi dan harus selalu diperbarui
+--           bersamaan dengan setiap perubahan migration.
+-- Waktu   : disimpan UTC; ditampilkan sesuai zona pengguna oleh aplikasi.
+-- =====================================================================
+--
+-- RIWAYAT PERUBAHAN
+-- v2.2  notifications.type: tambah jenis role_assigned, role_approved, role_rejected (komentar saja)
+-- v2.1  journals: tambah is_featured (Jurnal Unggulan di beranda)
+-- v2.0  journals: tambah accreditation, ganti is_active -> status
+--       submissions: tambah prefix, subtitle, current_stage, requirements_agreed_at
+--       submission_authors: tambah contributor_role
+--       submission_files: tambah visible_to_reviewer, disk
+--       tabel baru: journal_pages, journal_templates, journal_submission_requirements
+--       + unique/index (user_journal_roles, section_editors, review_rounds, reviews,
+--         journal_stage_deadlines, issues, dll) dan tipe UNSIGNED untuk semua FK
+--       + tabel bawaan Laravel (sessions, cache, jobs, dst.)
+-- v1.0  Skema awal dari pengguna
+-- =====================================================================
+
+SET NAMES utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- 1. AUTENTIKASI & PERAN
+-- ---------------------------------------------------------------------
+
+CREATE TABLE `roles` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `slug` VARCHAR(50) NOT NULL COMMENT 'system_admin, journal_admin, eic, section_editor, copy_editor, reviewer, author',
+  `name` VARCHAR(50) NOT NULL COMMENT 'Nama tampilan',
+  `scope` VARCHAR(20) NOT NULL DEFAULT 'journal' COMMENT 'system = global (journal_id NULL); journal = per jurnal',
+  `description` TEXT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `roles_slug_unique` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `users` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(100) NOT NULL,
+  `email` VARCHAR(255) NOT NULL COMMENT 'Unik, dipakai login & notifikasi',
+  `email_verified_at` TIMESTAMP NULL,
+  `password` VARCHAR(255) NOT NULL COMMENT 'Hash (bcrypt/argon2)',
+  `affiliation` VARCHAR(255) NULL,
+  `country` CHAR(2) NULL COMMENT 'ISO 3166-1 alpha-2',
+  `bio` TEXT NULL,
+  `orcid` VARCHAR(50) NULL,
+  `interests` TEXT NULL COMMENT 'Bidang keahlian (pisah koma); membantu memilih reviewer',
+  `photo_path` VARCHAR(255) NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `last_login_at` TIMESTAMP NULL,
+  `remember_token` VARCHAR(100) NULL,
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `users_email_unique` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `password_reset_tokens` (
+  `email` VARCHAR(255) NOT NULL,
+  `token` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP NULL,
+  PRIMARY KEY (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `sessions` (
+  `id` VARCHAR(255) NOT NULL,
+  `user_id` BIGINT UNSIGNED NULL,
+  `ip_address` VARCHAR(45) NULL,
+  `user_agent` TEXT NULL,
+  `payload` LONGTEXT NOT NULL,
+  `last_activity` INT NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `sessions_user_id_index` (`user_id`),
+  KEY `sessions_last_activity_index` (`last_activity`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Tabel bawaan Laravel (cache & antrean; saat ini memakai Redis)
+CREATE TABLE `cache` (
+  `key` VARCHAR(255) NOT NULL,
+  `value` MEDIUMTEXT NOT NULL,
+  `expiration` INT NOT NULL,
+  PRIMARY KEY (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `cache_locks` (
+  `key` VARCHAR(255) NOT NULL,
+  `owner` VARCHAR(255) NOT NULL,
+  `expiration` INT NOT NULL,
+  PRIMARY KEY (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `jobs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `queue` VARCHAR(255) NOT NULL,
+  `payload` LONGTEXT NOT NULL,
+  `attempts` TINYINT UNSIGNED NOT NULL,
+  `reserved_at` INT UNSIGNED NULL,
+  `available_at` INT UNSIGNED NOT NULL,
+  `created_at` INT UNSIGNED NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `jobs_queue_index` (`queue`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `job_batches` (
+  `id` VARCHAR(255) NOT NULL,
+  `name` VARCHAR(255) NOT NULL,
+  `total_jobs` INT NOT NULL,
+  `pending_jobs` INT NOT NULL,
+  `failed_jobs` INT NOT NULL,
+  `failed_job_ids` LONGTEXT NOT NULL,
+  `options` MEDIUMTEXT NULL,
+  `cancelled_at` INT NULL,
+  `created_at` INT NOT NULL,
+  `finished_at` INT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `failed_jobs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `uuid` VARCHAR(255) NOT NULL,
+  `connection` TEXT NOT NULL,
+  `queue` TEXT NOT NULL,
+  `payload` LONGTEXT NOT NULL,
+  `exception` LONGTEXT NOT NULL,
+  `failed_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- 2. JURNAL & KONFIGURASI JURNAL
+-- ---------------------------------------------------------------------
+
+CREATE TABLE `journals` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(150) NOT NULL,
+  `abbreviation` VARCHAR(30) NULL,
+  `slug` VARCHAR(100) NOT NULL COMMENT 'URL: /j/{slug}',
+  `issn` VARCHAR(50) NULL COMMENT 'p-ISSN',
+  `eissn` VARCHAR(50) NULL COMMENT 'e-ISSN',
+  `accreditation` VARCHAR(30) NULL COMMENT 'Mis. SINTA 2',
+  `publisher` VARCHAR(150) NULL,
+  `description` TEXT NULL,
+  `focus_scope` TEXT NULL,
+  `contact_email` VARCHAR(100) NOT NULL,
+  `website` VARCHAR(255) NULL,
+  `doi_prefix` VARCHAR(30) NULL COMMENT 'Mis. 10.12345',
+  `cover_image` VARCHAR(255) NULL,
+  `access_policy` VARCHAR(50) NOT NULL DEFAULT 'open_access' COMMENT 'open_access | delayed_open_access | subscription',
+  `review_type` VARCHAR(20) NOT NULL DEFAULT 'double_blind' COMMENT 'double_blind | single_blind | open',
+  `allow_author_self_register` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1 = pengguna boleh daftar Author sendiri (langsung aktif); 0 = butuh persetujuan Admin Jurnal',
+  `status` VARCHAR(20) NOT NULL DEFAULT 'pending_config' COMMENT 'pending_config | active | archived',
+  `is_featured` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 = tampil di Jurnal Unggulan (beranda)',
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `journals_slug_unique` (`slug`),
+  KEY `journals_status_index` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `user_journal_roles` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `journal_id` BIGINT UNSIGNED NULL COMMENT 'NULL hanya untuk peran system (Admin Sistem)',
+  `role_id` BIGINT UNSIGNED NOT NULL,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'active' COMMENT 'pending | active | inactive',
+  `assigned_by` BIGINT UNSIGNED NULL COMMENT 'NULL = pengguna mendaftar sendiri',
+  `assigned_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `ujr_user_journal_role_unique` (`user_id`, `journal_id`, `role_id`),
+  KEY `ujr_journal_role_status_index` (`journal_id`, `role_id`, `status`),
+  CONSTRAINT `ujr_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `ujr_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `ujr_role_fk` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `ujr_assigned_by_fk` FOREIGN KEY (`assigned_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- Catatan: MySQL menganggap NULL berbeda pada UNIQUE, jadi duplikat peran system
+-- (journal_id NULL) harus dicegah di lapisan aplikasi.
+
+CREATE TABLE `sections` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `description` TEXT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `sections_journal_name_unique` (`journal_id`, `name`),
+  CONSTRAINT `sections_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `manuscript_types` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `name` VARCHAR(100) NOT NULL,
+  `description` TEXT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `mtypes_journal_name_unique` (`journal_id`, `name`),
+  CONSTRAINT `mtypes_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `section_editors` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `section_id` BIGINT UNSIGNED NOT NULL,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `assigned_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `section_editors_unique` (`section_id`, `user_id`),
+  CONSTRAINT `se_section_fk` FOREIGN KEY (`section_id`) REFERENCES `sections` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `se_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `journal_stage_deadlines` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `stage` VARCHAR(30) NOT NULL COMMENT 'screening | editor_assignment | reviewer_response | review | editor_evaluation | eic_decision | revision | revision_check | copyediting | production',
+  `duration_days` INT UNSIGNED NOT NULL COMMENT 'Batas waktu tahap (hari) sejak tahap dimulai',
+  `reminder_days_before` INT UNSIGNED NOT NULL DEFAULT 3 COMMENT '0 = tanpa pengingat sebelum tenggat',
+  `overdue_reminder_every_days` INT UNSIGNED NOT NULL DEFAULT 2 COMMENT '0 = tidak diulang',
+  `max_extension_days` INT UNSIGNED NULL COMMENT 'NULL = tanpa batas',
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `jsd_journal_stage_unique` (`journal_id`, `stage`),
+  CONSTRAINT `jsd_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `journal_pages` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `slug` VARCHAR(100) NOT NULL COMMENT 'author-guidelines, focus-scope, editorial-board, reviewers, open-access-policy, publication-ethics, plagiarism-check, ...',
+  `title` VARCHAR(150) NOT NULL,
+  `content` LONGTEXT NULL,
+  `sort_order` INT UNSIGNED NOT NULL DEFAULT 0,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `jpages_journal_slug_unique` (`journal_id`, `slug`),
+  CONSTRAINT `jpages_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `journal_templates` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `manuscript_type_id` BIGINT UNSIGNED NULL,
+  `label` VARCHAR(150) NOT NULL,
+  `language` VARCHAR(10) NULL,
+  `file_name` VARCHAR(255) NOT NULL,
+  `disk` VARCHAR(20) NOT NULL DEFAULT 's3',
+  `storage_path` VARCHAR(255) NOT NULL,
+  `mime_type` VARCHAR(100) NULL,
+  `file_size` BIGINT UNSIGNED NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `jtpl_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `jtpl_mtype_fk` FOREIGN KEY (`manuscript_type_id`) REFERENCES `manuscript_types` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `journal_submission_requirements` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `content` TEXT NOT NULL COMMENT 'Butir checklist Persyaratan Pengiriman',
+  `is_required` TINYINT(1) NOT NULL DEFAULT 1,
+  `sort_order` INT UNSIGNED NOT NULL DEFAULT 0,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `jsr_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- 3. NASKAH (SUBMISSION)
+-- ---------------------------------------------------------------------
+
+CREATE TABLE `submissions` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Ditampilkan sebagai BR-{id}',
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `section_id` BIGINT UNSIGNED NOT NULL,
+  `manuscript_type_id` BIGINT UNSIGNED NOT NULL,
+  `author_id` BIGINT UNSIGNED NOT NULL COMMENT 'Pengguna yang mengirim naskah',
+  `section_editor_id` BIGINT UNSIGNED NULL COMMENT 'Ditugaskan EIC; NULL sebelum ditugaskan',
+  `prefix` VARCHAR(50) NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `subtitle` VARCHAR(255) NULL,
+  `abstract` TEXT NULL COMMENT 'Boleh kosong saat draft, wajib saat submit',
+  `comments_for_editor` TEXT NULL,
+  `status` VARCHAR(50) NOT NULL DEFAULT 'draft' COMMENT 'draft | submitted | desk_rejected | in_review | awaiting_decision | rejected | revision_required | revision_submitted | in_copyediting | in_production | scheduled | published | withdrawn',
+  `current_stage` VARCHAR(30) NULL COMMENT 'Tahap kecil (nilai sama dengan journal_stage_deadlines.stage); NULL untuk draft/status akhir',
+  `stage_entered_at` TIMESTAMP NULL,
+  `due_at` TIMESTAMP NULL COMMENT 'Tenggat tahap berjalan; NULL untuk draft/status akhir. Terlambat: due_at < NOW()',
+  `requirements_agreed_at` TIMESTAMP NULL COMMENT 'Waktu author menyetujui Persyaratan Pengiriman',
+  `section_editor_assigned_at` TIMESTAMP NULL,
+  `submitted_at` TIMESTAMP NULL,
+  `published_at` TIMESTAMP NULL,
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  KEY `subm_journal_status_due_index` (`journal_id`, `status`, `due_at`),
+  KEY `subm_editor_status_index` (`section_editor_id`, `status`),
+  KEY `subm_author_status_index` (`author_id`, `status`),
+  CONSTRAINT `subm_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `subm_section_fk` FOREIGN KEY (`section_id`) REFERENCES `sections` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `subm_mtype_fk` FOREIGN KEY (`manuscript_type_id`) REFERENCES `manuscript_types` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `subm_author_fk` FOREIGN KEY (`author_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `subm_editor_fk` FOREIGN KEY (`section_editor_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- Aturan aplikasi: sections.journal_id dan manuscript_types.journal_id harus sama dengan submissions.journal_id.
+
+CREATE TABLE `submission_authors` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` BIGINT UNSIGNED NOT NULL,
+  `user_id` BIGINT UNSIGNED NULL COMMENT 'NULL jika kontributor tidak punya akun',
+  `author_name` VARCHAR(150) NOT NULL,
+  `email` VARCHAR(255) NOT NULL,
+  `affiliation` VARCHAR(255) NULL,
+  `country` CHAR(2) NULL,
+  `orcid` VARCHAR(50) NULL,
+  `contributor_role` VARCHAR(30) NOT NULL DEFAULT 'author' COMMENT 'author | translator | contributor',
+  `author_order` INT UNSIGNED NOT NULL DEFAULT 1,
+  `is_corresponding` TINYINT(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `sauth_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `sauth_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- 4. ALUR REVIEW & KEPUTUSAN
+-- ---------------------------------------------------------------------
+
+CREATE TABLE `review_rounds` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` BIGINT UNSIGNED NOT NULL,
+  `round_number` INT UNSIGNED NOT NULL DEFAULT 1,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'open' COMMENT 'open | closed',
+  `started_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `closed_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `rr_submission_round_unique` (`submission_id`, `round_number`),
+  CONSTRAINT `rr_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `reviews` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `review_round_id` BIGINT UNSIGNED NOT NULL,
+  `reviewer_id` BIGINT UNSIGNED NOT NULL,
+  `invited_by` BIGINT UNSIGNED NOT NULL COMMENT 'Section Editor pengundang',
+  `status` VARCHAR(20) NOT NULL DEFAULT 'invited' COMMENT 'invited | accepted | declined | completed | cancelled',
+  `invited_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `response_due_at` TIMESTAMP NULL,
+  `responded_at` TIMESTAMP NULL,
+  `decline_reason` TEXT NULL,
+  `deadline` TIMESTAMP NULL COMMENT 'Batas kirim review = responded_at + durasi tahap review; bisa diperpanjang',
+  `recommendation` VARCHAR(50) NULL COMMENT 'accept | minor_revision | major_revision | reject',
+  `comments_to_author` TEXT NULL COMMENT 'Anonim bila double-blind',
+  `comments_to_editor` TEXT NULL COMMENT 'RAHASIA: tidak boleh terlihat author',
+  `submitted_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `reviews_round_reviewer_unique` (`review_round_id`, `reviewer_id`),
+  KEY `reviews_reviewer_status_index` (`reviewer_id`, `status`),
+  CONSTRAINT `reviews_round_fk` FOREIGN KEY (`review_round_id`) REFERENCES `review_rounds` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `reviews_reviewer_fk` FOREIGN KEY (`reviewer_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `reviews_invited_by_fk` FOREIGN KEY (`invited_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `editor_recommendations` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` BIGINT UNSIGNED NOT NULL,
+  `review_round_id` BIGINT UNSIGNED NOT NULL,
+  `section_editor_id` BIGINT UNSIGNED NOT NULL,
+  `recommendation` VARCHAR(30) NOT NULL COMMENT 'accept | request_revision | reject',
+  `comments_to_eic` TEXT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `erec_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `erec_round_fk` FOREIGN KEY (`review_round_id`) REFERENCES `review_rounds` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `erec_editor_fk` FOREIGN KEY (`section_editor_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `editorial_decisions` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` BIGINT UNSIGNED NOT NULL,
+  `review_round_id` BIGINT UNSIGNED NULL COMMENT 'NULL untuk keputusan screening',
+  `editor_id` BIGINT UNSIGNED NOT NULL COMMENT 'EIC pengambil keputusan',
+  `decision_stage` VARCHAR(20) NOT NULL COMMENT 'screening | review',
+  `decision` VARCHAR(50) NOT NULL COMMENT 'send_to_review | desk_reject | request_revision | accept | reject',
+  `comments_to_author` TEXT NULL,
+  `internal_notes` TEXT NULL COMMENT 'Tidak terlihat author',
+  `decided_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `edec_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `edec_round_fk` FOREIGN KEY (`review_round_id`) REFERENCES `review_rounds` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `edec_editor_fk` FOREIGN KEY (`editor_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `submission_revisions` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` BIGINT UNSIGNED NOT NULL,
+  `editorial_decision_id` BIGINT UNSIGNED NOT NULL COMMENT 'Keputusan request_revision pemicu revisi',
+  `revision_number` INT UNSIGNED NOT NULL DEFAULT 1,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'awaiting_author' COMMENT 'awaiting_author | submitted | checked',
+  `due_date` TIMESTAMP NULL,
+  `author_response` TEXT NULL,
+  `submitted_at` TIMESTAMP NULL,
+  `checked_by` BIGINT UNSIGNED NULL COMMENT 'Section Editor pemeriksa',
+  `checked_at` TIMESTAMP NULL,
+  `needs_re_review` TINYINT(1) NULL COMMENT '1 = review ulang (buat review_rounds baru); 0 = kirim rekomendasi ke EIC; NULL = belum diperiksa',
+  `check_notes` TEXT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `srev_decision_unique` (`editorial_decision_id`),
+  UNIQUE KEY `srev_submission_number_unique` (`submission_id`, `revision_number`),
+  CONSTRAINT `srev_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `srev_decision_fk` FOREIGN KEY (`editorial_decision_id`) REFERENCES `editorial_decisions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `srev_checked_by_fk` FOREIGN KEY (`checked_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- 5. BERKAS & LOG
+-- ---------------------------------------------------------------------
+
+CREATE TABLE `submission_files` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` BIGINT UNSIGNED NOT NULL,
+  `uploaded_by` BIGINT UNSIGNED NOT NULL,
+  `review_round_id` BIGINT UNSIGNED NULL,
+  `revision_id` BIGINT UNSIGNED NULL,
+  `file_stage` VARCHAR(30) NOT NULL DEFAULT 'submission' COMMENT 'submission | review | revision | copyedit',
+  `file_type` VARCHAR(50) NOT NULL COMMENT 'manuscript | supplementary | figure | dataset | response_letter | review_attachment | copyedited',
+  `version_number` INT UNSIGNED NOT NULL DEFAULT 1,
+  `visible_to_reviewer` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Penting untuk double-blind',
+  `file_name` VARCHAR(255) NOT NULL,
+  `disk` VARCHAR(20) NOT NULL DEFAULT 's3',
+  `storage_path` VARCHAR(255) NOT NULL,
+  `mime_type` VARCHAR(100) NULL,
+  `file_size` BIGINT UNSIGNED NULL,
+  `uploaded_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `sfiles_submission_stage_index` (`submission_id`, `file_stage`),
+  CONSTRAINT `sfiles_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `sfiles_uploader_fk` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `sfiles_round_fk` FOREIGN KEY (`review_round_id`) REFERENCES `review_rounds` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `sfiles_revision_fk` FOREIGN KEY (`revision_id`) REFERENCES `submission_revisions` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `submission_logs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` BIGINT UNSIGNED NOT NULL,
+  `user_id` BIGINT UNSIGNED NULL COMMENT 'NULL = aksi otomatis sistem',
+  `action` VARCHAR(50) NOT NULL COMMENT 'submitted, screening_passed, desk_rejected, editor_assigned, reviewer_invited, reviewer_declined, review_submitted, recommendation_sent, decision_made, revision_uploaded, deadline_extended, copyedit_assigned, copyedit_completed, published, withdrawn',
+  `from_status` VARCHAR(50) NULL,
+  `to_status` VARCHAR(50) NULL,
+  `description` TEXT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `slogs_submission_created_index` (`submission_id`, `created_at`),
+  CONSTRAINT `slogs_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `slogs_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- 6. COPYEDITING, TENGGAT, PENGINGAT, NOTIFIKASI
+-- ---------------------------------------------------------------------
+
+CREATE TABLE `copyediting` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` BIGINT UNSIGNED NOT NULL COMMENT 'Satu copyediting per naskah',
+  `copyeditor_id` BIGINT UNSIGNED NOT NULL,
+  `assigned_by` BIGINT UNSIGNED NOT NULL COMMENT 'EIC / Section Editor / Admin Jurnal',
+  `status` VARCHAR(20) NOT NULL DEFAULT 'assigned' COMMENT 'assigned | in_progress | completed',
+  `due_date` TIMESTAMP NULL,
+  `notes` TEXT NULL,
+  `assigned_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `completed_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `copyediting_submission_unique` (`submission_id`),
+  CONSTRAINT `cpy_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `cpy_copyeditor_fk` FOREIGN KEY (`copyeditor_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `cpy_assigned_by_fk` FOREIGN KEY (`assigned_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `deadline_extensions` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` BIGINT UNSIGNED NOT NULL,
+  `stage` VARCHAR(30) NOT NULL,
+  `review_id` BIGINT UNSIGNED NULL,
+  `revision_id` BIGINT UNSIGNED NULL,
+  `copyediting_id` BIGINT UNSIGNED NULL,
+  `old_due_at` TIMESTAMP NOT NULL,
+  `new_due_at` TIMESTAMP NOT NULL,
+  `reason` TEXT NULL,
+  `extended_by` BIGINT UNSIGNED NOT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `dext_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `dext_review_fk` FOREIGN KEY (`review_id`) REFERENCES `reviews` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `dext_revision_fk` FOREIGN KEY (`revision_id`) REFERENCES `submission_revisions` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `dext_copyediting_fk` FOREIGN KEY (`copyediting_id`) REFERENCES `copyediting` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `dext_extended_by_fk` FOREIGN KEY (`extended_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `reminder_logs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` BIGINT UNSIGNED NOT NULL,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `stage` VARCHAR(30) NOT NULL,
+  `reminder_type` VARCHAR(20) NOT NULL COMMENT 'before_due | overdue | manual',
+  `channel` VARCHAR(20) NOT NULL DEFAULT 'email' COMMENT 'email | in_app',
+  `due_at` TIMESTAMP NOT NULL COMMENT 'Snapshot tenggat agar pengingat tidak dobel',
+  `sent_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `rlogs_dedupe_index` (`submission_id`, `user_id`, `stage`, `due_at`),
+  CONSTRAINT `rlogs_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `rlogs_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `notifications` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `submission_id` BIGINT UNSIGNED NULL,
+  `type` VARCHAR(50) NOT NULL COMMENT 'review_invitation, review_submitted, editor_assigned, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, deadline_reminder, published, role_assigned, role_approved, role_rejected',
+  `title` VARCHAR(255) NOT NULL,
+  `message` TEXT NULL,
+  `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+  `read_at` TIMESTAMP NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `notif_user_read_index` (`user_id`, `is_read`, `created_at`),
+  CONSTRAINT `notif_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `notif_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------------------------------------------------------------------
+-- 7. PRODUKSI & PENERBITAN
+-- ---------------------------------------------------------------------
+
+CREATE TABLE `production_files` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` BIGINT UNSIGNED NOT NULL,
+  `uploaded_by` BIGINT UNSIGNED NOT NULL,
+  `file_type` VARCHAR(50) NOT NULL COMMENT 'pdf | html | xml | epub',
+  `label` VARCHAR(50) NULL,
+  `file_name` VARCHAR(255) NOT NULL,
+  `disk` VARCHAR(20) NOT NULL DEFAULT 's3',
+  `storage_path` VARCHAR(255) NOT NULL,
+  `file_size` BIGINT UNSIGNED NULL,
+  `is_public` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `pfiles_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `pfiles_uploader_fk` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `article_metadata` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` BIGINT UNSIGNED NOT NULL COMMENT 'Satu metadata per naskah',
+  `keywords` TEXT NULL COMMENT 'Pisah koma',
+  `references_text` LONGTEXT NULL,
+  `doi` VARCHAR(100) NULL,
+  `language` VARCHAR(50) NULL COMMENT 'ISO, mis. id, en',
+  `license_url` VARCHAR(255) NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `ameta_submission_unique` (`submission_id`),
+  UNIQUE KEY `ameta_doi_unique` (`doi`),
+  CONSTRAINT `ameta_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `issues` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `volume` VARCHAR(50) NOT NULL,
+  `number` VARCHAR(50) NOT NULL,
+  `year` SMALLINT UNSIGNED NOT NULL,
+  `title` VARCHAR(255) NULL,
+  `description` TEXT NULL,
+  `status` VARCHAR(50) NOT NULL DEFAULT 'draft' COMMENT 'draft | scheduled | published | archived',
+  `published_at` TIMESTAMP NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `issues_journal_vol_num_year_unique` (`journal_id`, `volume`, `number`, `year`),
+  CONSTRAINT `issues_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `issue_articles` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `issue_id` BIGINT UNSIGNED NOT NULL,
+  `submission_id` BIGINT UNSIGNED NOT NULL COMMENT 'Unik: satu artikel satu edisi',
+  `sequence` INT UNSIGNED NOT NULL DEFAULT 1,
+  `page_start` VARCHAR(20) NULL,
+  `page_end` VARCHAR(20) NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `ia_submission_unique` (`submission_id`),
+  KEY `ia_issue_sequence_index` (`issue_id`, `sequence`),
+  CONSTRAINT `ia_issue_fk` FOREIGN KEY (`issue_id`) REFERENCES `issues` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `ia_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

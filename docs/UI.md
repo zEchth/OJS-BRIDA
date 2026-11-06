@@ -1,0 +1,184 @@
+---
+name: ojs-brida-ui
+description: Panduan UI OJS BRIDA Kota Makassar. Pakai setiap kali membuat atau mengubah halaman Blade, komponen, atau dasbor di proyek ini, supaya tampilan konsisten dengan referensi desain pengguna.
+---
+
+# UI OJS BRIDA
+
+Arah visual sudah ditetapkan oleh pengguna lewat screenshot referensi. **Referensi selalu menang.** Dokumen ini merangkum apa yang terlihat di referensi agar halaman baru (termasuk dasbor yang belum punya referensi) terasa satu keluarga.
+
+Karakter: resmi, tenang, ramah pembaca jurnal. Latar krem hangat, struktur navy, satu warna aksi emas. Bukan SaaS ramai: sedikit dekorasi, kejelasan di atas gaya.
+
+---
+
+## 1. Token
+
+### Warna (didefinisikan di `resources/css/app.css` → `@theme`)
+
+| Token Tailwind | Hex | Dipakai untuk |
+|---|---|---|
+| `cream` | `#faf8f4` | Latar halaman |
+| `sand` | `#f3f0ea` | Latar bagian berseling, kolom filter, kotak info, ikon kosong |
+| `line` | `#e6e1d8` | Semua border/pemisah |
+| `ink` | `#0f1b33` | Teks utama |
+| `muted` | `#6b7280` | Teks sekunder, meta |
+| `navy` / `navy-soft` | `#0f1d36` / `#1b2b4d` | Sidebar, footer, tombol utama, tab aktif |
+| `gold` / `gold-dark` / `gold-soft` | `#c7811a` / `#a96a10` / `#fbf1e0` | Tombol aksi (Kirim Naskah, Save and Continue), tautan, langkah aktif |
+| `brand` | `#e63b2e` | Hanya logo |
+| `ok`, `warn`, `bad` (+ `-soft`) | hijau, kuning, merah | Status |
+
+Aturan: **navy untuk struktur dan aksi netral, emas untuk aksi utama yang menggerakkan alur.** Satu layar hanya punya satu tombol emas yang dominan.
+
+### Tipografi
+
+Satu keluarga: **Inter Variable** (dibundel lewat npm, tanpa Google Fonts).
+
+| Peran | Kelas | Catatan |
+|---|---|---|
+| Judul halaman publik (H1) | `text-3xl sm:text-4xl font-bold tracking-tight` | Referensi memakai ukuran besar; disepakati dikecilkan |
+| Judul hero beranda | `text-4xl sm:text-5xl font-normal tracking-tight` | Satu-satunya yang boleh besar dan tipis |
+| Judul bagian (H2) | `text-2xl font-bold tracking-tight` | |
+| Judul bagian beranda | `text-xl font-bold uppercase tracking-wide` | "JURNAL UNGGULAN", "SEMUA JURNAL" (sesuai referensi) |
+| Judul kartu | `text-lg font-bold` | Judul jurnal/artikel |
+| Teks isi | `text-sm` atau `text-base`, `leading-relaxed` | Lebar baris maks. ±75 karakter |
+| Label form | `text-sm font-semibold` | |
+| Meta, keterangan | `text-xs text-muted` | |
+| Navigasi atas | `text-[13px] font-medium uppercase tracking-wide` | |
+| Badge | `text-[11px] font-bold uppercase tracking-wide` | |
+
+Kalimat: sentence case untuk isi dan tombol. Huruf kapital hanya untuk navigasi atas, badge, dan judul bagian beranda seperti di referensi.
+
+### Bentuk dan jarak
+
+- Radius: `rounded-md` (6px) untuk tombol dan input, `rounded-xl` (12px) untuk kartu dan panel, `rounded-full` untuk badge dan pil.
+- Kartu: `border border-line bg-white`, bayangan hanya `shadow-sm` pada kartu login dan kolom cari.
+- Lebar konten publik: `max-w-7xl px-6`. Konten form/baca: `max-w-3xl` sampai `max-w-4xl`.
+- Jarak vertikal antarbagian: `py-12` sampai `py-16`.
+
+---
+
+## 2. Komponen (`resources/views/components/`)
+
+| Komponen | Pakai |
+|---|---|
+| `<x-logo>` | Logo. Membaca `public/images/logo.svg` atau `.png`; jika tidak ada, tampil placeholder. Teks "OJS BRIDA / Kota Makassar" selalu tampil. Prop: `tone` (dark/light), `size`, `mark-only` |
+| `<x-favicon />` | Ikon tab browser. Dipasang di `<head>` ketiga layout (public, auth, app). Membaca `public/favicon.ico`, `public/favicon.svg`, `public/apple-touch-icon.png` (180×180); berkas yang tidak ada dilewati |
+| `<x-icon name="...">` | Ikon garis (gaya Lucide). Tambah ikon baru di array `$icons` |
+| `<x-button>` | `variant`: `primary` (navy), `gold`, `outline`, `ghost`, `danger`. `size`: sm/md/lg. Dengan `href` jadi tautan |
+| `<x-input>` | Label + input + hint + pesan error otomatis |
+| `<x-textarea>` / `<x-select>` | Sama seperti `x-input` untuk area teks dan dropdown. `x-select` menerima `:options="[nilai => label]"`, `placeholder`, `value` |
+| `<x-settings-tabs active="...">` | Tab halaman Pengaturan: Profil, Kata sandi, Peran dan jurnal |
+| `<x-alert>` | `type`: success, error, warning, info |
+| `<x-badge>` | `tone`: neutral, ok, warn, bad, gold, navy. Akreditasi SINTA memakai `warn` |
+| `<x-empty-state>` | Panel kosong: ikon search-x dalam lingkaran sand, judul besar, penjelasan, tautan "Jelajahi Arsip →" |
+| `<x-journal-cover>` | Sampul jurnal: gradien hijau tua→navy dengan judul di bawah. Nanti memakai `cover_image` |
+| `<x-layouts.public>` | Halaman publik: header sticky + footer navy |
+| `<x-layouts.auth>` | Login/register: halaman polos tanpa header/footer, kartu di tengah |
+| `<x-auth-card>` | Kartu login/register: logo ikon, judul, slot isi, dan tombol **X di pojok kanan atas kartu** yang kembali ke beranda |
+| `<x-layouts.app>` | Dasbor: sidebar navy (menu per peran, kartu pengguna + pemilih peran) + header sticky + area konten. Slot: `heading`, `title`, `actions` |
+| `<x-panel>` | Kartu putih berjudul untuk tabel/daftar. Slot `actions` di kanan judul |
+| `<x-stat-grid :stats>` / `<x-stat-card>` | Kartu ringkasan: label kecil kapital, angka besar. `tone`: warn/bad/ok mewarnai angka |
+| `<x-status-badge :status>` | Badge status naskah dari enum `SubmissionStatus` (label dan tone satu sumber) |
+| `<x-journal-status-badge :status>` | Badge status jurnal: Aktif (ok), Pending config (warn), Archived (bad) |
+| `<x-due-badge :at>` | Tenggat: teks tanggal biasa, `warn` bila ≤ 3 hari, `bad` "Terlambat N hari" bila lewat |
+
+Aturan komponen: jangan menulis ulang kelas tombol/input di view. Pakai komponen. Kalau butuh varian baru, tambahkan ke komponen.
+
+---
+
+## 3. Pola halaman
+
+### Layout publik
+- Header **sticky** (`sticky top-0 z-50`), latar krem, garis bawah `line`. Kiri logo, tengah menu (Beranda, Tentang, Legalitas, Akreditasi, Kontak), kanan tombol emas **Kirim Naskah**. Menu aktif diberi garis bawah.
+- Footer navy: logo terang + "BRIDA KOTA MAKASSAR" + hak cipta, kolom Kontak, garis pemisah.
+
+### Beranda `/`
+Hero tengah (judul tipis besar, satu kalimat, tombol navy "Cari Jurnal, Artikel, atau Penulis") → pita `sand` **Jurnal Unggulan** (3 kartu horizontal: sampul, judul, e-ISSN, badge SINTA) → **Semua Jurnal** (grid 2 kolom; kartu berisi sampul, judul, cuplikan deskripsi, dua pil navy: Lihat Jurnal, Terbitan Terbaru) → **Artikel Terbaru** (daftar kartu lebar + tautan Jelajahi Arsip).
+
+### Pencarian `/cari`
+Breadcrumb → judul tengah → kolom cari (ikon kaca pembesar, tombol Cari navy) → tiga tab (Jurnal / Artikel / Penulis; aktif = navy) → hasil. Hasil jurnal: kartu sampul + info + tombol "Lihat Jurnal". Jika kosong: `<x-empty-state>`. Filter artikel (Jurnal, Tahun terbit) di panel `sand`. Urutan: dropdown "Urutkan berdasarkan".
+
+### Kartu artikel (beranda dan hasil pencarian)
+Baris atas: nama jurnal (emas, kecil) kiri, "Diterbitkan 14 Sep 2026" kanan. Judul `text-lg font-bold`. Penerbit. Tautan edisi (biru). Cuplikan abstrak. Baris bawah: DOI kiri, tombol **Unduh PDF** dan **Kutip** (outline) kanan.
+
+### Auth (login/register)
+Tanpa header/footer. Latar krem, kartu putih `max-w-md` di tengah. Tombol **X berada di dalam kartu, pojok kanan atas**, mengarah ke `/`. Logo ikon, judul "Masuk ke OJS BRIDA", form, tombol navy penuh, tautan emas "Buat akun". Pakai `<x-auth-card>`, jangan membuat kartu sendiri.
+
+### Wizard Kirim Naskah (Author, Fase 4)
+Layout dasbor + stepper horizontal 6 langkah: **Pilih Jurnal (0) → Persyaratan (1) → Upload Submission (2) → Masukkan Metadata (3) → Konfirmasi (4) → Selanjutnya (5)**. Langkah selesai = lingkaran centang + garis emas, aktif = lingkaran emas bernomor, belum = abu. Nama jurnal terpilih di bawah stepper. Isi dalam panel putih. Footer aksi: **Back** (outline) kiri, **Save and Continue** (emas) kanan; tombol dinonaktifkan sampai syarat terpenuhi (checklist persyaratan wajib dicentang). Langkah terakhir: ringkasan dengan badge "Siap dikirim", lalu "Finish Submission". Layar sukses menampilkan Submission ID (BR-xxxx), bagian "Apa yang terjadi selanjutnya?", tombol "Ke Naskah Saya".
+
+### Dasbor (sidebar navy)
+- Sidebar kiri 256px, navy. Atas: logo. Tengah: menu (ikon + label; aktif = latar putih teks navy). Bawah: kartu pengguna (avatar lingkaran emas berinisial, nama, peran aktif). Pengguna multi-peran: kartu ini membuka **pemilih jurnal & peran**.
+- Konten: judul halaman `text-2xl font-bold`, tombol aksi emas di kanan atas.
+- **Kartu ringkasan**: 3 sampai 4 kartu putih, label kecil huruf kapital `text-xs text-muted`, angka `text-3xl font-bold`. Jangan dekorasi tambahan.
+- **Tabel**: kepala `sand` huruf kapital kecil, baris dengan hover tipis, kolom aksi ikon outline kecil, status = `<x-badge>`, paginasi "Showing 1-6 of 112" kiri + nomor halaman kanan (aktif = emas).
+- Pencarian + filter di atas tabel dalam satu panel putih. Aksi massal di panel `sand`.
+- Menu yang halamannya belum dibangun tampil abu-abu bertanda "segera".
+- **Halaman daftar admin** (Jurnal, Pengguna): kartu ringkasan (opsional) → panel putih berisi kolom cari + tombol Filter (membuka panel filter, tombol berisi jumlah filter aktif) → bilah massal di panel `sand` ("Dipilih: N jurnal", menu Tindakan Massal, Ekspor CSV) → tabel → baris bawah "Menampilkan 1–10 dari N" + paginasi.
+- **Aksi baris** berupa tombol ikon persegi (`h-8 w-8`, border `line`) dengan `title` dan `aria-label`: ubah (`pen-line`), lihat publik (`external-link`). Jangan memakai dropdown di dalam tabel yang punya `overflow-x-auto`, karena menu akan terpotong.
+- **Aksi teks kecil** (`text-xs font-semibold`) untuk aksi per baris di panel staf/peran: Setujui (hijau), Tolak/Hapus (merah), Aktifkan/Nonaktifkan (emas). Aksi yang merusak wajib memakai `confirm()`.
+- Form panjang dipecah dalam beberapa `<x-panel>` bertajuk (Identitas, Konten, Kebijakan, Status), tombol simpan emas di kanan bawah halaman.
+
+### Rancangan dasbor per peran (disusun asisten, mengikuti pola di atas)
+
+| Peran | Menu | Kartu ringkasan | Daftar utama |
+|---|---|---|---|
+| Admin Sistem | Dasbor, Jurnal, Pengguna, Kategori*, Peran, Pengaturan | Total Jurnal, Pengguna Aktif, Submisi Tertunda, Artikel Terbit | Tabel Direktori Jurnal Global (referensi ada) |
+| Admin Jurnal | Dasbor, Pengaturan Jurnal, Seksi dan Jenis Naskah, Tenggat Tahap, Pengguna dan Peran, Halaman Jurnal | Permintaan peran pending, Naskah aktif, Terlambat, Pengguna aktif | Permintaan peran menunggu persetujuan |
+| EIC | Dasbor, Screening, Penugasan Editor, Menunggu Keputusan, Semua Naskah | Menunggu screening, Menunggu penugasan, Menunggu keputusan, Terlambat | Antrean naskah + sisa waktu tenggat |
+| Section Editor | Dasbor, Naskah Saya, Evaluasi Review, Periksa Revisi | Naskah saya, Perlu reviewer, Perlu evaluasi, Terlambat | Naskah yang ditugaskan |
+| Reviewer | Dasbor, Undangan, Review Berjalan, Riwayat | Undangan menunggu, Review berjalan, Selesai, Mendekati tenggat | Undangan dan review aktif |
+| Copy Editor | Dasbor, Penugasan, Selesai | Ditugaskan, Dikerjakan, Selesai, Terlambat | Daftar penugasan |
+| Author | **Kirim Naskah, Naskah Saya, Notifikasi** (referensi ada) | Total naskah, Dalam review, Perlu revisi, Terbit | Naskah terbaru + tombol Kirim Naskah |
+
+\*ditunda. Semua peran: Notifikasi dan Pengaturan (Profil, Kata sandi, Daftar peran).
+
+### Status naskah → badge
+
+| Status | Label | Tone |
+|---|---|---|
+| draft | Draft | neutral |
+| submitted | Submitted | ok |
+| in_review | Dalam review | gold |
+| awaiting_decision | Menunggu keputusan | gold |
+| revision_required | Perlu revisi | warn |
+| revision_submitted | Revisi dikirim | gold |
+| in_copyediting, in_production, scheduled | Copyediting / Produksi / Terjadwal | navy |
+| published | Terbit | ok |
+| rejected, desk_rejected | Ditolak | bad |
+| withdrawn | Ditarik | neutral |
+
+Tenggat: sisa waktu normal = teks biasa, ≤ 3 hari = badge `warn`, lewat tenggat = badge `bad` "Terlambat".
+
+---
+
+## 4. Tulisan (copy)
+
+- Bahasa Indonesia, sentence case, kalimat aktif. Istilah baku jurnal boleh Inggris bila memang dipakai di referensi (Submission ID, Section, Manuscript Type, Save and Continue, Finish Submission, Back).
+- Tombol menyebut hasilnya: "Simpan perubahan", "Kirim naskah", bukan "Submit".
+- Nama aksi sama di seluruh alur: tombol "Kirim naskah" → notifikasi "Naskah dikirim".
+- Kondisi kosong memberi arah: apa yang terjadi dan langkah berikutnya. Contoh: "Belum ada jurnal yang sesuai. Coba ubah kata kunci Anda agar pencarian lebih luas."
+- Error menyebut masalah dan cara memperbaiki, tanpa minta maaf dan tanpa kalimat samar.
+- Jangan menulis konten hukum/akreditasi karangan sendiri. Biarkan placeholder jelas sampai pengguna menyediakan isi.
+
+---
+
+## 5. Kualitas minimum
+
+- Responsif sampai lebar ponsel. Menu publik jadi hamburger di bawah `lg`. Sidebar dasbor jadi laci.
+- Fokus keyboard terlihat (`focus-visible:ring-gold/50` sudah ada di tombol/input).
+- Kontras teks memenuhi WCAG AA. Jangan menaruh teks `muted` di atas `sand` untuk informasi penting.
+- Gerak hanya untuk menjawab aksi pengguna (buka menu, konfirmasi). Tanpa animasi masuk dekoratif.
+- Teks yang dimasukkan pengguna selalu di-escape (`{{ }}`), jangan `{!! !!}` kecuali konten HTML yang sudah disanitasi.
+- Semua form memakai `@csrf` dan menampilkan error per kolom lewat `<x-input>`.
+
+---
+
+## 6. Checklist sebelum menyerahkan halaman baru
+
+1. Memakai komponen yang ada, bukan kelas tombol/input baru?
+2. Warna hanya dari token? Satu tombol emas dominan?
+3. Skala font sesuai tabel tipografi? Tidak ada judul yang lebih besar dari H1 halaman?
+4. Ada keadaan kosong, error, dan loading yang bermakna?
+5. Terlihat benar di lebar ±390px dan ±1440px?
+6. Teks menggunakan sentence case dan bahasa Indonesia?
