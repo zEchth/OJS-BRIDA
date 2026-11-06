@@ -1,3 +1,5 @@
+{{-- dashboard/author.blade.php --}}
+
 <x-layouts.app title="Dasbor" heading="Dasbor">
     <x-slot:actions>
         <x-button variant="gold" size="sm" disabled title="Tersedia di Fase 4">Kirim Naskah</x-button>
@@ -6,9 +8,15 @@
     <x-stat-grid :stats="$stats" />
 
     <x-panel class="mt-6" title="Naskah terbaru">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
+        @if (count($rows) === 0)
+            <div class="p-5">
+                <x-empty-state title="Belum ada naskah">
+                    Anda belum mengirim naskah. Naskah yang Anda kirim akan tampil di sini beserta statusnya.
+                </x-empty-state>
+            </div>
+        @else
+            <x-table>
+                <x-slot:head>
                     <tr>
                         <th class="px-5 py-3">ID</th>
                         <th class="px-5 py-3">Judul</th>
@@ -16,21 +24,22 @@
                         <th class="px-5 py-3">Status</th>
                         <th class="px-5 py-3">Diperbarui</th>
                     </tr>
-                </thead>
-                <tbody class="divide-y divide-line">
-                    @forelse ($rows as $row)
-                        <tr class="hover:bg-cream/60">
-                            <td class="whitespace-nowrap px-5 py-4 font-semibold text-ink">BR-{{ $row->id }}</td>
-                            <td class="max-w-sm px-5 py-4 text-ink">{{ $row->title }}</td>
-                            <td class="px-5 py-4 text-ink/80">{{ $row->journal_name }}</td>
-                            <td class="px-5 py-4"><x-status-badge :status="$row->status" /></td>
-                            <td class="whitespace-nowrap px-5 py-4 text-ink/80">{{ \Illuminate\Support\Carbon::parse($row->updated_at)->translatedFormat('d M Y') }}</td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="px-5 py-10 text-center text-muted">Anda belum mengirim naskah.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                </x-slot:head>
+
+                @foreach ($rows as $row)
+                    @php $updated = \Illuminate\Support\Carbon::parse($row->updated_at); @endphp
+                    <tr>
+                        <td class="whitespace-nowrap px-5 py-4"><x-submission-id :id="$row->id" /></td>
+                        <td class="max-w-sm px-5 py-4"><p class="line-clamp-2 font-medium text-ink" title="{{ $row->title }}">{{ $row->title }}</p></td>
+                        <td class="px-5 py-4 text-ink/80">{{ $row->journal_name }}</td>
+                        <td class="px-5 py-4"><x-status-badge :status="$row->status" /></td>
+                        <td class="whitespace-nowrap px-5 py-4">
+                            <p class="tabular-nums text-ink/80">{{ $updated->translatedFormat('d M Y') }}</p>
+                            <p class="text-xs text-muted">{{ $updated->diffForHumans() }}</p>
+                        </td>
+                    </tr>
+                @endforeach
+            </x-table>
+        @endif
     </x-panel>
 </x-layouts.app>

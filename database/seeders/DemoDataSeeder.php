@@ -24,8 +24,7 @@ class DemoDataSeeder extends Seeder
         $typeId    = DB::table('manuscript_types')->where('journal_id', $journal->id)->value('id');
 
         // Membuat naskah (dilewati bila judul sudah ada)
-        $make = function (string $title, string $status, ?string $stage, $due, bool $assigned = false)
-            use ($journal, $author, $editor, $sectionId, $typeId): int {
+        $make = function (string $title, string $status, ?string $stage, $due, bool $assigned = false) use ($journal, $author, $editor, $sectionId, $typeId): int {
             $existing = DB::table('submissions')->where('title', $title)->value('id');
             if ($existing) {
                 return (int) $existing;
@@ -142,7 +141,7 @@ class DemoDataSeeder extends Seeder
 
         // --- Notifikasi contoh (untuk halaman Notifikasi di 2B-2) -----
         $notify = function (User $user, string $type, string $title, string $message, int $hoursAgo, bool $read = false): void {
-            DB::table('notifications')->updateOrInsert(
+            DB::table('user_notifications')->updateOrInsert(
                 ['user_id' => $user->id, 'title' => $title],
                 [
                     'type'       => $type,

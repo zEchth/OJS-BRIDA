@@ -1,14 +1,22 @@
 <?php
-// Journal.php
+
 namespace App\Models;
 
+use App\Enums\SubmissionStatus;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Journal extends Model
 {
-    public const STATUS_PENDING  = 'pending_config';
-    public const STATUS_ACTIVE   = 'active';
+    use HasFactory;
+
+    public const STATUS_PENDING = 'pending_config';
+
+    public const STATUS_ACTIVE = 'active';
+
     public const STATUS_ARCHIVED = 'archived';
 
     protected $guarded = [];
@@ -17,6 +25,7 @@ class Journal extends Model
     {
         return [
             'allow_author_self_register' => 'boolean',
+            'is_featured'                => 'boolean',
         ];
     }
 
@@ -34,5 +43,66 @@ class Journal extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_ACTIVE);
+    }
+
+    /**
+     * Alasan jurnal tidak boleh diarsipkan, atau null bila boleh.
+     * Jurnal yang masih punya naskah berjalan (SubmissionStatus::active()) tidak boleh diarsipkan
+     * agar editor dan reviewer tidak terkunci di tengah proses. Draft dan status akhir tidak dihitung.
+     */
+    public function archiveBlocker(): ?string
+    {
+        $running = DB::table('submissions')
+            ->where('journal_id', $this->id)
+            ->whereIn('status', SubmissionStatus::active())
+            ->count();
+
+        return $running > 0
+            ? "{$this->name} masih punya {$running} naskah berjalan dan belum dapat diarsipkan."
+            : null;
+    }
+
+    public function pages(): HasMany
+    {
+        return $this->hasMany(JournalPage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function submissionRequirements(): HasMany
+    {
+        return $this->hasMany(SubmissionRequirement::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function sections(): HasMany
+    {
+        return $this->hasMany(Section::class)->orderBy('name');
+    }
+
+    public function manuscriptTypes(): HasMany
+    {
+        return $this->hasMany(ManuscriptType::class)->orderBy('name');
+    }
+
+    /*
+    | Relasi berikut namanya mengikuti parameter route di bawah /j/{journal}/... (scoped bindings):
+    | Laravel me-resolve {type}, {requirement}, {assignment} lewat $journal->types(), dst.,
+    | sehingga ID milik jurnal lain otomatis menghasilkan 404.
+    */
+
+    /** Alias manuscriptTypes() untuk parameter route {type}. */
+    public function types(): HasMany
+    {
+        return $this->manuscriptTypes();
+    }
+
+    /** Alias submissionRequirements() untuk parameter route {requirement}. */
+    public function requirements(): HasMany
+    {
+        return $this->submissionRequirements();
+    }
+
+    /** Penugasan peran di jurnal ini (parameter route {assignment}). */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(UserJournalRole::class);
     }
 }

@@ -7,21 +7,17 @@ use App\Models\Journal;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserJournalRole;
+use App\Policies\UserJournalRolePolicy;
 use App\Services\RoleAssignmentService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class MemberController extends Controller
 {
-    /**
-     * Peran yang boleh dikelola Admin Jurnal.
-     * Admin Jurnal dan Admin Sistem hanya bisa ditetapkan oleh Admin Sistem.
-     */
-    private const MANAGEABLE = ['eic', 'section_editor', 'copy_editor', 'reviewer', 'author'];
-
     public function __construct(private readonly RoleAssignmentService $service) {}
 
     public function index(Request $request, Journal $journal): View
@@ -57,8 +53,8 @@ class MemberController extends Controller
             'members'      => $members,
             'pendingCount' => UserJournalRole::where('journal_id', $journal->id)->where('status', 'pending')->count(),
             'filterRoles'  => Role::where('scope', 'journal')->orderBy('id')->pluck('name', 'slug')->all(),
-            'addRoles'     => Role::whereIn('slug', self::MANAGEABLE)->orderBy('id')->pluck('name', 'slug')->all(),
-            'manageable'   => self::MANAGEABLE,
+            'addRoles'     => Role::whereIn('slug', UserJournalRolePolicy::manageableSlugs())->orderBy('id')->pluck('name', 'slug')->all(),
+            'manageable'   => UserJournalRolePolicy::manageableSlugs(),
         ]);
     }
 
@@ -66,7 +62,7 @@ class MemberController extends Controller
     {
         $data = $request->validate([
             'email' => ['required', 'email'],
-            'role'  => ['required', Rule::in(self::MANAGEABLE)],
+            'role'  => ['required', Rule::in(UserJournalRolePolicy::manageableSlugs())],
         ]);
 
         $user = User::where('email', $data['email'])->first();
@@ -90,7 +86,7 @@ class MemberController extends Controller
 
     public function approve(Request $request, Journal $journal, UserJournalRole $assignment): RedirectResponse
     {
-        $this->authorizeAssignment($journal, $assignment);
+        Gate::authorize('manage', $assignment);
 
         return $this->attempt(
             fn () => $this->service->approve($assignment, $request->user()),
@@ -101,7 +97,7 @@ class MemberController extends Controller
 
     public function reject(Request $request, Journal $journal, UserJournalRole $assignment): RedirectResponse
     {
-        $this->authorizeAssignment($journal, $assignment);
+        Gate::authorize('manage', $assignment);
 
         return $this->attempt(
             fn () => $this->service->reject($assignment, $request->user()),
@@ -112,7 +108,7 @@ class MemberController extends Controller
 
     public function toggle(Request $request, Journal $journal, UserJournalRole $assignment): RedirectResponse
     {
-        $this->authorizeAssignment($journal, $assignment);
+        Gate::authorize('manage', $assignment);
 
         $activate = $assignment->status !== 'active';
 
@@ -125,23 +121,12 @@ class MemberController extends Controller
 
     public function destroy(Request $request, Journal $journal, UserJournalRole $assignment): RedirectResponse
     {
-        $this->authorizeAssignment($journal, $assignment);
+        Gate::authorize('manage', $assignment);
 
         return $this->attempt(
             fn () => $this->service->remove($assignment, $request->user()),
             'Peran dihapus.',
             'general'
-        );
-    }
-
-    /** Penugasan harus milik jurnal ini dan berperan yang boleh dikelola Admin Jurnal. */
-    private function authorizeAssignment(Journal $journal, UserJournalRole $assignment): void
-    {
-        $assignment->loadMissing('role');
-
-        abort_unless(
-            $assignment->journal_id === $journal->id && in_array($assignment->role->slug, self::MANAGEABLE, true),
-            403
         );
     }
 

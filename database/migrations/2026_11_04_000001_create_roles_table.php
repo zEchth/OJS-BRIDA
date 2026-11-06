@@ -14,6 +14,8 @@ return new class extends Migration
             $table->string('name', 50);
             $table->string('scope', 20)->default('journal');
             $table->text('description')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
         });
     }
 

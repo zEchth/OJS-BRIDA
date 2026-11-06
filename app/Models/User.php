@@ -1,5 +1,7 @@
 <?php
+
 // User.php
+
 namespace App\Models;
 
 use App\Enums\RoleSlug;
@@ -51,7 +53,7 @@ class User extends Authenticatable
         return $this->hasMany(UserJournalRole::class);
     }
 
-    /** Notifikasi in-app (tabel notifications milik aplikasi, bukan bawaan Laravel). */
+    /** Notifikasi in-app (tabel user_notifications milik aplikasi, bukan bawaan Laravel). */
     public function userNotifications(): HasMany
     {
         return $this->hasMany(UserNotification::class);
@@ -71,7 +73,7 @@ class User extends Authenticatable
      * - Peran scope "system" (Admin Sistem) berlaku global.
      * - Peran lain hanya berlaku bila cocok dengan jurnal yang sedang dibuka.
      *
-     * @param array<RoleSlug> $roles
+     * @param  array<RoleSlug>  $roles
      */
     public function hasAnyRole(array $roles, ?Journal $journal = null): bool
     {

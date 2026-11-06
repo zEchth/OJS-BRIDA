@@ -1,3 +1,4 @@
+{{-- components/layouts/auth.blade.php (login/register: polos, kartu di tengah) --}}
 @props(['title' => null])
 
 <!DOCTYPE html>
@@ -10,8 +11,11 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-cream font-sans text-ink">
-    <main class="flex min-h-screen items-center justify-center px-4 py-12">
-        {{ $slot }}
+    <main class="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,var(--color-gold-soft),transparent)] px-4 py-12">
+        {{-- Satu-satunya gerak masuk di halaman ini: kartu muncul perlahan --}}
+        <div class="flex w-full justify-center animate-fade-up motion-reduce:animate-none">
+            {{ $slot }}
+        </div>
     </main>
 </body>
 </html>

@@ -15,6 +15,8 @@ return new class extends Migration
             $table->string('status', 20)->default('open'); // open | closed
             $table->timestamp('started_at')->useCurrent();
             $table->timestamp('closed_at')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 
             $table->unique(['submission_id', 'round_number']);
         });
@@ -35,7 +37,10 @@ return new class extends Migration
             $table->text('comments_to_author')->nullable();
             $table->text('comments_to_editor')->nullable(); // RAHASIA, tidak boleh terlihat author
             $table->timestamp('submitted_at')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 
+            // Undangan ulang di ronde yang sama: aktifkan kembali baris lama (status -> invited), bukan baris baru
             $table->unique(['review_round_id', 'reviewer_id']);
             $table->index(['reviewer_id', 'status']);
         });
@@ -48,6 +53,7 @@ return new class extends Migration
             $table->string('recommendation', 30); // accept | request_revision | reject
             $table->text('comments_to_eic')->nullable();
             $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
         });
 
         Schema::create('editorial_decisions', function (Blueprint $table) {
@@ -61,6 +67,8 @@ return new class extends Migration
             $table->text('comments_to_author')->nullable();
             $table->text('internal_notes')->nullable();
             $table->timestamp('decided_at')->useCurrent();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
         });
 
         Schema::create('submission_revisions', function (Blueprint $table) {
@@ -78,6 +86,7 @@ return new class extends Migration
             $table->boolean('needs_re_review')->nullable(); // NULL = belum diperiksa
             $table->text('check_notes')->nullable();
             $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 
             $table->unique(['submission_id', 'revision_number']);
         });

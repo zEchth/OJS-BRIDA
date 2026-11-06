@@ -1,3 +1,4 @@
+{{-- manage/deadlines.blade.php --}}
 @php
     $actors = [
         'screening'         => 'EIC memeriksa naskah yang baru masuk',
@@ -12,11 +13,21 @@
         'production'        => 'Penyusunan galley dan penerbitan',
     ];
 
-    $input = 'w-20 rounded-md border bg-white px-2 py-1.5 text-right text-sm text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30';
+    $fields = [
+        'duration_days'               => ['label' => 'Durasi',               'min' => 1, 'max' => 365],
+        'reminder_days_before'        => ['label' => 'Ingatkan sebelum',     'min' => 0, 'max' => 60],
+        'overdue_reminder_every_days' => ['label' => 'Ulangi bila terlambat', 'min' => 0, 'max' => 60],
+        'max_extension_days'          => ['label' => 'Batas perpanjangan',   'min' => 0, 'max' => 365],
+    ];
+
+    $inputBase = 'w-20 rounded-md border bg-white px-2 py-1.5 text-right text-sm tabular-nums text-ink shadow-xs transition duration-200 focus:outline-none focus:ring-4';
+    $inputOk   = 'border-line hover:border-ink/30 focus:border-gold focus:ring-gold/20';
+    $inputBad  = 'border-bad focus:border-bad focus:ring-bad/15';
 @endphp
 
 <x-layouts.app title="Tenggat Tahap" heading="Tenggat Tahap">
-    <form method="POST" action="{{ route('journal.manage.deadlines.update', $journal) }}" class="max-w-6xl">
+    <form method="POST" action="{{ route('journal.manage.deadlines.update', $journal) }}" class="max-w-6xl space-y-6"
+          x-data="{ dirty: false }" @input="dirty = true" @change="dirty = true">
         @csrf
         @method('PUT')
 
@@ -24,75 +35,79 @@
                  subtitle="Dihitung sejak tahap dimulai. Perubahan berlaku untuk tahap yang dimulai setelah disimpan, tenggat naskah yang sedang berjalan tidak berubah.">
 
             @if ($errors->any())
-                <div class="border-b border-line bg-bad-soft px-5 py-3 text-sm text-bad">
-                    <ul class="list-inside list-disc space-y-0.5">
-                        @foreach (collect($errors->all())->take(5) as $message)
-                            <li>{{ $message }}</li>
-                        @endforeach
-                    </ul>
+                <div class="p-5 pb-0">
+                    <x-alert type="error" title="Ada isian yang perlu diperbaiki">
+                        <ul class="mt-1 list-disc space-y-0.5 pl-5">
+                            @foreach (collect($errors->all())->take(5) as $message)
+                                <li>{{ $message }}</li>
+                            @endforeach
+                        </ul>
+                        @if ($errors->count() > 5)
+                            <p class="mt-1 text-xs">dan {{ $errors->count() - 5 }} kesalahan lainnya.</p>
+                        @endif
+                    </x-alert>
                 </div>
             @endif
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
-                        <tr>
-                            <th class="px-5 py-3">Tahap</th>
-                            <th class="px-3 py-3 text-right">Durasi<br><span class="font-medium normal-case tracking-normal text-muted">hari</span></th>
-                            <th class="px-3 py-3 text-right">Ingatkan sebelum<br><span class="font-medium normal-case tracking-normal text-muted">hari, 0 = tidak</span></th>
-                            <th class="px-3 py-3 text-right">Ulangi bila terlambat<br><span class="font-medium normal-case tracking-normal text-muted">tiap hari, 0 = tidak</span></th>
-                            <th class="px-3 py-3 text-right">Batas perpanjangan<br><span class="font-medium normal-case tracking-normal text-muted">hari, kosong = bebas</span></th>
-                            <th class="px-5 py-3 text-center">Aktif</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-line">
-                        @foreach ($stages as $stage)
-                            @php
-                                $row = $rows->get($stage->value);
-                                $key = 'deadlines.'.$stage->value;
-                                $name = 'deadlines['.$stage->value.']';
+            <x-table>
+                <x-slot:head>
+                    <tr>
+                        <th class="px-5 py-3">Tahap</th>
+                        <th class="px-3 py-3 text-right">Durasi<br><span class="font-medium normal-case tracking-normal text-ink/70">hari</span></th>
+                        <th class="px-3 py-3 text-right">Ingatkan sebelum<br><span class="font-medium normal-case tracking-normal text-ink/70">hari, 0 = tidak</span></th>
+                        <th class="px-3 py-3 text-right">Ulangi bila terlambat<br><span class="font-medium normal-case tracking-normal text-ink/70">tiap hari, 0 = tidak</span></th>
+                        <th class="px-3 py-3 text-right">Batas perpanjangan<br><span class="font-medium normal-case tracking-normal text-ink/70">hari, kosong = bebas</span></th>
+                        <th class="px-5 py-3 text-center">Aktif</th>
+                    </tr>
+                </x-slot:head>
 
-                                $duration = old("$key.duration_days", $row->duration_days ?? $stage->defaultDays());
-                                $before   = old("$key.reminder_days_before", $row->reminder_days_before ?? 3);
-                                $overdue  = old("$key.overdue_reminder_every_days", $row->overdue_reminder_every_days ?? 2);
-                                $extend   = old("$key.max_extension_days", $row ? $row->max_extension_days : 14);
-                                $active   = session()->hasOldInput() ? (bool) old("$key.is_active") : ($row ? (bool) $row->is_active : true);
-                            @endphp
-                            <tr class="hover:bg-cream/60">
-                                <td class="px-5 py-3">
+                @foreach ($stages as $stage)
+                    @php
+                        $row  = $rows->get($stage->value);
+                        $key  = 'deadlines.'.$stage->value;
+                        $name = 'deadlines['.$stage->value.']';
+
+                        $values = [
+                            'duration_days'               => old("$key.duration_days", $row->duration_days ?? $stage->defaultDays()),
+                            'reminder_days_before'        => old("$key.reminder_days_before", $row->reminder_days_before ?? 3),
+                            'overdue_reminder_every_days' => old("$key.overdue_reminder_every_days", $row->overdue_reminder_every_days ?? 2),
+                            'max_extension_days'          => old("$key.max_extension_days", $row ? $row->max_extension_days : 14),
+                        ];
+                        $active = session()->hasOldInput() ? (bool) old("$key.is_active") : ($row ? (bool) $row->is_active : true);
+                    @endphp
+                    <tr x-data="{ active: @js($active) }">
+                        <td class="px-5 py-3">
+                            <div class="flex items-center gap-3">
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sand text-xs font-bold tabular-nums text-ink ring-1 ring-inset ring-line" aria-hidden="true">{{ $loop->iteration }}</span>
+                                <div class="min-w-0">
                                     <p class="font-semibold text-ink">{{ $stage->label() }}</p>
-                                    <p class="text-xs text-muted">{{ $actors[$stage->value] ?? '' }}</p>
-                                </td>
-                                <td class="px-3 py-3 text-right">
-                                    <input type="number" min="1" max="365" name="{{ $name }}[duration_days]" value="{{ $duration }}"
-                                           class="{{ $input }} {{ $errors->has("$key.duration_days") ? 'border-bad' : 'border-line' }}">
-                                </td>
-                                <td class="px-3 py-3 text-right">
-                                    <input type="number" min="0" max="60" name="{{ $name }}[reminder_days_before]" value="{{ $before }}"
-                                           class="{{ $input }} {{ $errors->has("$key.reminder_days_before") ? 'border-bad' : 'border-line' }}">
-                                </td>
-                                <td class="px-3 py-3 text-right">
-                                    <input type="number" min="0" max="60" name="{{ $name }}[overdue_reminder_every_days]" value="{{ $overdue }}"
-                                           class="{{ $input }} {{ $errors->has("$key.overdue_reminder_every_days") ? 'border-bad' : 'border-line' }}">
-                                </td>
-                                <td class="px-3 py-3 text-right">
-                                    <input type="number" min="0" max="365" name="{{ $name }}[max_extension_days]" value="{{ $extend }}"
-                                           class="{{ $input }} {{ $errors->has("$key.max_extension_days") ? 'border-bad' : 'border-line' }}">
-                                </td>
-                                <td class="px-5 py-3 text-center">
-                                    <input type="checkbox" name="{{ $name }}[is_active]" value="1" @checked($active)
-                                           class="h-4 w-4 rounded border-line accent-gold" aria-label="Aktifkan tenggat {{ $stage->label() }}">
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+                                    <p class="text-xs text-ink/70">{{ $actors[$stage->value] ?? '' }}</p>
+                                </div>
+                            </div>
+                        </td>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-4">
-                <p class="text-xs text-muted">Tahap yang dinonaktifkan berjalan tanpa tenggat dan pengingat otomatis.</p>
-                <x-button type="submit" variant="gold">Simpan tenggat</x-button>
-            </div>
+                        @foreach ($fields as $field => $range)
+                            <td class="px-3 py-3 text-right transition-opacity duration-200" :class="active ? '' : 'opacity-50'">
+                                <input type="number" inputmode="numeric" min="{{ $range['min'] }}" max="{{ $range['max'] }}"
+                                       name="{{ $name }}[{{ $field }}]" value="{{ $values[$field] }}"
+                                       aria-label="{{ $stage->label() }}: {{ $range['label'] }}"
+                                       class="{{ $inputBase }} {{ $errors->has("$key.$field") ? $inputBad : $inputOk }}">
+                            </td>
+                        @endforeach
+
+                        <td class="px-5 py-3 text-center">
+                            <div class="flex justify-center">
+                                <x-toggle name="{{ $name }}[is_active]" value="1" :checked="$active" x-model="active"
+                                          aria-label="Aktifkan tenggat {{ $stage->label() }}" />
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </x-table>
         </x-panel>
+
+        <x-form-bar note="Tahap yang dinonaktifkan berjalan tanpa tenggat dan pengingat otomatis.">
+            <x-button type="submit" variant="gold">Simpan tenggat</x-button>
+        </x-form-bar>
     </form>
 </x-layouts.app>

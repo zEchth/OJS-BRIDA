@@ -1,10 +1,11 @@
 # PROGRESS: OJS BRIDA (Multi-Jurnal)
 
-Terakhir diperbarui: 5 November 2026 · Skema database: v2.1 (`docs/schema.sql`)
+Terakhir diperbarui: 7 November 2026 · Skema database: v3.0 (`docs/schema.sql`)
 
 Aturan kerja:
 - Setiap perubahan migration wajib diikuti pembaruan `docs/schema.sql`.
 - Setiap fase selesai wajib memperbarui file ini.
+- Setiap perubahan perilaku disertai tes Pest (`php artisan test --compact`).
 - Tampilan mengikuti `docs/UI.md`.
 
 ---
@@ -56,12 +57,14 @@ Tambahan yang belum ada di diagram dan akan diimplementasikan: author menarik na
 |---|---|---|
 | 1 | Fondasi: Docker, Laravel 13, migration awal, peran, middleware `journal` dan `role`, route kerangka | ✅ Selesai |
 | 2A | Migration lengkap, tema Tailwind, komponen Blade, login/register/logout, halaman pencarian publik | ✅ Kode dikirim, menunggu uji pengguna |
-| 2A+ | Beranda publik, layout auth (tanpa header/footer + tombol X), navbar sticky, font diperkecil, logo dari file | 🔄 Sedang dikirim |
+| 2A+ | Beranda publik, layout auth (tanpa header/footer + tombol X), navbar sticky, font diperkecil, logo dari file | ✅ Selesai |
 | 2B-1 | Layout dasbor (sidebar), pemilih jurnal/peran aktif, dasbor 7 peran, data demo (`DemoDataSeeder`), enum `SubmissionStatus` | ✅ Selesai |
 | 2B-2 | Halaman Pengaturan (profil, kata sandi, daftar peran + pendaftaran peran), halaman Notifikasi, lupa/reset password, terjemahan validasi Indonesia | ✅ Selesai |
 | 3A | Admin Sistem: Direktori Jurnal (cari, filter, massal, ekspor CSV, tambah/ubah, staf), Pengguna (tambah/ubah, aktif/nonaktif, peran, persetujuan), ringkasan Peran | ✅ Selesai |
-| 3B | Admin Jurnal: pengaturan jurnal, seksi dan jenis naskah (+ section editor), tenggat tahap, pengguna dan persetujuan peran di jurnalnya | 🔄 Kode dikirim, menunggu uji |
-| 3C | Halaman jurnal (Quick Menu), checklist persyaratan, template manuskrip, sampul jurnal (unggah berkas S3) | ⏳ |
+| 3B | Admin Jurnal: pengaturan jurnal, seksi dan jenis naskah (+ section editor), tenggat tahap, pengguna dan persetujuan peran di jurnalnya | ✅ Selesai |
+| 3C-1 | Migrasi timestamp (skema v2.3), Halaman Jurnal (Quick Menu, konten Markdown), checklist persyaratan pengiriman, tampilan publik halaman jurnal | ✅ Selesai |
+| 3D | Hardening sebelum 3C-2: fondasi tes Pest, skema v3.0, isolasi data antarjurnal (scoped bindings), otorisasi dari URL dan Policy, logout akun nonaktif, aturan Admin Sistem terakhir yang aman dari race condition, tolak arsip jurnal dengan naskah berjalan, aturan withdraw | ✅ Selesai |
+| 3C-2 | Template manuskrip dan sampul jurnal (unggah berkas ke S3/RustFS, unduh lewat controller) | ⏳ Berikutnya |
 | 4 | Author: wizard Kirim Naskah 6 langkah, unggah berkas ke S3, co-author, Naskah Saya | ⏳ |
 | 5 | EIC: screening, desk reject, penugasan Section Editor | ⏳ |
 | 6 | Section Editor mengundang reviewer. Reviewer menerima/menolak dan mengirim review | ⏳ |
@@ -136,6 +139,37 @@ Tambahan yang belum ada di diagram dan akan diimplementasikan: author menarik na
 - Navigasi mendukung route berparameter jurnal dan beberapa pola penanda aktif.
 - Model baru: `Section`, `ManuscriptType`.
 
+### Penyesuaian skema v2.3 (timestamp)
+- (Sejak 3D, kolom ini ditulis langsung di migration aslinya; file `2026_11_06_000010_add_timestamps_to_tables` sudah dihapus.)
+- `created_at` dan `updated_at` ditambahkan ke 13 tabel yang belum punya keduanya (roles, user_journal_roles, sections, manuscript_types, section_editors, submission_authors, review_rounds, reviews, editorial_decisions, submission_files, copyediting, article_metadata, issue_articles), dan `updated_at` ke 5 tabel yang baru punya `created_at` (editor_recommendations, submission_revisions, production_files, issues, notifications).
+- Kolom diisi oleh database (`DEFAULT CURRENT_TIMESTAMP`, `updated_at` juga `ON UPDATE CURRENT_TIMESTAMP`), sehingga insert/update lewat Eloquent maupun `DB::table()` sama-sama terisi tanpa mengubah kode. Data lama diisi dari kolom waktu yang sudah ada (mis. `assigned_at`, `invited_at`).
+- Sengaja tanpa `updated_at`: `submission_logs`, `deadline_extensions`, `reminder_logs` (catatan tambah-saja yang tidak pernah diubah).
+
+### Fase 3C-1 (Halaman Jurnal dan persyaratan)
+- Menu Admin Jurnal "Halaman Jurnal" aktif, berisi tab Halaman, Persyaratan Pengiriman, Template Manuskrip, Sampul (dua tab terakhir "segera" sampai 3C-2).
+- Halaman jurnal (Author Guidelines, Focus & Scope, Editorial Board, dst.): konten Markdown, urutan, aktif/nonaktif. Halaman tidak boleh diaktifkan bila kosong. Tombol "Buat halaman standar" melengkapi 7 halaman Quick Menu yang belum ada (jurnal dari seeder belum punya). Halaman kustom bisa ditambah.
+- Markdown dirender aman (`html_input: strip`, `allow_unsafe_links: false`), tampil di `/j/{slug}/p/{halaman}` hanya bila jurnal dan halamannya aktif.
+- Halaman publik jurnal `/j/{slug}` kini menampilkan deskripsi, fokus dan ruang lingkup, dan Quick Menu dari halaman aktif (tampilan penuh di Fase 8).
+- Checklist Persyaratan Pengiriman: tambah, ubah, urutkan (naik/turun), wajib/opsional, aktif/nonaktif, hapus. Dipakai wizard Kirim Naskah di Fase 4.
+- Model baru: `JournalPage`, `SubmissionRequirement`. `JournalProvisioner` kini punya `ensurePages()` yang hanya menambah halaman yang belum ada.
+
+### Fase 3D (Hardening)
+- **Tes:** Pest 4 di MySQL `ojs_testing` (dibuat otomatis oleh `docker/mysql/init`). `RefreshDatabase` dan `RoleSeeder` jalan di setiap Feature test. Helper `userWithRole()`, `grantRole()`, `insertSubmission()` di `tests/Pest.php`. Factory: `Journal`, `UserJournalRole`, `Section`, `ManuscriptType`, `User` (state `inactive`). 124 tes.
+- **Laravel Boost** terpasang (pedoman di `CLAUDE.md`, skill agent). `pint.json` mempertahankan perataan `=>` dan `=`.
+- **Skema v3.0** (migration asli diubah, tanpa migration tambalan):
+  - timestamp v2.3 dilebur ke migration aslinya;
+  - tabel `notifications` menjadi `user_notifications` (bebas bentrok dengan notifikasi bawaan Laravel);
+  - FK komposit `submissions(section_id, journal_id)` dan `(manuscript_type_id, journal_id)`, sehingga seksi/jenis naskah jurnal lain ditolak database;
+  - `submissions.requirements_snapshot` (JSON) untuk checklist yang disetujui author;
+  - `submission_logs.meta` (JSON);
+  - komentar di `reviews`: undangan ulang reviewer mengaktifkan kembali baris yang ada (Fase 6).
+- **Isolasi jurnal:** grup `j/{journal:slug}` memakai `scopeBindings()`. Method `own()` di controller Kelola dihapus. ID milik jurnal lain menghasilkan 404. Route editor seksi menjadi `sections/{section}/editors/{editor}`.
+- **Otorisasi:** area Kelola terbuka untuk Admin Sistem (`journal:any` + `role:journal_admin,system_admin`), termasuk jurnal `pending_config`. Policy pertama `UserJournalRolePolicy` menggantikan cek manual di `MemberController`.
+- **Akun nonaktif:** middleware `active` (`EnsureUserIsActive`) dipasang setelah `auth` di semua grup. Akun yang dinonaktifkan langsung keluar di request berikutnya, termasuk lewat cookie "ingat saya".
+- **Admin Sistem terakhir:** `RoleAssignmentService` membungkus nonaktifkan peran, hapus peran, dan nonaktifkan akun (`updateAccount`, pengganti `deactivationBlocker`) dalam transaksi dengan `lockForUpdate`.
+- **Arsip jurnal:** `Journal::archiveBlocker()` menolak pengarsipan bila ada naskah berjalan. Dipakai di ubah status, form edit, dan aksi massal (yang lolos tetap diarsipkan, yang ditolak dilaporkan).
+- **`SubmissionStatus`:** `Withdrawn` diizinkan dari `awaiting_decision` dan `revision_submitted`. `active()` dan `pipeline()` diturunkan dari case enum.
+
 ### Perbaikan setelah uji pengguna
 - Tombol X dipindah ke dalam kartu login/register (komponen baru `auth-card`).
 - Bug ukuran ikon: kelas `h-4 w-4` yang dikirim ke `<x-icon>` kalah oleh bawaan `h-5 w-5`. Diperbaiki, kelas dari pemanggil sekarang menggantikan bawaan.
@@ -153,6 +187,13 @@ Tambahan yang belum ada di diagram dan akan diimplementasikan: author menarik na
 6. Submission ID tampil sebagai `BR-{id}` (accessor model, tanpa kolom).
 7. Menu Kategori (Admin Sistem) ditunda. Tabel kategori dibuat bila Anda menginginkannya.
 8. Jangan buat folder `Controllers/Public` (nama bermasalah di PHP). Pakai `Controllers/Site`.
+9. Otorisasi memakai jurnal di URL dan **semua** peran aktif pengguna di jurnal itu (plus Admin Sistem bila relevan). Peran aktif di sesi hanya untuk tampilan (sidebar, dasbor), tidak pernah untuk otorisasi.
+10. Model terikat jurnal (seksi, jenis naskah, halaman, persyaratan, penugasan, naskah, dst.) wajib diakses lewat route `j/{journal:slug}` dengan scoped bindings (relasi di model `Journal` harus bernama sesuai parameter route, mis. `{type}` → `types()`) dan dicek dengan Policy (`Gate::authorize`). Jangan menulis cek `journal_id` manual di controller.
+11. Admin Sistem boleh masuk area Kelola jurnal mana pun, tetapi **tidak** area editorial, reviewer, dan copy editor kecuali punya peran itu di jurnal tersebut (kerahasiaan review).
+12. Aplikasi belum di-deploy: migration boleh diubah langsung sampai Fase 10 (lalu `migrate:fresh --seed`). Setelah deploy, perubahan skema hanya lewat migration baru.
+13. Jurnal tidak bisa diarsipkan selama masih punya naskah berjalan (`SubmissionStatus::active()`).
+14. Author boleh menarik naskah sampai sebelum diterima. Sejak `in_copyediting` tidak bisa; penghentian oleh EIC dirancang di Fase 8.
+15. Harus selalu tersisa minimal satu Admin Sistem aktif. Admin Sistem tidak bisa mencabut peran atau menonaktifkan akunnya sendiri.
 
 ---
 
@@ -177,6 +218,10 @@ Tambahan yang belum ada di diagram dan akan diimplementasikan: author menarik na
 export MSYS_NO_PATHCONV=1                      # Git Bash (Windows)
 docker compose up -d                           # nyalakan semua layanan
 docker compose exec app php artisan migrate:fresh --seed
+docker compose exec app php artisan db:seed --class=DemoDataSeeder   # data demo dasbor
+docker compose exec app php artisan test --compact                    # semua tes (DB ojs_testing)
+docker compose exec app php artisan test --compact --filter=nama      # tes tertentu
+docker compose exec app vendor/bin/pint --dirty --format agent         # rapikan kode PHP yang diubah
 docker compose exec app php artisan optimize:clear
 docker compose exec app composer dump-autoload
 docker compose logs --tail 30 node             # cek Vite
@@ -194,8 +239,9 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 | `pull access denied for minio/minio` | MinIO dihapus dari Docker Hub | Pakai RustFS |
 | Path jadi `C:/Program Files/Git/...` | Git Bash mengubah path | `MSYS_NO_PATHCONV=1` |
 | `composer.json is not writable`, `tempnam()` | File dimiliki root | `chown -R app:app` atau jalankan PHP sebagai root saat dev |
+| `Table 'ojs.user_notifications' doesn't exist` | Migration diubah (skema v3.0), database dev masih skema lama | `migrate:fresh --seed` lalu `db:seed --class=DemoDataSeeder` |
+| Tes gagal `Unknown database 'ojs_testing'` | Volume MySQL dibuat sebelum skrip `docker/mysql/init` ada | Buat manual: `CREATE DATABASE ojs_testing` dan beri hak ke user aplikasi, atau hapus volume MySQL |
 | Tampilan berantakan: tanpa padding/gap, sampul melebar, grid 1 kolom, `line-clamp` tidak jalan | Vite di Docker (drive Windows) tidak mendeteksi file Blade baru, sehingga Tailwind tidak membuat CSS untuk kelas baru | `docker compose restart node` lalu hard refresh. Lakukan setiap selesai menambah file Blade baru |
-|“Halaman lambat ±5 detik per request | Proyek di drive Windows (bind mount Docker lambat) | Pindahkan proyek ke filesystem WSL2”. Itu juga mencatat bahwa proyek sekarang berada di ~/ojs-multi. |
 
 ---
 
@@ -208,4 +254,7 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 - Logo asli: letakkan di `public/images/logo.svg`.
 - Pembayaran/APC: tidak ada di lingkup saat ini.
 - Kirim notifikasi ke Admin Jurnal saat ada permintaan peran baru (saat ini hanya muncul sebagai angka di dasbor).
+- Direktori Jurnal (Admin Sistem) belum punya tautan ke `/j/{slug}/manage`; saat ini URL diketik manual.
+- Di halaman Kelola, sidebar Admin Sistem masih menampilkan menu Admin Sistem, bukan menu Kelola.
+- Uji concurrency sungguhan untuk aturan Admin Sistem terakhir (saat ini disimulasikan di tes service).
 - Refaktor `DatabaseSeeder` agar memakai `JournalProvisioner` (logika bawaan jurnal masih duplikat).

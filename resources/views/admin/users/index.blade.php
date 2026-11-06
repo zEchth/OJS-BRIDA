@@ -1,3 +1,4 @@
+{{-- admin/users/index.blade.php --}}
 <x-layouts.app title="Pengguna" heading="Pengguna">
     <x-slot:actions>
         <x-button variant="gold" size="sm" :href="route('admin.users.create')">
@@ -6,42 +7,91 @@
     </x-slot:actions>
 
     @php
-        $iconBtn = 'inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
+        $statusLabels = ['active' => 'Aktif', 'inactive' => 'Nonaktif'];
+
+        // Filter aktif ditampilkan sebagai chip yang bisa dilepas satu per satu
+        $chips = collect();
+        if (request()->filled('role')) {
+            $chips->push(['label' => 'Peran: '.collect($roleOptions)->get(request('role'), request('role')), 'url' => request()->fullUrlWithoutQuery(['role', 'page'])]);
+        }
+        if (request()->filled('journal')) {
+            $chips->push(['label' => 'Jurnal: '.collect($journalOptions)->get(request('journal'), request('journal')), 'url' => request()->fullUrlWithoutQuery(['journal', 'page'])]);
+        }
+        if (request()->filled('status')) {
+            $chips->push(['label' => 'Status: '.($statusLabels[request('status')] ?? request('status')), 'url' => request()->fullUrlWithoutQuery(['status', 'page'])]);
+        }
+        if (request()->boolean('pending')) {
+            $chips->push(['label' => 'Ada permintaan peran pending', 'url' => request()->fullUrlWithoutQuery(['pending', 'page'])]);
+        }
+
+        $filterCount = $chips->count();
+        $hasQuery    = $filterCount > 0 || request()->filled('q');
     @endphp
 
-    <form method="GET" action="{{ route('admin.users.index') }}" class="rounded-xl border border-line bg-white p-4">
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="sm:col-span-2 lg:col-span-4">
-                <div class="flex items-center gap-2 rounded-md border border-line px-3">
-                    <x-icon name="search" class="h-4 w-4 shrink-0 text-muted" />
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari berdasarkan nama, email, atau afiliasi..."
-                           class="min-w-0 flex-1 border-0 bg-transparent py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none">
+    <form method="GET" action="{{ route('admin.users.index') }}" class="rounded-xl border border-line bg-white p-3 shadow-card" x-data="{ filters: false }">
+        <div class="flex flex-wrap items-center gap-3">
+            <x-search-field class="flex-1 basis-64" placeholder="Cari berdasarkan nama, email, atau afiliasi..." />
+
+            <x-button variant="outline" size="sm" x-on:click="filters = ! filters" x-bind:class="filters && 'bg-sand'"
+                      x-bind:aria-expanded="filters" aria-controls="panel-filter-pengguna">
+                <x-icon name="sliders" class="h-4 w-4" /> Filter
+                @if ($filterCount > 0)
+                    <span class="rounded-full bg-gold px-1.5 text-[11px] font-bold tabular-nums text-white">{{ $filterCount }}</span>
+                @endif
+            </x-button>
+
+            <x-button type="submit" size="sm">Cari</x-button>
+        </div>
+
+        <x-filter-chips :chips="$chips" :clear-url="route('admin.users.index', array_filter(['q' => request('q')]))" class="mt-3 border-t border-line pt-3" />
+
+        <div id="panel-filter-pengguna" x-show="filters" x-cloak
+             x-transition:enter="transition duration-200 ease-out"
+             x-transition:enter-start="-translate-y-1 opacity-0"
+             x-transition:enter-end="translate-y-0 opacity-100"
+             class="mt-3 border-t border-line pt-4">
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <x-select name="role" label="Peran" :value="request('role')" placeholder="Semua peran" :options="$roleOptions" />
+                <x-select name="journal" label="Jurnal" :value="request('journal')" placeholder="Semua jurnal" :options="$journalOptions" />
+                <x-select name="status" label="Status akun" :value="request('status')" placeholder="Semua"
+                          :options="['active' => 'Aktif', 'inactive' => 'Nonaktif']" />
+
+                <div class="flex items-end pb-3">
+                    <x-checkbox name="pending" value="1" :checked="request()->boolean('pending')" label="Ada permintaan peran pending" />
                 </div>
             </div>
 
-            <x-select name="role" label="Peran" :value="request('role')" placeholder="Semua peran" :options="$roleOptions" />
-            <x-select name="journal" label="Jurnal" :value="request('journal')" placeholder="Semua jurnal" :options="$journalOptions" />
-            <x-select name="status" label="Status akun" :value="request('status')" placeholder="Semua"
-                      :options="['active' => 'Aktif', 'inactive' => 'Nonaktif']" />
-
-            <div class="flex items-end">
-                <label class="flex items-center gap-2 pb-3 text-sm text-ink">
-                    <input type="checkbox" name="pending" value="1" @checked(request()->boolean('pending')) class="h-4 w-4 rounded border-line accent-gold">
-                    Ada permintaan peran pending
-                </label>
+            <div class="mt-4 flex gap-3">
+                <x-button type="submit" size="sm">Terapkan</x-button>
+                <x-button variant="ghost" size="sm" :href="route('admin.users.index')">Reset</x-button>
             </div>
-        </div>
-
-        <div class="mt-4 flex gap-3">
-            <x-button type="submit" size="sm">Terapkan</x-button>
-            <x-button variant="ghost" size="sm" :href="route('admin.users.index')">Reset</x-button>
         </div>
     </form>
 
     <x-panel class="mt-4">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
+        @if ($users->isEmpty())
+            <div class="p-5">
+                @if ($hasQuery)
+                    <x-empty-state title="Tidak ada pengguna yang sesuai">
+                        Tidak ada pengguna yang cocok dengan pencarian atau filter Anda. Ubah kata kunci atau hapus filter agar hasilnya lebih luas.
+                        <x-slot:actions>
+                            <x-button variant="outline" size="sm" :href="route('admin.users.index')">Reset pencarian</x-button>
+                        </x-slot:actions>
+                    </x-empty-state>
+                @else
+                    <x-empty-state title="Belum ada pengguna" icon="users">
+                        Tambahkan pengguna pertama untuk mulai memberi mereka peran di jurnal.
+                        <x-slot:actions>
+                            <x-button variant="gold" size="sm" :href="route('admin.users.create')">
+                                <x-icon name="plus" class="h-4 w-4" /> Tambah Pengguna
+                            </x-button>
+                        </x-slot:actions>
+                    </x-empty-state>
+                @endif
+            </div>
+        @else
+            <x-table>
+                <x-slot:head>
                     <tr>
                         <th class="px-5 py-3">Pengguna</th>
                         <th class="px-5 py-3">Peran</th>
@@ -49,54 +99,62 @@
                         <th class="px-5 py-3">Terakhir masuk</th>
                         <th class="px-5 py-3 text-right">Aksi</th>
                     </tr>
-                </thead>
-                <tbody class="divide-y divide-line">
-                    @forelse ($users as $user)
-                        <tr class="hover:bg-cream/60">
-                            <td class="px-5 py-4">
-                                <p class="font-semibold text-ink">{{ $user->name }}</p>
-                                <p class="text-xs text-muted">{{ $user->email }}</p>
-                                @if ($user->affiliation)
-                                    <p class="text-xs text-muted">{{ $user->affiliation }}</p>
-                                @endif
-                            </td>
-                            <td class="px-5 py-4">
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    @forelse ($user->journalRoles->take(3) as $a)
-                                        <x-badge :tone="$a->status === 'pending' ? 'warn' : ($a->status === 'inactive' ? 'bad' : 'neutral')">
-                                            {{ $a->role->name }}@if ($a->journal) · {{ $a->journal->abbreviation ?: str($a->journal->name)->limit(18) }}@endif
-                                        </x-badge>
-                                    @empty
-                                        <span class="text-xs text-muted">Belum ada peran</span>
-                                    @endforelse
+                </x-slot:head>
 
-                                    @if ($user->journalRoles->count() > 3)
-                                        <span class="text-xs text-muted">+{{ $user->journalRoles->count() - 3 }}</span>
+                @foreach ($users as $user)
+                    @php $hasPending = $user->journalRoles->contains('status', 'pending'); @endphp
+                    <tr>
+                        <td class="relative px-5 py-4">
+                            @if ($hasPending)
+                                <span class="absolute inset-y-0 left-0 w-[3px] bg-gold" aria-hidden="true" title="Ada permintaan peran yang menunggu"></span>
+                            @endif
+                            <div class="flex items-center gap-3">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                                <div class="min-w-0">
+                                    <a href="{{ route('admin.users.edit', $user) }}" class="font-semibold text-ink transition hover:text-gold-dark focus:outline-none focus-visible:underline">{{ $user->name }}</a>
+                                    <p class="truncate text-xs text-ink/70">{{ $user->email }}</p>
+                                    @if ($user->affiliation)
+                                        <p class="truncate text-xs text-ink/70">{{ $user->affiliation }}</p>
                                     @endif
                                 </div>
-                            </td>
-                            <td class="px-5 py-4">
-                                @if ($user->is_active) <x-badge tone="ok">Aktif</x-badge> @else <x-badge tone="bad">Nonaktif</x-badge> @endif
-                            </td>
-                            <td class="whitespace-nowrap px-5 py-4 text-ink/80">{{ $user->last_login_at?->diffForHumans() ?? 'Belum pernah' }}</td>
-                            <td class="px-5 py-4">
-                                <div class="flex justify-end">
-                                    <a href="{{ route('admin.users.edit', $user) }}" class="{{ $iconBtn }}" title="Ubah pengguna" aria-label="Ubah pengguna">
-                                        <x-icon name="pen-line" class="h-4 w-4" />
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="px-5 py-12 text-center text-muted">Tidak ada pengguna yang sesuai.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                            </div>
+                        </td>
+                        <td class="px-5 py-4">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                @forelse ($user->journalRoles->take(3) as $a)
+                                    <x-badge :tone="$a->status === 'pending' ? 'warn' : ($a->status === 'inactive' ? 'bad' : 'neutral')">
+                                        {{ $a->role->name }}@if ($a->journal) · {{ $a->journal->abbreviation ?: str($a->journal->name)->limit(18) }}@endif
+                                    </x-badge>
+                                @empty
+                                    <span class="text-xs text-ink/70">Belum ada peran</span>
+                                @endforelse
 
-        <div class="flex flex-col items-center justify-between gap-3 border-t border-line px-5 py-4 text-sm text-muted sm:flex-row">
-            <p>Menampilkan {{ $users->firstItem() ?? 0 }}–{{ $users->lastItem() ?? 0 }} dari {{ $users->total() }} pengguna</p>
-            <div>{{ $users->links() }}</div>
-        </div>
+                                @if ($user->journalRoles->count() > 3)
+                                    <span class="text-xs font-semibold text-ink/70">+{{ $user->journalRoles->count() - 3 }}</span>
+                                @endif
+                            </div>
+                        </td>
+                        <td class="px-5 py-4">
+                            @if ($user->is_active) <x-badge tone="ok" :dot="true">Aktif</x-badge> @else <x-badge tone="bad" :dot="true">Nonaktif</x-badge> @endif
+                        </td>
+                        <td class="whitespace-nowrap px-5 py-4 text-ink/80" title="{{ $user->last_login_at?->translatedFormat('l, d F Y H:i') }}">{{ $user->last_login_at?->diffForHumans() ?? 'Belum pernah' }}</td>
+                        <td class="px-5 py-4">
+                            <div class="flex justify-end">
+                                <x-button variant="outline" size="icon" :href="route('admin.users.edit', $user)" title="Ubah pengguna" aria-label="Ubah pengguna {{ $user->name }}">
+                                    <x-icon name="pen-line" class="h-4 w-4" />
+                                </x-button>
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </x-table>
+
+            <x-slot:footer>
+                <div class="flex flex-col items-center justify-between gap-3 sm:flex-row">
+                    <p class="text-muted">Menampilkan {{ $users->firstItem() ?? 0 }}–{{ $users->lastItem() ?? 0 }} dari {{ $users->total() }} pengguna</p>
+                    <div>{{ $users->links() }}</div>
+                </div>
+            </x-slot:footer>
+        @endif
     </x-panel>
 </x-layouts.app>

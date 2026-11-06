@@ -11,8 +11,8 @@ return new class extends Migration
         Schema::create('submissions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('journal_id')->constrained('journals')->restrictOnDelete();
-            $table->foreignId('section_id')->constrained('sections')->restrictOnDelete();
-            $table->foreignId('manuscript_type_id')->constrained('manuscript_types')->restrictOnDelete();
+            $table->unsignedBigInteger('section_id');
+            $table->unsignedBigInteger('manuscript_type_id');
             $table->foreignId('author_id')->constrained('users')->restrictOnDelete();
             $table->foreignId('section_editor_id')->nullable()->constrained('users')->nullOnDelete();
 
@@ -32,6 +32,8 @@ return new class extends Migration
             $table->timestamp('due_at')->nullable();
 
             $table->timestamp('requirements_agreed_at')->nullable();
+            // Salinan butir Persyaratan Pengiriman yang disetujui author: [{content, is_required}, ...]
+            $table->json('requirements_snapshot')->nullable();
             $table->timestamp('section_editor_assigned_at')->nullable();
             $table->timestamp('submitted_at')->nullable();
             $table->timestamp('published_at')->nullable();
@@ -40,6 +42,14 @@ return new class extends Migration
             $table->index(['journal_id', 'status', 'due_at']);
             $table->index(['section_editor_id', 'status']);
             $table->index(['author_id', 'status']);
+
+            // FK komposit: seksi dan jenis naskah wajib berasal dari jurnal yang sama dengan naskah
+            $table->foreign(['section_id', 'journal_id'])
+                ->references(['id', 'journal_id'])->on('sections')
+                ->restrictOnDelete();
+            $table->foreign(['manuscript_type_id', 'journal_id'])
+                ->references(['id', 'journal_id'])->on('manuscript_types')
+                ->restrictOnDelete();
         });
 
         Schema::create('submission_authors', function (Blueprint $table) {
@@ -54,6 +64,8 @@ return new class extends Migration
             $table->string('contributor_role', 30)->default('author'); // author | translator | contributor
             $table->unsignedInteger('author_order')->default(1);
             $table->boolean('is_corresponding')->default(false);
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
         });
     }
 

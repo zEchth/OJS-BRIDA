@@ -1,29 +1,55 @@
+{{-- components/select.blade.php
+     Props : name, label, options ([nilai => label]), value, placeholder, hint --}}
 @props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => null, 'hint' => null])
 
-<div>
+@php
+    $hasError    = $errors->has($name);
+    $required    = $attributes->has('required');
+    $describedBy = $hasError ? $name.'-error' : ($hint ? $name.'-hint' : null);
+
+    $state = $hasError
+        ? 'border-bad focus:border-bad focus:ring-bad/15'
+        : 'border-line hover:border-ink/30 focus:border-gold focus:ring-gold/20';
+@endphp
+
+<div class="group">
     @if ($label)
-        <label for="{{ $name }}" class="mb-2 block text-sm font-semibold text-ink">{{ $label }}</label>
+        <label for="{{ $name }}" class="mb-1.5 flex items-center gap-1 text-sm font-semibold text-ink transition-colors group-focus-within:text-gold-dark">
+            {{ $label }}
+            @if ($required)
+                <span class="text-bad" aria-hidden="true">*</span>
+            @endif
+        </label>
     @endif
 
-    <select
-        id="{{ $name }}"
-        name="{{ $name }}"
-        {{ $attributes->merge(['class' => 'block w-full rounded-md border bg-white px-4 py-3 text-sm text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30 '.($errors->has($name) ? 'border-bad' : 'border-line')]) }}
-    >
-        @if ($placeholder)
-            <option value="">{{ $placeholder }}</option>
-        @endif
+    <div class="relative">
+        <select
+            id="{{ $name }}"
+            name="{{ $name }}"
+            @if ($hasError) aria-invalid="true" @endif
+            @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+            {{ $attributes->merge(['class' => 'block w-full cursor-pointer appearance-none rounded-md border bg-white py-3 pl-4 pr-10 text-sm text-ink shadow-xs transition duration-200 focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$state]) }}
+        >
+            @if ($placeholder)
+                <option value="">{{ $placeholder }}</option>
+            @endif
 
-        @foreach ($options as $key => $text)
-            <option value="{{ $key }}" @selected((string) old($name, $value) === (string) $key)>{{ $text }}</option>
-        @endforeach
-    </select>
+            @foreach ($options as $key => $text)
+                <option value="{{ $key }}" @selected((string) old($name, $value) === (string) $key)>{{ $text }}</option>
+            @endforeach
+        </select>
 
-    @if ($hint && ! $errors->has($name))
-        <p class="mt-1 text-xs text-muted">{{ $hint }}</p>
+        <svg class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted transition-colors group-focus-within:text-gold" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </div>
+
+    @if ($hint && ! $hasError)
+        <p id="{{ $name }}-hint" class="mt-1.5 text-xs text-muted">{{ $hint }}</p>
     @endif
 
     @error($name)
-        <p class="mt-1 text-xs text-bad">{{ $message }}</p>
+        <p id="{{ $name }}-error" class="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-bad">
+            <svg class="mt-px h-3.5 w-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+            <span>{{ $message }}</span>
+        </p>
     @enderror
 </div>

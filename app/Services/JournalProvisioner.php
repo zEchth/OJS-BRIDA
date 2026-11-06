@@ -1,5 +1,5 @@
 <?php
-// JournalProvisioner.php
+
 namespace App\Services;
 
 use App\Enums\DeadlineStage;
@@ -31,6 +31,13 @@ class JournalProvisioner
         'Naskah mengikuti persyaratan gaya penulisan dan bibliografi yang ditetapkan dalam Panduan Penulis (Author Guidelines).',
     ];
 
+    /** Alamat (slug) halaman Quick Menu standar. */
+    public static function standardSlugs(): array
+    {
+        return array_keys(self::PAGES);
+    }
+
+    /** Membekali jurnal baru dengan data bawaan. Aman dijalankan ulang. */
     public function provision(Journal $journal): void
     {
         DB::transaction(function () use ($journal) {
@@ -77,19 +84,42 @@ class JournalProvisioner
                 }
             }
 
-            $order = 1;
-            foreach (self::PAGES as $slug => $title) {
-                DB::table('journal_pages')->updateOrInsert(
-                    ['journal_id' => $journal->id, 'slug' => $slug],
-                    [
-                        'title'      => $title,
-                        'sort_order' => $order++,
-                        'is_active'  => false,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]
-                );
-            }
+            $this->ensurePages($journal);
         });
+    }
+
+    /**
+     * Melengkapi halaman Quick Menu standar yang belum ada. Halaman yang sudah ada tidak disentuh.
+     *
+     * @return int jumlah halaman yang dibuat
+     */
+    public function ensurePages(Journal $journal): int
+    {
+        $order   = (int) DB::table('journal_pages')->where('journal_id', $journal->id)->max('sort_order');
+        $created = 0;
+
+        foreach (self::PAGES as $slug => $title) {
+            $exists = DB::table('journal_pages')
+                ->where(['journal_id' => $journal->id, 'slug' => $slug])
+                ->exists();
+
+            if ($exists) {
+                continue;
+            }
+
+            DB::table('journal_pages')->insert([
+                'journal_id' => $journal->id,
+                'slug'       => $slug,
+                'title'      => $title,
+                'sort_order' => ++$order,
+                'is_active'  => false,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            $created++;
+        }
+
+        return $created;
     }
 }

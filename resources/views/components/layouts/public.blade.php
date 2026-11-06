@@ -1,3 +1,4 @@
+{{-- components/layouts/public.blade.php (publik: header sticky + footer navy) --}}
 @props(['title' => null, 'showSubmit' => true])
 
 <!DOCTYPE html>
@@ -21,16 +22,25 @@
         ];
     @endphp
 
-    <header class="sticky top-0 z-50 border-b border-line bg-cream/95 backdrop-blur" x-data="{ open: false }">
+    <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-md focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">
+        Lewati ke konten
+    </a>
+
+    <header class="sticky top-0 z-50 border-b border-line bg-cream/90 backdrop-blur-md transition-shadow duration-300"
+            x-data="{ open: false, scrolled: false }"
+            @scroll.window.passive="scrolled = window.scrollY > 4"
+            @keydown.escape.window="open = false"
+            :class="scrolled && 'shadow-[0_6px_16px_-12px_rgb(15_27_51/0.35)]'">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-3">
-            <a href="{{ route('home') }}" aria-label="OJS BRIDA, ke beranda">
+            <a href="{{ route('home') }}" aria-label="OJS BRIDA, ke beranda" class="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 focus-visible:ring-offset-2">
                 <x-logo />
             </a>
 
-            <nav class="hidden items-center gap-8 lg:flex">
+            <nav class="hidden items-center gap-8 lg:flex" aria-label="Menu utama">
                 @foreach ($nav as $item)
                     <a href="{{ $item['href'] }}"
-                       class="text-[13px] font-medium uppercase tracking-wide transition {{ $item['active'] ? 'text-ink underline decoration-2 underline-offset-8' : 'text-ink/70 hover:text-ink' }}">
+                       @if ($item['active']) aria-current="page" @endif
+                       class="relative py-1 text-[13px] font-medium uppercase tracking-wide transition-colors duration-200 after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:rounded-full after:bg-gold after:transition-transform after:duration-300 hover:text-ink hover:after:scale-x-100 focus:outline-none focus-visible:text-ink focus-visible:after:scale-x-100 {{ $item['active'] ? 'text-ink after:scale-x-100' : 'text-ink/70 after:scale-x-0' }}">
                         {{ $item['label'] }}
                     </a>
                 @endforeach
@@ -38,7 +48,9 @@
 
             <div class="flex items-center gap-3">
                 @auth
-                    <x-button variant="outline" size="sm" :href="route('dashboard')">Dasbor</x-button>
+                    <span class="hidden sm:block">
+                        <x-button variant="outline" size="sm" :href="route('dashboard')">Dasbor</x-button>
+                    </span>
                 @endauth
 
                 @if ($showSubmit)
@@ -47,38 +59,65 @@
                     </x-button>
                 @endif
 
-                <button type="button" class="rounded-md p-2 text-ink hover:bg-sand lg:hidden" @click="open = !open" aria-label="Menu">
-                    <x-icon name="menu" />
+                <button type="button" class="rounded-md p-2 text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 lg:hidden"
+                        @click="open = !open" :aria-expanded="open" aria-controls="menu-seluler" aria-label="Menu">
+                    <span x-show="! open"><x-icon name="menu" /></span>
+                    <span x-show="open" x-cloak>
+                        <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </span>
                 </button>
             </div>
         </div>
 
-        <nav x-show="open" x-cloak class="border-t border-line px-6 py-3 lg:hidden">
+        <nav id="menu-seluler" x-show="open" x-cloak
+             x-transition:enter="transition duration-200 ease-out"
+             x-transition:enter-start="-translate-y-1 opacity-0"
+             x-transition:enter-end="translate-y-0 opacity-100"
+             x-transition:leave="transition duration-150 ease-in"
+             x-transition:leave-start="translate-y-0 opacity-100"
+             x-transition:leave-end="-translate-y-1 opacity-0"
+             class="border-t border-line px-4 py-3 lg:hidden" aria-label="Menu seluler">
             @foreach ($nav as $item)
-                <a href="{{ $item['href'] }}" class="block py-2 text-[13px] font-medium uppercase tracking-wide text-ink/80">
+                <a href="{{ $item['href'] }}" @click="open = false"
+                   @if ($item['active']) aria-current="page" @endif
+                   class="block rounded-md px-3 py-2.5 text-[13px] font-medium uppercase tracking-wide transition {{ $item['active'] ? 'bg-gold-soft text-ink' : 'text-ink/80 hover:bg-sand hover:text-ink' }}">
                     {{ $item['label'] }}
                 </a>
             @endforeach
         </nav>
     </header>
 
-    <main class="flex-1">
+    <main id="konten" tabindex="-1" class="flex-1 focus:outline-none">
         {{ $slot }}
     </main>
 
     <footer id="footer-kontak" class="bg-navy text-white">
+        <div class="h-px bg-linear-to-r from-transparent via-gold/60 to-transparent" aria-hidden="true"></div>
+
         <div class="mx-auto grid max-w-7xl gap-10 px-6 py-12 md:grid-cols-2">
             <div>
                 <x-logo tone="light" />
                 <p class="mt-6 text-sm font-medium">BRIDA KOTA MAKASSAR</p>
-                <p class="text-sm text-white/80">© {{ now()->year }}. Seluruh hak cipta dilindungi.</p>
             </div>
             <div>
                 <h4 class="text-xs font-bold uppercase tracking-wide">Kontak</h4>
                 <p class="mt-4 max-w-md text-sm leading-relaxed text-white/80">
                     Jl. Ahmad Yani No 2 Kecamatan Ujung Pandang, Kota Makassar, Sulawesi Selatan.<br>
-                    balitbangdamks@gmail.com
+                    <a href="mailto:balitbangdamks@gmail.com" class="underline-offset-4 transition hover:text-white hover:underline focus:outline-none focus-visible:text-white focus-visible:underline">balitbangdamks@gmail.com</a>
                 </p>
+            </div>
+        </div>
+
+        <div class="border-t border-white/10">
+            <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-4">
+                <p class="text-sm text-white/80">© {{ now()->year }}. Seluruh hak cipta dilindungi.</p>
+                <button type="button"
+                        x-data
+                        @click="window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })"
+                        class="group inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm text-white/80 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60">
+                    Kembali ke atas
+                    <svg class="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+                </button>
             </div>
         </div>
     </footer>

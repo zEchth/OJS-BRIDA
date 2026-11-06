@@ -36,15 +36,11 @@ class ManuscriptTypeController extends Controller
 
     public function edit(Journal $journal, ManuscriptType $type): View
     {
-        $this->own($journal, $type);
-
         return view('manage.type-edit', compact('journal', 'type'));
     }
 
     public function update(Request $request, Journal $journal, ManuscriptType $type): RedirectResponse
     {
-        $this->own($journal, $type);
-
         $request->merge(['is_active' => $request->boolean('is_active')]);
 
         $data = $request->validate(
@@ -64,8 +60,6 @@ class ManuscriptTypeController extends Controller
 
     public function destroy(Journal $journal, ManuscriptType $type): RedirectResponse
     {
-        $this->own($journal, $type);
-
         if (DB::table('submissions')->where('manuscript_type_id', $type->id)->exists()) {
             return back()->withErrors([
                 'general' => 'Jenis naskah ini sudah dipakai oleh naskah dan tidak bisa dihapus. Nonaktifkan saja agar tidak bisa dipilih author.',
@@ -75,10 +69,5 @@ class ManuscriptTypeController extends Controller
         $type->delete();
 
         return redirect()->route('journal.manage.structure', $journal)->with('status', 'Jenis naskah dihapus.');
-    }
-
-    private function own(Journal $journal, ManuscriptType $type): void
-    {
-        abort_unless($type->journal_id === $journal->id, 404);
     }
 }

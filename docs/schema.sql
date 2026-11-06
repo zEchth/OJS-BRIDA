@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 2.2  (Fase 3A: hanya komentar jenis notifikasi; struktur tabel tidak berubah dari 2.1)
+-- Versi   : 3.0  (Fase 3D: hardening — FK komposit, user_notifications, kolom JSON)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,20 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.0  Migration dirapikan sebelum rilis: tambalan timestamp v2.3 digabung ke migration pembuat tabel.
+--       notifications -> user_notifications (tidak bentrok dengan tabel notifikasi bawaan Laravel / trait Notifiable).
+--       sections, manuscript_types: tambah UNIQUE (id, journal_id) sebagai target FK komposit.
+--       submissions: FK section_id / manuscript_type_id diganti FK komposit (…_id, journal_id) sehingga
+--         database menolak seksi/jenis naskah dari jurnal lain. Tambah requirements_snapshot (JSON).
+--       submission_logs: tambah meta (JSON) untuk data terstruktur (mis. editor lama/baru).
+--       reviews: catatan aturan undangan ulang (komentar saja).
+--       Aturan: sampai Fase 10 (data produksi) migration lama boleh diubah; setelah itu hanya migration baru.
+-- v2.3  created_at + updated_at (DEFAULT CURRENT_TIMESTAMP; updated_at juga ON UPDATE CURRENT_TIMESTAMP) ditambahkan ke:
+--       roles, user_journal_roles, sections, manuscript_types, section_editors, submission_authors, review_rounds,
+--       reviews, editorial_decisions, submission_files, copyediting, article_metadata, issue_articles.
+--       updated_at ditambahkan ke: editor_recommendations, submission_revisions, production_files, issues, notifications.
+--       Tabel log tambah-saja (submission_logs, deadline_extensions, reminder_logs) sengaja tanpa updated_at
+--       karena catatannya tidak pernah diubah.
 -- v2.2  notifications.type: tambah jenis role_assigned, role_approved, role_rejected (komentar saja)
 -- v2.1  journals: tambah is_featured (Jurnal Unggulan di beranda)
 -- v2.0  journals: tambah accreditation, ganti is_active -> status
@@ -34,6 +48,8 @@ CREATE TABLE `roles` (
   `name` VARCHAR(50) NOT NULL COMMENT 'Nama tampilan',
   `scope` VARCHAR(20) NOT NULL DEFAULT 'journal' COMMENT 'system = global (journal_id NULL); journal = per jurnal',
   `description` TEXT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `roles_slug_unique` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -170,6 +186,8 @@ CREATE TABLE `user_journal_roles` (
   `status` VARCHAR(20) NOT NULL DEFAULT 'active' COMMENT 'pending | active | inactive',
   `assigned_by` BIGINT UNSIGNED NULL COMMENT 'NULL = pengguna mendaftar sendiri',
   `assigned_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `ujr_user_journal_role_unique` (`user_id`, `journal_id`, `role_id`),
   KEY `ujr_journal_role_status_index` (`journal_id`, `role_id`, `status`),
@@ -187,8 +205,11 @@ CREATE TABLE `sections` (
   `name` VARCHAR(100) NOT NULL,
   `description` TEXT NULL,
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `sections_journal_name_unique` (`journal_id`, `name`),
+  UNIQUE KEY `sections_id_journal_id_unique` (`id`, `journal_id`) COMMENT 'Target FK komposit dari submissions',
   CONSTRAINT `sections_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -198,8 +219,11 @@ CREATE TABLE `manuscript_types` (
   `name` VARCHAR(100) NOT NULL,
   `description` TEXT NULL,
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `mtypes_journal_name_unique` (`journal_id`, `name`),
+  UNIQUE KEY `mtypes_id_journal_id_unique` (`id`, `journal_id`) COMMENT 'Target FK komposit dari submissions',
   CONSTRAINT `mtypes_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -208,6 +232,8 @@ CREATE TABLE `section_editors` (
   `section_id` BIGINT UNSIGNED NOT NULL,
   `user_id` BIGINT UNSIGNED NOT NULL,
   `assigned_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `section_editors_unique` (`section_id`, `user_id`),
   CONSTRAINT `se_section_fk` FOREIGN KEY (`section_id`) REFERENCES `sections` (`id`) ON DELETE CASCADE,
@@ -298,6 +324,7 @@ CREATE TABLE `submissions` (
   `stage_entered_at` TIMESTAMP NULL,
   `due_at` TIMESTAMP NULL COMMENT 'Tenggat tahap berjalan; NULL untuk draft/status akhir. Terlambat: due_at < NOW()',
   `requirements_agreed_at` TIMESTAMP NULL COMMENT 'Waktu author menyetujui Persyaratan Pengiriman',
+  `requirements_snapshot` JSON NULL COMMENT 'Salinan butir yang disetujui: [{content, is_required}, ...]; diisi bersama requirements_agreed_at',
   `section_editor_assigned_at` TIMESTAMP NULL,
   `submitted_at` TIMESTAMP NULL,
   `published_at` TIMESTAMP NULL,
@@ -308,12 +335,13 @@ CREATE TABLE `submissions` (
   KEY `subm_editor_status_index` (`section_editor_id`, `status`),
   KEY `subm_author_status_index` (`author_id`, `status`),
   CONSTRAINT `subm_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE RESTRICT,
-  CONSTRAINT `subm_section_fk` FOREIGN KEY (`section_id`) REFERENCES `sections` (`id`) ON DELETE RESTRICT,
-  CONSTRAINT `subm_mtype_fk` FOREIGN KEY (`manuscript_type_id`) REFERENCES `manuscript_types` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `subm_section_fk` FOREIGN KEY (`section_id`, `journal_id`) REFERENCES `sections` (`id`, `journal_id`) ON DELETE RESTRICT,
+  CONSTRAINT `subm_mtype_fk` FOREIGN KEY (`manuscript_type_id`, `journal_id`) REFERENCES `manuscript_types` (`id`, `journal_id`) ON DELETE RESTRICT,
   CONSTRAINT `subm_author_fk` FOREIGN KEY (`author_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `subm_editor_fk` FOREIGN KEY (`section_editor_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
--- Aturan aplikasi: sections.journal_id dan manuscript_types.journal_id harus sama dengan submissions.journal_id.
+-- FK komposit menjamin sections.journal_id dan manuscript_types.journal_id sama dengan submissions.journal_id.
+-- Validasi aplikasi tetap dijalankan lebih dulu agar pesan error ramah.
 
 CREATE TABLE `submission_authors` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -327,6 +355,8 @@ CREATE TABLE `submission_authors` (
   `contributor_role` VARCHAR(30) NOT NULL DEFAULT 'author' COMMENT 'author | translator | contributor',
   `author_order` INT UNSIGNED NOT NULL DEFAULT 1,
   `is_corresponding` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   CONSTRAINT `sauth_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
   CONSTRAINT `sauth_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
@@ -343,6 +373,8 @@ CREATE TABLE `review_rounds` (
   `status` VARCHAR(20) NOT NULL DEFAULT 'open' COMMENT 'open | closed',
   `started_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `closed_at` TIMESTAMP NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `rr_submission_round_unique` (`submission_id`, `round_number`),
   CONSTRAINT `rr_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE
@@ -363,8 +395,10 @@ CREATE TABLE `reviews` (
   `comments_to_author` TEXT NULL COMMENT 'Anonim bila double-blind',
   `comments_to_editor` TEXT NULL COMMENT 'RAHASIA: tidak boleh terlihat author',
   `submitted_at` TIMESTAMP NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `reviews_round_reviewer_unique` (`review_round_id`, `reviewer_id`),
+  UNIQUE KEY `reviews_round_reviewer_unique` (`review_round_id`, `reviewer_id`) COMMENT 'Undangan ulang di ronde sama: aktifkan kembali baris lama (status -> invited), catat di submission_logs',
   KEY `reviews_reviewer_status_index` (`reviewer_id`, `status`),
   CONSTRAINT `reviews_round_fk` FOREIGN KEY (`review_round_id`) REFERENCES `review_rounds` (`id`) ON DELETE CASCADE,
   CONSTRAINT `reviews_reviewer_fk` FOREIGN KEY (`reviewer_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
@@ -379,6 +413,7 @@ CREATE TABLE `editor_recommendations` (
   `recommendation` VARCHAR(30) NOT NULL COMMENT 'accept | request_revision | reject',
   `comments_to_eic` TEXT NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   CONSTRAINT `erec_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
   CONSTRAINT `erec_round_fk` FOREIGN KEY (`review_round_id`) REFERENCES `review_rounds` (`id`) ON DELETE CASCADE,
@@ -395,6 +430,8 @@ CREATE TABLE `editorial_decisions` (
   `comments_to_author` TEXT NULL,
   `internal_notes` TEXT NULL COMMENT 'Tidak terlihat author',
   `decided_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   CONSTRAINT `edec_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
   CONSTRAINT `edec_round_fk` FOREIGN KEY (`review_round_id`) REFERENCES `review_rounds` (`id`) ON DELETE SET NULL,
@@ -415,6 +452,7 @@ CREATE TABLE `submission_revisions` (
   `needs_re_review` TINYINT(1) NULL COMMENT '1 = review ulang (buat review_rounds baru); 0 = kirim rekomendasi ke EIC; NULL = belum diperiksa',
   `check_notes` TEXT NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `srev_decision_unique` (`editorial_decision_id`),
   UNIQUE KEY `srev_submission_number_unique` (`submission_id`, `revision_number`),
@@ -443,6 +481,8 @@ CREATE TABLE `submission_files` (
   `mime_type` VARCHAR(100) NULL,
   `file_size` BIGINT UNSIGNED NULL,
   `uploaded_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `sfiles_submission_stage_index` (`submission_id`, `file_stage`),
   CONSTRAINT `sfiles_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
@@ -459,6 +499,7 @@ CREATE TABLE `submission_logs` (
   `from_status` VARCHAR(50) NULL,
   `to_status` VARCHAR(50) NULL,
   `description` TEXT NULL,
+  `meta` JSON NULL COMMENT 'Data terstruktur, mis. {"from_editor_id": 3, "to_editor_id": 7}',
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `slogs_submission_created_index` (`submission_id`, `created_at`),
@@ -480,6 +521,8 @@ CREATE TABLE `copyediting` (
   `notes` TEXT NULL,
   `assigned_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `completed_at` TIMESTAMP NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `copyediting_submission_unique` (`submission_id`),
   CONSTRAINT `cpy_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
@@ -522,7 +565,8 @@ CREATE TABLE `reminder_logs` (
   CONSTRAINT `rlogs_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE `notifications` (
+-- Notifikasi in-app milik aplikasi (bukan tabel `notifications` bawaan Laravel)
+CREATE TABLE `user_notifications` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL,
   `submission_id` BIGINT UNSIGNED NULL,
@@ -532,6 +576,7 @@ CREATE TABLE `notifications` (
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,
   `read_at` TIMESTAMP NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `notif_user_read_index` (`user_id`, `is_read`, `created_at`),
   CONSTRAINT `notif_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
@@ -554,6 +599,7 @@ CREATE TABLE `production_files` (
   `file_size` BIGINT UNSIGNED NULL,
   `is_public` TINYINT(1) NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   CONSTRAINT `pfiles_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
   CONSTRAINT `pfiles_uploader_fk` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT
@@ -567,6 +613,8 @@ CREATE TABLE `article_metadata` (
   `doi` VARCHAR(100) NULL,
   `language` VARCHAR(50) NULL COMMENT 'ISO, mis. id, en',
   `license_url` VARCHAR(255) NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `ameta_submission_unique` (`submission_id`),
   UNIQUE KEY `ameta_doi_unique` (`doi`),
@@ -584,6 +632,7 @@ CREATE TABLE `issues` (
   `status` VARCHAR(50) NOT NULL DEFAULT 'draft' COMMENT 'draft | scheduled | published | archived',
   `published_at` TIMESTAMP NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `issues_journal_vol_num_year_unique` (`journal_id`, `volume`, `number`, `year`),
   CONSTRAINT `issues_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE RESTRICT
@@ -596,6 +645,8 @@ CREATE TABLE `issue_articles` (
   `sequence` INT UNSIGNED NOT NULL DEFAULT 1,
   `page_start` VARCHAR(20) NULL,
   `page_end` VARCHAR(20) NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `ia_submission_unique` (`submission_id`),
   KEY `ia_issue_sequence_index` (`issue_id`, `sequence`),

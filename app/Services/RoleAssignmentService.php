@@ -1,13 +1,17 @@
 <?php
+
 // RoleAssignmentService.php
+
 namespace App\Services;
 
+use App\Enums\RoleSlug;
 use App\Models\Journal;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserJournalRole;
 use App\Models\UserNotification;
 use DomainException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class RoleAssignmentService
@@ -97,7 +101,11 @@ class RoleAssignmentService
             "Permintaan Anda sebagai {$label} belum dapat disetujui.");
     }
 
-    /** Mengaktifkan atau menonaktifkan penugasan (bukan yang pending). */
+    /**
+     * Mengaktifkan atau menonaktifkan penugasan (bukan yang pending).
+     *
+     * @throws DomainException bila penonaktifan melanggar aturan Admin Sistem
+     */
     public function setActive(UserJournalRole $assignment, bool $active, User $by): void
     {
         $assignment->loadMissing(['role', 'journal']);
@@ -106,45 +114,76 @@ class RoleAssignmentService
             throw new DomainException('Setujui atau tolak permintaan ini terlebih dahulu.');
         }
 
-        if (! $active) {
-            $this->guardSystemAdmin($assignment, $by);
+        if ($active) {
+            $assignment->update(['status' => 'active']);
+
+            return;
         }
 
-        $assignment->update(['status' => $active ? 'active' : 'inactive']);
+        DB::transaction(function () use ($assignment, $by) {
+            $this->guardSystemAdmin($assignment, $by);
+
+            $assignment->update(['status' => 'inactive']);
+        });
     }
 
-    /** Menghapus penugasan. */
+    /**
+     * Menghapus penugasan.
+     *
+     * @throws DomainException bila penghapusan melanggar aturan Admin Sistem
+     */
     public function remove(UserJournalRole $assignment, User $by): void
     {
         $assignment->loadMissing(['role', 'journal']);
 
-        $this->guardSystemAdmin($assignment, $by);
+        DB::transaction(function () use ($assignment, $by) {
+            $this->guardSystemAdmin($assignment, $by);
 
-        $assignment->delete();
+            $assignment->delete();
+        });
     }
 
-    /** Alasan sebuah akun tidak boleh dinonaktifkan, atau null bila boleh. */
-    public function deactivationBlocker(User $user, User $by): ?string
+    /**
+     * Memperbarui data akun. Bila akun dinonaktifkan, aturan Admin Sistem dicek di dalam
+     * transaksi yang sama dengan penyimpanan agar dua penonaktifan bersamaan diproses berurutan.
+     *
+     * @param  array{name: string, email: string, affiliation: ?string, is_active: bool}  $data
+     *
+     * @throws DomainException bila akun tidak boleh dinonaktifkan
+     */
+    public function updateAccount(User $user, array $data, User $by): void
+    {
+        DB::transaction(function () use ($user, $data, $by) {
+            if ($user->is_active && ! $data['is_active']) {
+                $this->guardAccountDeactivation($user, $by);
+            }
+
+            $user->update($data);
+        });
+    }
+
+    private function guardAccountDeactivation(User $user, User $by): void
     {
         if ($user->id === $by->id) {
-            return 'Anda tidak dapat menonaktifkan akun Anda sendiri.';
+            throw new DomainException('Anda tidak dapat menonaktifkan akun Anda sendiri.');
         }
 
-        $isSystemAdmin = UserJournalRole::where('user_id', $user->id)
-            ->where('status', 'active')
-            ->whereHas('role', fn ($q) => $q->where('slug', 'system_admin'))
-            ->exists();
+        $activeAdmins = $this->lockActiveSystemAdmins();
 
-        if ($isSystemAdmin && $this->activeSystemAdminCount() <= 1) {
-            return 'Harus tersisa minimal satu Admin Sistem aktif.';
+        if ($activeAdmins->contains('user_id', $user->id) && $activeAdmins->pluck('user_id')->unique()->count() <= 1) {
+            throw new DomainException('Harus tersisa minimal satu Admin Sistem aktif.');
         }
-
-        return null;
     }
 
     private function guardSystemAdmin(UserJournalRole $assignment, User $by): void
     {
-        if ($assignment->role->slug !== 'system_admin' || $assignment->status !== 'active') {
+        if ($assignment->role->slug !== RoleSlug::SystemAdmin->value) {
+            return;
+        }
+
+        $activeAdmins = $this->lockActiveSystemAdmins();
+
+        if (! $activeAdmins->contains('id', $assignment->id)) {
             return;
         }
 
@@ -152,21 +191,30 @@ class RoleAssignmentService
             throw new DomainException('Anda tidak dapat mencabut peran Admin Sistem milik Anda sendiri.');
         }
 
-        if ($this->activeSystemAdminCount() <= 1) {
+        if ($activeAdmins->pluck('user_id')->unique()->count() <= 1) {
             throw new DomainException('Harus tersisa minimal satu Admin Sistem aktif.');
         }
     }
 
-    private function activeSystemAdminCount(): int
+    /**
+     * Mengunci (FOR UPDATE) semua penugasan Admin Sistem aktif milik akun aktif, lalu
+     * mengembalikannya. Harus dipanggil di dalam transaksi: operasi lain yang memanggil
+     * method ini menunggu sampai transaksi selesai, sehingga hitungannya selalu terbaru.
+     * Target penugasan sengaja tidak dikunci terpisah agar urutan kunci sama dan tidak deadlock.
+     *
+     * @return Collection<int, object{id: int, user_id: int}>
+     */
+    private function lockActiveSystemAdmins(): Collection
     {
         return DB::table('user_journal_roles as ujr')
             ->join('roles as r', 'r.id', '=', 'ujr.role_id')
             ->join('users as u', 'u.id', '=', 'ujr.user_id')
-            ->where('r.slug', 'system_admin')
+            ->where('r.slug', RoleSlug::SystemAdmin->value)
             ->where('ujr.status', 'active')
             ->where('u.is_active', true)
-            ->distinct()
-            ->count('ujr.user_id');
+            ->orderBy('ujr.id')
+            ->lockForUpdate()
+            ->get(['ujr.id', 'ujr.user_id']);
     }
 
     private function label(UserJournalRole $assignment): string

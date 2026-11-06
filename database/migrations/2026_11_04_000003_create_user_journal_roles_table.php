@@ -16,6 +16,8 @@ return new class extends Migration
             $table->string('status', 20)->default('active'); // pending | active | inactive
             $table->foreignId('assigned_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('assigned_at')->useCurrent();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 
             $table->unique(['user_id', 'journal_id', 'role_id']);
             $table->index(['journal_id', 'role_id', 'status']);

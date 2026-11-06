@@ -28,6 +28,8 @@ return new class extends Migration
             $table->string('mime_type', 100)->nullable();
             $table->unsignedBigInteger('file_size')->nullable();
             $table->timestamp('uploaded_at')->useCurrent();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 
             $table->index(['submission_id', 'file_stage']);
         });
@@ -40,6 +42,8 @@ return new class extends Migration
             $table->string('from_status', 50)->nullable();
             $table->string('to_status', 50)->nullable();
             $table->text('description')->nullable();
+            // Data terstruktur, mis. {"from_editor_id": 3, "to_editor_id": 7}
+            $table->json('meta')->nullable();
             $table->timestamp('created_at')->useCurrent();
 
             $table->index(['submission_id', 'created_at']);

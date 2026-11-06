@@ -9,6 +9,7 @@
 @theme {
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
+    /* Warna dasar (tidak berubah) */
     --color-cream: #faf8f4;
     --color-sand: #f3f0ea;
     --color-line: #e6e1d8;
@@ -30,6 +31,31 @@
     --color-warn-soft: #fdf0d5;
     --color-bad: #c0392b;
     --color-bad-soft: #fde8e6;
+
+    /* Warna pendukung baru */
+    --color-gold-light: #e0a246;   /* sorotan emas, untuk garis aksen */
+    --color-info: #2a5db0;         /* tautan & informasi (biru) */
+    --color-info-soft: #e8f0fb;
+    --color-line-soft: #efebe3;    /* pemisah halus di dalam panel/tabel */
+
+    /* Bayangan berlapis, hangat (bernuansa navy, bukan abu-abu murni) */
+    --shadow-card: 0 1px 2px rgb(15 27 51 / 0.04), 0 1px 3px rgb(15 27 51 / 0.05);
+    --shadow-card-hover: 0 2px 4px rgb(15 27 51 / 0.04), 0 14px 28px -10px rgb(15 27 51 / 0.16);
+    --shadow-pop: 0 12px 40px -12px rgb(15 27 51 / 0.28);
+
+    /* Gerak: dipakai hemat (kartu ringkasan saat halaman dibuka) */
+    --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+
+    @keyframes fade-up {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
 }
 
 @layer base {
@@ -41,6 +67,11 @@
         background-color: var(--color-cream);
         color: var(--color-ink);
         -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+        background-color: var(--color-gold-soft);
+        color: var(--color-ink);
     }
 
     [x-cloak] {

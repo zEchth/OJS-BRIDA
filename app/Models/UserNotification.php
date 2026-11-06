@@ -7,9 +7,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserNotification extends Model
 {
-    protected $table = 'notifications';
+    protected $table = 'user_notifications';
 
-    public $timestamps = false; // hanya created_at, diisi default oleh database
+    /** created_at dan updated_at diisi default oleh database. */
+    public $timestamps = false;
 
     protected $guarded = [];
 

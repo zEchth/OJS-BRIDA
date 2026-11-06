@@ -18,6 +18,8 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->timestamp('assigned_at')->useCurrent();
             $table->timestamp('completed_at')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
         });
 
         Schema::create('deadline_extensions', function (Blueprint $table) {
@@ -47,7 +49,9 @@ return new class extends Migration
             $table->index(['submission_id', 'user_id', 'stage', 'due_at']);
         });
 
-        Schema::create('notifications', function (Blueprint $table) {
+        // Notifikasi in-app milik aplikasi. Sengaja bukan `notifications` agar tidak bentrok
+        // dengan tabel notifikasi bawaan Laravel (trait Notifiable).
+        Schema::create('user_notifications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('submission_id')->nullable()->constrained('submissions')->cascadeOnDelete();
@@ -57,6 +61,7 @@ return new class extends Migration
             $table->boolean('is_read')->default(false);
             $table->timestamp('read_at')->nullable();
             $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 
             $table->index(['user_id', 'is_read', 'created_at']);
         });
@@ -64,7 +69,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('notifications');
+        Schema::dropIfExists('user_notifications');
         Schema::dropIfExists('reminder_logs');
         Schema::dropIfExists('deadline_extensions');
         Schema::dropIfExists('copyediting');

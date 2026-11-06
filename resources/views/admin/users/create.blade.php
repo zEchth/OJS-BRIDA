@@ -1,11 +1,23 @@
+{{-- admin/users/create.blade.php --}}
 <x-layouts.app title="Tambah Pengguna" heading="Tambah Pengguna">
-    <form method="POST" action="{{ route('admin.users.store') }}" class="max-w-2xl space-y-6">
+    <form method="POST" action="{{ route('admin.users.store') }}" class="max-w-2xl space-y-6"
+          x-data="{ dirty: false }" @input="dirty = true" @change="dirty = true">
         @csrf
+
+        @if ($errors->any())
+            <x-alert type="error" title="Ada isian yang perlu diperbaiki">
+                <ul class="mt-1 list-disc space-y-0.5 pl-5">
+                    @foreach ($errors->all() as $message)
+                        <li>{{ $message }}</li>
+                    @endforeach
+                </ul>
+            </x-alert>
+        @endif
 
         <x-panel title="Data pengguna" subtitle="Pengguna akan menerima email berisi tautan untuk membuat password sendiri.">
             <div class="space-y-5 p-5">
                 <x-input name="name" label="Nama lengkap" required autofocus />
-                <x-input name="email" type="email" label="Email" required />
+                <x-input name="email" type="email" label="Email" icon="mail" required />
                 <x-input name="affiliation" label="Afiliasi / instansi" />
             </div>
         </x-panel>
@@ -18,9 +30,9 @@
             </div>
         </x-panel>
 
-        <div class="flex justify-end gap-3">
+        <x-form-bar>
             <x-button variant="outline" :href="route('admin.users.index')">Batal</x-button>
             <x-button type="submit" variant="gold">Buat pengguna</x-button>
-        </div>
+        </x-form-bar>
     </form>
 </x-layouts.app>

@@ -38,8 +38,6 @@ class SectionController extends Controller
 
     public function edit(Journal $journal, Section $section): View
     {
-        $this->own($journal, $section);
-
         $section->load('editors');
 
         // Kandidat: pengguna aktif ber-peran Section Editor aktif di jurnal ini yang belum menangani seksi ini
@@ -54,8 +52,6 @@ class SectionController extends Controller
 
     public function update(Request $request, Journal $journal, Section $section): RedirectResponse
     {
-        $this->own($journal, $section);
-
         $request->merge(['is_active' => $request->boolean('is_active')]);
 
         $data = $request->validate(
@@ -75,8 +71,6 @@ class SectionController extends Controller
 
     public function destroy(Journal $journal, Section $section): RedirectResponse
     {
-        $this->own($journal, $section);
-
         if (DB::table('submissions')->where('section_id', $section->id)->exists()) {
             return back()->withErrors([
                 'general' => 'Seksi ini sudah dipakai oleh naskah dan tidak bisa dihapus. Nonaktifkan saja agar tidak bisa dipilih author.',
@@ -90,8 +84,6 @@ class SectionController extends Controller
 
     public function addEditor(Request $request, Journal $journal, Section $section): RedirectResponse
     {
-        $this->own($journal, $section);
-
         $data = $request->validate(
             ['user_id' => ['required', 'integer']],
             ['user_id.required' => 'Pilih Section Editor terlebih dahulu.'],
@@ -109,13 +101,12 @@ class SectionController extends Controller
         return back()->with('status', "{$user->name} ditugaskan pada seksi ini.");
     }
 
-    public function removeEditor(Journal $journal, Section $section, User $user): RedirectResponse
+    /** {editor} di-resolve lewat $section->editors(): pengguna yang bukan editor seksi ini menghasilkan 404. */
+    public function removeEditor(Journal $journal, Section $section, User $editor): RedirectResponse
     {
-        $this->own($journal, $section);
+        $section->editors()->detach($editor->id);
 
-        $section->editors()->detach($user->id);
-
-        return back()->with('status', "{$user->name} tidak lagi menangani seksi ini.");
+        return back()->with('status', "{$editor->name} tidak lagi menangani seksi ini.");
     }
 
     /** Pengguna aktif dengan peran Section Editor yang aktif di jurnal ini. */
@@ -127,10 +118,5 @@ class SectionController extends Controller
                 ->where('journal_id', $journal->id)
                 ->where('status', 'active')
                 ->whereHas('role', fn ($r) => $r->where('slug', 'section_editor')));
-    }
-
-    private function own(Journal $journal, Section $section): void
-    {
-        abort_unless($section->journal_id === $journal->id, 404);
     }
 }

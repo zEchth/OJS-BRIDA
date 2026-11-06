@@ -1,19 +1,18 @@
+{{-- manage/members.blade.php --}}
 <x-layouts.app title="Pengguna & Peran" heading="Pengguna & Peran">
     @if ($pendingCount > 0 && request('status') !== 'pending')
-        <x-alert type="warning" class="mb-6">
+        <x-alert type="warning" title="Ada permintaan peran yang menunggu" class="mb-6">
             Ada <strong>{{ $pendingCount }}</strong> permintaan peran yang menunggu persetujuan Anda.
-            <a href="{{ route('journal.manage.members.index', [$journal, 'status' => 'pending']) }}" class="font-semibold underline">Lihat permintaan</a>
+            <a href="{{ route('journal.manage.members.index', [$journal, 'status' => 'pending']) }}" class="font-semibold underline underline-offset-2 hover:text-ink">Lihat permintaan</a>
         </x-alert>
     @endif
 
-    <form method="GET" action="{{ route('journal.manage.members.index', $journal) }}" class="rounded-xl border border-line bg-white p-4">
+    @php $hasFilter = request()->filled('q') || request()->filled('role') || request()->filled('status'); @endphp
+
+    <form method="GET" action="{{ route('journal.manage.members.index', $journal) }}" class="rounded-xl border border-line bg-white p-4 shadow-card">
         <div class="grid gap-4 sm:grid-cols-3">
             <div class="sm:col-span-3">
-                <div class="flex items-center gap-2 rounded-md border border-line px-3">
-                    <x-icon name="search" class="h-4 w-4 shrink-0 text-muted" />
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari berdasarkan nama, email, atau afiliasi..."
-                           class="min-w-0 flex-1 border-0 bg-transparent py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none">
-                </div>
+                <x-search-field placeholder="Cari berdasarkan nama, email, atau afiliasi..." />
             </div>
 
             <x-select name="role" label="Peran" :value="request('role')" placeholder="Semua peran" :options="$filterRoles" />
@@ -28,9 +27,24 @@
     </form>
 
     <x-panel class="mt-4">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
+        @if ($members->isEmpty())
+            <div class="p-5">
+                @if ($hasFilter)
+                    <x-empty-state title="Tidak ada anggota yang sesuai">
+                        Tidak ada anggota yang cocok dengan pencarian atau filter Anda. Ubah kata kunci atau reset filter agar hasilnya lebih luas.
+                        <x-slot:actions>
+                            <x-button variant="outline" size="sm" :href="route('journal.manage.members.index', $journal)">Reset pencarian</x-button>
+                        </x-slot:actions>
+                    </x-empty-state>
+                @else
+                    <x-empty-state title="Belum ada anggota">
+                        Tambahkan anggota pertama lewat formulir di bawah.
+                    </x-empty-state>
+                @endif
+            </div>
+        @else
+            <x-table>
+                <x-slot:head>
                     <tr>
                         <th class="px-5 py-3">Pengguna</th>
                         <th class="px-5 py-3">Peran</th>
@@ -38,79 +52,89 @@
                         <th class="px-5 py-3">Sejak</th>
                         <th class="px-5 py-3 text-right">Aksi</th>
                     </tr>
-                </thead>
-                <tbody class="divide-y divide-line">
-                    @forelse ($members as $member)
-                        @php
-                            $can = in_array($member->role->slug, $manageable, true);
-                            $rowClass = $member->status === 'pending' ? 'bg-gold-soft/40' : 'hover:bg-cream/60';
-                        @endphp
-                        <tr class="{{ $rowClass }}">
-                            <td class="px-5 py-4">
-                                <p class="font-semibold text-ink">{{ $member->user->name }}</p>
-                                <p class="text-xs text-muted">{{ $member->user->email }}</p>
-                                @if ($member->user->affiliation)
-                                    <p class="text-xs text-muted">{{ $member->user->affiliation }}</p>
-                                @endif
-                            </td>
-                            <td class="px-5 py-4 text-ink/80">{{ $member->role->name }}</td>
-                            <td class="px-5 py-4">
-                                @if ($member->status === 'active') <x-badge tone="ok">Aktif</x-badge>
-                                @elseif ($member->status === 'pending') <x-badge tone="warn">Menunggu persetujuan</x-badge>
-                                @else <x-badge tone="neutral">Nonaktif</x-badge> @endif
-                            </td>
-                            <td class="whitespace-nowrap px-5 py-4 text-ink/80">{{ $member->assigned_at->translatedFormat('d M Y') }}</td>
-                            <td class="px-5 py-4">
-                                @if (! $can)
-                                    <p class="text-right text-xs text-muted">Dikelola Admin Sistem</p>
-                                @else
-                                    <div class="flex flex-wrap items-center justify-end gap-3 text-xs font-semibold">
-                                        @if ($member->status === 'pending')
-                                            <form method="POST" action="{{ route('journal.manage.members.approve', [$journal, $member]) }}">
-                                                @csrf
-                                                <button type="submit" class="text-ok hover:underline">Setujui</button>
-                                            </form>
-                                            <form method="POST" action="{{ route('journal.manage.members.reject', [$journal, $member]) }}"
-                                                  onsubmit="return confirm('Tolak permintaan peran ini?')">
-                                                @csrf
-                                                <button type="submit" class="text-bad hover:underline">Tolak</button>
-                                            </form>
-                                        @else
-                                            <form method="POST" action="{{ route('journal.manage.members.toggle', [$journal, $member]) }}">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="text-gold hover:text-gold-dark">{{ $member->status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
-                                            </form>
-                                            <form method="POST" action="{{ route('journal.manage.members.destroy', [$journal, $member]) }}"
-                                                  onsubmit="return confirm('Hapus peran ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-bad hover:underline">Hapus</button>
-                                            </form>
-                                        @endif
-                                    </div>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="px-5 py-12 text-center text-muted">Tidak ada anggota yang sesuai.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                </x-slot:head>
 
-        <div class="flex flex-col items-center justify-between gap-3 border-t border-line px-5 py-4 text-sm text-muted sm:flex-row">
-            <p>Menampilkan {{ $members->firstItem() ?? 0 }}–{{ $members->lastItem() ?? 0 }} dari {{ $members->total() }} penugasan</p>
-            <div>{{ $members->links() }}</div>
-        </div>
+                @foreach ($members as $member)
+                    @php
+                        $can     = in_array($member->role->slug, $manageable, true);
+                        $pending = $member->status === 'pending';
+                    @endphp
+                    <tr @class(['bg-gold-soft/40' => $pending])>
+                        <td class="relative px-5 py-4">
+                            @if ($pending)
+                                <span class="absolute inset-y-0 left-0 w-[3px] bg-gold" aria-hidden="true"></span>
+                            @endif
+                            <div class="flex items-center gap-3">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($member->user->name, 0, 1)) }}</span>
+                                <div class="min-w-0">
+                                    <p class="truncate font-semibold text-ink">{{ $member->user->name }}</p>
+                                    <p class="truncate text-xs text-ink/70">{{ $member->user->email }}</p>
+                                    @if ($member->user->affiliation)
+                                        <p class="truncate text-xs text-ink/70">{{ $member->user->affiliation }}</p>
+                                    @endif
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-5 py-4 text-ink/80">{{ $member->role->name }}</td>
+                        <td class="px-5 py-4">
+                            @if ($member->status === 'active') <x-badge tone="ok" :dot="true">Aktif</x-badge>
+                            @elseif ($pending) <x-badge tone="warn" :dot="true">Menunggu persetujuan</x-badge>
+                            @else <x-badge tone="neutral" :dot="true">Nonaktif</x-badge> @endif
+                        </td>
+                        <td class="whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ $member->assigned_at->translatedFormat('d M Y') }}</td>
+                        <td class="px-5 py-4">
+                            @if (! $can)
+                                <p class="flex items-center justify-end gap-1.5 text-xs text-ink/70">
+                                    <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                    Dikelola Admin Sistem
+                                </p>
+                            @else
+                                <div class="flex flex-wrap items-center justify-end gap-1">
+                                    @if ($pending)
+                                        <form method="POST" action="{{ route('journal.manage.members.approve', [$journal, $member]) }}">
+                                            @csrf
+                                            <x-text-action tone="ok">Setujui</x-text-action>
+                                        </form>
+                                        <form method="POST" action="{{ route('journal.manage.members.reject', [$journal, $member]) }}"
+                                              onsubmit="return confirm('Tolak permintaan peran ini?')">
+                                            @csrf
+                                            <x-text-action tone="bad">Tolak</x-text-action>
+                                        </form>
+                                    @else
+                                        <form method="POST" action="{{ route('journal.manage.members.toggle', [$journal, $member]) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <x-text-action tone="gold">{{ $member->status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</x-text-action>
+                                        </form>
+                                        <form method="POST" action="{{ route('journal.manage.members.destroy', [$journal, $member]) }}"
+                                              onsubmit="return confirm('Hapus peran ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-text-action tone="bad">Hapus</x-text-action>
+                                        </form>
+                                    @endif
+                                </div>
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </x-table>
+
+            <x-slot:footer>
+                <div class="flex flex-col items-center justify-between gap-3 sm:flex-row">
+                    <p class="text-muted">Menampilkan {{ $members->firstItem() ?? 0 }}–{{ $members->lastItem() ?? 0 }} dari {{ $members->total() }} penugasan</p>
+                    <div>{{ $members->links() }}</div>
+                </div>
+            </x-slot:footer>
+        @endif
     </x-panel>
 
     <x-panel class="mt-6" title="Tambah anggota" subtitle="Peran Admin Jurnal hanya bisa ditetapkan oleh Admin Sistem.">
         <form method="POST" action="{{ route('journal.manage.members.store', $journal) }}" class="grid gap-4 p-5 sm:grid-cols-3">
             @csrf
-            <x-input name="email" type="email" label="Email pengguna" placeholder="nama@instansi.go.id" hint="Pengguna harus sudah punya akun." />
+            <x-input name="email" type="email" label="Email pengguna" placeholder="nama@instansi.go.id" icon="mail" hint="Pengguna harus sudah punya akun." />
             <x-select name="role" label="Peran" placeholder="Pilih peran" :options="$addRoles" />
-            <div class="flex items-start sm:pt-7">
+            <div class="flex items-start sm:pt-[26px]">
                 <x-button type="submit" variant="gold">Tambahkan</x-button>
             </div>
         </form>

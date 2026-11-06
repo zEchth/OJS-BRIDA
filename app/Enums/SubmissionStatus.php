@@ -41,25 +41,31 @@ enum SubmissionStatus: string
     public function tone(): string
     {
         return match ($this) {
-            self::Draft, self::Withdrawn                                  => 'neutral',
-            self::Submitted, self::Published                              => 'ok',
+            self::Draft, self::Withdrawn                                    => 'neutral',
+            self::Submitted, self::Published                                => 'ok',
             self::InReview, self::AwaitingDecision, self::RevisionSubmitted => 'gold',
-            self::RevisionRequired                                        => 'warn',
-            self::InCopyediting, self::InProduction, self::Scheduled      => 'navy',
-            self::DeskRejected, self::Rejected                            => 'bad',
+            self::RevisionRequired                                          => 'warn',
+            self::InCopyediting, self::InProduction, self::Scheduled        => 'navy',
+            self::DeskRejected, self::Rejected                              => 'bad',
         };
     }
 
-    /** Alur transisi (sesuai diagram alur editorial) */
+    /**
+     * Alur transisi (sesuai diagram alur editorial).
+     * Author boleh menarik naskah (Withdrawn) di semua status sebelum diterima. Sejak
+     * InCopyediting, naskah tidak bisa ditarik author; penghentian oleh EIC dirancang di Fase 8.
+     *
+     * @return list<self>
+     */
     public function allowedNext(): array
     {
         return match ($this) {
             self::Draft             => [self::Submitted, self::Withdrawn],
             self::Submitted         => [self::InReview, self::DeskRejected, self::Withdrawn],
             self::InReview          => [self::AwaitingDecision, self::Withdrawn],
-            self::AwaitingDecision  => [self::Rejected, self::RevisionRequired, self::InCopyediting],
+            self::AwaitingDecision  => [self::Rejected, self::RevisionRequired, self::InCopyediting, self::Withdrawn],
             self::RevisionRequired  => [self::RevisionSubmitted, self::Withdrawn],
-            self::RevisionSubmitted => [self::InReview, self::AwaitingDecision],
+            self::RevisionSubmitted => [self::InReview, self::AwaitingDecision, self::Withdrawn],
             self::InCopyediting     => [self::InProduction],
             self::InProduction      => [self::Scheduled],
             self::Scheduled         => [self::Published],
@@ -77,16 +83,30 @@ enum SubmissionStatus: string
         return $this->allowedNext() === [];
     }
 
-    /** Naskah yang masih berjalan di jurnal (bukan draft dan bukan status akhir). */
+    /**
+     * Naskah yang masih berjalan di jurnal: bukan draft dan bukan status akhir.
+     *
+     * @return list<string>
+     */
     public static function active(): array
     {
-        return ['submitted', 'in_review', 'awaiting_decision', 'revision_required',
-                'revision_submitted', 'in_copyediting', 'in_production', 'scheduled'];
+        return array_values(array_map(
+            fn (self $status) => $status->value,
+            array_filter(self::cases(), fn (self $status) => $status !== self::Draft && ! $status->isFinal())
+        ));
     }
 
-    /** Naskah yang masih dalam proses editorial sebelum copyediting. */
+    /**
+     * Naskah berjalan yang belum diterima (masih dalam proses editorial sebelum copyediting).
+     * Diturunkan dari aturan withdraw: naskah yang belum diterima adalah naskah yang masih bisa ditarik author.
+     *
+     * @return list<string>
+     */
     public static function pipeline(): array
     {
-        return ['submitted', 'in_review', 'awaiting_decision', 'revision_required', 'revision_submitted'];
+        return array_values(array_filter(
+            self::active(),
+            fn (string $status) => self::from($status)->canTransitionTo(self::Withdrawn)
+        ));
     }
 }

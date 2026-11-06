@@ -14,8 +14,12 @@ return new class extends Migration
             $table->string('name', 100);
             $table->text('description')->nullable();
             $table->boolean('is_active')->default(true);
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 
             $table->unique(['journal_id', 'name']);
+            // Target FK komposit dari submissions: menjamin naskah dan seksinya berada di jurnal yang sama
+            $table->unique(['id', 'journal_id']);
         });
 
         Schema::create('manuscript_types', function (Blueprint $table) {
@@ -24,8 +28,12 @@ return new class extends Migration
             $table->string('name', 100);
             $table->text('description')->nullable();
             $table->boolean('is_active')->default(true);
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 
             $table->unique(['journal_id', 'name']);
+            // Target FK komposit dari submissions: menjamin naskah dan jenis naskahnya berada di jurnal yang sama
+            $table->unique(['id', 'journal_id']);
         });
 
         Schema::create('section_editors', function (Blueprint $table) {
@@ -33,6 +41,8 @@ return new class extends Migration
             $table->foreignId('section_id')->constrained('sections')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->timestamp('assigned_at')->useCurrent();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 
             $table->unique(['section_id', 'user_id']);
         });

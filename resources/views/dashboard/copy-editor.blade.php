@@ -1,37 +1,43 @@
+{{-- dashboard/copy-editor.blade.php --}}
+
 <x-layouts.app title="Dasbor" heading="Dasbor Copy Editor">
     <x-stat-grid :stats="$stats" />
 
     <x-panel class="mt-6" title="Penugasan copyediting" subtitle="Penugasan yang belum selesai, diurutkan berdasarkan tenggat terdekat.">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
+        @if (count($rows) === 0)
+            <div class="p-5">
+                <x-empty-state title="Tidak ada penugasan aktif">
+                    Penugasan copyediting yang belum selesai akan muncul di sini, diurutkan berdasarkan tenggat terdekat.
+                </x-empty-state>
+            </div>
+        @else
+            <x-table>
+                <x-slot:head>
                     <tr>
                         <th class="px-5 py-3">Naskah</th>
                         <th class="px-5 py-3">Status</th>
                         <th class="px-5 py-3">Tenggat</th>
                     </tr>
-                </thead>
-                <tbody class="divide-y divide-line">
-                    @forelse ($rows as $row)
-                        <tr class="hover:bg-cream/60">
-                            <td class="max-w-md px-5 py-4">
-                                <p class="font-semibold text-ink">{{ $row->title }}</p>
-                                <p class="text-xs text-muted">BR-{{ $row->submission_id }}</p>
-                            </td>
-                            <td class="px-5 py-4">
-                                @if ($row->status === 'assigned')
-                                    <x-badge tone="warn">Baru ditugaskan</x-badge>
-                                @else
-                                    <x-badge tone="gold">Dikerjakan</x-badge>
-                                @endif
-                            </td>
-                            <td class="px-5 py-4"><x-due-badge :at="$row->due_date" /></td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="3" class="px-5 py-10 text-center text-muted">Tidak ada penugasan aktif.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                </x-slot:head>
+
+                @foreach ($rows as $row)
+                    <tr>
+                        <td class="relative max-w-md px-5 py-4">
+                            <x-due-flag :at="$row->due_date" />
+                            <p class="line-clamp-2 font-semibold text-ink" title="{{ $row->title }}">{{ $row->title }}</p>
+                            <div class="mt-1.5"><x-submission-id :id="$row->submission_id" /></div>
+                        </td>
+                        <td class="px-5 py-4">
+                            @if ($row->status === 'assigned')
+                                <x-badge tone="warn" :dot="true">Baru ditugaskan</x-badge>
+                            @else
+                                <x-badge tone="gold" :dot="true">Dikerjakan</x-badge>
+                            @endif
+                        </td>
+                        <td class="px-5 py-4"><x-due-badge :at="$row->due_date" /></td>
+                    </tr>
+                @endforeach
+            </x-table>
+        @endif
     </x-panel>
 </x-layouts.app>

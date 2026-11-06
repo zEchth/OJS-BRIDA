@@ -127,15 +127,11 @@ class UserController extends Controller
             'is_active'   => ['boolean'],
         ]);
 
-        if ($user->is_active && ! $data['is_active']) {
-            $blocker = $assignments->deactivationBlocker($user, $request->user());
-
-            if ($blocker) {
-                return back()->withInput()->withErrors(['is_active' => $blocker]);
-            }
+        try {
+            $assignments->updateAccount($user, $data, $request->user());
+        } catch (DomainException $e) {
+            return back()->withInput()->withErrors(['is_active' => $e->getMessage()]);
         }
-
-        $user->update($data);
 
         return redirect()->route('admin.users.edit', $user)->with('status', 'Data pengguna diperbarui.');
     }

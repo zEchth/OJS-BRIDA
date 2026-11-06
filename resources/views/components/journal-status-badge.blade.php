@@ -1,3 +1,4 @@
+{{-- components/journal-status-badge.blade.php --}}
 @props(['status'])
 
 @php
@@ -10,4 +11,4 @@
     [$label, $tone] = $map[$status] ?? [$status, 'neutral'];
 @endphp
 
-<x-badge :tone="$tone">{{ $label }}</x-badge>
+<x-badge :tone="$tone" :dot="true" {{ $attributes }}>{{ $label }}</x-badge>

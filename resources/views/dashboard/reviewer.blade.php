@@ -1,39 +1,44 @@
+{{-- dashboard/reviewer.blade.php --}}
+
 <x-layouts.app title="Dasbor" heading="Dasbor Reviewer">
     <x-stat-grid :stats="$stats" />
 
     <x-panel class="mt-6" title="Undangan dan review aktif" subtitle="Identitas penulis disembunyikan (double-blind).">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
+        @if (count($rows) === 0)
+            <div class="p-5">
+                <x-empty-state title="Tidak ada undangan atau review aktif">
+                    Undangan review dan naskah yang sedang Anda telaah akan muncul di sini.
+                </x-empty-state>
+            </div>
+        @else
+            <x-table>
+                <x-slot:head>
                     <tr>
                         <th class="px-5 py-3">Naskah</th>
                         <th class="px-5 py-3">Status</th>
                         <th class="px-5 py-3">Tenggat</th>
                     </tr>
-                </thead>
-                <tbody class="divide-y divide-line">
-                    @forelse ($rows as $row)
-                        <tr class="hover:bg-cream/60">
-                            <td class="max-w-md px-5 py-4">
-                                <p class="font-semibold text-ink">{{ $row->title }}</p>
-                                <p class="text-xs text-muted">BR-{{ $row->submission_id }}</p>
-                            </td>
-                            <td class="px-5 py-4">
-                                @if ($row->status === 'invited')
-                                    <x-badge tone="warn">Menunggu jawaban</x-badge>
-                                @else
-                                    <x-badge tone="gold">Sedang direview</x-badge>
-                                @endif
-                            </td>
-                            <td class="px-5 py-4">
-                                <x-due-badge :at="$row->status === 'invited' ? $row->response_due_at : $row->deadline" />
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="3" class="px-5 py-10 text-center text-muted">Tidak ada undangan atau review aktif.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                </x-slot:head>
+
+                @foreach ($rows as $row)
+                    @php $dueAt = $row->status === 'invited' ? $row->response_due_at : $row->deadline; @endphp
+                    <tr>
+                        <td class="relative max-w-md px-5 py-4">
+                            <x-due-flag :at="$dueAt" />
+                            <p class="line-clamp-2 font-semibold text-ink" title="{{ $row->title }}">{{ $row->title }}</p>
+                            <div class="mt-1.5"><x-submission-id :id="$row->submission_id" /></div>
+                        </td>
+                        <td class="px-5 py-4">
+                            @if ($row->status === 'invited')
+                                <x-badge tone="warn" :dot="true">Menunggu jawaban</x-badge>
+                            @else
+                                <x-badge tone="gold" :dot="true">Sedang direview</x-badge>
+                            @endif
+                        </td>
+                        <td class="px-5 py-4"><x-due-badge :at="$dueAt" /></td>
+                    </tr>
+                @endforeach
+            </x-table>
+        @endif
     </x-panel>
 </x-layouts.app>

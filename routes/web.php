@@ -14,12 +14,15 @@ use App\Http\Controllers\Manage\DeadlineController;
 use App\Http\Controllers\Manage\JournalSettingsController;
 use App\Http\Controllers\Manage\ManuscriptTypeController;
 use App\Http\Controllers\Manage\MemberController;
+use App\Http\Controllers\Manage\PageController;
+use App\Http\Controllers\Manage\RequirementController;
 use App\Http\Controllers\Manage\SectionController;
 use App\Http\Controllers\Manage\StructureController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\RoleRegistrationController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\Site\JournalPageController;
 use App\Models\Journal;
 use Illuminate\Support\Facades\Route;
 
@@ -55,7 +58,7 @@ Route::post('/logout', [LoginController::class, 'destroy'])
 // ---------------------------------------------------------------
 // Area login (global): "context" membagikan peran aktif dan menu sidebar ke view
 // ---------------------------------------------------------------
-Route::middleware(['auth', 'context'])->group(function () {
+Route::middleware(['auth', 'active', 'context'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::post('/context', [ContextController::class, 'update'])->name('context.update');
 
@@ -84,7 +87,7 @@ Route::middleware(['auth', 'context'])->group(function () {
 // ---------------------------------------------------------------
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', 'context', 'role:system_admin'])
+    ->middleware(['auth', 'active', 'context', 'role:system_admin'])
     ->group(function () {
         Route::get('/', fn () => redirect()->route('dashboard'))->name('index');
 
@@ -113,19 +116,29 @@ Route::prefix('admin')
 // ---------------------------------------------------------------
 // Terikat jurnal: /j/{slug-jurnal}/...
 // ---------------------------------------------------------------
+// scopeBindings: setiap model anak ({section}, {type}, {page}, ...) di-resolve lewat relasi
+// jurnal di URL, sehingga ID milik jurnal lain menghasilkan 404 tanpa cek manual di controller.
 Route::prefix('j/{journal:slug}')
     ->name('journal.')
+    ->scopeBindings()
     ->group(function () {
 
         // Publik (hanya jurnal aktif)
         Route::get('/', function (Journal $journal) {
-            return view('public.journal-home', ['journal' => $journal]);
+            return view('public.journal-home', [
+                'journal' => $journal,
+                'menu'    => $journal->pages()->where('is_active', true)->get(['id', 'slug', 'title']),
+            ]);
         })->middleware('journal')->name('home');
 
-        // Admin Jurnal (boleh untuk jurnal yang belum aktif agar bisa dikonfigurasi)
+        Route::get('p/{slug}', [JournalPageController::class, 'show'])
+            ->middleware('journal')
+            ->name('page');
+
+        // Admin Jurnal + Admin Sistem (boleh untuk jurnal yang belum aktif agar bisa dikonfigurasi)
         Route::prefix('manage')
             ->name('manage.')
-            ->middleware(['journal:any', 'auth', 'context', 'role:journal_admin'])
+            ->middleware(['journal:any', 'auth', 'active', 'context', 'role:journal_admin,system_admin'])
             ->group(function () {
                 Route::get('/', fn (Journal $journal) => redirect()->route('dashboard'))->name('index');
 
@@ -141,7 +154,7 @@ Route::prefix('j/{journal:slug}')
                 Route::put('sections/{section}', [SectionController::class, 'update'])->name('sections.update');
                 Route::delete('sections/{section}', [SectionController::class, 'destroy'])->name('sections.destroy');
                 Route::post('sections/{section}/editors', [SectionController::class, 'addEditor'])->name('sections.editors.store');
-                Route::delete('sections/{section}/editors/{user}', [SectionController::class, 'removeEditor'])->name('sections.editors.destroy');
+                Route::delete('sections/{section}/editors/{editor}', [SectionController::class, 'removeEditor'])->name('sections.editors.destroy');
 
                 Route::post('types', [ManuscriptTypeController::class, 'store'])->name('types.store');
                 Route::get('types/{type}/edit', [ManuscriptTypeController::class, 'edit'])->name('types.edit');
@@ -159,12 +172,28 @@ Route::prefix('j/{journal:slug}')
                 Route::post('members/{assignment}/reject', [MemberController::class, 'reject'])->name('members.reject');
                 Route::patch('members/{assignment}/toggle', [MemberController::class, 'toggle'])->name('members.toggle');
                 Route::delete('members/{assignment}', [MemberController::class, 'destroy'])->name('members.destroy');
+
+                // Halaman jurnal (Quick Menu)
+                Route::get('pages', [PageController::class, 'index'])->name('pages.index');
+                Route::post('pages', [PageController::class, 'store'])->name('pages.store');
+                Route::post('pages/defaults', [PageController::class, 'defaults'])->name('pages.defaults');
+                Route::get('pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
+                Route::put('pages/{page}', [PageController::class, 'update'])->name('pages.update');
+                Route::delete('pages/{page}', [PageController::class, 'destroy'])->name('pages.destroy');
+
+                // Persyaratan pengiriman
+                Route::get('requirements', [RequirementController::class, 'index'])->name('requirements.index');
+                Route::post('requirements', [RequirementController::class, 'store'])->name('requirements.store');
+                Route::get('requirements/{requirement}/edit', [RequirementController::class, 'edit'])->name('requirements.edit');
+                Route::put('requirements/{requirement}', [RequirementController::class, 'update'])->name('requirements.update');
+                Route::post('requirements/{requirement}/move', [RequirementController::class, 'move'])->name('requirements.move');
+                Route::delete('requirements/{requirement}', [RequirementController::class, 'destroy'])->name('requirements.destroy');
             });
 
         // Editorial (EIC, Section Editor, Admin Jurnal)
         Route::prefix('editorial')
             ->name('editorial.')
-            ->middleware(['journal', 'auth', 'context', 'role:eic,section_editor,journal_admin'])
+            ->middleware(['journal', 'auth', 'active', 'context', 'role:eic,section_editor,journal_admin'])
             ->group(function () {
                 Route::get('/', fn (Journal $journal) => 'Area Editorial: '.$journal->name)->name('index');
             });
@@ -172,7 +201,7 @@ Route::prefix('j/{journal:slug}')
         // Reviewer
         Route::prefix('review')
             ->name('review.')
-            ->middleware(['journal', 'auth', 'context', 'role:reviewer'])
+            ->middleware(['journal', 'auth', 'active', 'context', 'role:reviewer'])
             ->group(function () {
                 Route::get('/', fn (Journal $journal) => 'Area Reviewer: '.$journal->name)->name('index');
             });
@@ -180,7 +209,7 @@ Route::prefix('j/{journal:slug}')
         // Copy Editor
         Route::prefix('copyediting')
             ->name('copyediting.')
-            ->middleware(['journal', 'auth', 'context', 'role:copy_editor'])
+            ->middleware(['journal', 'auth', 'active', 'context', 'role:copy_editor'])
             ->group(function () {
                 Route::get('/', fn (Journal $journal) => 'Area Copy Editor: '.$journal->name)->name('index');
             });

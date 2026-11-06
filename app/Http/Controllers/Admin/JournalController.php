@@ -1,5 +1,7 @@
 <?php
+
 // JournalController.php
+
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\SubmissionStatus;
@@ -23,7 +25,7 @@ class JournalController extends Controller
 {
     public function index(Request $request): View
     {
-        $journals = $this->filtered($request)->paginate(10)->withQueryString();
+        $journals            = $this->filtered($request)->paginate(10)->withQueryString();
         [$staff, $published] = $this->lookups($journals->pluck('id'));
 
         $stats = [
@@ -41,7 +43,7 @@ class JournalController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
-        $journals = $this->filtered($request)->get();
+        $journals            = $this->filtered($request)->get();
         [$staff, $published] = $this->lookups($journals->pluck('id'));
 
         $statusLabels = ['active' => 'Aktif', 'pending_config' => 'Pending config', 'archived' => 'Archived'];
@@ -89,12 +91,28 @@ class JournalController extends Controller
             ['ids' => 'jurnal terpilih']
         );
 
-        $activate = $data['action'] === 'activate';
+        if ($data['action'] === 'activate') {
+            $count = Journal::whereIn('id', $data['ids'])->update(['status' => Journal::STATUS_ACTIVE]);
+
+            return back()->with('status', "{$count} jurnal diaktifkan.");
+        }
+
+        // Jurnal yang lolos tetap diarsipkan; yang masih punya naskah berjalan dilaporkan.
+        $blockers = Journal::whereIn('id', $data['ids'])
+            ->where('status', '!=', Journal::STATUS_ARCHIVED)
+            ->get()
+            ->mapWithKeys(fn (Journal $journal) => [$journal->id => $journal->archiveBlocker()])
+            ->filter();
 
         $count = Journal::whereIn('id', $data['ids'])
-            ->update(['status' => $activate ? Journal::STATUS_ACTIVE : Journal::STATUS_ARCHIVED]);
+            ->whereNotIn('id', $blockers->keys())
+            ->update(['status' => Journal::STATUS_ARCHIVED]);
 
-        return back()->with('status', "{$count} jurnal ".($activate ? 'diaktifkan' : 'diarsipkan').'.');
+        $response = back()->with('status', "{$count} jurnal diarsipkan.");
+
+        return $blockers->isEmpty()
+            ? $response
+            : $response->withErrors(['general' => 'Tidak diarsipkan: '.$blockers->join(' ')]);
     }
 
     public function create(): View
@@ -145,6 +163,12 @@ class JournalController extends Controller
 
     public function update(JournalRequest $request, Journal $journal): RedirectResponse
     {
+        $blocker = $this->archiveBlocker($journal, $request->validated('status'));
+
+        if ($blocker) {
+            return back()->withInput()->withErrors(['status' => $blocker]);
+        }
+
         $journal->update($request->validated());
 
         // Alamat (slug) bisa berubah, jadi tujuan redirect dibuat dari data terbaru
@@ -158,6 +182,12 @@ class JournalController extends Controller
         $data = $request->validate([
             'status' => ['required', Rule::in([Journal::STATUS_ACTIVE, Journal::STATUS_PENDING, Journal::STATUS_ARCHIVED])],
         ]);
+
+        $blocker = $this->archiveBlocker($journal, $data['status']);
+
+        if ($blocker) {
+            return back()->withErrors(['status' => $blocker]);
+        }
 
         $journal->update($data);
 
@@ -206,6 +236,16 @@ class JournalController extends Controller
         }
 
         return $query->orderBy('name');
+    }
+
+    /** Alasan perubahan status ditolak, hanya bila jurnal baru akan diarsipkan. */
+    private function archiveBlocker(Journal $journal, string $newStatus): ?string
+    {
+        if ($newStatus !== Journal::STATUS_ARCHIVED || $journal->status === Journal::STATUS_ARCHIVED) {
+            return null;
+        }
+
+        return $journal->archiveBlocker();
     }
 
     /** Subquery: jurnal punya staf aktif dengan salah satu peran. */

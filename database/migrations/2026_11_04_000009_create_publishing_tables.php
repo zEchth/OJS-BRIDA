@@ -20,6 +20,7 @@ return new class extends Migration
             $table->unsignedBigInteger('file_size')->nullable();
             $table->boolean('is_public')->default(false);
             $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
         });
 
         Schema::create('article_metadata', function (Blueprint $table) {
@@ -30,6 +31,8 @@ return new class extends Migration
             $table->string('doi', 100)->nullable()->unique();
             $table->string('language', 50)->nullable();
             $table->string('license_url', 255)->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
         });
 
         Schema::create('issues', function (Blueprint $table) {
@@ -43,6 +46,7 @@ return new class extends Migration
             $table->string('status', 50)->default('draft'); // draft | scheduled | published | archived
             $table->timestamp('published_at')->nullable();
             $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 
             $table->unique(['journal_id', 'volume', 'number', 'year']);
         });
@@ -54,6 +58,8 @@ return new class extends Migration
             $table->unsignedInteger('sequence')->default(1);
             $table->string('page_start', 20)->nullable();
             $table->string('page_end', 20)->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
 
             $table->index(['issue_id', 'sequence']);
         });
