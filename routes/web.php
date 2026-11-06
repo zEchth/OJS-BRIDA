@@ -82,6 +82,8 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
         Route::post('/{submission}/requirements', [SubmissionWizardController::class, 'agreeRequirements'])->name('requirements.agree');
         Route::get('/{submission}/upload', [SubmissionWizardController::class, 'upload'])->name('upload');
         Route::get('/{submission}/metadata', [SubmissionWizardController::class, 'metadata'])->name('metadata');
+        Route::put('/{submission}/metadata', [SubmissionWizardController::class, 'updateMetadata'])->name('metadata.update');
+        Route::get('/{submission}/confirm', [SubmissionWizardController::class, 'confirm'])->name('confirm');
 
         // Berkas naskah: {file} di-scope ke relasi files() milik {submission}
         Route::post('/{submission}/files/manuscript', [SubmissionFileController::class, 'storeManuscript'])->name('files.manuscript');

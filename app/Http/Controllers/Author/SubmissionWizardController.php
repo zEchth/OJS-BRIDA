@@ -6,6 +6,7 @@ use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Author\AgreeRequirementsRequest;
 use App\Http\Requests\Author\StoreSubmissionRequest;
+use App\Http\Requests\Author\UpdateMetadataRequest;
 use App\Http\Requests\Author\UpdateSubmissionRequest;
 use App\Models\Journal;
 use App\Models\Submission;
@@ -140,7 +141,7 @@ class SubmissionWizardController extends Controller
         ]);
     }
 
-    /** Sementara: kerangka sampai tiket Langkah 3 (Metadata) dibangun. */
+    /** Langkah 3: metadata naskah. */
     public function metadata(Submission $submission): View|RedirectResponse
     {
         Gate::authorize('update', $submission);
@@ -153,7 +154,39 @@ class SubmissionWizardController extends Controller
             return redirect()->route('wizard.upload', $submission)->withErrors(['file' => 'Unggah berkas naskah utama terlebih dahulu.']);
         }
 
-        return view('author.wizard-pending', ['submission' => $submission, 'current' => 3, 'back' => route('wizard.upload', $submission)]);
+        return view('author.wizard-metadata', [
+            'submission' => $submission,
+            'journal'    => $submission->journal,
+            'keywords'   => implode(', ', $submission->keywords ?? []),
+        ]);
+    }
+
+    public function updateMetadata(UpdateMetadataRequest $request, Submission $submission): RedirectResponse
+    {
+        $data = $request->validated();
+
+        $submission->update([
+            'prefix'              => $data['prefix'] ?? null,
+            'title'               => $data['title'],
+            'subtitle'            => $data['subtitle'] ?? null,
+            'abstract'            => $data['abstract'] ?? null,
+            'comments_for_editor' => $data['comments_for_editor'] ?? null,
+            'keywords'            => ($data['keywords'] ?? []) ?: null,
+        ]);
+
+        return redirect()->route('wizard.confirm', $submission)->with('status', 'Metadata disimpan.');
+    }
+
+    /** Sementara: kerangka sampai tiket Langkah 4 (Konfirmasi) dibangun. */
+    public function confirm(Submission $submission): View|RedirectResponse
+    {
+        Gate::authorize('update', $submission);
+
+        if ($submission->title === '') {
+            return redirect()->route('wizard.metadata', $submission);
+        }
+
+        return view('author.wizard-pending', ['submission' => $submission, 'current' => 4, 'back' => route('wizard.metadata', $submission)]);
     }
 
     /**
