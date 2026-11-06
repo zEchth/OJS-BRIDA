@@ -9,6 +9,7 @@ use App\Http\Requests\Author\StoreSubmissionRequest;
 use App\Http\Requests\Author\UpdateSubmissionRequest;
 use App\Models\Journal;
 use App\Models\Submission;
+use App\Models\SubmissionFile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -120,7 +121,7 @@ class SubmissionWizardController extends Controller
         return redirect()->route('wizard.upload', $submission);
     }
 
-    /** Sementara: kerangka sampai tiket Langkah 2 (Unggah berkas) dibangun. */
+    /** Langkah 2: naskah utama (wajib) dan berkas pendukung. */
     public function upload(Submission $submission): View|RedirectResponse
     {
         Gate::authorize('update', $submission);
@@ -129,7 +130,30 @@ class SubmissionWizardController extends Controller
             return redirect()->route('wizard.requirements', $submission);
         }
 
-        return view('author.wizard-pending', ['submission' => $submission, 'current' => 2, 'back' => route('wizard.requirements', $submission)]);
+        $files = $submission->files;
+
+        return view('author.wizard-upload', [
+            'submission'    => $submission,
+            'journal'       => $submission->journal,
+            'manuscript'    => $files->firstWhere('file_type', SubmissionFile::TYPE_MANUSCRIPT),
+            'supplementary' => $files->where('file_type', SubmissionFile::TYPE_SUPPLEMENTARY)->values(),
+        ]);
+    }
+
+    /** Sementara: kerangka sampai tiket Langkah 3 (Metadata) dibangun. */
+    public function metadata(Submission $submission): View|RedirectResponse
+    {
+        Gate::authorize('update', $submission);
+
+        if ($submission->requirements_agreed_at === null) {
+            return redirect()->route('wizard.requirements', $submission);
+        }
+
+        if (! $submission->files()->where('file_type', SubmissionFile::TYPE_MANUSCRIPT)->exists()) {
+            return redirect()->route('wizard.upload', $submission)->withErrors(['file' => 'Unggah berkas naskah utama terlebih dahulu.']);
+        }
+
+        return view('author.wizard-pending', ['submission' => $submission, 'current' => 3, 'back' => route('wizard.upload', $submission)]);
     }
 
     /**

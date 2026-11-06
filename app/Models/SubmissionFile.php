@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 class SubmissionFile extends Model
@@ -16,6 +17,21 @@ class SubmissionFile extends Model
     public const TYPE_MANUSCRIPT = 'manuscript';
 
     public const TYPE_SUPPLEMENTARY = 'supplementary';
+
+    /** Ekstensi naskah utama; divalidasi dari isi berkas (mimes), bukan nama saja. */
+    public const MANUSCRIPT_EXTENSIONS = ['docx', 'doc', 'odt', 'rtf', 'pdf'];
+
+    /** Daftar putih berkas pendukung. SVG, HTML, dan berkas yang dapat dieksekusi sengaja tidak termasuk. */
+    public const SUPPLEMENTARY_EXTENSIONS = [
+        'pdf', 'doc', 'docx', 'odt', 'rtf', 'txt', 'xls', 'xlsx', 'ods', 'csv',
+        'ppt', 'pptx', 'png', 'jpg', 'jpeg', 'tif', 'tiff', 'zip',
+    ];
+
+    public const MANUSCRIPT_MAX_KB = 20480;
+
+    public const SUPPLEMENTARY_MAX_KB = 51200;
+
+    public const SUPPLEMENTARY_MAX_COUNT = 10;
 
     protected $guarded = [];
 
@@ -38,6 +54,31 @@ class SubmissionFile extends Model
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
+    }
+
+    /**
+     * Menyimpan unggahan ke S3 untuk sebuah naskah dan mengembalikan kolom berkas untuk baris database.
+     * Nama di S3 selalu UUID dengan ekstensi hasil deteksi isi berkas, bukan nama dari pengguna.
+     *
+     * @return array{file_name: string, disk: string, storage_path: string, mime_type: ?string, file_size: int}
+     */
+    public static function storeUpload(Submission $submission, UploadedFile $file): array
+    {
+        $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
+
+        $path = $file->storeAs(
+            "journals/{$submission->journal_id}/submissions/{$submission->id}",
+            str()->uuid().'.'.$extension,
+            ['disk' => self::DISK],
+        );
+
+        return [
+            'file_name'    => $file->getClientOriginalName(),
+            'disk'         => self::DISK,
+            'storage_path' => $path,
+            'mime_type'    => $file->getMimeType(),
+            'file_size'    => $file->getSize(),
+        ];
     }
 
     public function deleteStoredFile(): void

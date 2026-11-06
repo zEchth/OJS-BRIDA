@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Author\SubmissionFileController;
 use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\DashboardController;
@@ -80,7 +81,18 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
         Route::get('/{submission}/requirements', [SubmissionWizardController::class, 'requirements'])->name('requirements');
         Route::post('/{submission}/requirements', [SubmissionWizardController::class, 'agreeRequirements'])->name('requirements.agree');
         Route::get('/{submission}/upload', [SubmissionWizardController::class, 'upload'])->name('upload');
+        Route::get('/{submission}/metadata', [SubmissionWizardController::class, 'metadata'])->name('metadata');
+
+        // Berkas naskah: {file} di-scope ke relasi files() milik {submission}
+        Route::post('/{submission}/files/manuscript', [SubmissionFileController::class, 'storeManuscript'])->name('files.manuscript');
+        Route::post('/{submission}/files/supplementary', [SubmissionFileController::class, 'storeSupplementary'])->name('files.supplementary');
+        Route::delete('/{submission}/files/{file}', [SubmissionFileController::class, 'destroy'])->scopeBindings()->name('files.destroy');
     });
+
+    // Unduh berkas naskah milik sendiri (juga dipakai Naskah Saya)
+    Route::get('/submissions/{submission}/files/{file}', [SubmissionFileController::class, 'download'])
+        ->scopeBindings()
+        ->name('submissions.files.download');
 
     // Pengaturan akun
     Route::prefix('settings')->name('settings.')->group(function () {
