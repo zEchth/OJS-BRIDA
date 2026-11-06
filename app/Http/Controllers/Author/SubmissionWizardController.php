@@ -11,6 +11,7 @@ use App\Http\Requests\Author\UpdateSubmissionRequest;
 use App\Models\Journal;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
+use App\Support\Countries;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -154,10 +155,15 @@ class SubmissionWizardController extends Controller
             return redirect()->route('wizard.upload', $submission)->withErrors(['file' => 'Unggah berkas naskah utama terlebih dahulu.']);
         }
 
+        // Idempoten: pengirim menjadi penulis pertama dari profilnya saat daftar pertama kali dibuka
+        $submission->ensureSubmitterContributor();
+
         return view('author.wizard-metadata', [
-            'submission' => $submission,
-            'journal'    => $submission->journal,
-            'keywords'   => implode(', ', $submission->keywords ?? []),
+            'submission'   => $submission,
+            'journal'      => $submission->journal,
+            'keywords'     => implode(', ', $submission->keywords ?? []),
+            'contributors' => $submission->contributors()->get(),
+            'countries'    => Countries::all(),
         ]);
     }
 

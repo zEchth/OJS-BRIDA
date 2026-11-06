@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Author\ContributorController;
 use App\Http\Controllers\Author\SubmissionFileController;
 use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
@@ -84,6 +85,13 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
         Route::get('/{submission}/metadata', [SubmissionWizardController::class, 'metadata'])->name('metadata');
         Route::put('/{submission}/metadata', [SubmissionWizardController::class, 'updateMetadata'])->name('metadata.update');
         Route::get('/{submission}/confirm', [SubmissionWizardController::class, 'confirm'])->name('confirm');
+
+        // Penulis: {contributor} di-scope ke relasi contributors() milik {submission}
+        Route::post('/{submission}/contributors', [ContributorController::class, 'store'])->name('contributors.store');
+        Route::put('/{submission}/contributors/{contributor}', [ContributorController::class, 'update'])->scopeBindings()->name('contributors.update');
+        Route::delete('/{submission}/contributors/{contributor}', [ContributorController::class, 'destroy'])->scopeBindings()->name('contributors.destroy');
+        Route::post('/{submission}/contributors/{contributor}/move', [ContributorController::class, 'move'])->scopeBindings()->name('contributors.move');
+        Route::post('/{submission}/contributors/{contributor}/corresponding', [ContributorController::class, 'markCorresponding'])->scopeBindings()->name('contributors.corresponding');
 
         // Berkas naskah: {file} di-scope ke relasi files() milik {submission}
         Route::post('/{submission}/files/manuscript', [SubmissionFileController::class, 'storeManuscript'])->name('files.manuscript');

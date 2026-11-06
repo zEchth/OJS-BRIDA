@@ -82,6 +82,41 @@ class Submission extends Model
         return $this->hasMany(SubmissionAuthor::class)->orderBy('author_order')->orderBy('id');
     }
 
+    /**
+     * Penulis pertama = pengirim, diisi dari profilnya. Idempoten: baris pengirim dikenali dari
+     * user_id = author_id (co-author tidak pernah ditautkan ke pengirim).
+     */
+    public function ensureSubmitterContributor(): SubmissionAuthor
+    {
+        $existing = $this->contributors()->where('user_id', $this->author_id)->first();
+
+        if ($existing) {
+            return $existing;
+        }
+
+        $author = $this->author;
+
+        return $this->contributors()->create([
+            'user_id'          => $author->id,
+            'author_name'      => $author->name,
+            'email'            => $author->email,
+            'affiliation'      => $author->affiliation,
+            'country'          => $author->country,
+            'orcid'            => $author->orcid,
+            'contributor_role' => 'author',
+            'author_order'     => (int) $this->contributors()->max('author_order') + 1,
+            'is_corresponding' => ! $this->contributors()->where('is_corresponding', true)->exists(),
+        ]);
+    }
+
+    /** Menyusun ulang nomor urut penulis menjadi 1..n tanpa nomor kembar. */
+    public function renumberContributors(): void
+    {
+        $this->contributors()->get()->each(
+            fn (SubmissionAuthor $contributor, int $index) => $contributor->update(['author_order' => $index + 1])
+        );
+    }
+
     public function files(): HasMany
     {
         return $this->hasMany(SubmissionFile::class)->orderBy('id');
