@@ -30,7 +30,7 @@
                     @php $updated = \Illuminate\Support\Carbon::parse($row->updated_at); @endphp
                     <tr>
                         <td class="whitespace-nowrap px-5 py-4"><x-submission-id :id="$row->id" /></td>
-                        <td class="max-w-sm px-5 py-4"><p class="line-clamp-2 font-medium text-ink" title="{{ $row->title }}">{{ $row->title }}</p></td>
+                        <td class="max-w-sm px-5 py-4"><a href="{{ route('submissions.show', $row->id) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $row->title }}">{{ $row->title !== '' ? $row->title : '(Draft tanpa judul)' }}</a></td>
                         <td class="px-5 py-4 text-ink/80">{{ $row->journal_name }}</td>
                         <td class="px-5 py-4"><x-status-badge :status="$row->status" /></td>
                         <td class="whitespace-nowrap px-5 py-4">

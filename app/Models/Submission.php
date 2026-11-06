@@ -50,6 +50,20 @@ class Submission extends Model
         return $this->status === SubmissionStatus::Draft;
     }
 
+    /**
+     * Nama route wizard untuk melanjutkan draft: langkah pertama yang belum lengkap.
+     * Draft yang baru dibuat (langkah 0 selesai) mulai dari Persyaratan.
+     */
+    public function resumeRoute(): string
+    {
+        return match (true) {
+            $this->requirements_agreed_at === null                                          => 'wizard.requirements',
+            ! $this->files()->where('file_type', SubmissionFile::TYPE_MANUSCRIPT)->exists() => 'wizard.upload',
+            trim($this->title) === ''                                                       => 'wizard.metadata',
+            default                                                                         => 'wizard.confirm',
+        };
+    }
+
     public function journal(): BelongsTo
     {
         return $this->belongsTo(Journal::class);

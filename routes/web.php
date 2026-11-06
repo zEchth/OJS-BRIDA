@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Author\ContributorController;
+use App\Http\Controllers\Author\MySubmissionController;
 use App\Http\Controllers\Author\SubmissionFileController;
 use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
@@ -100,6 +101,10 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
         Route::post('/{submission}/files/supplementary', [SubmissionFileController::class, 'storeSupplementary'])->name('files.supplementary');
         Route::delete('/{submission}/files/{file}', [SubmissionFileController::class, 'destroy'])->scopeBindings()->name('files.destroy');
     });
+
+    // Naskah Saya. Didaftarkan setelah grup wizard agar /submissions/new tidak tertangkap {submission}.
+    Route::get('/submissions', [MySubmissionController::class, 'index'])->name('submissions.index');
+    Route::get('/submissions/{submission}', [MySubmissionController::class, 'show'])->name('submissions.show');
 
     // Unduh berkas naskah milik sendiri (juga dipakai Naskah Saya)
     Route::get('/submissions/{submission}/files/{file}', [SubmissionFileController::class, 'download'])

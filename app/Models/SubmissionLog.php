@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +14,29 @@ class SubmissionLog extends Model
 
     public const UPDATED_AT = null;
 
+    /**
+     * Aksi yang boleh dilihat author beserta labelnya (daftar putih: aksi lain, termasuk aksi baru
+     * yang belum terdaftar, otomatis tersembunyi). Yang tampil hanya label tetap, tanggal, dan
+     * perpindahan status; identitas reviewer dan catatan internal editor tidak pernah ikut.
+     */
+    public const AUTHOR_VISIBLE = [
+        'submitted'         => 'Naskah dikirim',
+        'desk_rejected'     => 'Ditolak pada tahap screening',
+        'decision_made'     => 'Keputusan editorial',
+        'revision_uploaded' => 'Revisi dikirim',
+        'published'         => 'Naskah diterbitkan',
+        'withdrawn'         => 'Naskah ditarik',
+    ];
+
+    /** Aksi milik author sendiri; hanya untuk ini kolom description boleh ditampilkan ke author. */
+    public const AUTHOR_OWN_ACTIONS = ['submitted', 'withdrawn', 'revision_uploaded'];
+
     protected $guarded = [];
+
+    public function scopeVisibleToAuthor(Builder $query): Builder
+    {
+        return $query->whereIn('action', array_keys(self::AUTHOR_VISIBLE));
+    }
 
     /**
      * @return array<string, string>
