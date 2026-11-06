@@ -11,6 +11,8 @@ use App\Http\Requests\Author\UpdateSubmissionRequest;
 use App\Models\Journal;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
+use App\Services\SubmissionNotReadyException;
+use App\Services\SubmissionSubmitter;
 use App\Support\Countries;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -183,16 +185,50 @@ class SubmissionWizardController extends Controller
         return redirect()->route('wizard.confirm', $submission)->with('status', 'Metadata disimpan.');
     }
 
-    /** Sementara: kerangka sampai tiket Langkah 4 (Konfirmasi) dibangun. */
-    public function confirm(Submission $submission): View|RedirectResponse
+    /** Langkah 4: ringkasan dan kesiapan kirim. */
+    public function confirm(Submission $submission, SubmissionSubmitter $submitter): View
     {
         Gate::authorize('update', $submission);
 
-        if ($submission->title === '') {
-            return redirect()->route('wizard.metadata', $submission);
+        $submission->load(['journal', 'section', 'manuscriptType', 'files', 'contributors']);
+
+        return view('author.wizard-confirm', [
+            'submission' => $submission,
+            'journal'    => $submission->journal,
+            'blockers'   => $submitter->blockers($submission),
+            'countries'  => Countries::all(),
+        ]);
+    }
+
+    /** Finish Submission. Pengiriman ganda (klik dua kali) cukup diarahkan ke layar sukses tanpa mengubah apa pun. */
+    public function submit(Request $request, Submission $submission, SubmissionSubmitter $submitter): RedirectResponse
+    {
+        if ($submission->author_id === $request->user()->id && ! $submission->isDraft()) {
+            return redirect()->route('wizard.done', $submission);
         }
 
-        return view('author.wizard-pending', ['submission' => $submission, 'current' => 4, 'back' => route('wizard.metadata', $submission)]);
+        Gate::authorize('update', $submission);
+
+        try {
+            $submitter->submit($submission, $request->user());
+        } catch (SubmissionNotReadyException) {
+            return redirect()->route('wizard.confirm', $submission)
+                ->withErrors(['submit' => 'Naskah belum dapat dikirim. Lengkapi hal-hal yang tercantum di bawah.']);
+        }
+
+        return redirect()->route('wizard.done', $submission);
+    }
+
+    /** Langkah 5: layar sukses. */
+    public function done(Submission $submission): View|RedirectResponse
+    {
+        Gate::authorize('view', $submission);
+
+        if ($submission->isDraft()) {
+            return redirect()->route('wizard.confirm', $submission);
+        }
+
+        return view('author.wizard-done', ['submission' => $submission, 'journal' => $submission->journal]);
     }
 
     /**

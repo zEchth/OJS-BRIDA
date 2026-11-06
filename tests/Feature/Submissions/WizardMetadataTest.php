@@ -126,13 +126,16 @@ describe('tampilan', function () {
             ->assertSee('value="energi, desa"', false);
     });
 
-    it('melewati Konfirmasi hanya bila judul sudah ada', function () {
+    it('menampilkan di Konfirmasi bahwa judul belum diisi sampai metadata disimpan', function () {
         $this->actingAs($this->author)->get(route('wizard.confirm', $this->draft))
-            ->assertRedirect(route('wizard.metadata', $this->draft));
+            ->assertOk()
+            ->assertSee('Judul naskah belum diisi.');
 
         saveMetadata($this, $this->draft, ['title' => 'Judul']);
 
-        $this->actingAs($this->author)->get(route('wizard.confirm', $this->draft))->assertOk();
+        $this->actingAs($this->author)->get(route('wizard.confirm', $this->draft))
+            ->assertOk()
+            ->assertDontSee('Judul naskah belum diisi.');
     });
 });
 

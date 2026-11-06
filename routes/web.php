@@ -85,6 +85,8 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
         Route::get('/{submission}/metadata', [SubmissionWizardController::class, 'metadata'])->name('metadata');
         Route::put('/{submission}/metadata', [SubmissionWizardController::class, 'updateMetadata'])->name('metadata.update');
         Route::get('/{submission}/confirm', [SubmissionWizardController::class, 'confirm'])->name('confirm');
+        Route::post('/{submission}/submit', [SubmissionWizardController::class, 'submit'])->name('submit');
+        Route::get('/{submission}/done', [SubmissionWizardController::class, 'done'])->name('done');
 
         // Penulis: {contributor} di-scope ke relasi contributors() milik {submission}
         Route::post('/{submission}/contributors', [ContributorController::class, 'store'])->name('contributors.store');
