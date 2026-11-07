@@ -25,20 +25,37 @@
         <x-alert type="warning" class="mb-6">Anda adalah penulis naskah ini sehingga tidak dapat memutuskannya. EIC lain harus memprosesnya.</x-alert>
     @elseif ($canScreen)
         <x-panel class="mb-6" title="Keputusan screening" subtitle="Teruskan naskah ke review dengan memilih Section Editor, atau tolak (desk reject).">
-            @if ($candidates->isEmpty())
+            <div class="grid divide-y divide-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
                 <div class="p-5">
-                    <x-alert type="warning">Seksi ini belum punya Section Editor aktif. Minta Admin Jurnal menambahkannya di Seksi &amp; Jenis Naskah sebelum naskah dapat diteruskan.</x-alert>
+                    <h3 class="mb-3 text-sm font-bold text-ink">Teruskan ke review</h3>
+                    @if ($candidates->isEmpty())
+                        <x-alert type="warning">Seksi ini belum punya Section Editor aktif. Minta Admin Jurnal menambahkannya di Seksi &amp; Jenis Naskah sebelum naskah dapat diteruskan.</x-alert>
+                    @else
+                        <form method="POST" action="{{ route('journal.editorial.submissions.send-to-review', [$journal, $submission]) }}" class="space-y-4">
+                            @csrf
+                            <x-select name="section_editor_id" label="Section Editor" required :options="$candidates->pluck('name', 'id')->all()" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
+                            <x-textarea name="internal_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="3" maxlength="2000" :value="old('internal_notes')" />
+                            <div class="flex justify-end">
+                                <x-button type="submit" variant="gold">Teruskan ke review</x-button>
+                            </div>
+                        </form>
+                    @endif
                 </div>
-            @else
-                <form method="POST" action="{{ route('journal.editorial.submissions.send-to-review', [$journal, $submission]) }}" class="space-y-4 p-5">
-                    @csrf
-                    <x-select name="section_editor_id" label="Section Editor" required :options="$candidates->pluck('name', 'id')->all()" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
-                    <x-textarea name="internal_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="3" maxlength="2000" :value="old('internal_notes')" />
-                    <div class="flex justify-end">
-                        <x-button type="submit" variant="gold">Teruskan ke review</x-button>
-                    </div>
-                </form>
-            @endif
+
+                <div class="p-5">
+                    <h3 class="mb-3 text-sm font-bold text-ink">Tolak (desk reject)</h3>
+                    <form method="POST" action="{{ route('journal.editorial.submissions.desk-reject', [$journal, $submission]) }}"
+                          onsubmit="return confirm('Tolak naskah ini? Keputusan desk reject bersifat final dan tidak dapat dibatalkan.')"
+                          class="space-y-4">
+                        @csrf
+                        <x-textarea name="comments_to_author" label="Alasan untuk author" required rows="4" maxlength="5000" :value="old('comments_to_author')" hint="Alasan ini ditampilkan kepada author." />
+                        <x-textarea name="reject_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="2" maxlength="2000" :value="old('reject_notes')" />
+                        <div class="flex justify-end">
+                            <x-button type="submit" variant="danger">Tolak naskah</x-button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </x-panel>
     @endif
 

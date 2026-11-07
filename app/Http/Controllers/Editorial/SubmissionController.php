@@ -67,10 +67,43 @@ class SubmissionController extends Controller
             return back()->withInput()->withErrors([$e->field ?? 'screening' => $e->getMessage()]);
         }
 
+        return $this->afterDecision($journal, $submission, $decided, 'Naskah diteruskan ke review dan Section Editor ditugaskan.');
+    }
+
+    /** Desk reject: alasan untuk author wajib, keputusan final. */
+    public function deskReject(Request $request, Journal $journal, Submission $submission, ScreeningDecider $decider): RedirectResponse
+    {
+        Gate::authorize('screen', $submission);
+
+        $data = $request->validate(
+            [
+                'comments_to_author' => ['required', 'string', 'min:10', 'max:5000'],
+                'reject_notes'       => ['nullable', 'string', 'max:2000'],
+            ],
+            [
+                'comments_to_author.required' => 'Alasan untuk author wajib diisi.',
+                'comments_to_author.min'      => 'Alasan untuk author minimal 10 karakter.',
+                'comments_to_author.max'      => 'Alasan untuk author maksimal 5000 karakter.',
+                'reject_notes.max'            => 'Catatan internal maksimal 2000 karakter.',
+            ],
+            ['comments_to_author' => 'alasan untuk author', 'reject_notes' => 'catatan internal']
+        );
+
+        try {
+            $decided = $decider->deskReject($submission, $request->user(), $data['comments_to_author'], $data['reject_notes'] ?? null);
+        } catch (ScreeningBlockedException $e) {
+            return back()->withInput()->withErrors(['screening' => $e->getMessage()]);
+        }
+
+        return $this->afterDecision($journal, $submission, $decided, 'Naskah ditolak (desk reject). Alasan dikirim ke author.');
+    }
+
+    private function afterDecision(Journal $journal, Submission $submission, bool $decided, string $message): RedirectResponse
+    {
         $back = redirect()->route('journal.editorial.submissions.show', [$journal, $submission]);
 
         return $decided
-            ? $back->with('status', 'Naskah diteruskan ke review dan Section Editor ditugaskan.')
+            ? $back->with('status', $message)
             : $back->withErrors(['screening' => 'Naskah ini sudah diputuskan oleh EIC lain.']);
     }
 

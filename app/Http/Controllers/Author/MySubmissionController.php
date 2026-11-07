@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Author;
 
 use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
+use App\Models\EditorialDecision;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
@@ -88,11 +89,14 @@ class MySubmissionController extends Controller
         $submission->load(['journal', 'section', 'manuscriptType', 'contributors']);
 
         return view('author.submission-show', [
-            'submission'    => $submission,
-            'files'         => $submission->files()->whereIn('file_stage', self::FILE_STAGES_VISIBLE_TO_AUTHOR)->get(),
-            'history'       => $submission->logs()->visibleToAuthor()->get(),
-            'manuscript'    => SubmissionFile::TYPE_MANUSCRIPT,
-            'countries'     => Countries::all(),
+            'submission'         => $submission,
+            'files'              => $submission->files()->whereIn('file_stage', self::FILE_STAGES_VISIBLE_TO_AUTHOR)->get(),
+            'history'            => $submission->logs()->visibleToAuthor()->get(),
+            'manuscript'         => SubmissionFile::TYPE_MANUSCRIPT,
+            'countries'          => Countries::all(),
+            'screeningRejection' => $submission->status === SubmissionStatus::DeskRejected
+                ? EditorialDecision::where('submission_id', $submission->id)->where('decision', EditorialDecision::DESK_REJECT)->latest('id')->value('comments_to_author')
+                : null,
             'historyLabels' => SubmissionLog::AUTHOR_VISIBLE,
             'ownActions'    => SubmissionLog::AUTHOR_OWN_ACTIONS,
         ]);

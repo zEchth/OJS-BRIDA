@@ -16,6 +16,12 @@
         <h2 class="w-full text-xl font-bold tracking-tight text-ink sm:w-auto sm:flex-1">{{ $submission->display_title }}</h2>
     </div>
 
+    @if ($screeningRejection)
+        <x-panel class="mb-6" title="Keputusan editor" subtitle="Naskah ditolak pada tahap screening (desk reject).">
+            <p class="whitespace-pre-line p-5 text-sm text-ink">{{ $screeningRejection }}</p>
+        </x-panel>
+    @endif
+
     @if ($submission->isDraft())
         <x-panel class="mb-6" title="Draft belum dikirim" subtitle="Lanjutkan pengisian di langkah yang belum lengkap, lalu kirim naskah.">
             <div class="flex justify-end p-5">

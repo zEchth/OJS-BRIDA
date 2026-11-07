@@ -79,6 +79,55 @@ class ScreeningDecider
     }
 
     /**
+     * Menolak naskah pada tahap screening (final). Alasan untuk author wajib; catatan internal tidak
+     * pernah terlihat author.
+     *
+     * @return bool false bila naskah sudah diputuskan (sudah bukan `submitted`)
+     *
+     * @throws ScreeningBlockedException bila EIC tidak berhak
+     */
+    public function deskReject(Submission $submission, User $eic, string $commentsToAuthor, ?string $internalNotes): bool
+    {
+        return DB::transaction(function () use ($submission, $eic, $commentsToAuthor, $internalNotes): bool {
+            $locked = Submission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status !== SubmissionStatus::Submitted) {
+                return false;
+            }
+
+            $this->guardEic($locked, $eic);
+
+            $now = now();
+
+            $locked->update([
+                'status'        => SubmissionStatus::DeskRejected,
+                'current_stage' => null,
+                'due_at'        => null,
+            ]);
+
+            EditorialDecision::create([
+                'submission_id'      => $locked->id,
+                'editor_id'          => $eic->id,
+                'decision_stage'     => EditorialDecision::STAGE_SCREENING,
+                'decision'           => EditorialDecision::DESK_REJECT,
+                'comments_to_author' => trim($commentsToAuthor),
+                'internal_notes'     => filled($internalNotes) ? trim($internalNotes) : null,
+                'decided_at'         => $now,
+            ]);
+
+            SubmissionLog::create([
+                'submission_id' => $locked->id,
+                'user_id'       => $eic->id,
+                'action'        => 'desk_rejected',
+                'from_status'   => SubmissionStatus::Submitted->value,
+                'to_status'     => SubmissionStatus::DeskRejected->value,
+            ]);
+
+            return true;
+        });
+    }
+
+    /**
      * Penjaga yang diulang di dalam transaksi: peran EIC masih aktif di jurnal naskah dan EIC bukan
      * penulis naskah (konflik kepentingan).
      */

@@ -272,6 +272,7 @@ Route::prefix('j/{journal:slug}')
                     Route::get('screening', [ScreeningController::class, 'index'])->name('screening');
                     Route::get('submissions/{submission}', [EditorialSubmissionController::class, 'show'])->name('submissions.show');
                     Route::post('submissions/{submission}/send-to-review', [EditorialSubmissionController::class, 'sendToReview'])->name('submissions.send-to-review');
+                    Route::post('submissions/{submission}/desk-reject', [EditorialSubmissionController::class, 'deskReject'])->name('submissions.desk-reject');
                     Route::get('submissions/{submission}/files/{file}', [EditorialSubmissionController::class, 'downloadFile'])->name('submissions.files.download');
                 });
             });
