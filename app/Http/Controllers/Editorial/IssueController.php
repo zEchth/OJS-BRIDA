@@ -7,7 +7,6 @@ use App\Http\Requests\Editorial\IssueRequest;
 use App\Models\Issue;
 use App\Models\IssueArticle;
 use App\Models\Journal;
-use App\Services\CrossrefDepositor;
 use App\Services\IssueBlockedException;
 use App\Services\IssueComposer;
 use App\Services\IssuePublisher;
@@ -110,7 +109,7 @@ class IssueController extends Controller
     }
 
     /** Menerbitkan edisi sekarang. */
-    public function publish(Request $request, Journal $journal, Issue $issue, IssuePublisher $publisher, CrossrefDepositor $crossref): RedirectResponse
+    public function publish(Request $request, Journal $journal, Issue $issue, IssuePublisher $publisher): RedirectResponse
     {
         Gate::authorize('publish', $issue);
 
@@ -120,13 +119,7 @@ class IssueController extends Controller
             return $this->backToShow($journal, $issue)->withErrors([$e->field ?? 'issue' => $e->getMessage()]);
         }
 
-        $response = $this->backToShow($journal, $issue)->with('status', "{$issue->label()} diterbitkan.");
-
-        if (! $crossref->isConfigured($journal)) {
-            $response->with('warning', 'Prefix atau kredensial Crossref jurnal belum lengkap, sehingga DOI tidak didaftarkan.');
-        }
-
-        return $response;
+        return $this->backToShow($journal, $issue)->with('status', "{$issue->label()} diterbitkan.");
     }
 
     public function unschedule(Request $request, Journal $journal, Issue $issue, IssuePublisher $publisher): RedirectResponse

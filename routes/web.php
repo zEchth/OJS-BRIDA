@@ -15,7 +15,6 @@ use App\Http\Controllers\Author\SubmissionFileController;
 use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\CopyEditor\TaskController as CopyEditorTaskController;
-use App\Http\Controllers\CrossrefSettingsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Editorial\AssignedSubmissionController;
 use App\Http\Controllers\Editorial\CopyeditingController;
@@ -212,14 +211,6 @@ Route::prefix('j/{journal:slug}')
             ->middleware('journal')
             ->name('template.download');
 
-        // Pengaturan Crossref dan prefix DOI: Admin Jurnal, EIC, dan Admin Sistem
-        Route::get('crossref', [CrossrefSettingsController::class, 'edit'])
-            ->middleware(['journal:any', 'auth', 'active', 'context', 'role:journal_admin,eic,system_admin'])
-            ->name('crossref.edit');
-        Route::put('crossref', [CrossrefSettingsController::class, 'update'])
-            ->middleware(['journal:any', 'auth', 'active', 'context', 'role:journal_admin,eic,system_admin'])
-            ->name('crossref.update');
-
         // Admin Jurnal + Admin Sistem (boleh untuk jurnal yang belum aktif agar bisa dikonfigurasi)
         Route::prefix('manage')
             ->name('manage.')
@@ -337,8 +328,6 @@ Route::prefix('j/{journal:slug}')
                     Route::delete('{submission}/galleys/{productionFile}', [ProductionController::class, 'destroyGalley'])->scopeBindings()->name('galleys.destroy');
                     Route::get('{submission}/galleys/{productionFile}', [ProductionController::class, 'downloadGalley'])->scopeBindings()->name('galleys.download');
                     Route::put('{submission}/metadata', [ProductionController::class, 'updateMetadata'])->name('metadata.update');
-                    Route::post('{submission}/doi', [ProductionController::class, 'generateDoi'])->name('doi.generate');
-                    Route::post('{submission}/doi/retry', [ProductionController::class, 'retryDoi'])->name('doi.retry');
                 });
 
                 // Section Editor

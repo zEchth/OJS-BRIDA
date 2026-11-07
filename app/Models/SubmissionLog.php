@@ -52,9 +52,6 @@ class SubmissionLog extends Model
         'issue_article_added'       => 'Dimasukkan ke edisi',
         'issue_article_removed'     => 'Dikeluarkan dari edisi',
         'unscheduled'               => 'Jadwal terbit dibatalkan',
-        'doi_registered'            => 'DOI terdaftar di Crossref',
-        'doi_failed'                => 'Pendaftaran DOI gagal',
-        'doi_retry'                 => 'Pendaftaran DOI diulang',
     ];
 
     /** Aksi milik author sendiri; hanya untuk ini kolom description boleh ditampilkan ke author. */

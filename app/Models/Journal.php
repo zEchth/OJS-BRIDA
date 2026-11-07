@@ -22,15 +22,11 @@ class Journal extends Model
 
     protected $guarded = [];
 
-    /** Kredensial Crossref tidak pernah ikut serialisasi (JSON, array, log). */
-    protected $hidden = ['crossref_username', 'crossref_password'];
-
     protected function casts(): array
     {
         return [
             'allow_author_self_register' => 'boolean',
             'is_featured'                => 'boolean',
-            'crossref_password'          => 'encrypted',
         ];
     }
 

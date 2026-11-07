@@ -4,7 +4,7 @@
 
 **Blocked by:** 10, 11.
 
-**Status:** resolved
+**Status:** wontfix
 
 Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 
@@ -23,3 +23,9 @@ Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 - Coba lagi: `POST production/{submission}/doi/retry` (`SubmissionPolicy::retryDoi`, hanya EIC, artikel terbit); tombol dan pesan galat di tab Produksi.
 - URL resource: `ArticleUrl::for()` = `/j/{slug}/artikel/{id}`. **Tiket 15 harus memakai pola ini** untuk rute halaman artikel.
 - Endpoint di `config/services.php` (`crossref.test_url`/`production_url`). Tes: `tests/Feature/Crossref/CrossrefDepositTest.php`.
+
+
+## Dicabut
+
+- Deposit DOI ke Crossref dibatalkan atas keputusan pengguna: proyek ini tidak memakai layanan pihak ketiga (Crossref). Kode dan tesnya dihapus; versi lama ada di riwayat git (commit tiket 11 `14491f2` dan tiket 12 `6dac855`).
+- Yang tersisa: kolom `article_metadata.doi` (unik, opsional) diisi manual di tab Produksi dan boleh diubah kapan saja.

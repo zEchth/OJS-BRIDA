@@ -4,7 +4,7 @@
 
 **Blocked by:** 06.
 
-**Status:** resolved
+**Status:** wontfix
 
 Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 
@@ -20,3 +20,9 @@ Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 - **`DoiGenerator`**: `{prefix}/{singkatan}.{tahun WITA}.{nomor urut 4 digit}` (singkatan dibersihkan ke huruf kecil alfanumerik; bila kosong memakai slug). Nomor urut dari `journals.doi_sequence` di bawah `lockForUpdate` pada baris jurnal (aman dari race condition di database yang sama); nomor yang sudah dipakai DOI manual dilewati; DOI yang sudah ada tidak pernah ditimpa dan tidak menghabiskan nomor; tanpa prefix tidak membuat apa pun. Dibuat otomatis saat artikel dimasukkan ke edisi (`IssueComposer::add`) dan lewat tombol "Buat DOI otomatis" di tab Produksi.
 - Edit manual DOI diizinkan sebelum `registered` (form metadata, tiket 07) dan ditolak sesudahnya; tombol DOI otomatis juga menolak bila sudah ada DOI. Uji konkurensi sungguhan tetap backlog (kunci diuji berurutan).
 - Tes: `tests/Feature/Crossref/CrossrefSettingsTest.php` dan `DoiGeneratorTest.php`.
+
+
+## Dicabut
+
+- Pengaturan Crossref dan generator DOI otomatis dibatalkan atas keputusan pengguna: proyek ini tidak memakai layanan pihak ketiga (Crossref). Kode dan tesnya dihapus; versi lama ada di riwayat git (commit tiket 11 `14491f2` dan tiket 12 `6dac855`).
+- Yang tersisa: kolom `article_metadata.doi` (unik, opsional) diisi manual di tab Produksi dan boleh diubah kapan saja.

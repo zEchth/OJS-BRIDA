@@ -236,8 +236,7 @@ it('menyimpan metadata artikel dan mencatat log', function () {
         ->and($meta->language)->toBe('id')
         ->and($meta->license_url)->toBe('https://creativecommons.org/licenses/by/4.0/')
         ->and($meta->references_text)->toBe("Rujukan satu.\nRujukan dua.")
-        ->and($meta->doi)->toBe('10.12345/jti.2026.0001')
-        ->and($meta->doi_status)->toBe('none');
+        ->and($meta->doi)->toBe('10.12345/jti.2026.0001');
 
     $this->assertDatabaseHas('submission_logs', ['submission_id' => $this->submission->id, 'action' => 'production_metadata_saved']);
 });
@@ -273,15 +272,6 @@ it('menolak DOI yang sudah dipakai artikel lain tetapi mengizinkan DOI milik sen
 
     $this->actingAs($this->sectionEd)->put(galleyUrl($this, 'metadata.update'), validMetadata(['doi' => '10.12345/jti.2026.0002']))->assertSessionHasNoErrors();
     $this->actingAs($this->sectionEd)->put(galleyUrl($this, 'metadata.update'), validMetadata(['doi' => '10.12345/jti.2026.0002', 'language' => 'en']))->assertSessionHasNoErrors();
-});
-
-it('tidak mengubah DOI yang sudah terdaftar di Crossref', function () {
-    ArticleMetadata::factory()->registered('10.12345/jti.2026.0009')->create(['submission_id' => $this->submission->id]);
-
-    $this->actingAs($this->sectionEd)->put(galleyUrl($this, 'metadata.update'), validMetadata(['doi' => '10.12345/lain.0001']))
-        ->assertSessionHasNoErrors();
-
-    expect(ArticleMetadata::first()->doi)->toBe('10.12345/jti.2026.0009');
 });
 
 it('menurunkan kesiapan dijadwalkan dari data tanpa status baru', function () {

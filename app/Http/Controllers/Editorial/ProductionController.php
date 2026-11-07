@@ -7,9 +7,6 @@ use App\Http\Requests\Editorial\UploadGalleyRequest;
 use App\Models\Journal;
 use App\Models\ProductionFile;
 use App\Models\Submission;
-use App\Services\CrossrefDepositor;
-use App\Services\DoiGenerationException;
-use App\Services\DoiGenerator;
 use App\Services\ProductionBlockedException;
 use App\Services\ProductionManager;
 use App\Support\ArticleOptions;
@@ -60,42 +57,6 @@ class ProductionController extends Controller
         abort_unless(Storage::disk($productionFile->disk)->exists($productionFile->storage_path), 404);
 
         return Storage::disk($productionFile->disk)->download($productionFile->storage_path, $productionFile->file_name);
-    }
-
-    /** Membuat DOI otomatis untuk artikel ini bila jurnal punya prefix dan DOI belum terisi. */
-    public function generateDoi(Request $request, Journal $journal, Submission $submission, DoiGenerator $dois): RedirectResponse
-    {
-        Gate::authorize('editProduction', $submission);
-
-        if (blank($journal->doi_prefix)) {
-            return $this->back($request, $journal, $submission)->withErrors(['production' => 'Prefix DOI jurnal belum diisi. Isi di Crossref & DOI.']);
-        }
-
-        if (filled($submission->metadata?->doi)) {
-            return $this->back($request, $journal, $submission)->withErrors(['production' => 'Artikel ini sudah punya DOI.']);
-        }
-
-        try {
-            $dois->ensure($submission);
-        } catch (DoiGenerationException $e) {
-            return $this->back($request, $journal, $submission)->withErrors(['production' => $e->getMessage()]);
-        }
-
-        return $this->back($request, $journal, $submission)->with('status', 'DOI dibuat.');
-    }
-
-    /** Mengulang pendaftaran DOI ke Crossref yang gagal (EIC). */
-    public function retryDoi(Request $request, Journal $journal, Submission $submission, CrossrefDepositor $crossref): RedirectResponse
-    {
-        Gate::authorize('retryDoi', $submission);
-
-        try {
-            $crossref->retry($submission, $request->user());
-        } catch (ProductionBlockedException $e) {
-            return $this->back($request, $journal, $submission)->withErrors(['production' => $e->getMessage()]);
-        }
-
-        return $this->back($request, $journal, $submission)->with('status', 'Pendaftaran DOI diulang. Statusnya diperbarui setelah antrean selesai.');
     }
 
     public function updateMetadata(Request $request, Journal $journal, Submission $submission, ProductionManager $production): RedirectResponse

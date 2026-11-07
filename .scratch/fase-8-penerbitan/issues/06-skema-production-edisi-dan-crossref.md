@@ -18,3 +18,5 @@ Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 - Model baru `ProductionFile`, `ArticleMetadata` (konstanta `DOI_*`, `isDoiLocked()`), `Issue` (konstanta status), `IssueArticle` + factory (`IssueFactory` punya state `scheduled`, `published`, `archived`; `ArticleMetadataFactory` punya `withDoi`, `registered`, `failed`; `JournalFactory::withCrossref()`). Relasi: `Submission::productionFiles/metadata/issueArticle`, `Journal::issues`.
 - `Journal::$hidden` menyembunyikan `crossref_username` dan `crossref_password` dari serialisasi; password terenkripsi di database (teruji).
 - Tes: `tests/Feature/Schema/PublishingSchemaTest.php`. Catatan: ke depan, form pengaturan Crossref (tiket 11) harus memakai kolom eksplisit, bukan mass assignment, karena `Journal` memakai `$guarded = []`.
+
+- **Direvisi (Crossref dicabut):** migration `2026_11_07_110000_add_crossref_and_doi_status_columns`, kolom kredensial/status DOI, `DOI_*`, `isDoiLocked()`, `Journal::$hidden`, dan `JournalFactory::withCrossref()` dihapus. Database dev yang sudah menjalankan migration itu perlu `migrate:fresh --seed`. `docs/schema.sql` kembali ke v3.5 beserta kolom `doi` manual.

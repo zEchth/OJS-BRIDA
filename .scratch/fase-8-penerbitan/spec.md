@@ -1,4 +1,4 @@
-# Spec: Fase 8 — Copyediting, Production, Edisi, Publikasi, Halaman Publik, dan DOI Crossref
+# Spec: Fase 8 — Copyediting, Production, Edisi, Publikasi, Halaman Publik,
 
 Status: ready-for-agent
 
@@ -7,17 +7,17 @@ Dikerjakan setelah Fase 7 (sudah di `main`). Memakai pola Fase 4–7: `Submissio
 Fase ini dipecah menjadi empat sub-fase yang dikerjakan berurutan, masing-masing dengan tiket sendiri:
 
 - **8A** Copyediting.
-- **8B** Production (galley PDF), edisi, penjadwalan, publikasi, dan registrasi DOI ke Crossref.
+- **8B** Production (galley PDF), edisi, penjadwalan, dan publikasi.
 - **8C** Halaman publik: beranda jurnal, daftar edisi, halaman artikel, pencarian artikel dan penulis, Unduh PDF, Kutip.
 - **8D** Penghentian naskah oleh EIC atau Admin Jurnal setelah naskah diterima.
 
 ## Problem Statement
 
-Setelah EIC menerima naskah (Fase 7), naskah berhenti di `in_copyediting`. Belum ada yang bisa menugaskan copy editor, menyunting bahasa, meminta persetujuan author, menyiapkan berkas terbit (galley), mengelompokkan artikel ke dalam edisi, menerbitkannya, atau mendaftarkan DOI-nya. Pembaca umum belum bisa membaca, mencari, mengunduh, atau mengutip artikel. Naskah yang sudah diterima juga belum bisa dihentikan bila ada masalah (plagiarisme, sengketa penulis).
+Setelah EIC menerima naskah (Fase 7), naskah berhenti di `in_copyediting`. Belum ada yang bisa menugaskan copy editor, menyunting bahasa, meminta persetujuan author, menyiapkan berkas terbit (galley), mengelompokkan artikel ke dalam edisi, menerbitkannya. Pembaca umum belum bisa membaca, mencari, mengunduh, atau mengutip artikel. Naskah yang sudah diterima juga belum bisa dihentikan bila ada masalah (plagiarisme, sengketa penulis).
 
 ## Solution
 
-Naskah yang diterima melewati rantai terstruktur. **Copyediting:** SE yang ditugaskan menugaskan seorang Copy Editor. Copy Editor mengunggah berkas hasil sunting, author memeriksa dan menyetujui atau meminta perbaikan (satu putaran), lalu SE menandai copyediting selesai dan naskah masuk `in_production`. **Production:** SE mengunggah galley PDF dan melengkapi metadata artikel (DOI, bahasa, lisensi, halaman). EIC menyusun **edisi** (volume, nomor, tahun), memasukkan artikel, menjadwalkan, lalu menerbitkan edisi. Saat terbit, artikel menjadi `published` dan DOI-nya didaftarkan ke **Crossref** lewat antrean. **Halaman publik:** pembaca melihat beranda jurnal, daftar edisi, halaman artikel dengan tombol Unduh PDF dan Kutip (APA, BibTeX, RIS), serta mencari artikel dan penulis. EIC atau Admin Jurnal bisa **menghentikan** naskah yang sudah diterima dengan alasan tercatat.
+Naskah yang diterima melewati rantai terstruktur. **Copyediting:** SE yang ditugaskan menugaskan seorang Copy Editor. Copy Editor mengunggah berkas hasil sunting, author memeriksa dan menyetujui atau meminta perbaikan (satu putaran), lalu SE menandai copyediting selesai dan naskah masuk `in_production`. **Production:** SE mengunggah galley PDF dan melengkapi metadata artikel (DOI, bahasa, lisensi, halaman). EIC menyusun **edisi** (volume, nomor, tahun), memasukkan artikel, menjadwalkan, lalu menerbitkan edisi. Saat terbit, artikel menjadi `published`. **Halaman publik:** pembaca melihat beranda jurnal, daftar edisi, halaman artikel dengan tombol Unduh PDF dan Kutip (APA, BibTeX, RIS), serta mencari artikel dan penulis. EIC atau Admin Jurnal bisa **menghentikan** naskah yang sudah diterima dengan alasan tercatat.
 
 ## User Stories
 
@@ -50,13 +50,13 @@ Naskah yang diterima melewati rantai terstruktur. **Copyediting:** SE yang ditug
 25. Sebagai EIC, saya ingin tenggat copyediting terisi dari pengaturan tenggat tahap jurnal dan boleh diubah SE; label "terlambat" ditampilkan (penegakan di Fase 9).
 26. Sebagai Admin Jurnal dan Admin Sistem, saya tetap tidak punya akses isi naskah (keputusan 11 dan 27).
 
-### 8B. Production, edisi, publikasi, dan DOI
+### 8B. Production, edisi, dan publikasi
 
 27. Sebagai Section Editor, saya ingin halaman Production untuk naskah `in_production` yang ditugaskan kepada saya.
 28. Sebagai Section Editor, saya ingin mengunggah galley PDF (satu atau lebih, dengan label mis. "PDF" atau "PDF Inggris"), supaya pembaca punya berkas unduhan.
 29. Sebagai Section Editor, saya ingin menghapus atau mengganti galley selama artikel belum terbit.
-30. Sebagai Section Editor, saya ingin melengkapi metadata artikel: kata kunci, bahasa, lisensi, daftar pustaka, dan DOI.
-31. Sebagai Section Editor, saya ingin DOI terisi otomatis dari prefix jurnal dan pola sufiks, dengan opsi mengubahnya manual sebelum terbit.
+30. Sebagai Section Editor, saya ingin melengkapi metadata artikel: kata kunci, bahasa, lisensi, daftar pustaka, dan DOI (diisi manual, opsional).
+31. Sebagai Section Editor, saya ingin DOI yang sudah saya peroleh dari penerbit atau agen DOI bisa dicatat di metadata artikel dan ditampilkan di halaman artikel, tanpa aplikasi mendaftarkannya ke pihak ketiga.
 32. Sebagai Section Editor, saya ingin menandai artikel "siap dijadwalkan" hanya bila ada minimal satu galley PDF dan metadata wajib terisi, supaya tidak ada artikel tanpa berkas.
 33. Sebagai EIC, saya ingin membuat edisi (volume, nomor, tahun, judul, deskripsi) berstatus `draft`, dengan kombinasi unik per jurnal.
 34. Sebagai EIC, saya ingin mengubah dan mengarsipkan edisi.
@@ -66,13 +66,8 @@ Naskah yang diterima melewati rantai terstruktur. **Copyediting:** SE yang ditug
 38. Sebagai EIC, saya ingin menjadwalkan edisi dengan tanggal terbit, sehingga status edisi `scheduled` dan artikelnya `scheduled`.
 39. Sebagai EIC, saya ingin menerbitkan edisi (sekarang atau pada tanggal terjadwal), sehingga edisi `published` dan artikelnya `published` dengan tanggal terbit.
 40. Sebagai EIC, saya ingin edisi tidak bisa diterbitkan bila kosong atau ada artikel tanpa galley.
-41. Sebagai EIC, saya ingin pengaturan Crossref jurnal (username, password, prefix DOI, mode uji atau produksi) di halaman pengaturan, dengan kredensial tersimpan terenkripsi dan tidak pernah ditampilkan ulang.
-42. Sebagai EIC, saya ingin saat artikel terbit, pendaftaran DOI ke Crossref berjalan di antrean, bukan di request web, supaya penerbitan tidak lambat atau gagal karena jaringan.
-43. Sebagai EIC, saya ingin melihat status DOI tiap artikel (belum didaftarkan, menunggu, terdaftar, gagal) dan pesan galat terakhir.
-44. Sebagai EIC, saya ingin tombol "Coba lagi" untuk DOI yang gagal, supaya saya tidak perlu minta developer.
-45. Sebagai EIC, saya ingin penerbitan tetap berhasil walau Crossref gagal; DOI bisa didaftarkan ulang kemudian.
-46. Sebagai EIC, saya ingin jurnal tanpa prefix atau kredensial Crossref tetap bisa menerbitkan (DOI dilewati dengan peringatan), supaya jurnal tanpa DOI tidak terhalang.
-47. Sebagai author, saya ingin notifikasi saat artikel saya dijadwalkan dan saat terbit, lengkap dengan tautan publik dan DOI.
+41–46. *(Dicabut.)* Cerita pengaturan Crossref, deposit DOI lewat antrean, status DOI, coba lagi, dan peringatan tanpa kredensial dihapus: proyek ini tidak memakai layanan pihak ketiga untuk DOI.
+47. Sebagai author, saya ingin notifikasi saat artikel saya dijadwalkan dan saat terbit, lengkap dengan tautan publik dan DOI bila ada.
 48. Sebagai author, saya ingin status naskah di Naskah Saya mengikuti `in_copyediting`, `in_production`, `scheduled`, `published`.
 49. Sebagai EIC, saya ingin kartu dasbor untuk Siap Dijadwalkan, Terjadwal, dan Terbit yang sama persis dengan daftarnya.
 
@@ -111,7 +106,7 @@ Naskah yang diterima melewati rantai terstruktur. **Copyediting:** SE yang ditug
 
 Pembagian peran (peran tetap tujuh, tanpa peran baru):
 
-- **Copy Editor** (peran yang sudah ada di jurnal) melakukan penyuntingan. **Section Editor** yang ditugaskan menugaskan Copy Editor, menjalankan production (galley dan metadata), dan menutup copyediting. **EIC** juga boleh menugaskan Copy Editor, menyusun edisi, menjadwalkan, menerbitkan, dan mengelola Crossref. Tidak ada peran Layout Editor; production dipegang SE.
+- **Copy Editor** (peran yang sudah ada di jurnal) melakukan penyuntingan. **Section Editor** yang ditugaskan menugaskan Copy Editor, menjalankan production (galley dan metadata), dan menutup copyediting. **EIC** juga boleh menugaskan Copy Editor, menyusun edisi, menjadwalkan, dan menerbitkan. Tidak ada peran Layout Editor; production dipegang SE.
 - Admin Jurnal dan Admin Sistem tetap tanpa akses isi naskah. Admin Jurnal hanya boleh menghentikan naskah (8D) dan mengelola pengaturan, tanpa membuka isi. Alasan penghentian wajib diisi, masuk log, dan author selalu diberi tahu, sebagai pengaman karena pelaku tidak melihat isi naskah.
 
 Alur status (memperluas `SubmissionStatus` yang ada; tidak ada status baru):
@@ -137,14 +132,6 @@ Production dan metadata (8B):
 - Edisi memakai tabel `issues` dan `issue_articles` yang ada. Status edisi `draft | scheduled | published | archived`. Satu artikel satu edisi (sudah dijaga unique). Edisi `published` tidak bisa diubah isinya selain koreksi halaman; mengeluarkan artikel dari edisi terbit di luar lingkup.
 - Penerbitan edisi mengubah status edisi dan semua artikelnya dalam satu transaksi. Penjadwalan dengan tanggal mendatang hanya mengubah status ke `scheduled`; perpindahan otomatis ke `published` saat tanggalnya tiba memerlukan scheduler (Fase 9). Sampai itu ada, EIC menerbitkan manual dan tombolnya aktif untuk edisi `scheduled` maupun `draft`.
 
-Crossref (8B):
-
-- Pendaftaran DOI ke Crossref lewat deposit XML (`doi_batch`) dengan metadata artikel dan URL halaman artikel publik sebagai resource. Memakai HTTP client Laravel bawaan, tanpa paket baru (aturan: dependensi tidak diubah tanpa persetujuan).
-- `journals.doi_prefix` yang sudah ada dipakai. Kredensial Crossref (username, password) dan mode (`test` atau `production`) disimpan per jurnal dalam bentuk terenkripsi (cast `encrypted`); skema menambah kolom lewat migration baru. Password tidak pernah dikirim ke view atau log.
-- Pola DOI: `{prefix}/{singkatan}.{tahun}.{nomor urut per jurnal}` (contoh `10.12345/jti.2026.0042`). Sufiks bersifat opaque dan stabil: tidak memakai ID naskah internal supaya tidak membocorkan jumlah naskah, dan nomor urut dihitung per jurnal secara aman dari race condition. Dibuat saat artikel masuk edisi atau siap dijadwalkan; boleh diubah manual sebelum terbit; setelah `registered` tidak boleh diubah.
-- Status DOI per artikel (kolom baru di `article_metadata`): `none | pending | registered | failed`, `doi_deposited_at`, dan `doi_last_error`. Deposit dijalankan oleh job antrean (`QUEUE_CONNECTION=redis`) yang idempoten; kegagalan menyimpan galat dan tidak membatalkan penerbitan; EIC bisa mencoba ulang dari UI.
-- Bila prefix atau kredensial kosong, DOI dilewati dan tidak dianggap galat. Registrasi DOI di mode `test` memakai endpoint uji Crossref.
-- Konfirmasi hasil deposit asinkron Crossref (email/laporan batch) tidak dipoll; status `registered` berarti deposit diterima. Pengecekan hasil akhir dicatat sebagai backlog.
 
 Halaman publik (8C):
 
@@ -170,10 +157,10 @@ Data demo:
 
 ## Testing Decisions
 
-- **Seam tunggal: tes HTTP Feature (Pest)** yang menembus route → controller → service → database, seperti Fase 4–7. Tidak ada seam baru. Satu pengecualian terkendali: Crossref dipanggil lewat HTTP client Laravel dan diuji dengan `Http::fake()` serta `Queue::fake()`, jadi tetap di seam yang sama (batas jaringan, bukan kelas internal). Tes menguji perilaku eksternal (status, redirect, isi halaman, baris database, notifikasi, log, isi XML yang dikirim), bukan detail implementasi.
+- **Seam tunggal: tes HTTP Feature (Pest)** yang menembus route → controller → service → database, seperti Fase 4–7. Tidak ada seam baru. Tes menguji perilaku eksternal (status, redirect, isi halaman, baris database, notifikasi, log), bukan detail implementasi.
 - Cakupan:
   - **8A:** penugasan (hanya Copy Editor aktif jurnal ini, ganti sebelum ada berkas), unggah hasil sunting, kirim ke author, jawaban author (satu putaran, final), kiriman perbaikan, penutupan hanya setelah author menjawab, transisi `in_production`, ganda-klik, otorisasi dan isolasi jurnal, dasbor Copy Editor sama persis dengan daftar.
-  - **8B:** galley (hanya PDF, hapus/ganti sebelum terbit), syarat siap dijadwalkan, CRUD edisi dan unik kombinasi, tambah/keluarkan artikel dan urutan, jadwal, terbitkan (semua artikel ikut berubah, edisi kosong atau tanpa galley ditolak), Crossref (job dikirim, XML berisi metadata benar, sukses jadi `registered`, gagal jadi `failed` tanpa menggagalkan terbit, coba lagi, tanpa prefix atau kredensial dilewati, kredensial terenkripsi dan tidak bocor ke respons), EIC penulis tidak boleh menerbitkan naskahnya sendiri.
+  - **8B:** galley (hanya PDF, hapus/ganti sebelum terbit), syarat siap dijadwalkan, CRUD edisi dan unik kombinasi, tambah/keluarkan artikel dan urutan, jadwal, terbitkan (semua artikel ikut berubah, edisi kosong atau tanpa galley ditolak), EIC penulis tidak boleh menerbitkan naskahnya sendiri.
   - **8C:** hanya artikel terbit dari edisi terbit di jurnal aktif yang tampil di beranda, arsip, edisi, artikel, dan pencarian (tes negatif untuk draft, terjadwal, ditarik, jurnal arsip, jurnal lain); Unduh PDF dari artikel tak terbit mengembalikan 404; format APA/BibTeX/RIS; pencarian artikel dan penulis dengan paginasi dan pembatasan jurnal.
   - **8D:** EIC dan Admin Jurnal bisa menghentikan, author/SE/Copy Editor tidak; `published` ditolak; efek samping (tugas copyediting, edisi, log, notifikasi); alasan wajib.
   - **Skema:** tes di `tests/Feature/Schema` untuk migration baru.
@@ -187,7 +174,7 @@ Data demo:
 - Scheduler (penerbitan otomatis edisi terjadwal, pengingat, penegakan dan perpanjangan tenggat, pembatalan otomatis), email: Fase 9.
 - Galley HTML, XML, EPUB; tata letak otomatis.
 - Retraksi atau koreksi artikel yang sudah terbit; mengeluarkan artikel dari edisi terbit.
-- Polling hasil akhir deposit Crossref; DOI ke registrar lain (DataCite dll); pembaruan metadata DOI setelah terdaftar.
+- Pendaftaran DOI ke registrar mana pun (Crossref, DataCite, dll.); aplikasi tidak memakai layanan pihak ketiga untuk DOI. DOI hanya dicatat manual.
 - Peran Layout Editor atau Proofreader terpisah; putaran copyediting lebih dari satu.
 - Metrik unduhan dan sitasi; mesin pencari eksternal (Meilisearch dll); OAI-PMH; RSS.
 - Kebijakan akses `delayed_open_access` dan `subscription` untuk unduhan (semua jurnal diperlakukan terbuka sampai ada keputusan).
@@ -196,9 +183,8 @@ Data demo:
 
 ## Further Notes
 
-- **Keputusan yang sudah dikonfirmasi pengguna:** production dipegang SE (peran Layout Editor bisa ditambah kelak tanpa ubah tabel); Admin Jurnal boleh menghentikan naskah tanpa akses isi; kebijakan akses non-open-access ditunda (kolom `access_policy` sudah ada, cukup tambah pengecekan di controller unduhan); pola sufiks DOI opaque per jurnal.
-- Kredensial Crossref sensitif: jangan masuk log, seeder demo, atau `.env.example` dengan nilai asli. Mode uji dipakai sampai pengguna mengganti ke produksi.
+- **Keputusan yang sudah dikonfirmasi pengguna:** production dipegang SE (peran Layout Editor bisa ditambah kelak tanpa ubah tabel); Admin Jurnal boleh menghentikan naskah tanpa akses isi; kebijakan akses non-open-access ditunda (kolom `access_policy` sudah ada, cukup tambah pengecekan di controller unduhan); tidak ada integrasi pihak ketiga untuk DOI (Crossref dicabut): DOI hanya diisi manual dan opsional.
 - Antrean memakai Redis; deploy (Fase 10) harus menjalankan worker. Selama pengembangan, `docker compose` perlu menjalankan `queue:work` atau memakai driver `sync` untuk uji manual.
 - Keputusan desain baru dalam `docs/Progress.md` dimulai dari nomor 48. Tiket penutup tiap sub-fase memperbarui `docs/Progress.md` (status fase, keputusan, backlog, jumlah tes) dan `docs/schema.sql` (versi baru).
 - **Penempatan UI copyediting:** tidak ada halaman detail copyediting terpisah. Di sisi editorial, bagian "Copyediting" tampil di halaman detail naskah (di bawah progress tracker) menggantikan "Proses review" saat naskah `in_copyediting`, dengan "Riwayat review" sebagai tab kedua. "Ruang diskusi" berupa utas terstruktur (penugasan, hasil sunting + catatan Copy Editor, jawaban author, perbaikan), bukan chat bebas. Hal yang sama berlaku di detail Naskah Saya author. Copy Editor memakai halaman tugasnya sendiri karena tidak punya akses ke halaman detail naskah.
-- Urutan tiket yang disarankan: 8A skema copyediting → penugasan → unggah dan kirim ke author → jawaban author → penutupan; 8B galley dan metadata → edisi → jadwal dan terbit → Crossref → dasbor; 8C beranda dan arsip → halaman artikel dan unduh → Kutip → pencarian; 8D penghentian; lalu data demo dan tutup docs.
+- Urutan tiket yang disarankan: 8A skema copyediting → penugasan → unggah dan kirim ke author → jawaban author → penutupan; 8B galley dan metadata → edisi → jadwal dan terbit → dasbor; 8C beranda dan arsip → halaman artikel dan unduh → Kutip → pencarian; 8D penghentian; lalu data demo dan tutup docs.

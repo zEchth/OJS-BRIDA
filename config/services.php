@@ -18,12 +18,6 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
-    'crossref' => [
-        'test_url'       => env('CROSSREF_TEST_URL', 'https://test.crossref.org/servlet/deposit'),
-        'production_url' => env('CROSSREF_PRODUCTION_URL', 'https://doi.crossref.org/servlet/deposit'),
-        'timeout'        => 30,
-    ],
-
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],
