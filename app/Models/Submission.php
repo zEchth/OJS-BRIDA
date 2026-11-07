@@ -223,6 +223,31 @@ class Submission extends Model
         return $this->hasManyThrough(Review::class, ReviewRound::class);
     }
 
+    /**
+     * Naskah final yang disunting Copy Editor: naskah dari revisi terakhir yang sudah dikirim, atau
+     * naskah awal bila tidak pernah direvisi.
+     */
+    public function finalManuscript(): ?SubmissionFile
+    {
+        $revision = $this->revisions()
+            ->whereIn('status', [SubmissionRevision::STATUS_SUBMITTED, SubmissionRevision::STATUS_CHECKED])
+            ->orderByDesc('revision_number')
+            ->first();
+
+        if ($revision !== null) {
+            $revised = $revision->files()->where('file_type', SubmissionFile::TYPE_MANUSCRIPT)->first();
+
+            if ($revised !== null) {
+                return $revised;
+            }
+        }
+
+        return $this->files()
+            ->where('file_stage', SubmissionFile::STAGE_SUBMISSION)
+            ->where('file_type', SubmissionFile::TYPE_MANUSCRIPT)
+            ->first();
+    }
+
     public function copyediting(): HasOne
     {
         return $this->hasOne(Copyediting::class);

@@ -2,7 +2,7 @@
      Isi tab Copyediting di halaman detail naskah (menggantikan "Proses review" saat naskah di copyediting).
      Butuh: $copyeditingPanel (App\Support\CopyeditingPanel::for), $journal, $submission. --}}
 @php
-    ['copyediting' => $copyediting, 'canAssign' => $canAssign, 'locked' => $locked, 'copyEditors' => $copyEditors, 'history' => $copyHistory, 'actions' => $copyActions] = $copyeditingPanel;
+    ['copyediting' => $copyediting, 'canAssign' => $canAssign, 'locked' => $locked, 'copyEditors' => $copyEditors, 'history' => $copyHistory, 'actions' => $copyActions, 'files' => $copyFiles] = $copyeditingPanel;
     $statusLabel = ['assigned' => 'Ditugaskan', 'in_progress' => 'Dikerjakan', 'completed' => 'Selesai'];
     $label       = 'text-[10px] font-semibold uppercase tracking-wide text-muted';
 @endphp
@@ -30,6 +30,20 @@
                 <p class="flex items-center gap-1.5 text-muted"><x-icon name="lock" class="h-3.5 w-3.5" /> Copy Editor tidak bisa diganti karena hasil sunting sudah diunggah.</p>
             @endif
         </div>
+
+        @if ($copyFiles->isNotEmpty() || $copyediting?->copyeditor_notes)
+            <div class="border-t border-line px-3 py-2.5 text-xs">
+                <p class="{{ $label }}">Hasil sunting{{ $copyediting?->sent_to_author_at ? ' · dikirim ke author '.\App\Support\Wita::format($copyediting->sent_to_author_at) : ' · belum dikirim ke author' }}</p>
+                <ul class="mt-1 divide-y divide-line">
+                    @foreach ($copyFiles as $file)
+                        <li class="py-1"><a href="{{ route('journal.editorial.copyediting.files.download', [$journal, $submission, $file]) }}" class="font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a></li>
+                    @endforeach
+                </ul>
+                @if ($copyediting?->copyeditor_notes)
+                    <div class="mt-1.5 rounded-md bg-sand/70 px-2.5 py-1.5"><p class="{{ $label }}">Catatan Copy Editor untuk author</p><p class="whitespace-pre-line text-ink/80">{{ $copyediting->copyeditor_notes }}</p></div>
+                @endif
+            </div>
+        @endif
 
         @if ($canAssign)
             <form method="POST" action="{{ route('journal.editorial.copyediting.assign', [$journal, $submission]) }}" class="space-y-2 border-t border-line bg-sand/40 px-3 py-2.5">

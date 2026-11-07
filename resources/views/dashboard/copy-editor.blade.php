@@ -24,7 +24,7 @@
                     <tr>
                         <td class="relative max-w-md px-5 py-4">
                             <x-due-flag :at="$row->due_date" />
-                            <p class="line-clamp-2 font-semibold text-ink" title="{{ $row->title }}">{{ $row->title }}</p>
+                            <a href="{{ route('journal.copyediting.show', [$activeAssignment->journal, $row->submission_id]) }}" class="line-clamp-2 font-semibold text-ink hover:underline" title="{{ $row->title }}">{{ $row->title }}</a>
                             <div class="mt-1.5"><x-submission-id :id="$row->submission_id" /></div>
                         </td>
                         <td class="px-5 py-4">

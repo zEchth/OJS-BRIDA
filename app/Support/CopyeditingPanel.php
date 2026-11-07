@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Copyediting;
 use App\Models\Submission;
+use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
 use App\Models\User;
 use App\Services\CopyeditingAssigner;
@@ -39,6 +40,7 @@ class CopyeditingPanel
                 ? $assigner->candidates($submission)->get(['users.id', 'users.name', 'users.email'])
                     ->mapWithKeys(fn (User $candidate) => [$candidate->id => "{$candidate->name} ({$candidate->email})"])->all()
                 : [],
+            'files'   => $submission->files()->where('file_stage', SubmissionFile::STAGE_COPYEDIT)->orderBy('id')->get(),
             'history' => $submission->logs()->where('action', 'like', 'copyedit\\_%')->with('user:id,name')->get(),
             'actions' => SubmissionLog::EDITORIAL_LABELS,
         ];

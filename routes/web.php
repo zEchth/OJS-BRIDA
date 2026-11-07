@@ -13,6 +13,7 @@ use App\Http\Controllers\Author\RevisionController;
 use App\Http\Controllers\Author\SubmissionFileController;
 use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
+use App\Http\Controllers\CopyEditor\TaskController as CopyEditorTaskController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Editorial\AssignedSubmissionController;
 use App\Http\Controllers\Editorial\CopyeditingController;
@@ -295,6 +296,7 @@ Route::prefix('j/{journal:slug}')
                 Route::middleware('role:eic,section_editor')->prefix('copyediting')->name('copyediting.')->group(function () {
                     Route::get('/', [CopyeditingController::class, 'index'])->name('index');
                     Route::post('{submission}/assign', [CopyeditingController::class, 'assign'])->name('assign');
+                    Route::get('{submission}/files/{file}', [CopyeditingController::class, 'downloadFile'])->name('files.download');
                 });
 
                 // Section Editor
@@ -335,6 +337,11 @@ Route::prefix('j/{journal:slug}')
             ->name('copyediting.')
             ->middleware(['journal', 'auth', 'active', 'context', 'role:copy_editor'])
             ->group(function () {
-                Route::get('/', fn (Journal $journal) => 'Area Copy Editor: '.$journal->name)->name('index');
+                Route::get('/', [CopyEditorTaskController::class, 'index'])->name('index');
+                Route::get('{submission}', [CopyEditorTaskController::class, 'show'])->name('show');
+                Route::post('{submission}/files', [CopyEditorTaskController::class, 'storeFile'])->name('files.store');
+                Route::delete('{submission}/files/{file}', [CopyEditorTaskController::class, 'destroyFile'])->name('files.destroy');
+                Route::get('{submission}/files/{file}', [CopyEditorTaskController::class, 'download'])->name('files.download');
+                Route::post('{submission}/send', [CopyEditorTaskController::class, 'send'])->name('send');
             });
     });

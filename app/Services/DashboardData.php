@@ -241,11 +241,13 @@ class DashboardData
 
         $late = $jobs()->where('c.status', '!=', 'completed')->where('c.due_date', '<', now())->count();
 
+        $list = fn (string $filter) => route('journal.copyediting.index', [$this->assignment->journal, 'filter' => $filter]);
+
         $stats = [
-            ['label' => 'Ditugaskan', 'value' => $jobs()->where('c.status', 'assigned')->count()],
-            ['label' => 'Dikerjakan', 'value' => $jobs()->where('c.status', 'in_progress')->count()],
-            ['label' => 'Selesai',    'value' => $jobs()->where('c.status', 'completed')->count()],
-            ['label' => 'Terlambat',  'value' => $late, 'tone' => $this->tone($late, 'bad')],
+            ['label' => 'Ditugaskan', 'value' => $jobs()->where('c.status', 'assigned')->count(), 'href' => $list('assigned')],
+            ['label' => 'Dikerjakan', 'value' => $jobs()->where('c.status', 'in_progress')->count(), 'href' => $list('in_progress')],
+            ['label' => 'Selesai',    'value' => $jobs()->where('c.status', 'completed')->count(), 'href' => $list('completed')],
+            ['label' => 'Terlambat',  'value' => $late, 'tone' => $this->tone($late, 'bad'), 'href' => $list('terlambat')],
         ];
 
         $rows = $jobs()

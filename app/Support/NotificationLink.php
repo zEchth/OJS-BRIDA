@@ -33,15 +33,15 @@ class NotificationLink
             'editor_assigned', 'review_accepted', 'review_declined', 'review_submitted', 'review_updated', 'revision_submitted' => $user->can('viewAsSectionEditor', $submission)
                 ? route('journal.editorial.assigned.show', [$journal, $submission])
                 : null,
-            'submission_in_review', 'desk_rejected', 'decision_made', 'revision_requested' => $user->can('view', $submission)
+            'submission_in_review', 'desk_rejected', 'decision_made', 'revision_requested', 'copyedit_sent' => $user->can('view', $submission)
                 ? route('submissions.show', $submission)
                 : null,
             'reviewer_invited' => $user->hasRole(RoleSlug::Reviewer, $journal)
                 ? route('journal.review.invitations', $journal)
                 : null,
-            'copyedit_assigned' => $user->hasRole(RoleSlug::CopyEditor, $journal)
-                ? route('journal.copyediting.index', $journal)
-                : null,
+            'copyedit_assigned' => $user->can('viewAsCopyEditor', $submission)
+                ? route('journal.copyediting.show', [$journal, $submission])
+                : ($user->hasRole(RoleSlug::CopyEditor, $journal) ? route('journal.copyediting.index', $journal) : null),
             default => null,
         };
     }

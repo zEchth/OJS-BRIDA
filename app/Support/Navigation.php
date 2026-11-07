@@ -55,8 +55,8 @@ class Navigation
             ],
             'copy_editor' => [
                 ['Dasbor',    'home',         'dashboard'],
-                ['Penugasan', 'inbox',        null],
-                ['Selesai',   'check-circle', null],
+                ['Penugasan', 'inbox',        'journal.copyediting.index', 'journal.copyediting.*'],
+                ['Selesai',   'check-circle', 'journal.copyediting.index', 'journal.copyediting.index', 'completed'],
             ],
             'author' => [
                 ['Dasbor',       'home',      'dashboard'],
@@ -88,6 +88,19 @@ class Navigation
 
             $filterNames = ['siap_dievaluasi', 'revisi_diperiksa'];
             $current     = (string) request()->query('filter');
+
+            if ($routeName === 'journal.copyediting.index') {
+                $onCompleted = request()->routeIs('journal.copyediting.index') && $current === 'completed';
+                $active      = $enabled && ($filter !== null ? $onCompleted : (request()->routeIs('journal.copyediting.*') && ! $onCompleted));
+
+                return [
+                    'label'  => $label,
+                    'icon'   => $icon,
+                    'href'   => $enabled ? route($routeName, $params + ($filter !== null ? ['filter' => $filter] : [])) : null,
+                    'active' => $active,
+                    'badge'  => null,
+                ];
+            }
 
             // Item berfilter hanya aktif untuk filternya; "Naskah Saya" tidak aktif saat salah satu filter itu dipakai
             $active = $enabled && request()->routeIs(...(array) ($pattern ?? $routeName));

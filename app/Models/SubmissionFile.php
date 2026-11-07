@@ -46,6 +46,12 @@ class SubmissionFile extends Model
 
     public const TYPE_REVIEW_ATTACHMENT = 'review_attachment';
 
+    public const STAGE_COPYEDIT = 'copyedit';
+
+    public const TYPE_COPYEDITED = 'copyedited';
+
+    public const COPYEDIT_MAX_COUNT = 10;
+
     protected $guarded = [];
 
     /**

@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
+use App\Models\Copyediting;
 use App\Models\Submission;
 use App\Models\SubmissionRevision;
 use App\Models\User;
@@ -161,6 +162,40 @@ class SubmissionPolicy
     {
         return $this->viewCopyediting($user, $submission)
             && $submission->status === SubmissionStatus::InCopyediting;
+    }
+
+    /**
+     * Membuka tugas copyediting sebagai Copy Editor: yang ditugaskan pada naskah ini, peran Copy Editor
+     * aktif di jurnal naskah, dan bukan penulis naskah itu. Naskah yang sudah lewat copyediting tetap
+     * bisa dibuka (riwayat), naskah yang dihentikan tidak.
+     */
+    public function viewAsCopyEditor(User $user, Submission $submission): bool
+    {
+        return $submission->copyediting?->copyeditor_id === $user->id
+            && $user->hasRole(RoleSlug::CopyEditor, $submission->journal)
+            && ! $submission->isWrittenBy($user)
+            && in_array($submission->status, [SubmissionStatus::InCopyediting, SubmissionStatus::InProduction, SubmissionStatus::Scheduled, SubmissionStatus::Published], true);
+    }
+
+    /** Mengunduh naskah final dan hasil sunting sendiri; sama dengan hak membuka tugas. */
+    public function downloadFileAsCopyEditor(User $user, Submission $submission): bool
+    {
+        return $this->viewAsCopyEditor($user, $submission);
+    }
+
+    /**
+     * Mengunggah, menghapus, dan mengirim hasil sunting: Copy Editor yang bertugas, selama naskah di
+     * copyediting dan hasil sunting belum dikirim ke author.
+     */
+    public function editCopyedit(User $user, Submission $submission): bool
+    {
+        $copyediting = $submission->copyediting;
+
+        return $this->viewAsCopyEditor($user, $submission)
+            && $submission->status === SubmissionStatus::InCopyediting
+            && $copyediting !== null
+            && $copyediting->sent_to_author_at === null
+            && $copyediting->status !== Copyediting::STATUS_COMPLETED;
     }
 
     private function isOwner(User $user, Submission $submission): bool

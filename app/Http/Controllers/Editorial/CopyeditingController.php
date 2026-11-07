@@ -7,6 +7,7 @@ use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Journal;
 use App\Models\Submission;
+use App\Models\SubmissionFile;
 use App\Models\User;
 use App\Services\CopyeditingAssigner;
 use App\Services\CopyeditingBlockedException;
@@ -14,7 +15,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Copyediting di sisi editorial: EIC melihat seluruh jurnal, Section Editor hanya naskah yang ditugaskan kepadanya. */
 class CopyeditingController extends Controller
@@ -79,6 +82,17 @@ class CopyeditingController extends Controller
 
         return redirect($this->detailRoute($request->user(), $journal, $submission))
             ->with('status', 'Copy Editor ditugaskan.');
+    }
+
+    /** Mengunduh hasil sunting untuk EIC dan Section Editor; hanya berkas tahap copyedit milik naskah ini. */
+    public function downloadFile(Journal $journal, Submission $submission, SubmissionFile $file): StreamedResponse
+    {
+        Gate::authorize('viewCopyediting', $submission);
+
+        abort_unless($file->file_stage === SubmissionFile::STAGE_COPYEDIT, 404);
+        abort_unless(Storage::disk($file->disk)->exists($file->storage_path), 404);
+
+        return Storage::disk($file->disk)->download($file->storage_path, $file->file_name);
     }
 
     /** Halaman detail naskah tempat bagian Copyediting tampil: EIC di Semua Naskah, Section Editor di Naskah Saya. */

@@ -191,6 +191,18 @@ class SubmissionNotifier
         );
     }
 
+    /** Hasil copyediting dikirim: ke author, untuk diperiksa. Catatan dan berkas dibaca di detail naskah. */
+    public function copyeditSent(Submission $submission): void
+    {
+        $this->notify(
+            $submission->author,
+            $submission,
+            'copyedit_sent',
+            'Hasil copyediting siap diperiksa',
+            "{$submission->display_id}: {$submission->display_title}. Periksa hasil sunting dan setujui atau minta perbaikan."
+        );
+    }
+
     private function notifyEditor(Submission $submission, string $type, string $title, string $message): void
     {
         if ($submission->sectionEditor !== null) {
