@@ -29,14 +29,14 @@
                     };
                 @endphp
 
-                {{-- Satu pembungkus besar untuk semua jurnal unggulan: sampul besar, judul di bawahnya --}}
-                <div class="mt-8 grid divide-y divide-line overflow-hidden rounded-xl border border-line-strong bg-white md:divide-x md:divide-y-0 {{ $columns }}">
+                {{-- Tanpa kartu dan tanpa pembatas: menyatu dengan latar halaman, jarak diatur padding --}}
+                <div class="mt-6 grid gap-x-8 gap-y-6 {{ $columns }}">
                     @foreach ($featured as $journal)
                         <a href="{{ route('journal.home', ['journal' => $journal]) }}"
-                           class="group flex flex-col items-center gap-5 px-6 py-8 text-center transition-colors hover:bg-sand/60 focus:outline-none focus-visible:bg-sand/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold/60">
+                           class="group flex flex-col items-center gap-5 rounded-xl px-6 py-8 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60">
                             <x-journal-cover :journal="$journal" size="xl" class="transition duration-300 motion-safe:group-hover:-translate-y-1 group-hover:shadow-lg" />
                             <div class="flex min-w-0 flex-col items-center gap-2">
-                                <h3 class="line-clamp-3 text-base font-bold leading-snug text-ink">{{ $journal->name }}</h3>
+                                <h3 class="line-clamp-3 text-base font-bold leading-snug text-ink underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 group-hover:text-gold-dark group-hover:decoration-gold group-focus-visible:text-gold-dark group-focus-visible:decoration-gold">{{ $journal->name }}</h3>
                                 @if ($journal->eissn)
                                     <p class="text-xs text-muted">e-ISSN: {{ $journal->eissn }}</p>
                                 @endif
@@ -67,7 +67,7 @@
                             <x-journal-cover :journal="$journal" size="md" />
 
                             <div class="flex min-w-0 flex-1 flex-col">
-                                <h3 class="line-clamp-3 text-base font-bold leading-snug text-ink">{{ $journal->name }}</h3>
+                                <h3 class="line-clamp-3 text-base font-bold leading-snug text-ink underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 group-hover:text-gold-dark group-hover:decoration-gold group-focus-visible:text-gold-dark group-focus-visible:decoration-gold">{{ $journal->name }}</h3>
 
                                 @if ($journal->description)
                                     <p class="mt-3 line-clamp-2 text-xs text-muted">{{ $journal->description }}</p>
