@@ -1,6 +1,6 @@
 # PROGRESS: OJS BRIDA (Multi-Jurnal)
 
-Terakhir diperbarui: 7 November 2026 · Skema database: v3.1 (`docs/schema.sql`)
+Terakhir diperbarui: 7 November 2026 · Skema database: v3.2 (`docs/schema.sql`)
 
 Aturan kerja:
 - Setiap perubahan migration wajib diikuti pembaruan `docs/schema.sql`.
@@ -66,8 +66,8 @@ Tambahan yang belum ada di diagram dan akan diimplementasikan: author menarik na
 | 3D | Hardening sebelum 3C-2: fondasi tes Pest, skema v3.0, isolasi data antarjurnal (scoped bindings), otorisasi dari URL dan Policy, logout akun nonaktif, aturan Admin Sistem terakhir yang aman dari race condition, tolak arsip jurnal dengan naskah berjalan, aturan withdraw | ✅ Selesai |
 | 3C-2 | Template manuskrip dan sampul jurnal (unggah berkas ke S3/RustFS, unduh lewat controller) | ✅ Selesai |
 | 4 | Author: wizard Kirim Naskah 6 langkah, unggah berkas ke S3, co-author, Naskah Saya, hapus draft, tarik naskah | ✅ Selesai |
-| 5 | EIC: screening, desk reject, penugasan Section Editor | ⏳ Berikutnya |
-| 6 | Section Editor mengundang reviewer. Reviewer menerima/menolak dan mengirim review | ⏳ |
+| 5 | EIC: screening, desk reject, penugasan Section Editor | ✅ Selesai |
+| 6 | Section Editor mengundang reviewer. Reviewer menerima/menolak dan mengirim review | ⏳ Berikutnya |
 | 7 | Rekomendasi editor, keputusan EIC, revisi, pemeriksaan revisi, ronde ulang | ⏳ |
 | 8 | Copyediting, production (galley), edisi, halaman jurnal publik, pencarian artikel dan penulis, tombol Unduh PDF dan Kutip | ⏳ |
 | 9 | Scheduler tenggat, pengingat, perpanjangan, notifikasi in-app dan email | ⏳ |
@@ -193,6 +193,23 @@ Spec dan 10 tiket: `.scratch/fase-4-kirim-naskah/`. 400 tes.
 - **Hapus draft** (baris + objek S3) dan **tarik naskah** (`SubmissionWithdrawer`; alasan opsional; kosongkan `current_stage` dan `due_at`).
 - Komponen baru: `<x-wizard-stepper>`, `<x-file-field>` (3C-2). Menu sidebar Author "Kirim Naskah" dan "Naskah Saya" aktif.
 
+### Fase 5 (EIC: Screening, Desk Reject, Penugasan Section Editor)
+Spec dan 7 tiket: `.scratch/fase-5-eic-screening/`. 515 tes. Skema v3.2 (hanya komentar tipe notifikasi; tanpa migration baru).
+- **Halaman EIC** di `/j/{slug}/editorial/...` (grup `role:eic`, scoped binding):
+  - **Screening** (`journal.editorial.screening`): antrean naskah `submitted` jurnal itu, urut tenggat terdekat (NULL terakhir), tanda terlambat, pencarian judul/ID (`BR-12`), filter seksi dan "hanya terlambat", paginasi 10.
+  - **Detail naskah** (`journal.editorial.submissions.show`): semua data, penulis dan co-author, snapshot persyaratan, riwayat lengkap dengan pelaku, unduh semua berkas tahap `submission` (termasuk yang tidak terlihat reviewer) lewat controller + Policy.
+  - **Semua Naskah** (`journal.editorial.submissions.index`): semua status selain draft, filter status/seksi/pencarian, baca-saja.
+- **Keputusan screening** (`App\Services\ScreeningDecider`, satu transaksi + `lockForUpdate`):
+  - **Teruskan ke review** = lolos + pilih Section Editor dalam satu aksi: `submitted → in_review`, `current_stage = editor_assignment`, `section_editor_id`/`section_editor_assigned_at`, `due_at` dari tahap `editor_assignment`. Kandidat SE: terdaftar di seksi naskah + akun aktif + peran SE aktif di jurnal (`Section::assignableEditors()`). Seksi tanpa kandidat memblokir aksi ini (desk reject tetap bisa).
+  - **Desk reject**: alasan untuk author wajib (10–5000 karakter), catatan internal opsional; `submitted → desk_rejected`, tahap dan tenggat dikosongkan; final, tanpa pembatalan.
+  - Setiap keputusan = satu baris `editorial_decisions` (`decision_stage = screening`, `send_to_review` / `desk_reject`, `editor_id`) + satu `submission_logs` (`sent_to_review` / `desk_rejected`).
+- **Policy:** `SubmissionPolicy` diperluas dengan `viewAsEditor`, `downloadFileAsEditor`, `screen` (EIC aktif di jurnal naskah; `screen` juga melarang penulis naskah itu). Aturan pemilik tidak berubah.
+- **Tampilan author:** blok "Keputusan editor" berisi alasan desk reject di detail Naskah Saya; riwayat memakai label tetap ("Diteruskan ke review", "Ditolak pada tahap screening"). Catatan internal dan identitas EIC tidak pernah dikirim ke view author.
+- **Notifikasi in-app** (`App\Services\SubmissionNotifier`, dalam transaksi yang sama dengan perubahannya): `submission_received` ke EIC aktif saat naskah dikirim (kecuali EIC yang penulisnya), `editor_assigned` ke SE, `submission_in_review` dan `desk_rejected` ke author. Email tetap Fase 9.
+- **Dasbor EIC:** "Menunggu Screening" dan "Screening Terlambat" memakai definisi yang sama dengan antrean dan menaut ke sana; kartu "Menunggu Penugasan Editor" diganti "Dalam Review".
+- **Prefactor:** tenggat tahap dihitung oleh `App\Services\StageDueDate` (juga dipakai `SubmissionSubmitter`); pencarian judul/ID ada di `Submission::scopeMatchingSearch`.
+- Model baru: `EditorialDecision` (+ factory). Menu sidebar EIC: Dasbor, Screening, Menunggu Keputusan ("segera"), Semua Naskah ("Penugasan Editor" dihapus).
+
 ### Perbaikan setelah uji pengguna
 - Tombol X dipindah ke dalam kartu login/register (komponen baru `auth-card`).
 - Bug ukuran ikon: kelas `h-4 w-4` yang dikirim ke `<x-icon>` kalah oleh bawaan `h-5 w-5`. Diperbaiki, kelas dari pemanggil sekarang menggantikan bawaan.
@@ -225,6 +242,13 @@ Spec dan 10 tiket: `.scratch/fase-4-kirim-naskah/`. 400 tes.
 21. Otorisasi dijalankan **sebelum** validasi: pada `FormRequest` pakai `authorize()` (Policy), pada controller panggil `Gate::authorize` sebelum `validate`. Pengguna yang tak berhak harus mendapat 403, bukan pesan validasi.
 22. Riwayat naskah untuk author memakai daftar putih aksi (`SubmissionLog::AUTHOR_VISIBLE`); aksi baru otomatis tersembunyi. Tampilan hanya label tetap, tanggal, perpindahan status; `description` hanya untuk aksi milik author; pelaku tidak pernah ditampilkan. Berkas untuk author juga daftar putih tahap (`submission`).
 23. Pengiriman dan penarikan idempoten: transaksi + `lockForUpdate` + cek ulang transisi; permintaan kedua tidak membuat log kedua.
+24. Meloloskan naskah dan memilih Section Editor adalah **satu aksi atomik** (tanpa status "lolos, belum ada editor"). Naskah langsung `in_review` tahap `editor_assignment`. Pergantian SE sesudahnya belum ada (backlog).
+25. Konflik kepentingan: EIC yang pengirim atau co-author (akun tertaut) suatu naskah tidak boleh memutuskannya (Policy `screen` dan diulang di service). Tidak ada jalan pintas untuk satu-satunya EIC; naskah menunggu EIC lain.
+26. Antrean screening dipakai bersama semua EIC aktif jurnal; pertama yang menyimpan menang. EIC kedua yang terlambat mendapat pesan "sudah diputuskan" (bukan 403): Policy `screen` sengaja tidak mengecek status, penjaga status ada di service di bawah `lockForUpdate`.
+27. Akses isi naskah di sisi editorial hanya untuk EIC aktif di jurnal naskah. Admin Jurnal dan Admin Sistem tetap tanpa akses (keputusan 11); Section Editor menyusul di Fase 6.
+28. Isi keputusan yang dibaca author (alasan desk reject) diambil dari `editorial_decisions.comments_to_author`, bukan dari `submission_logs.description`. `internal_notes` tidak pernah dikirim ke view author.
+29. Notifikasi dibuat di dalam transaksi perubahan naskah sehingga hanya ada bila perubahannya berhasil dan tidak ganda pada permintaan ulang.
+30. Tenggat tahap dihitung satu tempat (`StageDueDate`): baris aktif → `now + durasi`; tidak ada baris → durasi bawaan; baris nonaktif → NULL.
 
 ---
 
@@ -291,7 +315,7 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 - Uji concurrency sungguhan untuk aturan Admin Sistem terakhir (saat ini disimulasikan di tes service).
 - Berkas S3 jurnal tidak dibersihkan bila jurnal dihapus (saat ini jurnal tidak bisa dihapus, hanya diarsipkan). Tambahkan pembersihan bila fitur hapus jurnal dibuat.
 - Foto profil pengguna bisa memakai pola unggah 3C-2 (belum dikerjakan).
-- Notifikasi in-app/email ke EIC saat naskah baru masuk, dan konfirmasi ke author (Fase 9).
+- Notifikasi in-app ke EIC/SE/author untuk screening sudah ada (Fase 5). Email, pengingat terjadwal, dan konfirmasi pengiriman ke author menunggu Fase 9.
 - Draft terbengkalai tidak dihapus otomatis dan jumlah draft tidak dibatasi; pertimbangkan pembersihan terjadwal di Fase 9.
 - Co-author hanya dicatat (tanpa akses, tanpa undangan, peran kontributor hanya `author`). Perlu akses atau peran translator/contributor di fase berikutnya?
 - `DemoDataSeeder` belum mengisi penulis, berkas, kata kunci, dan log untuk naskah demo (detail naskah demo tampil "Belum ada penulis/berkas").
@@ -300,3 +324,12 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 - Fase 7: isi keputusan/surat keputusan perlu tampilan sendiri untuk author (bukan lewat `description` riwayat).
 - Uji konkurensi sungguhan untuk kirim dan tarik naskah (saat ini dilindungi `lockForUpdate`, diuji berurutan).
 - Refaktor `DatabaseSeeder` agar memakai `JournalProvisioner` (logika bawaan jurnal masih duplikat).
+- Mengganti atau mengubah Section Editor sesudah ditugaskan (oleh EIC atau Admin Jurnal) belum ada; bahas di Fase 6/7.
+- Halaman "Menunggu Keputusan" EIC (menu masih "segera") dan kartu dasbor "Menunggu Keputusan" tanpa tautan: Fase 7.
+- Kartu dasbor EIC "Terlambat" kini hanya untuk tahap Screening; perluas ke tahap lain (mis. keputusan EIC) di Fase 7/9.
+- Section Editor belum bisa membuka naskah yang ditugaskan kepadanya (akses SE ke `SubmissionPolicy` dan halaman "Naskah Saya" SE): Fase 6.
+- Tidak ada jalur untuk EIC tunggal yang menulis naskah di jurnalnya sendiri (naskah menunggu EIC lain). Perlu kebijakan darurat (mis. Admin Jurnal menambah EIC)?
+- Notifikasi belum punya tautan ke halaman naskah (daftar Notifikasi hanya teks).
+- `DemoDataSeeder` belum membuat catatan `editorial_decisions` untuk naskah demo yang sudah melewati screening.
+- Uji konkurensi sungguhan untuk keputusan screening (saat ini dilindungi `lockForUpdate`, diuji berurutan).
+- Tampilan halaman Fase 5 (antrean, detail, Semua Naskah, form keputusan) belum dilihat di browser; `docker compose restart node` bila CSS tidak terbentuk.

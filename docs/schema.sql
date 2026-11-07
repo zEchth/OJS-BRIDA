@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.1  (Fase 4: submissions.keywords)
+-- Versi   : 3.2  (Fase 5: jenis notifikasi screening, komentar saja)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,8 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.2  user_notifications.type: tambah jenis submission_received, submission_in_review, desk_rejected (komentar saja,
+--       kolom VARCHAR; tanpa migration baru). Tidak ada perubahan struktur tabel.
 -- v3.1  submissions: tambah keywords (JSON, array string; 3 sampai 8 butir, wajib saat kirim). Migration asli diubah
 --       (sebelum Fase 10 diizinkan); database dev perlu migrate:fresh --seed.
 -- v3.0  Migration dirapikan sebelum rilis: tambalan timestamp v2.3 digabung ke migration pembuat tabel.
