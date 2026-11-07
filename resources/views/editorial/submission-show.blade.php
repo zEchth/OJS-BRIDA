@@ -86,24 +86,16 @@
     @endif
 
     @if ($copyeditingPanel ?? null)
-        <section class="mb-6" aria-label="Copyediting" x-data="{ tab: 'copyediting' }">
-            <div class="mb-3 flex items-center gap-2">
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-navy text-white" aria-hidden="true"><x-icon name="file-pen" class="h-[18px] w-[18px]" /></span>
-                <div>
-                    <h2 class="text-base font-bold tracking-tight text-ink">Copyediting</h2>
-                    <p class="text-xs text-muted">Penugasan Copy Editor dan perkembangan penyuntingan naskah yang diterima.</p>
-                </div>
+        <section class="mb-6" aria-label="Proses naskah" x-data="{ tab: 'copyediting' }">
+            <div role="tablist" aria-label="Bagian proses" class="mb-3 flex gap-1 border-b border-line-strong">
+                @foreach (array_filter(['copyediting' => 'Copyediting', 'review' => $showReview ? 'Riwayat review' : null]) as $key => $label)
+                    <button type="button" role="tab" x-on:click="tab = '{{ $key }}'" x-bind:aria-selected="tab === '{{ $key }}'"
+                            x-bind:class="tab === '{{ $key }}' ? 'border-gold bg-white text-ink' : 'border-transparent text-muted hover:text-ink'"
+                            class="-mb-px flex items-center gap-1.5 whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-xs font-semibold transition">
+                        <x-icon :name="$key === 'copyediting' ? 'file-pen' : 'messages-square'" class="h-3.5 w-3.5" /> {{ $label }}
+                    </button>
+                @endforeach
             </div>
-
-            @if ($showReview)
-                <div role="tablist" aria-label="Bagian proses" class="mb-4 flex gap-1 border-b border-line-strong">
-                    @foreach (['copyediting' => 'Copyediting', 'review' => 'Riwayat review'] as $key => $label)
-                        <button type="button" role="tab" x-on:click="tab = '{{ $key }}'" x-bind:aria-selected="tab === '{{ $key }}'"
-                                x-bind:class="tab === '{{ $key }}' ? 'border-gold bg-white text-ink' : 'border-transparent text-muted hover:text-ink'"
-                                class="-mb-px whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-xs font-semibold transition">{{ $label }}</button>
-                    @endforeach
-                </div>
-            @endif
 
             <div x-show="tab === 'copyediting'">@include('editorial.partials.copyediting-panel')</div>
             @if ($showReview)

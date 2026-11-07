@@ -23,3 +23,4 @@ Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 - `CopyeditingAssigner` (service bertransaksi + `lockForUpdate`): kandidat = Copy Editor aktif di jurnal, bukan penulis/co-author. Terkunci bila status bukan `assigned`, sudah dikirim ke author, atau sudah ada berkas `copyedit`. Memilih Copy Editor yang sama hanya memperbarui tenggat dan catatan (tanpa notifikasi atau log ulang).
 - Tenggat kosong memakai `StageDueDate` tahap Copyediting. Notifikasi `copyedit_assigned` ditautkan ke area Copy Editor (halaman tugasnya dibuat di tiket 03).
 - Tes: `tests/Feature/Editorial/AssignCopyEditorTest.php`.
+- Tampilan dirapikan: tidak ada header "Copyediting" di bawah judul naskah; tab "Copyediting" adalah tab pertama (dan satu-satunya bila belum ada riwayat review), ukuran panel dikecilkan (teks `text-xs`, informasi penugasan satu baris, form tugaskan di dalam panel yang sama).
