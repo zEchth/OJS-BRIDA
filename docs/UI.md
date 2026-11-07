@@ -69,7 +69,7 @@ Kalimat: sentence case untuk isi dan tombol. Huruf kapital hanya untuk navigasi 
 | `<x-favicon />` | Ikon tab browser. Dipasang di `<head>` ketiga layout (public, auth, app). Membaca `public/favicon.ico`, `public/favicon.svg`, `public/apple-touch-icon.png` (180×180); berkas yang tidak ada dilewati |
 | `<x-icon name="...">` | Ikon garis (gaya Lucide). Tambah ikon baru di array `$icons` |
 | `<x-button>` | `variant`: `primary` (navy), `gold`, `outline`, `ghost`, `danger`. `size`: sm/md/lg/icon (36 px, 44 px di layar sentuh lewat `pointer-coarse:`). Dengan `href` jadi tautan. Tombol di bilah filter memakai `md` agar tingginya sama dengan input (46 px) |
-| `<x-input>` | Label + input + hint + pesan error otomatis |
+| `<x-input>` | Label + input + hint + pesan error otomatis. `size="sm"` (juga di `x-select` dan `x-textarea`) untuk kolom ringkas di dalam panel padat |
 | `<x-textarea>` / `<x-select>` | Sama seperti `x-input` untuk area teks dan dropdown. `x-select` menerima `:options="[nilai => label]"`, `placeholder`, `value` |
 | `<x-settings-tabs active="...">` | Tab halaman Pengaturan: Profil, Kata sandi, Peran dan jurnal |
 | `<x-confirm-dialog />` | Dialog konfirmasi tunggal (dipasang sekali di `layouts.app`), pengganti `window.confirm()`. Dipicu atribut `data-confirm="Pesan"` pada `<form>` atau tombol submit; opsional `data-confirm-title`, `data-confirm-ok`, `data-confirm-tone="danger|gold"`. Label tombol otomatis "Ya, hapus/tolak/tarik..." dari kata pertama pesan. Fokus awal di Batal, Esc menutup. **Jangan** memakai `onsubmit="return confirm(...)"` lagi |

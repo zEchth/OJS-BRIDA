@@ -1,8 +1,8 @@
 {{-- components/input.blade.php
-     Props : name, label, type, value, hint, icon (opsional, nama ikon x-icon di sisi kiri)
+     Props : name, label, type, value, hint, icon (opsional, nama ikon x-icon di sisi kiri), size (md | sm, sm = kolom ringkas)
      Otomatis : tanda * bila atribut required, tombol lihat/sembunyikan untuk type=password,
                 label berubah emas saat kolom difokus, pesan error ditautkan lewat aria-describedby. --}}
-@props(['name', 'label' => null, 'type' => 'text', 'value' => null, 'hint' => null, 'icon' => null])
+@props(['name', 'label' => null, 'type' => 'text', 'value' => null, 'hint' => null, 'icon' => null, 'size' => 'md'])
 
 @php
     $hasError   = $errors->has($name);
@@ -10,7 +10,9 @@
     $required   = $attributes->has('required');
     $describedBy = $hasError ? $name.'-error' : ($hint ? $name.'-hint' : null);
 
-    $padding = ($icon ? 'pl-10' : 'pl-4').' '.($isPassword ? 'pr-11' : 'pr-4');
+    $small   = $size === 'sm';
+    $padding = ($icon ? 'pl-10' : ($small ? 'pl-2.5' : 'pl-4')).' '.($isPassword ? 'pr-11' : ($small ? 'pr-2.5' : 'pr-4'));
+    $box     = $small ? 'py-1.5 text-xs' : 'py-3 text-sm';
     $state   = $hasError
         ? 'border-bad focus:border-bad focus:ring-bad/15'
         : 'border-control hover:border-ink/60 focus:border-gold focus:ring-gold/20';
@@ -18,7 +20,7 @@
 
 <div class="group">
     @if ($label)
-        <label for="{{ $name }}" class="mb-1.5 flex items-center gap-1 text-sm font-semibold text-ink transition-colors group-focus-within:text-gold-dark">
+        <label for="{{ $name }}" class="{{ $small ? 'mb-1 text-xs' : 'mb-1.5 text-sm' }} flex items-center gap-1 font-semibold text-ink transition-colors group-focus-within:text-gold-dark">
             {{ $label }}
             @if ($required)
                 <span class="text-bad" aria-hidden="true">*</span>
@@ -41,7 +43,7 @@
             @if ($type !== 'password') value="{{ old($name, $value) }}" @endif
             @if ($hasError) aria-invalid="true" @endif
             @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
-            {{ $attributes->merge(['class' => 'block w-full rounded-md border bg-white py-3 text-sm text-ink shadow-xs transition duration-200 placeholder:text-muted focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$padding.' '.$state]) }}
+            {{ $attributes->merge(['class' => 'block w-full rounded-md border bg-white '.$box.' text-ink shadow-xs transition duration-200 placeholder:text-muted focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$padding.' '.$state]) }}
         >
 
         @if ($isPassword)
@@ -59,7 +61,7 @@
     </div>
 
     @if ($hint && ! $hasError)
-        <p id="{{ $name }}-hint" class="mt-1.5 text-xs text-muted">{{ $hint }}</p>
+        <p id="{{ $name }}-hint" class="{{ $small ? 'mt-1 text-[11px]' : 'mt-1.5 text-xs' }} text-muted">{{ $hint }}</p>
     @endif
 
     @error($name)

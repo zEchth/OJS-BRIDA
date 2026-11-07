@@ -1,8 +1,9 @@
 {{-- components/select.blade.php
-     Props : name, label, options ([nilai => label]), value, placeholder, hint --}}
-@props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => null, 'hint' => null])
+     Props : name, label, options ([nilai => label]), value, placeholder, hint, size (md | sm) --}}
+@props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => null, 'hint' => null, 'size' => 'md'])
 
 @php
+    $small       = $size === 'sm';
     $hasError    = $errors->has($name);
     $required    = $attributes->has('required');
     $describedBy = $hasError ? $name.'-error' : ($hint ? $name.'-hint' : null);
@@ -14,7 +15,7 @@
 
 <div class="group">
     @if ($label)
-        <label for="{{ $name }}" class="mb-1.5 flex items-center gap-1 text-sm font-semibold text-ink transition-colors group-focus-within:text-gold-dark">
+        <label for="{{ $name }}" class="{{ $small ? 'mb-1 text-xs' : 'mb-1.5 text-sm' }} flex items-center gap-1 font-semibold text-ink transition-colors group-focus-within:text-gold-dark">
             {{ $label }}
             @if ($required)
                 <span class="text-bad" aria-hidden="true">*</span>
@@ -28,7 +29,7 @@
             name="{{ $name }}"
             @if ($hasError) aria-invalid="true" @endif
             @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
-            {{ $attributes->merge(['class' => 'block w-full cursor-pointer appearance-none rounded-md border bg-white py-3 pl-4 pr-10 text-sm text-ink shadow-xs transition duration-200 focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$state]) }}
+            {{ $attributes->merge(['class' => 'block w-full cursor-pointer appearance-none rounded-md border bg-white '.($small ? 'py-1.5 pl-2.5 pr-8 text-xs' : 'py-3 pl-4 pr-10 text-sm').' text-ink shadow-xs transition duration-200 focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$state]) }}
         >
             @if ($placeholder)
                 <option value="">{{ $placeholder }}</option>
@@ -43,7 +44,7 @@
     </div>
 
     @if ($hint && ! $hasError)
-        <p id="{{ $name }}-hint" class="mt-1.5 text-xs text-muted">{{ $hint }}</p>
+        <p id="{{ $name }}-hint" class="{{ $small ? 'mt-1 text-[11px]' : 'mt-1.5 text-xs' }} text-muted">{{ $hint }}</p>
     @endif
 
     @error($name)

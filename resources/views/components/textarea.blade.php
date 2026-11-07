@@ -1,9 +1,10 @@
 {{-- components/textarea.blade.php
-     Props : name, label, value, rows, hint
+     Props : name, label, value, rows, hint, size (md | sm)
      Bila atribut maxlength diisi, penghitung karakter tampil di kanan bawah dan berubah kuning mendekati batas. --}}
-@props(['name', 'label' => null, 'value' => null, 'rows' => 4, 'hint' => null])
+@props(['name', 'label' => null, 'value' => null, 'rows' => 4, 'hint' => null, 'size' => 'md'])
 
 @php
+    $small       = $size === 'sm';
     $hasError    = $errors->has($name);
     $required    = $attributes->has('required');
     $max         = $attributes->get('maxlength');
@@ -17,7 +18,7 @@
 
 <div class="group" @if ($max) x-data="{ n: {{ mb_strlen($current) }}, max: {{ (int) $max }} }" @endif>
     @if ($label)
-        <label for="{{ $name }}" class="mb-1.5 flex items-center gap-1 text-sm font-semibold text-ink transition-colors group-focus-within:text-gold-dark">
+        <label for="{{ $name }}" class="{{ $small ? 'mb-1 text-xs' : 'mb-1.5 text-sm' }} flex items-center gap-1 font-semibold text-ink transition-colors group-focus-within:text-gold-dark">
             {{ $label }}
             @if ($required)
                 <span class="text-bad" aria-hidden="true">*</span>
@@ -32,7 +33,7 @@
         @if ($max) x-on:input="n = $el.value.length" @endif
         @if ($hasError) aria-invalid="true" @endif
         @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
-        {{ $attributes->merge(['class' => 'block w-full resize-y rounded-md border bg-white px-4 py-3 text-sm leading-relaxed text-ink shadow-xs transition duration-200 placeholder:text-muted focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$state]) }}
+        {{ $attributes->merge(['class' => 'block w-full resize-y rounded-md border bg-white '.($small ? 'px-2.5 py-1.5 text-xs' : 'px-4 py-3 text-sm').' leading-relaxed text-ink shadow-xs transition duration-200 placeholder:text-muted focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$state]) }}
     >{{ $current }}</textarea>
 
     @if (($hint && ! $hasError) || $max)
