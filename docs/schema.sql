@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.4  (Fase 7: minor/major revision, kurasi review untuk author)
+-- Versi   : 3.5  (Fase 8A: persetujuan author pada copyediting)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,10 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.5  copyediting: tambah copyeditor_notes, sent_to_author_at, author_response (approved | changes_requested),
+--       author_response_notes, author_responded_at, revision_sent_at (satu putaran persetujuan author, lalu satu
+--       kiriman perbaikan ke Section Editor). user_notifications.type dan submission_logs.action: jenis copyedit_sent,
+--       copyedit_author_responded, copyedit_revision_sent, copyedit_completed, copyedit_reassigned (komentar saja).
 -- v3.4  editor_recommendations.recommendation dan editorial_decisions.decision: request_revision diganti
 --       minor_revision dan major_revision (komentar saja; kolom VARCHAR, belum ada data request_revision).
 --       reviews: tambah forward_to_author (default 0; pilihan EIC, komentar review ini diteruskan ke author).
@@ -525,7 +529,7 @@ CREATE TABLE `submission_logs` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `submission_id` BIGINT UNSIGNED NOT NULL,
   `user_id` BIGINT UNSIGNED NULL COMMENT 'NULL = aksi otomatis sistem',
-  `action` VARCHAR(50) NOT NULL COMMENT 'submitted, screening_passed, desk_rejected, editor_assigned, reviewer_invited, reviewer_accepted, reviewer_declined, reviewer_cancelled, review_submitted, review_updated, recommendation_sent, decision_made, revision_uploaded, deadline_extended, copyedit_assigned, copyedit_completed, published, withdrawn',
+  `action` VARCHAR(50) NOT NULL COMMENT 'submitted, screening_passed, desk_rejected, editor_assigned, reviewer_invited, reviewer_accepted, reviewer_declined, reviewer_cancelled, review_submitted, review_updated, recommendation_sent, decision_made, revision_uploaded, deadline_extended, copyedit_assigned, copyedit_reassigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, published, withdrawn',
   `from_status` VARCHAR(50) NULL,
   `to_status` VARCHAR(50) NULL,
   `description` TEXT NULL,
@@ -549,6 +553,12 @@ CREATE TABLE `copyediting` (
   `status` VARCHAR(20) NOT NULL DEFAULT 'assigned' COMMENT 'assigned | in_progress | completed',
   `due_date` TIMESTAMP NULL,
   `notes` TEXT NULL,
+  `copyeditor_notes` TEXT NULL COMMENT 'Catatan Copy Editor untuk author',
+  `sent_to_author_at` TIMESTAMP NULL,
+  `author_response` VARCHAR(20) NULL COMMENT 'approved | changes_requested',
+  `author_response_notes` TEXT NULL,
+  `author_responded_at` TIMESTAMP NULL,
+  `revision_sent_at` TIMESTAMP NULL COMMENT 'Perbaikan dikirim ke Section Editor (sekali)',
   `assigned_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `completed_at` TIMESTAMP NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -600,7 +610,7 @@ CREATE TABLE `user_notifications` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL,
   `submission_id` BIGINT UNSIGNED NULL,
-  `type` VARCHAR(50) NOT NULL COMMENT 'reviewer_invited, review_accepted, review_declined, review_submitted, review_updated, editor_assigned, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, deadline_reminder, published, role_assigned, role_approved, role_rejected',
+  `type` VARCHAR(50) NOT NULL COMMENT 'reviewer_invited, review_accepted, review_declined, review_submitted, review_updated, editor_assigned, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, deadline_reminder, published, role_assigned, role_approved, role_rejected',
   `title` VARCHAR(255) NOT NULL,
   `message` TEXT NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,

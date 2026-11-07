@@ -31,14 +31,20 @@ class SubmissionLog extends Model
 
     /** Label riwayat di sisi editorial (EIC dan Section Editor): aksi author ditambah aksi internal. */
     public const EDITORIAL_LABELS = self::AUTHOR_VISIBLE + [
-        'reviewer_invited'    => 'Reviewer diundang',
-        'reviewer_accepted'   => 'Reviewer menerima undangan',
-        'reviewer_declined'   => 'Reviewer menolak undangan',
-        'review_submitted'    => 'Review dikirim',
-        'review_updated'      => 'Review diperbarui',
-        'reviewer_cancelled'  => 'Undangan reviewer dibatalkan',
-        'recommendation_sent' => 'Rekomendasi dikirim ke EIC',
-        'revision_checked'    => 'Revisi diperiksa',
+        'reviewer_invited'          => 'Reviewer diundang',
+        'reviewer_accepted'         => 'Reviewer menerima undangan',
+        'reviewer_declined'         => 'Reviewer menolak undangan',
+        'review_submitted'          => 'Review dikirim',
+        'review_updated'            => 'Review diperbarui',
+        'reviewer_cancelled'        => 'Undangan reviewer dibatalkan',
+        'recommendation_sent'       => 'Rekomendasi dikirim ke EIC',
+        'revision_checked'          => 'Revisi diperiksa',
+        'copyedit_assigned'         => 'Copy Editor ditugaskan',
+        'copyedit_reassigned'       => 'Copy Editor diganti',
+        'copyedit_sent'             => 'Hasil sunting dikirim ke author',
+        'copyedit_author_responded' => 'Author menjawab hasil sunting',
+        'copyedit_revision_sent'    => 'Perbaikan sunting dikirim ke Section Editor',
+        'copyedit_completed'        => 'Copyediting selesai',
     ];
 
     /** Aksi milik author sendiri; hanya untuk ini kolom description boleh ditampilkan ke author. */
