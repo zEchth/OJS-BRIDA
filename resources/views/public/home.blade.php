@@ -92,9 +92,9 @@
                 <a href="{{ route('portal', ['type' => 'artikel']) }}" class="text-sm font-semibold text-gold hover:text-gold-dark">Jelajahi Arsip →</a>
             </div>
 
-            <div class="mt-6 space-y-4">
+            <div class="mt-5 space-y-3">
                 @forelse ($articles as $article)
-                    <article class="rounded-xl border border-line-strong bg-white p-6">
+                    <article class="rounded-lg border border-line-strong bg-white px-4 py-3.5 sm:px-5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <a href="{{ route('journal.home', ['journal' => $article->journal_slug]) }}" class="text-xs font-semibold text-gold hover:text-gold-dark">
                                 {{ $article->journal_name }}
@@ -104,24 +104,24 @@
                             </span>
                         </div>
 
-                        <h3 class="mt-3 text-lg font-bold leading-snug text-ink">{{ $article->title }}</h3>
+                        <h3 class="mt-1.5 text-base font-bold leading-snug text-ink">{{ $article->title }}</h3>
 
                         @if ($article->publisher)
-                            <p class="mt-2 text-sm text-ink/80">{{ $article->publisher }}</p>
+                            <p class="mt-1 text-[13px] text-ink/80">{{ $article->publisher }}</p>
                         @endif
 
                         @if ($article->volume)
-                            <p class="mt-1 text-sm text-sky-700">
+                            <p class="mt-0.5 text-[13px] text-info">
                                 {{ $article->journal_name }} Vol. {{ $article->volume }} No. {{ $article->number }} ({{ $article->year }})
                             </p>
                         @endif
 
                         @if ($article->abstract)
-                            <p class="mt-3 text-sm leading-relaxed text-ink/70">{{ str($article->abstract)->limit(240) }}</p>
+                            <p class="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink/70">{{ str($article->abstract)->limit(240) }}</p>
                         @endif
 
                         @if ($article->doi)
-                            <p class="mt-4 text-xs text-muted">DOI: {{ $article->doi }}</p>
+                            <p class="mt-2 text-xs text-muted">DOI: {{ $article->doi }}</p>
                         @endif
                         {{-- Tombol Unduh PDF dan Kutip ditambahkan di Fase 8 --}}
                     </article>

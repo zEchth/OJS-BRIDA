@@ -51,7 +51,7 @@
                                 </div>
                             </div>
                             <form method="POST" action="{{ route('journal.manage.sections.editors.destroy', [$journal, $section, $editor]) }}"
-                                  onsubmit="return confirm('Lepas {{ addslashes($editor->name) }} dari seksi ini?')">
+                                  data-confirm="Lepas {{ $editor->name }} dari seksi ini?">
                                 @csrf
                                 @method('DELETE')
                                 <x-text-action tone="bad">Lepas</x-text-action>
@@ -83,7 +83,7 @@
 
         <x-panel title="Hapus seksi" class="border-bad/30">
             <form method="POST" action="{{ route('journal.manage.sections.destroy', [$journal, $section]) }}"
-                  onsubmit="return confirm('Hapus seksi ini secara permanen?')"
+                  data-confirm="Hapus seksi ini secara permanen?"
                   class="flex flex-wrap items-center justify-between gap-4 p-5">
                 @csrf
                 @method('DELETE')

@@ -68,10 +68,11 @@ Kalimat: sentence case untuk isi dan tombol. Huruf kapital hanya untuk navigasi 
 | `<x-logo>` | Logo. Membaca `public/images/logo.svg` atau `.png`; jika tidak ada, tampil placeholder. Teks "OJS BRIDA / Kota Makassar" selalu tampil. Prop: `tone` (dark/light), `size`, `mark-only` |
 | `<x-favicon />` | Ikon tab browser. Dipasang di `<head>` ketiga layout (public, auth, app). Membaca `public/favicon.ico`, `public/favicon.svg`, `public/apple-touch-icon.png` (180×180); berkas yang tidak ada dilewati |
 | `<x-icon name="...">` | Ikon garis (gaya Lucide). Tambah ikon baru di array `$icons` |
-| `<x-button>` | `variant`: `primary` (navy), `gold`, `outline`, `ghost`, `danger`. `size`: sm/md/lg. Dengan `href` jadi tautan |
+| `<x-button>` | `variant`: `primary` (navy), `gold`, `outline`, `ghost`, `danger`. `size`: sm/md/lg/icon (36 px, 44 px di layar sentuh lewat `pointer-coarse:`). Dengan `href` jadi tautan. Tombol di bilah filter memakai `md` agar tingginya sama dengan input (46 px) |
 | `<x-input>` | Label + input + hint + pesan error otomatis |
 | `<x-textarea>` / `<x-select>` | Sama seperti `x-input` untuk area teks dan dropdown. `x-select` menerima `:options="[nilai => label]"`, `placeholder`, `value` |
 | `<x-settings-tabs active="...">` | Tab halaman Pengaturan: Profil, Kata sandi, Peran dan jurnal |
+| `<x-confirm-dialog />` | Dialog konfirmasi tunggal (dipasang sekali di `layouts.app`), pengganti `window.confirm()`. Dipicu atribut `data-confirm="Pesan"` pada `<form>` atau tombol submit; opsional `data-confirm-title`, `data-confirm-ok`, `data-confirm-tone="danger|gold"`. Label tombol otomatis "Ya, hapus/tolak/tarik..." dari kata pertama pesan. Fokus awal di Batal, Esc menutup. **Jangan** memakai `onsubmit="return confirm(...)"` lagi |
 | `<x-alert>` | `type`: success, error, warning, info |
 | `<x-badge>` | `tone`: neutral, ok, warn, bad, gold, navy. Akreditasi SINTA memakai `warn` |
 | `<x-empty-state>` | Panel kosong: ikon search-x dalam lingkaran sand, judul besar, penjelasan, tautan "Jelajahi Arsip →" |

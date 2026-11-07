@@ -18,7 +18,7 @@
         @if ($journal->cover_image)
             <x-panel title="Hapus sampul">
                 <form method="POST" action="{{ route('journal.manage.cover.destroy', $journal) }}"
-                      onsubmit="return confirm('Hapus sampul dan kembali ke gambar bawaan?')"
+                      data-confirm="Hapus sampul dan kembali ke gambar bawaan?"
                       class="flex flex-wrap items-center justify-between gap-4 p-5">
                     @csrf
                     @method('DELETE')

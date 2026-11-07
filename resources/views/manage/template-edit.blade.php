@@ -47,7 +47,7 @@
 
         <x-panel title="Hapus template">
             <form method="POST" action="{{ route('journal.manage.templates.destroy', [$journal, $template]) }}"
-                  onsubmit="return confirm('Hapus template ini beserta berkasnya secara permanen?')"
+                  data-confirm="Hapus template ini beserta berkasnya secara permanen?"
                   class="flex flex-wrap items-center justify-between gap-4 p-5">
                 @csrf
                 @method('DELETE')

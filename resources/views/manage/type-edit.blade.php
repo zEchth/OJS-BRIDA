@@ -34,7 +34,7 @@
 
         <x-panel title="Hapus jenis naskah" class="border-bad/30">
             <form method="POST" action="{{ route('journal.manage.types.destroy', [$journal, $type]) }}"
-                  onsubmit="return confirm('Hapus jenis naskah ini secara permanen?')"
+                  data-confirm="Hapus jenis naskah ini secara permanen?"
                   class="flex flex-wrap items-center justify-between gap-4 p-5">
                 @csrf
                 @method('DELETE')

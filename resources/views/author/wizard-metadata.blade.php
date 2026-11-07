@@ -2,7 +2,7 @@
      Langkah 3: Masukkan Metadata. Panel Penulis di atas (dikelola lewat form tersendiri), lalu form metadata.
      Penulis ditempatkan lebih dulu agar mengubah daftar penulis tidak membuang isian metadata. --}}
 @php
-    $iconBtn = 'inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
+    $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
 @endphp
 
 <x-layouts.app title="Kirim Naskah" heading="Kirim Naskah">
@@ -56,7 +56,7 @@
                             </form>
                         @endunless
                         @unless ($isSubmitter)
-                            <form method="POST" action="{{ route('wizard.contributors.destroy', [$submission, $contributor]) }}" onsubmit="return confirm('Hapus penulis ini?')">
+                            <form method="POST" action="{{ route('wizard.contributors.destroy', [$submission, $contributor]) }}" data-confirm="Hapus penulis ini?">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="text-bad hover:underline">Hapus</button>
                             </form>

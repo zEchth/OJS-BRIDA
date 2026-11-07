@@ -149,7 +149,7 @@
                             <button type="submit" form="bulk-form" name="action" value="activate"
                                     class="block w-full rounded-md px-3 py-2 text-left text-sm transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">Aktifkan jurnal terpilih</button>
                             <button type="submit" form="bulk-form" name="action" value="archive"
-                                    @click="if (! confirm('Arsipkan jurnal terpilih? Jurnal tidak akan tampil di situs publik.')) $event.preventDefault()"
+                                    data-confirm="Arsipkan jurnal terpilih? Jurnal tidak akan tampil di situs publik."
                                     class="block w-full rounded-md px-3 py-2 text-left text-sm text-bad transition hover:bg-bad-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-bad/40">Arsipkan jurnal terpilih</button>
                         </div>
                     </div>

@@ -34,7 +34,7 @@
         <x-panel class="mb-6" title="Tarik naskah" subtitle="Naskah dapat ditarik selama belum diterima untuk penyuntingan. Setelah ditarik, naskah tidak diproses lagi.">
             <form method="POST" action="{{ route('submissions.withdraw', $submission) }}"
                   x-data="{ open: {{ $errors->has('reason') ? 'true' : 'false' }} }"
-                  onsubmit="return confirm('Tarik naskah ini? Tindakan ini tidak dapat dibatalkan.')"
+                  data-confirm="Tarik naskah ini? Tindakan ini tidak dapat dibatalkan."
                   class="space-y-4 p-5">
                 @csrf
                 <div x-show="! open" class="flex justify-end">
@@ -54,7 +54,7 @@
     @can('delete', $submission)
         <x-panel class="mb-6" title="Hapus draft">
             <form method="POST" action="{{ route('submissions.destroy', $submission) }}"
-                  onsubmit="return confirm('Hapus draft ini beserta semua berkasnya secara permanen?')"
+                  data-confirm="Hapus draft ini beserta semua berkasnya secara permanen?"
                   class="flex flex-wrap items-center justify-between gap-4 p-5">
                 @csrf
                 @method('DELETE')

@@ -55,7 +55,7 @@
 
         <x-panel title="Hapus halaman">
             <form method="POST" action="{{ route('journal.manage.pages.destroy', [$journal, $page]) }}"
-                  onsubmit="return confirm('Hapus halaman ini secara permanen?')"
+                  data-confirm="Hapus halaman ini secara permanen?"
                   class="flex flex-wrap items-center justify-between gap-4 p-5">
                 @csrf
                 @method('DELETE')

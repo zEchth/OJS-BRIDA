@@ -1,6 +1,6 @@
 <x-layouts.app title="Template Manuskrip" heading="Halaman Jurnal">
     @php
-        $iconBtn = 'inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
+        $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
     @endphp
 
     <x-content-tabs :journal="$journal" active="templates" />

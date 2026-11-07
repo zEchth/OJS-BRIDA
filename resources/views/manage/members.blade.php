@@ -96,7 +96,7 @@
                                             <x-text-action tone="ok">Setujui</x-text-action>
                                         </form>
                                         <form method="POST" action="{{ route('journal.manage.members.reject', [$journal, $member]) }}"
-                                              onsubmit="return confirm('Tolak permintaan peran ini?')">
+                                              data-confirm="Tolak permintaan peran ini?">
                                             @csrf
                                             <x-text-action tone="bad">Tolak</x-text-action>
                                         </form>
@@ -107,7 +107,7 @@
                                             <x-text-action tone="gold">{{ $member->status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</x-text-action>
                                         </form>
                                         <form method="POST" action="{{ route('journal.manage.members.destroy', [$journal, $member]) }}"
-                                              onsubmit="return confirm('Hapus peran ini?')">
+                                              data-confirm="Hapus peran ini?">
                                             @csrf
                                             @method('DELETE')
                                             <x-text-action tone="bad">Hapus</x-text-action>

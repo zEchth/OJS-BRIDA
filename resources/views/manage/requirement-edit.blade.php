@@ -43,7 +43,7 @@
 
         <x-panel title="Hapus persyaratan">
             <form method="POST" action="{{ route('journal.manage.requirements.destroy', [$journal, $requirement]) }}"
-                  onsubmit="return confirm('Hapus persyaratan ini secara permanen?')"
+                  data-confirm="Hapus persyaratan ini secara permanen?"
                   class="flex flex-wrap items-center justify-between gap-4 p-5">
                 @csrf
                 @method('DELETE')

@@ -1,6 +1,6 @@
 {{-- components/button.blade.php
      variant : primary | gold | outline | ghost | danger | soft
-     size    : xs | sm | md | lg | icon (kotak 32px untuk aksi baris tabel)
+     size    : xs | sm | md | lg | icon (kotak 36px, 44px di layar sentuh untuk aksi baris tabel)
      spin    : tombol submit otomatis menampilkan spinner setelah form dikirim (matikan dengan :spin="false") --}}
 @props(['variant' => 'primary', 'href' => null, 'type' => 'button', 'size' => 'md', 'spin' => true])
 
@@ -15,7 +15,7 @@
         'sm'   => 'px-4 py-2 text-sm',
         'md'   => 'px-5 py-3 text-sm',
         'lg'   => 'px-6 py-3.5 text-base',
-        'icon' => 'h-8 w-8 text-sm',
+        'icon' => 'h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 text-sm',
     ];
 
     $variants = [
