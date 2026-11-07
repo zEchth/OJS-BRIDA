@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\DeadlineStage;
 use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
 use App\Models\EditorialDecision;
@@ -10,6 +11,7 @@ use App\Models\ReviewRound;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
+use App\Models\SubmissionRevision;
 use App\Models\UserNotification;
 use App\Services\EditorialDecider;
 use Illuminate\Http\UploadedFile;
@@ -356,5 +358,122 @@ describe('tampilan detail EIC', function () {
             ->assertSee('Keputusan: Diterima')
             ->assertSee('Catatan internal EIC.')
             ->assertDontSee('Putuskan naskah');
+    });
+});
+
+describe('keputusan revisi minor dan major', function () {
+    it('membuat revisi naskah, memindahkan status ke perlu revisi, dan memberi tahu author', function (string $decision, string $label) {
+        recommended($this);
+        $due = now()->addDays(20)->toDateString();
+
+        decide($this, ['decision' => $decision, 'revision_due_date' => $due, 'comments_to_author' => 'Mohon perbaiki bagian metode dan pembahasan.'])
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        $record = EditorialDecision::sole();
+        expect($record->decision)->toBe($decision)->and($record->decision_stage)->toBe('review');
+
+        $revision = $record->revision;
+        expect($revision->submission_id)->toBe($this->submission->id)
+            ->and($revision->revision_number)->toBe(1)
+            ->and($revision->status)->toBe('awaiting_author')
+            ->and($revision->due_date->toDateString())->toBe($due)
+            ->and($revision->needs_re_review)->toBeNull();
+
+        $submission = $this->submission->fresh();
+        expect($submission->status)->toBe(SubmissionStatus::RevisionRequired)
+            ->and($submission->current_stage)->toBe('revision')
+            ->and($submission->due_at->toDateString())->toBe($due)
+            ->and($this->round->fresh()->status)->toBe('closed');
+
+        $log = SubmissionLog::where('action', 'decision_made')->sole();
+        expect($log->to_status)->toBe('revision_required')->and($log->meta['decision'])->toBe($decision);
+
+        $notification = UserNotification::where('user_id', $this->submission->author_id)->sole();
+        expect($notification->type)->toBe('revision_requested')->and($notification->title)->toContain($label);
+    })->with([['minor_revision', 'revisi minor'], ['major_revision', 'revisi major']]);
+
+    it('menutup ronde yang masih terbuka bila diputuskan dari in_review', function () {
+        $this->submission->update(['status' => SubmissionStatus::InReview]);
+        $this->round->update(['status' => 'open', 'closed_at' => null]);
+
+        decide($this, ['decision' => 'major_revision', 'confirm_without_recommendation' => '1'])->assertSessionHasNoErrors();
+
+        expect($this->round->fresh()->status)->toBe('closed')
+            ->and($this->submission->fresh()->status)->toBe(SubmissionStatus::RevisionRequired);
+    });
+
+    it('boleh tanpa tenggat', function () {
+        recommended($this);
+
+        decide($this, ['decision' => 'minor_revision', 'revision_due_date' => ''])->assertSessionHasNoErrors();
+
+        expect(EditorialDecision::sole()->revision->due_date)->toBeNull()
+            ->and($this->submission->fresh()->due_at)->toBeNull();
+    });
+
+    it('menolak tenggat yang sudah lewat atau bukan tanggal', function (string $value) {
+        recommended($this);
+
+        decide($this, ['decision' => 'minor_revision', 'revision_due_date' => $value])->assertSessionHasErrors('revision_due_date');
+
+        expect(EditorialDecision::count())->toBe(0)->and($this->submission->fresh()->status)->toBe(SubmissionStatus::AwaitingDecision);
+    })->with([now()->subDay()->toDateString(), 'bukan-tanggal']);
+
+    it('mengabaikan tenggat pada keputusan terima atau tolak', function (string $decision) {
+        recommended($this);
+
+        decide($this, ['decision' => $decision, 'revision_due_date' => now()->addDays(10)->toDateString()])->assertSessionHasNoErrors();
+
+        expect(SubmissionRevision::count())->toBe(0)
+            ->and($this->submission->fresh()->due_at?->toDateString())->not->toBe(now()->addDays(10)->toDateString());
+    })->with(['accept', 'reject']);
+
+    it('menaikkan nomor revisi pada putaran berikutnya', function () {
+        recommended($this);
+        SubmissionRevision::factory()->create([
+            'submission_id' => $this->submission->id, 'status' => 'checked', 'revision_number' => 1,
+        ]);
+
+        decide($this, ['decision' => 'minor_revision'])->assertSessionHasNoErrors();
+
+        expect($this->submission->revisions->pluck('revision_number')->all())->toBe([1, 2]);
+    });
+
+    it('meneruskan komentar dan lampiran terpilih pada keputusan revisi', function () {
+        recommended($this);
+        $review = decisionReview($this);
+
+        decide($this, ['decision' => 'major_revision', 'forward_review_ids' => [$review->id], 'forward_file_ids' => [$review->files->first()->id]])->assertSessionHasNoErrors();
+
+        expect($review->fresh()->forward_to_author)->toBeTrue()
+            ->and($review->files->first()->fresh()->visible_to_author)->toBeTrue();
+    });
+
+    it('hanya bisa sekali: setelah revision_required keputusan baru ditolak', function () {
+        recommended($this);
+        decide($this, ['decision' => 'minor_revision'])->assertSessionHasNoErrors();
+
+        decide($this, ['decision' => 'reject'])->assertForbidden();
+
+        expect(EditorialDecision::count())->toBe(1)->and(SubmissionRevision::count())->toBe(1);
+    });
+
+    it('menampilkan empat pilihan dan tenggat bawaan dari pengaturan tahap pada form', function () {
+        $this->actingAs($this->eic)->get(route('journal.editorial.submissions.show', [$this->journal, $this->submission]))
+            ->assertOk()
+            ->assertSee('Revisi minor')
+            ->assertSee('Revisi major')
+            ->assertSee('name="revision_due_date"', false)
+            ->assertSee('value="'.now()->addDays(DeadlineStage::Revision->defaultDays())->toDateString().'"', false);
+    });
+
+    it('menampilkan tenggat revisi pada keputusan yang sudah dibuat', function () {
+        recommended($this);
+        decide($this, ['decision' => 'minor_revision', 'revision_due_date' => now()->addDays(9)->toDateString()]);
+
+        $this->actingAs($this->eic)->get(route('journal.editorial.submissions.show', [$this->journal, $this->submission]))
+            ->assertOk()
+            ->assertSee('Keputusan: Revisi minor')
+            ->assertSee(now()->addDays(9)->translatedFormat('j F Y'));
     });
 });

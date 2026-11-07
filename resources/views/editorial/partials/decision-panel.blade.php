@@ -7,6 +7,9 @@
 @foreach ($decisions as $made)
     <x-panel class="mb-6" title="Keputusan: {{ $decisionLabels[$made->decision] ?? $made->decision }}" subtitle="Diputuskan {{ $made->decided_at->translatedFormat('j M Y H:i') }} oleh {{ $made->editor->name }}">
         <dl class="divide-y divide-line">
+            @if ($made->revision)
+                <div class="grid gap-1 px-5 py-3 text-sm sm:grid-cols-4"><dt class="font-semibold text-ink/70">Tenggat revisi</dt><dd class="sm:col-span-3">{{ $made->revision->due_date?->translatedFormat('j F Y') ?? 'Tanpa tenggat' }}</dd></div>
+            @endif
             <div class="grid gap-1 px-5 py-3 text-sm sm:grid-cols-4"><dt class="font-semibold text-ink/70">Surat untuk author</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $made->comments_to_author }}</dd></div>
             <div class="grid gap-1 px-5 py-3 text-sm sm:grid-cols-4"><dt class="font-semibold text-ink/70">Catatan internal</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $made->internal_notes ?: '-' }}</dd></div>
         </dl>
@@ -17,6 +20,7 @@
     <x-panel class="mb-6" title="Putuskan naskah" subtitle="Keputusan bersifat final. Surat dan komentar reviewer yang Anda teruskan akan dibaca author.">
         <form method="POST" action="{{ route('journal.editorial.submissions.decide', [$journal, $submission]) }}"
               data-confirm="Simpan keputusan ini? Keputusan tidak dapat dibatalkan dan langsung dikirim ke author."
+              x-data="{ decision: '{{ old('decision') }}' }"
               class="space-y-5 p-5">
             @csrf
 
@@ -29,10 +33,16 @@
             <div>
                 <p class="mb-2 text-sm font-semibold text-ink">Keputusan</p>
                 <div class="grid gap-2 sm:grid-cols-2">
-                    <x-radio-card name="decision" value="accept" label="Terima" description="Naskah masuk tahap copyediting." :checked="old('decision') === 'accept'" />
-                    <x-radio-card name="decision" value="reject" label="Tolak" description="Naskah ditolak; keputusan final." :checked="old('decision') === 'reject'" />
+                    <x-radio-card name="decision" value="accept" label="Terima" description="Naskah masuk tahap copyediting." x-model="decision" :checked="old('decision') === 'accept'" />
+                    <x-radio-card name="decision" value="minor_revision" label="Revisi minor" description="Author memperbaiki naskah; biasanya tanpa review ulang." x-model="decision" :checked="old('decision') === 'minor_revision'" />
+                    <x-radio-card name="decision" value="major_revision" label="Revisi major" description="Perbaikan besar; biasanya perlu review ulang." x-model="decision" :checked="old('decision') === 'major_revision'" />
+                    <x-radio-card name="decision" value="reject" label="Tolak" description="Naskah ditolak; keputusan final." x-model="decision" :checked="old('decision') === 'reject'" />
                 </div>
                 @error('decision') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+            </div>
+
+            <div x-show="decision === 'minor_revision' || decision === 'major_revision'" x-cloak>
+                <x-input type="date" name="revision_due_date" label="Tenggat revisi" :value="old('revision_due_date', $revisionDueDefault ?? '')" hint="Kosongkan bila tanpa tenggat. Tenggat hanya ditampilkan; author tetap bisa mengirim sesudahnya." />
             </div>
 
             <x-textarea name="comments_to_author" label="Surat untuk author" required rows="5" maxlength="5000" :value="old('comments_to_author')" hint="Dibaca author." />

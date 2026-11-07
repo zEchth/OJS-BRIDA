@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Editorial;
 
+use App\Enums\DeadlineStage;
 use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\EditorialDecision;
@@ -14,9 +15,11 @@ use App\Services\EditorialDecider;
 use App\Services\ReviewBlockedException;
 use App\Services\ScreeningBlockedException;
 use App\Services\ScreeningDecider;
+use App\Services\StageDueDate;
 use App\Support\Countries;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -85,25 +88,26 @@ class SubmissionController extends Controller
             'decisionReviews' => $canDecide && $latest !== null
                 ? $reviews->filter(fn (Review $review) => $review->review_round_id === $latest->id && $review->status === Review::STATUS_COMPLETED)->values()
                 : collect(),
-            'hasRecommendation' => $latest !== null && $latest->recommendations()->exists(),
-            'decisions'         => EditorialDecision::where('submission_id', $submission->id)->where('decision_stage', EditorialDecision::STAGE_REVIEW)->with('editor:id,name')->latest('id')->get(),
-            'reviewPanel'       => $reviews->isNotEmpty(),
-            'reviews'           => $reviews,
-            'canManage'         => false,
-            'reviewerQuery'     => '',
-            'reviewerHits'      => collect(),
-            'reviewFileRoute'   => 'journal.editorial.submissions.reviews.files.download',
-            'ready'             => $submission->isReadyForEvaluation(),
-            'journal'           => $journal,
-            'submission'        => $submission,
-            'files'             => $submission->files()->whereIn('file_stage', self::FILE_STAGES)->orderBy('file_type')->orderBy('id')->get(),
-            'history'           => $submission->logs()->with('user:id,name')->get(),
-            'manuscript'        => SubmissionFile::TYPE_MANUSCRIPT,
-            'countries'         => Countries::all(),
-            'actions'           => SubmissionLog::EDITORIAL_LABELS,
-            'canScreen'         => $submission->status === SubmissionStatus::Submitted && request()->user()->can('screen', $submission),
-            'conflict'          => $submission->status === SubmissionStatus::Submitted && $submission->isWrittenBy(request()->user()),
-            'candidates'        => $submission->section->assignableEditors()->get(['users.id', 'users.name']),
+            'hasRecommendation'  => $latest !== null && $latest->recommendations()->exists(),
+            'decisions'          => EditorialDecision::where('submission_id', $submission->id)->where('decision_stage', EditorialDecision::STAGE_REVIEW)->with(['editor:id,name', 'revision'])->latest('id')->get(),
+            'revisionDueDefault' => StageDueDate::for($journal->id, DeadlineStage::Revision, now())?->toDateString(),
+            'reviewPanel'        => $reviews->isNotEmpty(),
+            'reviews'            => $reviews,
+            'canManage'          => false,
+            'reviewerQuery'      => '',
+            'reviewerHits'       => collect(),
+            'reviewFileRoute'    => 'journal.editorial.submissions.reviews.files.download',
+            'ready'              => $submission->isReadyForEvaluation(),
+            'journal'            => $journal,
+            'submission'         => $submission,
+            'files'              => $submission->files()->whereIn('file_stage', self::FILE_STAGES)->orderBy('file_type')->orderBy('id')->get(),
+            'history'            => $submission->logs()->with('user:id,name')->get(),
+            'manuscript'         => SubmissionFile::TYPE_MANUSCRIPT,
+            'countries'          => Countries::all(),
+            'actions'            => SubmissionLog::EDITORIAL_LABELS,
+            'canScreen'          => $submission->status === SubmissionStatus::Submitted && request()->user()->can('screen', $submission),
+            'conflict'           => $submission->status === SubmissionStatus::Submitted && $submission->isWrittenBy(request()->user()),
+            'candidates'         => $submission->section->assignableEditors()->get(['users.id', 'users.name']),
         ]);
     }
 
@@ -140,7 +144,8 @@ class SubmissionController extends Controller
 
         $data = $request->validate(
             [
-                'decision'                       => ['required', Rule::in([EditorialDecision::ACCEPT, EditorialDecision::REJECT])],
+                'decision'                       => ['required', Rule::in(EditorialDecision::REVIEW_DECISIONS)],
+                'revision_due_date'              => ['nullable', 'date', 'after:today'],
                 'comments_to_author'             => ['required', 'string', 'min:10', 'max:5000'],
                 'internal_notes'                 => ['nullable', 'string', 'max:2000'],
                 'forward_review_ids'             => ['nullable', 'array'],
@@ -156,6 +161,8 @@ class SubmissionController extends Controller
                 'comments_to_author.min'      => 'Surat untuk author minimal 10 karakter.',
                 'comments_to_author.max'      => 'Surat untuk author maksimal 5000 karakter.',
                 'internal_notes.max'          => 'Catatan internal maksimal 2000 karakter.',
+                'revision_due_date.date'      => 'Tenggat revisi bukan tanggal yang valid.',
+                'revision_due_date.after'     => 'Tenggat revisi harus setelah hari ini.',
             ],
             ['decision' => 'keputusan', 'comments_to_author' => 'surat untuk author', 'internal_notes' => 'catatan internal']
         );
@@ -170,6 +177,9 @@ class SubmissionController extends Controller
                 array_map('intval', $data['forward_review_ids'] ?? []),
                 array_map('intval', $data['forward_file_ids'] ?? []),
                 (bool) ($data['confirm_without_recommendation'] ?? false),
+                in_array($data['decision'], [EditorialDecision::MINOR_REVISION, EditorialDecision::MAJOR_REVISION], true) && filled($data['revision_due_date'] ?? null)
+                    ? Carbon::parse($data['revision_due_date'])->endOfDay()
+                    : null,
             );
         } catch (ReviewBlockedException $e) {
             return back()->withInput()->withErrors([$e->field ?? 'decision' => $e->getMessage()]);
@@ -178,7 +188,11 @@ class SubmissionController extends Controller
         $back = redirect()->route('journal.editorial.submissions.show', [$journal, $submission]);
 
         return $decided
-            ? $back->with('status', $data['decision'] === EditorialDecision::ACCEPT ? 'Naskah diterima. Keputusan dikirim ke author.' : 'Naskah ditolak. Keputusan dikirim ke author.')
+            ? $back->with('status', match ($data['decision']) {
+                EditorialDecision::ACCEPT => 'Naskah diterima. Keputusan dikirim ke author.',
+                EditorialDecision::REJECT => 'Naskah ditolak. Keputusan dikirim ke author.',
+                default                   => 'Revisi diminta. Keputusan dikirim ke author.',
+            })
             : $back->withErrors(['decision' => 'Naskah ini sudah diputuskan oleh EIC lain.']);
     }
 

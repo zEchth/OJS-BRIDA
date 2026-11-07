@@ -6,6 +6,7 @@ use App\Models\EditorialDecision;
 use App\Models\Review;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
+use App\Models\SubmissionRevision;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -26,7 +27,7 @@ class AuthorDecisionLetters
     /**
      * Keputusan sesudah review, terbaru dulu.
      *
-     * @return Collection<int, array{decision: string, label: string, decided_at: Carbon, letter: ?string, comments: list<array{label: string, text: string, files: list<array{id: int, name: string}>}>}>
+     * @return Collection<int, array{decision: string, label: string, decided_at: Carbon, letter: ?string, due_date: ?Carbon, comments: list<array{label: string, text: string, files: list<array{id: int, name: string}>}>}>
      */
     public static function for(Submission $submission): Collection
     {
@@ -34,6 +35,7 @@ class AuthorDecisionLetters
             ->where('submission_id', $submission->id)
             ->where('decision_stage', EditorialDecision::STAGE_REVIEW)
             ->latest('id')
+            ->with('revision:id,editorial_decision_id,status,due_date')
             ->get(['id', 'review_round_id', 'decision', 'comments_to_author', 'decided_at'])
             ->map(fn (EditorialDecision $decision) => [
                 'decision'   => $decision->decision,
@@ -41,6 +43,7 @@ class AuthorDecisionLetters
                 'decided_at' => $decision->decided_at,
                 'letter'     => $decision->comments_to_author,
                 'comments'   => self::comments($decision),
+                'due_date'   => $decision->revision?->status === SubmissionRevision::STATUS_AWAITING_AUTHOR ? $decision->revision->due_date : null,
             ]);
     }
 

@@ -9,6 +9,7 @@ use App\Models\Review;
 use App\Models\ReviewRound;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
+use App\Models\SubmissionRevision;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Http\UploadedFile;
@@ -154,5 +155,84 @@ describe('unduh lampiran yang diteruskan', function () {
         auth()->logout();
 
         $this->get(route('submissions.decision-files.download', [$this->submission, $first->files->first()]))->assertRedirect(route('login'));
+    });
+});
+
+describe('keputusan revisi untuk author', function () {
+    function requestRevision(object $test, string $decision = 'minor_revision', ?string $due = null): void
+    {
+        EditorRecommendation::factory()->create(['submission_id' => $test->submission->id, 'review_round_id' => $test->round->id, 'section_editor_id' => $test->editor->id]);
+        test()->actingAs($test->eic)->post(route('journal.editorial.submissions.decide', [$test->journal, $test->submission]), [
+            'decision'          => $decision, 'comments_to_author' => 'Mohon perbaiki bagian metode penelitian.',
+            'revision_due_date' => $due ?? now()->addDays(14)->toDateString(),
+        ])->assertSessionHasNoErrors();
+        test()->flushSession();
+    }
+
+    it('menampilkan jenis revisi, surat, dan tenggat', function () {
+        requestRevision($this, 'major_revision', now()->addDays(14)->toDateString());
+
+        $this->actingAs($this->submission->author)->get(route('submissions.show', $this->submission))
+            ->assertOk()
+            ->assertSee('Keputusan: Revisi major')
+            ->assertSee('Mohon perbaiki bagian metode penelitian.')
+            ->assertSee('Tenggat revisi:')
+            ->assertSee(now()->addDays(14)->translatedFormat('j F Y'))
+            ->assertDontSee('Terlambat');
+    });
+
+    it('menandai terlambat bila tenggat lewat dan revisi belum dikirim', function () {
+        requestRevision($this);
+        SubmissionRevision::sole()->update(['due_date' => now()->subDays(3)]);
+
+        $this->actingAs($this->submission->author)->get(route('submissions.show', $this->submission))
+            ->assertOk()->assertSee('Terlambat');
+    });
+
+    it('tidak menampilkan tenggat lagi setelah revisi dikirim', function () {
+        requestRevision($this);
+        SubmissionRevision::sole()->update(['status' => 'submitted']);
+
+        $this->actingAs($this->submission->author)->get(route('submissions.show', $this->submission))
+            ->assertOk()->assertSee('Keputusan: Revisi minor')->assertDontSee('Tenggat revisi:');
+    });
+
+    it('tidak membocorkan data rahasia pada keputusan revisi', function () {
+        $review = authorReview($this, $this->reviewer, 'Komentar yang boleh dibaca author.', 'rahasia-budi.pdf');
+        EditorRecommendation::factory()->create(['submission_id' => $this->submission->id, 'review_round_id' => $this->round->id, 'section_editor_id' => $this->editor->id, 'comments_to_eic' => 'REKOMENDASI-SE-RAHASIA']);
+        $this->actingAs($this->eic)->post(route('journal.editorial.submissions.decide', [$this->journal, $this->submission]), [
+            'decision'           => 'minor_revision', 'comments_to_author' => 'Mohon perbaiki bagian metode penelitian.', 'internal_notes' => 'CATATAN-INTERNAL-EIC',
+            'forward_review_ids' => [$review->id],
+        ])->assertSessionHasNoErrors();
+        $this->flushSession();
+
+        $body = $this->actingAs($this->submission->author)->get(route('submissions.show', $this->submission))->assertOk()->getContent();
+
+        expect($body)->toContain('Komentar yang boleh dibaca author.')->toContain('Reviewer 1');
+        foreach (['Budi Rahasia', 'RAHASIA-UNTUK-EDITOR', 'CATATAN-INTERNAL-EIC', 'REKOMENDASI-SE-RAHASIA', 'rahasia-budi.pdf'] as $secret) {
+            expect(str_contains($body, $secret))->toBeFalse("bocor: {$secret}");
+        }
+    });
+
+    it('menampilkan kartu Perlu Revisi di dasbor yang menaut ke daftar terfilter dengan jumlah yang sama', function () {
+        requestRevision($this);
+        $author = $this->submission->author;
+        grantRole($author, RoleSlug::Author, $this->journal);
+
+        $this->actingAs($author)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Perlu Revisi')
+            ->assertSee(route('submissions.index', ['status' => 'revision_required']), false);
+
+        $this->actingAs($author)->get(route('submissions.index', ['status' => 'revision_required']))
+            ->assertOk()->assertSee($this->submission->display_title);
+    });
+
+    it('menjadikan kartu dan daftar milik masing-masing author saja', function () {
+        requestRevision($this);
+        $stranger = userWithRole(RoleSlug::Author, $this->journal);
+
+        $this->actingAs($stranger)->get(route('submissions.index', ['status' => 'revision_required']))
+            ->assertOk()->assertDontSee($this->submission->display_title);
     });
 });

@@ -11,7 +11,9 @@ use App\Models\ReviewRound;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
+use App\Models\SubmissionRevision;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -38,8 +40,9 @@ class EditorialDecider
         array $forwardReviewIds,
         array $forwardFileIds,
         bool $confirmWithoutRecommendation,
+        ?Carbon $revisionDueDate = null,
     ): bool {
-        return DB::transaction(function () use ($submission, $eic, $decision, $commentsToAuthor, $internalNotes, $forwardReviewIds, $forwardFileIds, $confirmWithoutRecommendation): bool {
+        return DB::transaction(function () use ($submission, $eic, $decision, $commentsToAuthor, $internalNotes, $forwardReviewIds, $forwardFileIds, $confirmWithoutRecommendation, $revisionDueDate): bool {
             $locked = Submission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
 
             if (! in_array($locked->status, [SubmissionStatus::InReview, SubmissionStatus::AwaitingDecision], true)) {
@@ -66,19 +69,31 @@ class EditorialDecider
                 $round->update(['status' => ReviewRound::STATUS_CLOSED, 'closed_at' => $now]);
             }
 
-            $next = $decision === EditorialDecision::ACCEPT ? SubmissionStatus::InCopyediting : SubmissionStatus::Rejected;
+            $isRevision = in_array($decision, [EditorialDecision::MINOR_REVISION, EditorialDecision::MAJOR_REVISION], true);
+            $next       = match (true) {
+                $decision === EditorialDecision::ACCEPT => SubmissionStatus::InCopyediting,
+                $isRevision                             => SubmissionStatus::RevisionRequired,
+                default                                 => SubmissionStatus::Rejected,
+            };
             $from = $locked->status;
 
-            $locked->update($decision === EditorialDecision::ACCEPT
-                ? [
+            $locked->update(match (true) {
+                $decision === EditorialDecision::ACCEPT => [
                     'status'           => $next,
                     'current_stage'    => DeadlineStage::Copyediting->value,
                     'stage_entered_at' => $now,
                     'due_at'           => StageDueDate::for($locked->journal_id, DeadlineStage::Copyediting, $now),
-                ]
-                : ['status' => $next, 'current_stage' => null, 'due_at' => null]);
+                ],
+                $isRevision => [
+                    'status'           => $next,
+                    'current_stage'    => DeadlineStage::Revision->value,
+                    'stage_entered_at' => $now,
+                    'due_at'           => $revisionDueDate,
+                ],
+                default => ['status' => $next, 'current_stage' => null, 'due_at' => null],
+            });
 
-            EditorialDecision::create([
+            $record = EditorialDecision::create([
                 'submission_id'      => $locked->id,
                 'review_round_id'    => $round?->id,
                 'editor_id'          => $eic->id,
@@ -88,6 +103,16 @@ class EditorialDecider
                 'internal_notes'     => filled($internalNotes) ? trim($internalNotes) : null,
                 'decided_at'         => $now,
             ]);
+
+            if ($isRevision) {
+                SubmissionRevision::create([
+                    'submission_id'         => $locked->id,
+                    'editorial_decision_id' => $record->id,
+                    'revision_number'       => ($locked->revisions()->max('revision_number') ?? 0) + 1,
+                    'status'                => SubmissionRevision::STATUS_AWAITING_AUTHOR,
+                    'due_date'              => $revisionDueDate,
+                ]);
+            }
 
             SubmissionLog::create([
                 'submission_id' => $locked->id,
@@ -101,10 +126,15 @@ class EditorialDecider
                     'without_recommendation' => $withoutRecommendation,
                     'forwarded_reviews'      => count($forwardReviewIds),
                     'forwarded_files'        => count($forwardFileIds),
+                    'revision_due_date'      => $revisionDueDate?->toDateString(),
                 ],
             ]);
 
-            $this->notifier->decisionMade($locked, $decision);
+            if ($isRevision) {
+                $this->notifier->revisionRequested($locked, $decision, $revisionDueDate);
+            } else {
+                $this->notifier->decisionMade($locked, $decision);
+            }
 
             return true;
         });

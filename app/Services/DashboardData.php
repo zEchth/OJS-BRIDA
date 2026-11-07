@@ -266,7 +266,8 @@ class DashboardData
             ['label' => 'Total Naskah',  'value' => $mine()->count()],
             ['label' => 'Dalam Review',  'value' => $mine()->whereIn('status', ['in_review', 'awaiting_decision'])->count()],
             ['label'   => 'Perlu Revisi',  'value' => $mine()->where('status', 'revision_required')->count(),
-                'tone' => $this->tone($mine()->where('status', 'revision_required')->count(), 'warn')],
+                'tone' => $this->tone($mine()->where('status', 'revision_required')->count(), 'warn'),
+                'href' => route('submissions.index', ['status' => SubmissionStatus::RevisionRequired->value])],
             ['label' => 'Terbit',        'value' => $mine()->where('status', 'published')->count()],
         ];
 

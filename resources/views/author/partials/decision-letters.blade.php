@@ -7,6 +7,10 @@
                 <p class="whitespace-pre-line text-ink">{{ $letter['letter'] ?: 'Tanpa surat.' }}</p>
             </div>
 
+            @if ($letter['due_date'])
+                <p class="flex flex-wrap items-center gap-2"><span class="font-semibold text-ink">Tenggat revisi:</span> {{ $letter['due_date']->translatedFormat('j F Y') }} <x-due-badge :at="$letter['due_date']" /></p>
+            @endif
+
             @foreach ($letter['comments'] as $comment)
                 <div class="rounded-lg border border-line p-4">
                     <h3 class="mb-1 font-semibold text-ink">{{ $comment['label'] }}</h3>
