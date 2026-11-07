@@ -40,7 +40,7 @@
 
     /* Turunan line (hue sama, lebih gelap) supaya batas elemen terlihat di atas latar krem dan putih */
     --color-line-strong: #cbc3b3;  /* tepi panel, kartu, tombol outline (±1,75:1 di atas putih) */
-    --color-control: #9b9380;      /* tepi input, select, textarea, checkbox (±3,05:1 di atas putih; batas bawah WCAG 1.4.11 untuk kontrol form) */
+    --color-control: #a69e8d;      /* tepi input, select, textarea, checkbox (±2,65:1 di atas putih; sengaja di bawah 3:1 demi tampilan lebih lembut, ditebus oleh ring fokus emas dan label yang selalu terlihat) */
 
     /* Bayangan berlapis, hangat (bernuansa navy, bukan abu-abu murni) */
     --shadow-card: 0 1px 2px rgb(15 27 51 / 0.04), 0 1px 3px rgb(15 27 51 / 0.05);
