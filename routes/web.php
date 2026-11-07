@@ -338,6 +338,7 @@ Route::prefix('j/{journal:slug}')
                     Route::get('{submission}/galleys/{productionFile}', [ProductionController::class, 'downloadGalley'])->scopeBindings()->name('galleys.download');
                     Route::put('{submission}/metadata', [ProductionController::class, 'updateMetadata'])->name('metadata.update');
                     Route::post('{submission}/doi', [ProductionController::class, 'generateDoi'])->name('doi.generate');
+                    Route::post('{submission}/doi/retry', [ProductionController::class, 'retryDoi'])->name('doi.retry');
                 });
 
                 // Section Editor

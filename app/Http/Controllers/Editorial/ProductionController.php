@@ -7,6 +7,7 @@ use App\Http\Requests\Editorial\UploadGalleyRequest;
 use App\Models\Journal;
 use App\Models\ProductionFile;
 use App\Models\Submission;
+use App\Services\CrossrefDepositor;
 use App\Services\DoiGenerationException;
 use App\Services\DoiGenerator;
 use App\Services\ProductionBlockedException;
@@ -81,6 +82,20 @@ class ProductionController extends Controller
         }
 
         return $this->back($request, $journal, $submission)->with('status', 'DOI dibuat.');
+    }
+
+    /** Mengulang pendaftaran DOI ke Crossref yang gagal (EIC). */
+    public function retryDoi(Request $request, Journal $journal, Submission $submission, CrossrefDepositor $crossref): RedirectResponse
+    {
+        Gate::authorize('retryDoi', $submission);
+
+        try {
+            $crossref->retry($submission, $request->user());
+        } catch (ProductionBlockedException $e) {
+            return $this->back($request, $journal, $submission)->withErrors(['production' => $e->getMessage()]);
+        }
+
+        return $this->back($request, $journal, $submission)->with('status', 'Pendaftaran DOI diulang. Statusnya diperbarui setelah antrean selesai.');
     }
 
     public function updateMetadata(Request $request, Journal $journal, Submission $submission, ProductionManager $production): RedirectResponse

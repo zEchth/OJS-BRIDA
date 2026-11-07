@@ -18,12 +18,18 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    'crossref' => [
+        'test_url'       => env('CROSSREF_TEST_URL', 'https://test.crossref.org/servlet/deposit'),
+        'production_url' => env('CROSSREF_PRODUCTION_URL', 'https://doi.crossref.org/servlet/deposit'),
+        'timeout'        => 30,
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],
 
     'ses' => [
-        'key' => env('AWS_ACCESS_KEY_ID'),
+        'key'    => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
@@ -31,7 +37,7 @@ return [
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
-            'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
+            'channel'              => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
 

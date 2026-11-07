@@ -87,8 +87,20 @@
                     <div><dt class="{{ $plabel }}">Kata kunci</dt><dd class="text-ink/80">{{ $meta?->keywords ?: '-' }}</dd></div>
                     <div><dt class="{{ $plabel }}">Bahasa</dt><dd class="text-ink/80">{{ $languages[$meta?->language] ?? '-' }}</dd></div>
                     <div><dt class="{{ $plabel }}">Lisensi</dt><dd class="text-ink/80">{{ $licenses[$meta?->license_url] ?? '-' }}</dd></div>
-                    <div><dt class="{{ $plabel }}">DOI</dt><dd class="text-ink/80">{{ $meta?->doi ?: '-' }} · {{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}</dd></div>
+                    <div><dt class="{{ $plabel }}">DOI</dt><dd class="text-ink/80">{{ $meta?->doi ?: '-' }} · {{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}@if ($meta?->doi_deposited_at) · {{ \App\Support\Wita::format($meta->doi_deposited_at) }}@endif</dd></div>
+                    @if ($meta?->doi_last_error && $meta->doi_status === 'failed')
+                        <div class="sm:col-span-2"><dt class="{{ $plabel }}">Galat pendaftaran DOI</dt><dd class="text-bad">{{ $meta->doi_last_error }}</dd></div>
+                    @endif
                 </dl>
+                @can('retryDoi', $submission)
+                    @if ($meta?->doi_status === 'failed')
+                        <form method="POST" action="{{ route('journal.editorial.production.doi.retry', [$journal, $submission]) }}" class="border-t border-line bg-sand/40 px-3 py-2">
+                            @csrf
+                            <x-button type="submit" variant="outline" size="xs">Coba lagi</x-button>
+                            <span class="ml-2 text-[11px] text-muted">Mengirim ulang deposit DOI ke Crossref lewat antrean.</span>
+                        </form>
+                    @endif
+                @endcan
             @endif
         </x-panel>
     </div>

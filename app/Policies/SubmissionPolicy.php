@@ -174,6 +174,13 @@ class SubmissionPolicy
             && in_array($submission->status, [SubmissionStatus::InProduction, SubmissionStatus::Scheduled], true);
     }
 
+    /** Mencoba ulang pendaftaran DOI ke Crossref yang gagal: EIC jurnal, untuk artikel yang sudah terbit. */
+    public function retryDoi(User $user, Submission $submission): bool
+    {
+        return $submission->status === SubmissionStatus::Published
+            && $user->hasRole(RoleSlug::Eic, $submission->journal);
+    }
+
     /** Menugaskan atau mengganti Copy Editor: sama dengan hak melihat, tetapi hanya selama naskah di copyediting. */
     public function assignCopyEditor(User $user, Submission $submission): bool
     {
