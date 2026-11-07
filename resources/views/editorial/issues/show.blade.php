@@ -49,7 +49,12 @@
         <x-alert type="error" class="mb-3">{{ $errors->first('issue') ?: ($errors->first('submission_id') ?: $errors->first('pages')) }}</x-alert>
     @endif
     @if (! $canCompose)
-        <x-alert type="info" class="mb-3">Edisi ini {{ $issue->isPublished() ? 'sudah terbit' : 'diarsipkan' }} sehingga susunannya tidak dapat diubah.</x-alert>
+        <x-alert type="info" class="mb-3">
+            Edisi ini {{ $issue->isPublished() ? 'sudah terbit' : 'diarsipkan' }} sehingga susunannya tidak dapat diubah. Untuk menerbitkan artikel lain, buat edisi baru lalu masukkan artikelnya di sana.
+            @can('create', [\App\Models\Issue::class, $journal])
+                <a href="{{ route('journal.editorial.issues.create', $journal) }}" class="ml-1 font-semibold underline">Buat edisi baru</a>
+            @endcan
+        </x-alert>
     @endif
 
     <div class="grid items-start gap-3 xl:grid-cols-3">
@@ -128,7 +133,7 @@
         @if ($canCompose)
             <x-panel title="Siap dimasukkan" icon="plus" subtitle="Artikel di production dengan galley PDF, bahasa, dan lisensi terisi.">
                 @if ($candidates->isEmpty())
-                    <p class="px-3 py-3 text-xs text-muted">Belum ada artikel siap. Lengkapi galley dan metadata di tab Produksi pada detail naskah.</p>
+                    <p class="px-3 py-3 text-xs text-muted">Belum ada artikel siap. Artikel harus sudah di tahap production (copyediting ditutup), punya galley PDF, serta bahasa dan lisensi terisi di tab Produksi. Naskah yang Anda tulis sendiri tidak ditampilkan.</p>
                 @else
                     <ul class="divide-y divide-line">
                         @foreach ($candidates as $candidate)

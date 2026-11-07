@@ -240,7 +240,7 @@ it('menolak semua perubahan pada edisi terbit atau diarsipkan tetapi tetap bisa 
     $another = readyArticle($this);
     $url     = fn (string $name, mixed ...$extra) => route("journal.editorial.issues.{$name}", [$this->journal, $issue, ...$extra]);
 
-    $this->actingAs($this->eic)->get($url('show'))->assertOk()->assertSee('susunannya tidak dapat diubah')->assertDontSee('Simpan halaman');
+    $this->actingAs($this->eic)->get($url('show'))->assertOk()->assertSee('susunannya tidak dapat diubah')->assertSee('Buat edisi baru')->assertSee(route('journal.editorial.issues.create', $this->journal))->assertDontSee('Simpan halaman');
     $this->actingAs($this->eic)->post($url('articles.store'), ['submission_id' => $another->id])->assertForbidden();
     $this->actingAs($this->eic)->delete($url('articles.destroy', $placed))->assertForbidden();
     $this->actingAs($this->eic)->post($url('articles.move', $placed), ['direction' => 'up'])->assertForbidden();
