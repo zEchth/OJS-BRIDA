@@ -174,7 +174,7 @@ class SubmissionPolicy
         return $submission->copyediting?->copyeditor_id === $user->id
             && $user->hasRole(RoleSlug::CopyEditor, $submission->journal)
             && ! $submission->isWrittenBy($user)
-            && in_array($submission->status, [SubmissionStatus::InCopyediting, SubmissionStatus::InProduction, SubmissionStatus::Scheduled, SubmissionStatus::Published], true);
+            && in_array($submission->status, Copyediting::taskVisibleStatuses(), true);
     }
 
     /** Mengunduh naskah final dan hasil sunting sendiri; sama dengan hak membuka tugas. */

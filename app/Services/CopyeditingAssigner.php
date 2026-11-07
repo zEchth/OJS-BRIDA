@@ -7,6 +7,7 @@ use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
 use App\Models\Copyediting;
 use App\Models\Submission;
+use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -51,7 +52,7 @@ class CopyeditingAssigner
 
         return $copyediting->sent_to_author_at !== null
             || $copyediting->status !== Copyediting::STATUS_ASSIGNED
-            || $submission->files()->where('file_stage', 'copyedit')->exists();
+            || $submission->files()->where('file_stage', SubmissionFile::STAGE_COPYEDIT)->exists();
     }
 
     /**
@@ -98,7 +99,8 @@ class CopyeditingAssigner
                 throw new CopyeditingBlockedException('Copy Editor tidak bisa diganti karena hasil sunting sudah diunggah.');
             }
 
-            $changed = $copyediting->copyeditor_id !== $copyeditor->id;
+            $changed  = $copyediting->copyeditor_id !== $copyeditor->id;
+            $previous = $changed ? $copyediting->copyeditor : null;
 
             $copyediting->update([
                 'copyeditor_id' => $copyeditor->id,
@@ -111,6 +113,10 @@ class CopyeditingAssigner
             if ($changed) {
                 $this->log($locked, $actor, 'copyedit_reassigned', $copyeditor, $copyediting);
                 $this->notifier->copyEditorAssigned($locked, $copyeditor, $dueDate);
+
+                if ($previous !== null) {
+                    $this->notifier->copyEditorReplaced($locked, $previous);
+                }
             }
 
             return $copyediting;

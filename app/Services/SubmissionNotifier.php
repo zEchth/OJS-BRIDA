@@ -224,9 +224,29 @@ class SubmissionNotifier
         );
     }
 
-    /** Copy Editor mengirim perbaikan: ke Section Editor naskah. Berkas dibaca di tab Copyediting. */
+    /** Copy Editor diganti: ke Copy Editor sebelumnya, yang tidak lagi bertugas pada naskah ini. */
+    public function copyEditorReplaced(Submission $submission, User $previous): void
+    {
+        $this->notify(
+            $previous,
+            $submission,
+            'copyedit_assigned',
+            'Penugasan copyediting dialihkan',
+            "{$submission->display_id}: {$submission->display_title} kini ditangani Copy Editor lain. Anda tidak perlu mengerjakannya."
+        );
+    }
+
+    /** Copy Editor mengirim perbaikan: ke Section Editor naskah dan ke author. Berkas dibaca di tab Copyediting dan detail naskah. */
     public function copyeditRevisionSent(Submission $submission): void
     {
+        $this->notify(
+            $submission->author,
+            $submission,
+            'copyedit_revision_sent',
+            'Perbaikan hasil sunting dikirim',
+            "{$submission->display_id}: {$submission->display_title}. Copy Editor mengirim perbaikan sesuai permintaan Anda."
+        );
+
         $this->notifyEditor(
             $submission,
             'copyedit_revision_sent',
@@ -259,7 +279,14 @@ class SubmissionNotifier
     {
         if ($submission->sectionEditor !== null) {
             $this->notify($submission->sectionEditor, $submission, $type, $title, $message);
+
+            return;
         }
+
+        // Tanpa Section Editor (kosong atau dicabut), EIC aktif yang menanganinya agar naskah tidak macet
+        $this->activeEics($submission)
+            ->reject(fn (User $eic) => $submission->isWrittenBy($eic))
+            ->each(fn (User $eic) => $this->notify($eic, $submission, $type, $title, $message));
     }
 
     /**

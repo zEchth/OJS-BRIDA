@@ -93,7 +93,7 @@ it('menutup copyediting yang disetujui author: tugas selesai dan naskah masuk pr
 it('menutup setelah perbaikan dikirim dan memakai berkas perbaikan sebagai naskah final', function () {
     taskWith($this, 'changesRequested');
     copyeditFileFor($this->submission, ['visible_to_author' => true]);
-    $correction = copyeditFileFor($this->submission, ['visible_to_author' => false]);
+    $correction = copyeditFileFor($this->submission, ['visible_to_author' => false, 'version_number' => 2]);
     $this->copyediting->update(['revision_sent_at' => now()]);
 
     $this->actingAs($this->sectionEd)->post(closeUrl($this))->assertSessionHasNoErrors();
@@ -218,7 +218,7 @@ it('mengizinkan unggah berkas perbaikan hanya setelah author meminta perbaikan',
     uploadCorrection($this)->assertSessionHasNoErrors();
 
     $correction = SubmissionFile::where('file_stage', 'copyedit')->firstOrFail();
-    expect($correction->visible_to_author)->toBeFalse();
+    expect($correction->visible_to_author)->toBeFalse()->and($correction->version_number)->toBe(2);
 });
 
 it('menolak unggah saat menunggu jawaban author atau setelah disetujui', function (string $state) {
@@ -230,7 +230,7 @@ it('menolak unggah saat menunggu jawaban author atau setelah disetujui', functio
 it('mengunci berkas yang sudah dikirim ke author selama fase perbaikan', function () {
     taskWith($this, 'changesRequested');
     $sent       = copyeditFileFor($this->submission, ['visible_to_author' => true]);
-    $correction = copyeditFileFor($this->submission, ['visible_to_author' => false]);
+    $correction = copyeditFileFor($this->submission, ['visible_to_author' => false, 'version_number' => 2]);
 
     $this->actingAs($this->copyEditor)->delete(route('journal.copyediting.files.destroy', [$this->journal, $this->submission, $sent]))
         ->assertSessionHasErrors('file');
@@ -243,7 +243,7 @@ it('mengunci berkas yang sudah dikirim ke author selama fase perbaikan', functio
 
 it('mengirim perbaikan ke Section Editor sekali saja dengan notifikasi dan log', function () {
     taskWith($this, 'changesRequested');
-    copyeditFileFor($this->submission, ['visible_to_author' => false]);
+    copyeditFileFor($this->submission, ['visible_to_author' => false, 'version_number' => 2]);
     $url = route('journal.copyediting.send-revision', [$this->journal, $this->submission]);
 
     $this->actingAs($this->copyEditor)->post($url)->assertSessionHasNoErrors();
@@ -257,7 +257,8 @@ it('mengirim perbaikan ke Section Editor sekali saja dengan notifikasi dan log',
     $this->actingAs($this->copyEditor)->post($url)->assertForbidden();
     uploadCorrection($this)->assertForbidden();
 
-    expect(UserNotification::where('type', 'copyedit_revision_sent')->count())->toBe(1);
+    expect(UserNotification::where('type', 'copyedit_revision_sent')->count())->toBe(2)
+        ->and(UserNotification::where('type', 'copyedit_revision_sent')->where('user_id', $this->author->id)->count())->toBe(1);
 });
 
 it('menolak kirim perbaikan tanpa berkas perbaikan baru', function () {
@@ -272,7 +273,7 @@ it('menolak kirim perbaikan tanpa berkas perbaikan baru', function () {
 
 it('menolak kirim perbaikan bila author tidak meminta perbaikan', function () {
     taskWith($this, 'inProgress');
-    copyeditFileFor($this->submission, ['visible_to_author' => false]);
+    copyeditFileFor($this->submission, ['visible_to_author' => false, 'version_number' => 2]);
 
     $this->actingAs($this->copyEditor)->post(route('journal.copyediting.send-revision', [$this->journal, $this->submission]))
         ->assertSessionHasErrors('copyedit');
@@ -282,7 +283,7 @@ it('menolak kirim perbaikan bila author tidak meminta perbaikan', function () {
 
 it('menolak kirim perbaikan oleh pihak lain', function () {
     taskWith($this, 'changesRequested');
-    copyeditFileFor($this->submission, ['visible_to_author' => false]);
+    copyeditFileFor($this->submission, ['visible_to_author' => false, 'version_number' => 2]);
 
     foreach ([userWithRole(RoleSlug::CopyEditor, $this->journal), $this->sectionEd, $this->author] as $user) {
         $this->actingAs($user)->post(route('journal.copyediting.send-revision', [$this->journal, $this->submission]))->assertForbidden();

@@ -7,16 +7,25 @@
 @endphp
 <x-panel class="mb-4 {{ $copyedit['canAnswer'] ? 'border-gold/50' : '' }}" icon="file-pen" title="Copyediting" subtitle="Dikirim {{ \App\Support\Wita::format($copyediting->sent_to_author_at) }}. Jawaban hanya bisa diberikan sekali.">
     <div class="space-y-1.5 px-3 py-2 text-xs">
-        @if ($copyedit['files']->isNotEmpty())
-            <ul class="divide-y divide-line rounded-md border border-line">
-                @foreach ($copyedit['files'] as $file)
-                    <li class="flex items-center justify-between gap-3 px-2.5 py-1">
-                        <a href="{{ route('submissions.copyedit-files.download', [$submission, $file]) }}" class="min-w-0 truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                        <span class="shrink-0 text-muted">{{ $size($file->file_size ?? 0) }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
+        @php $correctionVersion = \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION; @endphp
+        @foreach ([
+            ['Hasil sunting', $copyedit['files']->where('version_number', '!=', $correctionVersion)],
+            ['Perbaikan dari Copy Editor'.($copyediting->revision_sent_at ? ' · '.\App\Support\Wita::format($copyediting->revision_sent_at) : ''), $copyedit['files']->where('version_number', $correctionVersion)],
+        ] as [$heading, $group])
+            @if ($group->isNotEmpty())
+                <div>
+                    @if ($copyedit['files']->where('version_number', $correctionVersion)->isNotEmpty())<p class="{{ $label }} mb-0.5">{{ $heading }}</p>@endif
+                    <ul class="divide-y divide-line rounded-md border border-line">
+                        @foreach ($group as $file)
+                            <li class="flex items-center justify-between gap-3 px-2.5 py-1">
+                                <a href="{{ route('submissions.copyedit-files.download', [$submission, $file]) }}" class="min-w-0 truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                <span class="shrink-0 text-muted">{{ $size($file->file_size ?? 0) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+        @endforeach
 
         @if ($copyediting->copyeditor_notes)
             <div class="rounded-md bg-sand/70 px-2.5 py-1.5">

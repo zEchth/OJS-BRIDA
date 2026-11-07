@@ -42,9 +42,11 @@ class NotificationLink
             'copyedit_author_responded' => $user->can('viewAsCopyEditor', $submission)
                 ? route('journal.copyediting.show', [$journal, $submission])
                 : ($user->can('viewAsSectionEditor', $submission) ? route('journal.editorial.assigned.show', [$journal, $submission]) : null),
-            'copyedit_revision_sent' => $user->can('viewAsSectionEditor', $submission)
-                ? route('journal.editorial.assigned.show', [$journal, $submission])
-                : ($user->can('viewAsEditor', $submission) ? route('journal.editorial.submissions.show', [$journal, $submission]) : null),
+            'copyedit_revision_sent' => $user->can('view', $submission)
+                ? route('submissions.show', $submission)
+                : ($user->can('viewAsSectionEditor', $submission)
+                    ? route('journal.editorial.assigned.show', [$journal, $submission])
+                    : ($user->can('viewAsEditor', $submission) ? route('journal.editorial.submissions.show', [$journal, $submission]) : null)),
             'copyedit_completed' => $user->can('view', $submission)
                 ? route('submissions.show', $submission)
                 : ($user->can('viewAsCopyEditor', $submission) ? route('journal.copyediting.show', [$journal, $submission]) : null),

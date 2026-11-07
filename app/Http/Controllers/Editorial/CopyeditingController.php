@@ -33,6 +33,8 @@ class CopyeditingController extends Controller
             ->reorder()
             ->where('status', SubmissionStatus::InCopyediting->value)
             ->when(! $isEic, fn ($query) => $query->assignedToEditor($user))
+            ->when($isEic, fn ($query) => $query->where('author_id', '!=', $user->id)
+                ->whereDoesntHave('contributors', fn ($contributors) => $contributors->where('user_id', $user->id)))
             ->when($search !== '', fn ($query) => $query->matchingSearch($search))
             ->with(['author:id,name', 'section:id,name', 'sectionEditor:id,name', 'copyediting.copyeditor:id,name'])
             ->orderByRaw('due_at is null')
@@ -52,10 +54,13 @@ class CopyeditingController extends Controller
     {
         Gate::authorize('assignCopyEditor', $submission);
 
+        // Tenggat lama yang terisi ulang di form tidak ditolak walau sudah lewat; hanya tenggat yang diubah wajib setelah hari ini
+        $unchangedDue = $submission->copyediting?->due_date?->toDateString() === $request->input('due_date');
+
         $data = $request->validate(
             [
                 'copyeditor_id' => ['required', 'integer'],
-                'due_date'      => ['nullable', 'date', 'after:today'],
+                'due_date'      => $unchangedDue ? ['nullable', 'date'] : ['nullable', 'date', 'after:today'],
                 'notes'         => ['nullable', 'string', 'max:2000'],
             ],
             [

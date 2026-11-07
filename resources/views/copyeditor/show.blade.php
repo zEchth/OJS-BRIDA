@@ -2,8 +2,10 @@
 @php
     $size   = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
     $label  = 'text-[10px] font-semibold uppercase tracking-wide text-muted';
-    $sentFiles  = $files->where('visible_to_author', true);
-    $draftFiles = $files->where('visible_to_author', false);
+    $correctionVersion = \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION;
+    $firstFiles        = $files->where('version_number', '!=', $correctionVersion);
+    $correctionFiles   = $files->where('version_number', $correctionVersion);
+    $firstSent         = $copyediting->sent_to_author_at !== null;
     $correcting = $phase === \App\Models\Copyediting::PHASE_CORRECTING;
     $editable   = $canEdit && ($phase === \App\Models\Copyediting::PHASE_DRAFTING || $correcting);
 @endphp
@@ -63,7 +65,7 @@
                         @case (\App\Models\Copyediting::PHASE_AWAITING_AUTHOR)
                             <span class="text-muted">Dikirim ke author {{ \App\Support\Wita::format($copyediting->sent_to_author_at) }}. Menunggu jawaban author.</span> @break
                         @case (\App\Models\Copyediting::PHASE_CORRECTING)
-                            <span class="font-semibold text-warn">Author meminta perbaikan.</span> <span class="text-muted">Unggah berkas perbaikan, lalu kirim ke Section Editor (sekali).</span> @break
+                            <span class="font-semibold text-warn">Author meminta perbaikan.</span> <span class="text-muted">Unggah berkas perbaikan, lalu kirim (sekali). Perbaikan diterima Section Editor dan dapat dilihat author.</span> @break
                         @case (\App\Models\Copyediting::PHASE_AWAITING_CLOSE)
                             <span class="text-muted">{{ $copyediting->author_response === 'approved' ? 'Author menyetujui hasil sunting.' : 'Perbaikan sudah dikirim.' }} Menunggu Section Editor menutup copyediting.</span> @break
                         @default
@@ -78,40 +80,33 @@
                     </div>
                 @endif
 
-                {{-- Berkas yang sudah dikirim ke author (terkunci) --}}
-                @if ($sentFiles->isNotEmpty())
-                    <p class="{{ $label }} px-3 pt-2">{{ $phase === \App\Models\Copyediting::PHASE_DRAFTING ? 'Berkas' : 'Dikirim ke author' }}</p>
-                    <ul class="divide-y divide-line border-b border-line">
-                        @foreach ($sentFiles as $file)
-                            <li class="flex items-center justify-between gap-3 px-3 py-1 text-xs">
-                                <a href="{{ route('journal.copyediting.files.download', [$journal, $submission, $file]) }}" class="min-w-0 truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                <span class="shrink-0 text-muted"><x-icon name="lock" class="mr-1 inline h-3 w-3" />{{ $size($file->file_size ?? 0) }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-
-                {{-- Berkas draf (belum dikirim) atau perbaikan --}}
-                @if ($draftFiles->isNotEmpty())
-                    <p class="{{ $label }} px-3 pt-2">{{ $correcting || $sentFiles->isNotEmpty() ? 'Perbaikan' : 'Berkas' }}</p>
-                    <ul class="divide-y divide-line border-b border-line">
-                        @foreach ($draftFiles as $file)
-                            <li class="flex items-center justify-between gap-3 px-3 py-1 text-xs">
-                                <a href="{{ route('journal.copyediting.files.download', [$journal, $submission, $file]) }}" class="min-w-0 truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                <span class="flex shrink-0 items-center gap-3 text-muted">
-                                    {{ $size($file->file_size ?? 0) }}
-                                    @if ($editable)
-                                        <form method="POST" action="{{ route('journal.copyediting.files.destroy', [$journal, $submission, $file]) }}" data-confirm="Hapus berkas ini?">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="font-semibold text-bad hover:underline">Hapus</button>
-                                        </form>
-                                    @endif
-                                </span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
+                {{-- Hasil sunting awal (draf, atau terkunci setelah dikirim ke author) dan berkas perbaikan --}}
+                @foreach ([
+                    [$firstSent ? 'Dikirim ke author' : 'Berkas', $firstFiles, $firstSent, ! $firstSent],
+                    ['Perbaikan', $correctionFiles, $copyediting->revision_sent_at !== null, $correcting],
+                ] as [$heading, $group, $locked, $deletable])
+                    @if ($group->isNotEmpty())
+                        <p class="{{ $label }} px-3 pt-2">{{ $heading }}</p>
+                        <ul class="divide-y divide-line border-b border-line">
+                            @foreach ($group as $file)
+                                <li class="flex items-center justify-between gap-3 px-3 py-1 text-xs">
+                                    <a href="{{ route('journal.copyediting.files.download', [$journal, $submission, $file]) }}" class="min-w-0 truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                    <span class="flex shrink-0 items-center gap-3 text-muted">
+                                        @if ($locked)<x-icon name="lock" class="h-3 w-3" />@endif
+                                        {{ $size($file->file_size ?? 0) }}
+                                        @if ($editable && $deletable && ! $locked)
+                                            <form method="POST" action="{{ route('journal.copyediting.files.destroy', [$journal, $submission, $file]) }}" data-confirm="Hapus berkas ini?">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="font-semibold text-bad hover:underline">Hapus</button>
+                                            </form>
+                                        @endif
+                                    </span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                @endforeach
 
                 @if ($files->isEmpty() && ! $editable)
                     <p class="px-3 py-2 text-xs text-muted">Tidak ada berkas hasil sunting.</p>
@@ -130,8 +125,8 @@
                     @if ($correcting)
                         <form method="POST" action="{{ route('journal.copyediting.send-revision', [$journal, $submission]) }}" class="space-y-1.5 bg-sand/40 px-3 py-2" data-confirm="Kirim perbaikan ke Section Editor? Perbaikan hanya dapat dikirim satu kali.">
                             @csrf
-                            <x-button type="submit" variant="gold" size="sm" :disabled="$draftFiles->isEmpty()">Kirim perbaikan ke Section Editor</x-button>
-                            @if ($draftFiles->isEmpty())<p class="text-[11px] text-muted">Unggah minimal satu berkas perbaikan terlebih dahulu.</p>@endif
+                            <x-button type="submit" variant="gold" size="sm" :disabled="$correctionFiles->isEmpty()">Kirim perbaikan ke Section Editor</x-button>
+                            @if ($correctionFiles->isEmpty())<p class="text-[11px] text-muted">Unggah minimal satu berkas perbaikan terlebih dahulu.</p>@endif
                         </form>
                     @else
                         <form method="POST" action="{{ route('journal.copyediting.send', [$journal, $submission]) }}" class="space-y-1.5 bg-sand/40 px-3 py-2" data-confirm="Kirim hasil sunting ke author? Berkas tidak dapat diubah setelah dikirim.">

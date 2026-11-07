@@ -33,15 +33,17 @@
 
         @if ($copyFiles->isNotEmpty() || $copyediting?->copyeditor_notes)
             @php
-                $sentFiles       = $copyFiles->where('visible_to_author', true);
-                $correctionFiles = $copyFiles->where('visible_to_author', false)->filter(fn ($file) => $copyediting?->sent_to_author_at !== null);
-                $draftFiles      = $copyFiles->where('visible_to_author', false)->reject(fn ($file) => $copyediting?->sent_to_author_at !== null);
+                $correctionVersion = \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION;
+                $sent            = $copyediting?->sent_to_author_at !== null;
+                $sentFiles       = $copyFiles->where('version_number', '!=', $correctionVersion)->filter(fn () => $sent);
+                $draftFiles      = $copyFiles->where('version_number', '!=', $correctionVersion)->reject(fn () => $sent);
+                $correctionFiles = $copyFiles->where('version_number', $correctionVersion);
                 $fileLink        = fn ($file) => '<a href="'.e(route('journal.editorial.copyediting.files.download', [$journal, $submission, $file])).'" class="font-semibold text-ink underline decoration-gold underline-offset-2">'.e($file->file_name).'</a>';
             @endphp
             <div class="space-y-1.5 border-t border-line px-3 py-2 text-xs">
                 @foreach ([
                     ['Hasil sunting · dikirim ke author '.($copyediting?->sent_to_author_at ? \App\Support\Wita::format($copyediting->sent_to_author_at) : ''), $sentFiles],
-                    ['Berkas perbaikan'.($copyediting?->revision_sent_at ? ' · dikirim '.\App\Support\Wita::format($copyediting->revision_sent_at) : ' · belum dikirim'), $correctionFiles],
+                    ['Berkas perbaikan'.($copyediting?->revision_sent_at ? ' · dikirim ke Section Editor dan author '.\App\Support\Wita::format($copyediting->revision_sent_at) : ' · belum dikirim'), $correctionFiles],
                     ['Draf Copy Editor · belum dikirim ke author', $draftFiles],
                 ] as [$heading, $group])
                     @if ($group->isNotEmpty())

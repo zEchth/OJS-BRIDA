@@ -52,6 +52,9 @@ class SubmissionFile extends Model
 
     public const COPYEDIT_MAX_COUNT = 10;
 
+    /** Nomor versi berkas perbaikan Copy Editor setelah author meminta perbaikan (hasil sunting awal = 1). */
+    public const COPYEDIT_CORRECTION_VERSION = 2;
+
     protected $guarded = [];
 
     /**

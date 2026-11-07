@@ -36,6 +36,7 @@ class TaskController extends Controller
         $tasks = Copyediting::query()
             ->where('copyeditor_id', $request->user()->id)
             ->whereHas('submission', fn ($query) => $query->where('journal_id', $journal->id)
+                ->whereIn('status', array_map(fn ($status) => $status->value, Copyediting::taskVisibleStatuses()))
                 ->when($search !== '', fn ($inner) => $inner->matchingSearch($search)))
             ->when($filter === null, fn ($query) => $query->where('status', '!=', Copyediting::STATUS_COMPLETED))
             ->when(in_array($filter, ['assigned', 'in_progress', 'completed'], true), fn ($query) => $query->where('status', $filter))

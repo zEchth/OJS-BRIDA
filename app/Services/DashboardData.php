@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\SubmissionStatus;
+use App\Models\Copyediting;
 use App\Models\Journal;
 use App\Models\Review;
 use App\Models\Submission;
@@ -237,7 +238,8 @@ class DashboardData
         $jobs = fn () => DB::table('copyediting as c')
             ->join('submissions as s', 's.id', '=', 'c.submission_id')
             ->where('c.copyeditor_id', $this->user->id)
-            ->where('s.journal_id', $this->jid());
+            ->where('s.journal_id', $this->jid())
+            ->whereIn('s.status', array_map(fn ($status) => $status->value, Copyediting::taskVisibleStatuses()));
 
         $late = $jobs()->where('c.status', '!=', 'completed')->where('c.due_date', '<', now())->count();
 

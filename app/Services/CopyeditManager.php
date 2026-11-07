@@ -43,6 +43,7 @@ class CopyeditManager
                 $stored = SubmissionFile::storeUpload($locked, $upload);
 
                 $file = SubmissionFile::create($stored + [
+                    'version_number'      => $copyediting->phase() === Copyediting::PHASE_CORRECTING ? SubmissionFile::COPYEDIT_CORRECTION_VERSION : 1,
                     'submission_id'       => $locked->id,
                     'uploaded_by'         => $copyeditor->id,
                     'file_stage'          => SubmissionFile::STAGE_COPYEDIT,
@@ -73,20 +74,24 @@ class CopyeditManager
      */
     public function removeFile(Submission $submission, User $copyeditor, SubmissionFile $file): void
     {
-        DB::transaction(function () use ($submission, $copyeditor, $file): void {
+        $removed = DB::transaction(function () use ($submission, $copyeditor, $file): SubmissionFile {
             [$locked, $copyediting] = $this->lockOpenTask($submission, $copyeditor);
 
-            // Pada fase perbaikan, berkas yang sudah dikirim ke author terkunci; hanya berkas perbaikan yang boleh dihapus
+            // Pada fase perbaikan, berkas yang sudah dikirim ke author terkunci; hanya berkas perbaikan (versi 2) yang boleh dihapus
             $current = $locked->files()->whereKey($file->id)->where('file_stage', SubmissionFile::STAGE_COPYEDIT)
-                ->when($copyediting->phase() === Copyediting::PHASE_CORRECTING, fn ($query) => $query->where('visible_to_author', false))
+                ->when($copyediting->phase() === Copyediting::PHASE_CORRECTING, fn ($query) => $query->where('version_number', SubmissionFile::COPYEDIT_CORRECTION_VERSION))
                 ->first();
             if ($current === null) {
                 throw new CopyeditingBlockedException('Berkas ini tidak ditemukan pada tugas Anda.', 'file');
             }
 
             $current->delete();
-            $current->deleteStoredFile();
+
+            return $current;
         });
+
+        // Objek S3 dihapus setelah commit agar kegagalan transaksi tidak meninggalkan baris tanpa berkas
+        $removed->deleteStoredFile();
     }
 
     /**
@@ -145,12 +150,15 @@ class CopyeditManager
                 throw new CopyeditingBlockedException('Perbaikan hanya dapat dikirim setelah author meminta perbaikan.');
             }
 
-            $files = $locked->files()->where('file_stage', SubmissionFile::STAGE_COPYEDIT)->where('visible_to_author', false)->get();
+            $files = $locked->files()->where('file_stage', SubmissionFile::STAGE_COPYEDIT)->where('version_number', SubmissionFile::COPYEDIT_CORRECTION_VERSION)->get();
             if ($files->isEmpty()) {
                 throw new CopyeditingBlockedException('Unggah minimal satu berkas perbaikan sebelum mengirim.', 'file');
             }
 
             $copyediting->update(['revision_sent_at' => now()]);
+
+            // Berkas perbaikan terlihat author setelah dikirim, agar author bisa melihat hasil akhir yang ia minta
+            $locked->files()->where('file_stage', SubmissionFile::STAGE_COPYEDIT)->where('version_number', SubmissionFile::COPYEDIT_CORRECTION_VERSION)->update(['visible_to_author' => true]);
 
             SubmissionLog::create([
                 'submission_id' => $locked->id,

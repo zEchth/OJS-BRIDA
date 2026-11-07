@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\SubmissionStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,17 @@ class Copyediting extends Model
     public const PHASE_AWAITING_CLOSE = 'awaiting_close';
 
     public const PHASE_COMPLETED = 'completed';
+
+    /**
+     * Status naskah saat tugas copyediting masih bisa dibuka Copy Editor (termasuk sebagai riwayat setelah
+     * selesai). Naskah yang dihentikan atau ditarik keluar dari daftar tugas.
+     *
+     * @return list<SubmissionStatus>
+     */
+    public static function taskVisibleStatuses(): array
+    {
+        return [SubmissionStatus::InCopyediting, SubmissionStatus::InProduction, SubmissionStatus::Scheduled, SubmissionStatus::Published];
+    }
 
     protected $table = 'copyediting';
 
