@@ -9,9 +9,12 @@ use App\Models\Review;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
+use App\Models\SubmissionRevision;
 use App\Services\RecommendationSender;
 use App\Services\ReviewBlockedException;
 use App\Services\ReviewInvitationManager;
+use App\Services\RevisionBlockedException;
+use App\Services\RevisionChecker;
 use App\Support\Countries;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,6 +29,9 @@ class AssignedSubmissionController extends Controller
 {
     /** Tahap berkas yang bisa diunduh Section Editor pada fase ini. */
     private const FILE_STAGES = ['submission'];
+
+    /** Tahap berkas yang boleh diunduh: naskah awal dan berkas revisi. */
+    private const DOWNLOAD_STAGES = ['submission', 'revision'];
 
     /** Filter daftar; sama dengan definisi kartu di dasbor Section Editor. */
     public const FILTERS = [
@@ -76,17 +82,19 @@ class AssignedSubmissionController extends Controller
         $reviews   = $submission->reviews()->with(['reviewer:id,name,email', 'revisions', 'files'])->orderBy('reviews.id')->get();
 
         return view('editorial.submission-show', [
-            'reviewPanel'     => true,
-            'reviewFileRoute' => 'journal.editorial.assigned.reviews.files.download',
-            'ready'           => $submission->isReadyForEvaluation(),
-            'reviews'         => $reviews,
-            'canManage'       => $canManage,
-            'recommendations' => $submission->recommendations()->get(),
-            'canRecommend'    => $request->user()->can('sendRecommendation', $submission),
-            'completedCount'  => $reviews->filter(fn (Review $review) => $review->status === Review::STATUS_COMPLETED && $review->round->isOpen())->count(),
-            'activeCount'     => $reviews->filter(fn (Review $review) => in_array($review->status, [Review::STATUS_INVITED, Review::STATUS_ACCEPTED], true) && $review->round->isOpen())->count(),
-            'reviewerQuery'   => $search,
-            'reviewerHits'    => $canManage && $search !== ''
+            'reviewPanel'      => true,
+            'reviewFileRoute'  => 'journal.editorial.assigned.reviews.files.download',
+            'ready'            => $submission->isReadyForEvaluation(),
+            'reviews'          => $reviews,
+            'canManage'        => $canManage,
+            'recommendations'  => $submission->recommendations()->get(),
+            'revisions'        => $submission->revisions()->whereIn('status', [SubmissionRevision::STATUS_SUBMITTED, SubmissionRevision::STATUS_CHECKED])->with(['files', 'decision', 'checker:id,name'])->get(),
+            'canCheckRevision' => $request->user()->can('checkRevision', $submission),
+            'canRecommend'     => $request->user()->can('sendRecommendation', $submission),
+            'completedCount'   => $reviews->filter(fn (Review $review) => $review->status === Review::STATUS_COMPLETED && $review->round->isOpen())->count(),
+            'activeCount'      => $reviews->filter(fn (Review $review) => in_array($review->status, [Review::STATUS_INVITED, Review::STATUS_ACCEPTED], true) && $review->round->isOpen())->count(),
+            'reviewerQuery'    => $search,
+            'reviewerHits'     => $canManage && $search !== ''
                 ? $invitations->candidates($submission)
                     ->where(fn ($query) => $query->where('users.name', 'like', '%'.addcslashes($search, '%_\\').'%')
                         ->orWhere('users.email', 'like', '%'.addcslashes($search, '%_\\').'%'))
@@ -167,6 +175,30 @@ class AssignedSubmissionController extends Controller
         return $this->backToShow($journal, $submission)->with('status', 'Rekomendasi dikirim ke EIC. Ronde review ditutup.');
     }
 
+    /** Memeriksa revisi author; cabang tanpa review ulang mengirim rekomendasi baru ke EIC. */
+    public function checkRevision(Request $request, Journal $journal, Submission $submission, RevisionChecker $checker): RedirectResponse
+    {
+        Gate::authorize('checkRevision', $submission);
+
+        $data = $request->validate(
+            [
+                'check_notes'     => ['nullable', 'string', 'max:5000'],
+                'recommendation'  => ['required', Rule::in(EditorRecommendation::RECOMMENDATIONS)],
+                'comments_to_eic' => ['nullable', 'string', 'max:5000'],
+            ],
+            ['recommendation.required' => 'Pilih rekomendasi.', 'recommendation.in' => 'Rekomendasi tidak dikenal.'],
+            ['recommendation' => 'rekomendasi', 'check_notes' => 'catatan pemeriksaan', 'comments_to_eic' => 'komentar untuk EIC']
+        );
+
+        try {
+            $checker->check($submission, $request->user(), false, $data['check_notes'] ?? null, $data['recommendation'], $data['comments_to_eic'] ?? null);
+        } catch (RevisionBlockedException $e) {
+            return $this->backToShow($journal, $submission)->withInput()->withErrors([$e->field ?? 'revision' => $e->getMessage()]);
+        }
+
+        return $this->backToShow($journal, $submission)->with('status', 'Revisi diperiksa dan rekomendasi dikirim ke EIC.');
+    }
+
     /** Mengunduh lampiran review yang sudah pernah dikirim (draft reviewer tidak terlihat). */
     public function downloadReviewFile(Journal $journal, Submission $submission, Review $review, SubmissionFile $file): StreamedResponse
     {
@@ -187,7 +219,7 @@ class AssignedSubmissionController extends Controller
     {
         Gate::authorize('downloadFileAsSectionEditor', $submission);
 
-        abort_unless(in_array($file->file_stage, self::FILE_STAGES, true), 404);
+        abort_unless(in_array($file->file_stage, self::DOWNLOAD_STAGES, true), 404);
         abort_unless(Storage::disk($file->disk)->exists($file->storage_path), 404);
 
         return Storage::disk($file->disk)->download($file->storage_path, $file->file_name);

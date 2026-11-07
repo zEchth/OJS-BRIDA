@@ -11,6 +11,7 @@ use App\Models\Review;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
+use App\Models\SubmissionRevision;
 use App\Services\EditorialDecider;
 use App\Services\ReviewBlockedException;
 use App\Services\ScreeningBlockedException;
@@ -31,6 +32,9 @@ class SubmissionController extends Controller
 {
     /** Tahap berkas yang bisa diunduh EIC pada fase ini. */
     private const FILE_STAGES = ['submission'];
+
+    /** Tahap berkas yang boleh diunduh: naskah awal dan berkas revisi. */
+    private const DOWNLOAD_STAGES = ['submission', 'revision'];
 
     /** Semua Naskah: daftar baca-saja seluruh naskah jurnal selain draft. */
     public function index(Request $request, Journal $journal): View
@@ -79,13 +83,15 @@ class SubmissionController extends Controller
         $canDecide = $user->can('decide', $submission);
 
         return view('editorial.submission-show', [
-            'backUrl'         => $submission->status === SubmissionStatus::AwaitingDecision ? route('journal.editorial.decisions', $journal) : null,
-            'backLabel'       => $submission->status === SubmissionStatus::AwaitingDecision ? 'Menunggu Keputusan' : null,
-            'heading'         => $submission->status === SubmissionStatus::AwaitingDecision ? 'Menunggu Keputusan' : null,
-            'recommendations' => $submission->recommendations()->with('sectionEditor:id,name')->get(),
-            'canRecommend'    => false,
-            'canDecide'       => $canDecide,
-            'decisionReviews' => $canDecide && $latest !== null
+            'backUrl'          => $submission->status === SubmissionStatus::AwaitingDecision ? route('journal.editorial.decisions', $journal) : null,
+            'backLabel'        => $submission->status === SubmissionStatus::AwaitingDecision ? 'Menunggu Keputusan' : null,
+            'heading'          => $submission->status === SubmissionStatus::AwaitingDecision ? 'Menunggu Keputusan' : null,
+            'recommendations'  => $submission->recommendations()->with('sectionEditor:id,name')->get(),
+            'canRecommend'     => false,
+            'revisions'        => $submission->revisions()->whereIn('status', [SubmissionRevision::STATUS_SUBMITTED, SubmissionRevision::STATUS_CHECKED])->with(['files', 'decision', 'checker:id,name'])->get(),
+            'canCheckRevision' => false,
+            'canDecide'        => $canDecide,
+            'decisionReviews'  => $canDecide && $latest !== null
                 ? $reviews->filter(fn (Review $review) => $review->review_round_id === $latest->id && $review->status === Review::STATUS_COMPLETED)->values()
                 : collect(),
             'hasRecommendation'  => $latest !== null && $latest->recommendations()->exists(),
@@ -248,7 +254,7 @@ class SubmissionController extends Controller
     {
         Gate::authorize('downloadFileAsEditor', $submission);
 
-        abort_unless(in_array($file->file_stage, self::FILE_STAGES, true), 404);
+        abort_unless(in_array($file->file_stage, self::DOWNLOAD_STAGES, true), 404);
         abort_unless(Storage::disk($file->disk)->exists($file->storage_path), 404);
 
         return Storage::disk($file->disk)->download($file->storage_path, $file->file_name);

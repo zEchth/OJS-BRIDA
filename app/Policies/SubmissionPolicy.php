@@ -133,6 +133,13 @@ class SubmissionPolicy
             && in_array($submission->status, [SubmissionStatus::InReview, SubmissionStatus::AwaitingDecision], true);
     }
 
+    /** Memeriksa revisi: Section Editor yang bertugas, selama naskah `revision_submitted`. */
+    public function checkRevision(User $user, Submission $submission): bool
+    {
+        return $this->viewAsSectionEditor($user, $submission)
+            && $submission->status === SubmissionStatus::RevisionSubmitted;
+    }
+
     /** Mengirim rekomendasi ke EIC: Section Editor yang bertugas, selama naskah dalam review. */
     public function sendRecommendation(User $user, Submission $submission): bool
     {

@@ -38,6 +38,7 @@ class SubmissionLog extends Model
         'review_updated'      => 'Review diperbarui',
         'reviewer_cancelled'  => 'Undangan reviewer dibatalkan',
         'recommendation_sent' => 'Rekomendasi dikirim ke EIC',
+        'revision_checked'    => 'Revisi diperiksa',
     ];
 
     /** Aksi milik author sendiri; hanya untuk ini kolom description boleh ditampilkan ke author. */

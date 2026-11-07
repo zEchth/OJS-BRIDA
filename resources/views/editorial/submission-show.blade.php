@@ -73,6 +73,10 @@
         @include('editorial.partials.recommendation-panel')
     @endif
 
+    @if (isset($revisions) && $revisions->isNotEmpty())
+        @include('editorial.partials.revisions-panel')
+    @endif
+
     @if (isset($decisions))
         @include('editorial.partials.decision-panel')
     @endif
