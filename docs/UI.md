@@ -29,7 +29,7 @@ Karakter: resmi, tenang, ramah pembaca jurnal. Latar krem hangat, struktur navy,
 | `brand` | `#e63b2e` | Hanya logo |
 | `ok`, `warn`, `bad` (+ `-soft`) | hijau, kuning, merah | Status |
 
-Aturan border: **tepi sebuah elemen memakai `line-strong` (atau `control` bila elemen itu kontrol form), pemisah di dalam elemen memakai `line`.** `line` murni hanya ±1,3:1 sehingga hampir hilang di atas panel putih dan krem; jangan dipakai sebagai tepi. Kontrol form wajib ≥3:1 terhadap latar (WCAG 1.4.11). Placeholder memakai `placeholder:text-muted` (jangan `muted/60` atau lebih transparan, kontrasnya di bawah 3:1). Hover input: `hover:border-ink/60`.
+Aturan border: **tepi sebuah elemen memakai `line-strong` (atau `control` bila elemen itu kontrol form), pemisah di dalam elemen memakai `line`.** `line` murni hanya ±1,3:1 sehingga hampir hilang di atas panel putih dan krem; jangan dipakai sebagai tepi. Tepi kontrol form sengaja ±2,65:1 (lebih lembut dari anjuran WCAG 1.4.11 sebesar 3:1, atas permintaan pengguna); ring fokus emas dan label yang selalu terlihat menjaga keterbacaan. Placeholder memakai `placeholder:text-muted` (jangan `muted/60` atau lebih transparan, kontrasnya di bawah 3:1). Hover input: `hover:border-ink/60`.
 
 Aturan: **navy untuk struktur dan aksi netral, emas untuk aksi utama yang menggerakkan alur.** Satu layar hanya punya satu tombol emas yang dominan.
 
