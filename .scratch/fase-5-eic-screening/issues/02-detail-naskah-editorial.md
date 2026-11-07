@@ -20,4 +20,4 @@ Lihat spec: `.scratch/fase-5-eic-screening/spec.md` (story 9–15; keputusan Aks
 - Draft atau bukan EIC → 403; naskah/berkas jurnal lain → 404; berkas di luar tahap `submission` → 404; objek hilang di S3 → 404.
 - Riwayat untuk EIC memuat semua aksi dengan pelaku (label dari `AUTHOR_VISIBLE`, aksi lain memakai nama aksi); tampilan author tidak berubah. Berkas non-reviewer diberi badge "Tidak terlihat reviewer".
 - Judul di antrean Screening kini menaut ke detail. Halaman belum memuat form keputusan (tiket 03/04).
-- Tes baru: `tests/Feature/Editorial/SubmissionDetailTest.php` (18). Pint bersih. Tampilan belum dilihat di browser.
+- Tes baru: `tests/Feature/Editorial/SubmissionDetailTest.php` (18). Total 437 tes lulus; Pint bersih. Tampilan belum dilihat di browser.

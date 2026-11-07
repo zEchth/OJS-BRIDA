@@ -22,12 +22,12 @@ beforeEach(function () {
     ]);
 });
 
-function showUrl(object $test, ?Submission $submission = null): string
+function editorialShowUrl(object $test, ?Submission $submission = null): string
 {
     return route('journal.editorial.submissions.show', [$test->journal, $submission ?? $test->submission]);
 }
 
-function storedFile(object $test, array $attributes = [], ?Submission $submission = null): SubmissionFile
+function editorialFile(object $test, array $attributes = [], ?Submission $submission = null): SubmissionFile
 {
     $submission ??= $test->submission;
     $file = SubmissionFile::factory()->create($attributes + ['submission_id' => $submission->id, 'storage_path' => "journals/{$submission->journal_id}/submissions/{$submission->id}/".str()->uuid().'.pdf']);
@@ -40,7 +40,7 @@ describe('detail', function () {
     it('menampilkan data lengkap naskah termasuk komentar untuk editor dan persyaratan', function () {
         SubmissionAuthor::factory()->create(['submission_id' => $this->submission->id, 'author_name' => 'Dr. Co Author', 'email' => 'co@example.test']);
 
-        $this->actingAs($this->eic)->get(showUrl($this))
+        $this->actingAs($this->eic)->get(editorialShowUrl($this))
             ->assertOk()
             ->assertSee('Irigasi Pintar Berbasis IoT')
             ->assertSee('Abstrak lengkap untuk EIC.')
@@ -56,7 +56,7 @@ describe('detail', function () {
         $actor = $this->submission->author;
         SubmissionLog::factory()->create(['submission_id' => $this->submission->id, 'user_id' => $actor->id]);
 
-        $this->actingAs($this->eic)->get(showUrl($this))
+        $this->actingAs($this->eic)->get(editorialShowUrl($this))
             ->assertSee('Naskah dikirim')
             ->assertSee($actor->name);
     });
@@ -71,13 +71,13 @@ describe('detail', function () {
             'EIC nonaktif'    => userWithRole(RoleSlug::Eic, $this->journal, 'inactive'),
         };
 
-        $this->actingAs($user)->get(showUrl($this))->assertForbidden();
+        $this->actingAs($user)->get(editorialShowUrl($this))->assertForbidden();
     })->with(['author pemilik', 'section editor', 'admin jurnal', 'admin sistem', 'EIC jurnal lain', 'EIC nonaktif']);
 
     it('menolak naskah draft', function () {
         $draft = Submission::factory()->create(['journal_id' => $this->journal->id]);
 
-        $this->actingAs($this->eic)->get(showUrl($this, $draft))->assertForbidden();
+        $this->actingAs($this->eic)->get(editorialShowUrl($this, $draft))->assertForbidden();
     });
 
     it('memberi 404 untuk naskah milik jurnal lain walau EIC punya peran di sana', function () {
@@ -85,15 +85,15 @@ describe('detail', function () {
         grantRole($this->eic, RoleSlug::Eic, $other);
         $foreign = Submission::factory()->submitted()->create(['journal_id' => $other->id]);
 
-        $this->actingAs($this->eic)->get(showUrl($this, $foreign))->assertNotFound();
+        $this->actingAs($this->eic)->get(editorialShowUrl($this, $foreign))->assertNotFound();
         $this->actingAs($this->eic)->get(route('journal.editorial.submissions.show', [$other, $foreign]))->assertOk();
     });
 });
 
 describe('unduh berkas', function () {
     it('mengizinkan EIC mengunduh naskah utama dan berkas yang tidak terlihat reviewer', function () {
-        $manuscript    = storedFile($this, ['file_name' => 'naskah.pdf']);
-        $supplementary = storedFile($this, ['file_name' => 'data.pdf', 'file_type' => SubmissionFile::TYPE_SUPPLEMENTARY, 'visible_to_reviewer' => false]);
+        $manuscript    = editorialFile($this, ['file_name' => 'naskah.pdf']);
+        $supplementary = editorialFile($this, ['file_name' => 'data.pdf', 'file_type' => SubmissionFile::TYPE_SUPPLEMENTARY, 'visible_to_reviewer' => false]);
 
         foreach ([$manuscript, $supplementary] as $file) {
             $this->actingAs($this->eic)
@@ -102,11 +102,11 @@ describe('unduh berkas', function () {
                 ->assertDownload($file->file_name);
         }
 
-        $this->actingAs($this->eic)->get(showUrl($this))->assertSee('Tidak terlihat reviewer');
+        $this->actingAs($this->eic)->get(editorialShowUrl($this))->assertSee('Tidak terlihat reviewer');
     });
 
     it('menolak berkas di luar tahap submission', function () {
-        $file = storedFile($this, ['file_stage' => 'review']);
+        $file = editorialFile($this, ['file_stage' => 'review']);
 
         $this->actingAs($this->eic)
             ->get(route('journal.editorial.submissions.files.download', [$this->journal, $this->submission, $file]))
@@ -115,7 +115,7 @@ describe('unduh berkas', function () {
 
     it('memberi 404 untuk berkas milik naskah lain', function () {
         $otherSubmission = Submission::factory()->submitted()->create(['journal_id' => $this->journal->id]);
-        $file            = storedFile($this, [], $otherSubmission);
+        $file            = editorialFile($this, [], $otherSubmission);
 
         $this->actingAs($this->eic)
             ->get(route('journal.editorial.submissions.files.download', [$this->journal, $this->submission, $file]))
@@ -123,7 +123,7 @@ describe('unduh berkas', function () {
     });
 
     it('menolak pengguna tanpa hak dan EIC jurnal lain', function (string $case) {
-        $file = storedFile($this);
+        $file = editorialFile($this);
         $user = match ($case) {
             'author'          => $this->submission->author,
             'admin jurnal'    => userWithRole(RoleSlug::JournalAdmin, $this->journal),
@@ -136,7 +136,7 @@ describe('unduh berkas', function () {
     })->with(['author', 'admin jurnal', 'EIC jurnal lain']);
 
     it('memberi 404 bila objek hilang dari S3', function () {
-        $file = storedFile($this);
+        $file = editorialFile($this);
         Storage::disk('s3')->delete($file->storage_path);
 
         $this->actingAs($this->eic)
@@ -147,5 +147,5 @@ describe('unduh berkas', function () {
 
 it('menaut dari antrean Screening ke detail', function () {
     $this->actingAs($this->eic)->get(route('journal.editorial.screening', $this->journal))
-        ->assertSee(showUrl($this), false);
+        ->assertSee(editorialShowUrl($this), false);
 });
