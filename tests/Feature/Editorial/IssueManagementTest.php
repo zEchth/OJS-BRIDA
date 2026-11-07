@@ -199,3 +199,60 @@ it('menampilkan formulir buat dan ubah', function () {
     $this->actingAs($this->eic)->get(route('journal.editorial.issues.create', $this->journal))->assertOk()->assertSee('Buat edisi')->assertSee((string) now()->year);
     $this->actingAs($this->eic)->get(route('journal.editorial.issues.edit', [$this->journal, $issue]))->assertOk()->assertSee('Simpan perubahan');
 });
+
+it('memulihkan edisi dari arsip sebagai draf', function () {
+    $issue = Issue::factory()->archived()->create(['journal_id' => $this->journal->id]);
+
+    $this->actingAs($this->eic)->post(route('journal.editorial.issues.restore', [$this->journal, $issue]))
+        ->assertRedirect(route('journal.editorial.issues.index', $this->journal))
+        ->assertSessionHasNoErrors();
+
+    expect($issue->fresh()->status)->toBe(Issue::STATUS_DRAFT);
+
+    $ids = $this->actingAs($this->eic)->get(route('journal.editorial.issues.index', $this->journal))->viewData('issues')->pluck('id')->all();
+    expect($ids)->toContain($issue->id);
+});
+
+it('hanya memulihkan edisi yang sedang diarsipkan', function (string $state) {
+    $issue = Issue::factory()->{$state}()->create(['journal_id' => $this->journal->id]);
+
+    $this->actingAs($this->eic)->post(route('journal.editorial.issues.restore', [$this->journal, $issue]))->assertForbidden();
+
+    expect($issue->fresh()->status)->not->toBe(Issue::STATUS_ARCHIVED);
+})->with(['draft', 'scheduled', 'published']);
+
+it('menolak pemulihan oleh peran lain, EIC jurnal lain, dan untuk edisi jurnal lain', function () {
+    $issue = Issue::factory()->archived()->create(['journal_id' => $this->journal->id]);
+
+    foreach ([userWithRole(RoleSlug::SectionEditor, $this->journal), userWithRole(RoleSlug::JournalAdmin, $this->journal), userWithRole(RoleSlug::Eic, Journal::factory()->create())] as $user) {
+        $this->actingAs($user)->post(route('journal.editorial.issues.restore', [$this->journal, $issue]))->assertForbidden();
+    }
+
+    $foreign = Issue::factory()->archived()->create();
+    $this->actingAs($this->eic)->post(route('journal.editorial.issues.restore', [$this->journal, $foreign]))->assertNotFound();
+
+    expect($issue->fresh()->status)->toBe(Issue::STATUS_ARCHIVED)->and($foreign->fresh()->status)->toBe(Issue::STATUS_ARCHIVED);
+});
+
+it('menampilkan tombol pulihkan hanya pada edisi arsip', function () {
+    $archived = Issue::factory()->archived()->create(['journal_id' => $this->journal->id]);
+    $draft    = Issue::factory()->create(['journal_id' => $this->journal->id]);
+
+    $page = $this->actingAs($this->eic)->get(route('journal.editorial.issues.index', [$this->journal, 'status' => 'archived']))->assertOk();
+    $page->assertSee(route('journal.editorial.issues.restore', [$this->journal, $archived]), false);
+
+    $all = $this->actingAs($this->eic)->get(route('journal.editorial.issues.index', $this->journal))->assertOk();
+    $all->assertDontSee(route('journal.editorial.issues.restore', [$this->journal, $draft]), false);
+});
+
+it('tetap menolak edisi baru dengan kombinasi yang sama dengan edisi arsip, dan mengizinkannya setelah dipulihkan lalu diubah', function () {
+    $archived = Issue::factory()->archived()->create(['journal_id' => $this->journal->id, 'volume' => '3', 'number' => '2', 'year' => 2026]);
+
+    $this->actingAs($this->eic)->post(route('journal.editorial.issues.store', $this->journal), issuePayload())->assertSessionHasErrors('number');
+
+    $this->actingAs($this->eic)->post(route('journal.editorial.issues.restore', [$this->journal, $archived]));
+    $this->actingAs($this->eic)->put(route('journal.editorial.issues.update', [$this->journal, $archived]), issuePayload(['number' => '9']))->assertSessionHasNoErrors();
+
+    expect($archived->fresh()->number)->toBe('9');
+    $this->actingAs($this->eic)->post(route('journal.editorial.issues.store', $this->journal), issuePayload())->assertSessionHasNoErrors();
+});

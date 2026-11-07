@@ -80,6 +80,15 @@ class IssueController extends Controller
         return redirect()->route('journal.editorial.issues.index', $journal)->with('status', "{$issue->label()} diperbarui.");
     }
 
+    public function restore(Journal $journal, Issue $issue): RedirectResponse
+    {
+        Gate::authorize('restore', $issue);
+
+        $issue->update(['status' => Issue::STATUS_DRAFT]);
+
+        return redirect()->route('journal.editorial.issues.index', $journal)->with('status', "{$issue->label()} dipulihkan sebagai draf.");
+    }
+
     public function archive(Journal $journal, Issue $issue): RedirectResponse
     {
         Gate::authorize('archive', $issue);

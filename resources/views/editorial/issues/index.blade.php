@@ -65,6 +65,13 @@
                                                 class="flex h-8 w-8 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"><x-icon name="folder" class="h-4 w-4" /></button>
                                     </form>
                                 @endcan
+                                @can('restore', $issue)
+                                    <form method="POST" action="{{ route('journal.editorial.issues.restore', [$journal, $issue]) }}" data-confirm="Pulihkan {{ $issue->label() }} sebagai draf?">
+                                        @csrf
+                                        <button type="submit" title="Pulihkan dari arsip" aria-label="Pulihkan {{ $issue->label() }}"
+                                                class="flex h-8 w-8 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"><x-icon name="refresh-cw" class="h-4 w-4" /></button>
+                                    </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>

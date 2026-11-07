@@ -300,6 +300,7 @@ Route::prefix('j/{journal:slug}')
                     Route::get('issues/{issue}/edit', [IssueController::class, 'edit'])->name('issues.edit');
                     Route::put('issues/{issue}', [IssueController::class, 'update'])->name('issues.update');
                     Route::post('issues/{issue}/archive', [IssueController::class, 'archive'])->name('issues.archive');
+                    Route::post('issues/{issue}/restore', [IssueController::class, 'restore'])->name('issues.restore');
                     Route::post('submissions/{submission}/decision', [EditorialSubmissionController::class, 'decide'])->name('submissions.decide');
                     Route::post('submissions/{submission}/desk-reject', [EditorialSubmissionController::class, 'deskReject'])->name('submissions.desk-reject');
                     Route::get('submissions/{submission}/files/{file}', [EditorialSubmissionController::class, 'downloadFile'])->name('submissions.files.download');

@@ -5,7 +5,7 @@
         <x-button variant="outline" size="sm" :href="route('journal.editorial.issues.index', $journal)">&larr; Edisi</x-button>
     </x-slot:actions>
 
-    <x-panel class="max-w-2xl" :title="$editing ? 'Data edisi' : 'Edisi baru'" icon="book-open" subtitle="Edisi baru berstatus draf. Volume, nomor, dan tahun harus unik dalam jurnal ini.">
+    <x-panel class="max-w-2xl" :title="$editing ? 'Data edisi' : 'Edisi baru'" icon="book-open" subtitle="Edisi baru berstatus draf. Volume, nomor, dan tahun harus unik dalam jurnal ini, termasuk terhadap edisi yang diarsipkan (pulihkan dari filter Diarsipkan bila perlu).">
         <form method="POST" action="{{ $editing ? route('journal.editorial.issues.update', [$journal, $issue]) : route('journal.editorial.issues.store', $journal) }}" class="space-y-3 p-4">
             @csrf
             @if ($editing) @method('PUT') @endif

@@ -33,4 +33,10 @@ class IssuePolicy
             && $issue->status === Issue::STATUS_DRAFT
             && ($issue->articles_count ?? $issue->articles()->count()) === 0;
     }
+
+    /** Memulihkan edisi dari arsip. Edisi hanya bisa diarsipkan dari draf, jadi pulih sebagai draf. */
+    public function restore(User $user, Issue $issue): bool
+    {
+        return $user->hasRole(RoleSlug::Eic, $issue->journal) && $issue->status === Issue::STATUS_ARCHIVED;
+    }
 }
