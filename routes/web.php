@@ -30,6 +30,7 @@ use App\Http\Controllers\Manage\TemplateController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\Reviewer\InvitationController;
+use App\Http\Controllers\Reviewer\ReviewAttachmentController;
 use App\Http\Controllers\Reviewer\ReviewController;
 use App\Http\Controllers\RoleRegistrationController;
 use App\Http\Controllers\SettingsController;
@@ -286,6 +287,7 @@ Route::prefix('j/{journal:slug}')
                     Route::get('{submission}', [AssignedSubmissionController::class, 'show'])->name('show');
                     Route::get('{submission}/files/{file}', [AssignedSubmissionController::class, 'downloadFile'])->name('files.download');
                     Route::post('{submission}/reviewers', [AssignedSubmissionController::class, 'invite'])->name('reviewers.invite');
+                    Route::get('{submission}/reviews/{review}/files/{file}', [AssignedSubmissionController::class, 'downloadReviewFile'])->name('reviews.files.download');
                     Route::post('{submission}/reviews/{review}/cancel', [AssignedSubmissionController::class, 'cancelReview'])->name('reviews.cancel');
                 });
             });
@@ -304,6 +306,9 @@ Route::prefix('j/{journal:slug}')
                 Route::put('reviews/{review}', [ReviewController::class, 'update'])->withoutScopedBindings()->name('update');
                 Route::post('reviews/{review}/submit', [ReviewController::class, 'submit'])->withoutScopedBindings()->name('submit');
                 Route::get('reviews/{review}', [ReviewController::class, 'show'])->withoutScopedBindings()->name('show');
+                Route::post('reviews/{review}/attachments', [ReviewAttachmentController::class, 'store'])->withoutScopedBindings()->name('attachments.store');
+                Route::delete('reviews/{review}/attachments/{file}', [ReviewAttachmentController::class, 'destroy'])->withoutScopedBindings()->name('attachments.destroy');
+                Route::get('reviews/{review}/attachments/{file}', [ReviewAttachmentController::class, 'download'])->withoutScopedBindings()->name('attachments.download');
                 Route::get('reviews/{review}/files/{file}', [ReviewController::class, 'downloadFile'])->withoutScopedBindings()->name('files.download');
             });
 

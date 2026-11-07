@@ -33,6 +33,12 @@ class SubmissionFile extends Model
 
     public const SUPPLEMENTARY_MAX_COUNT = 10;
 
+    public const REVIEW_ATTACHMENT_MAX_COUNT = 5;
+
+    public const STAGE_REVIEW = 'review';
+
+    public const TYPE_REVIEW_ATTACHMENT = 'review_attachment';
+
     protected $guarded = [];
 
     /**

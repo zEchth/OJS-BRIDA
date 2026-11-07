@@ -59,7 +59,7 @@ class AssignedSubmissionController extends Controller
 
         $canManage = $request->user()->can('manageReviews', $submission);
         $search    = trim((string) $request->query('cari_reviewer'));
-        $reviews   = $submission->reviews()->with(['reviewer:id,name,email', 'revisions'])->orderBy('reviews.id')->get();
+        $reviews   = $submission->reviews()->with(['reviewer:id,name,email', 'revisions', 'files'])->orderBy('reviews.id')->get();
 
         return view('editorial.submission-show', [
             'reviewPanel'   => true,
@@ -121,6 +121,17 @@ class AssignedSubmissionController extends Controller
         }
 
         return $this->backToShow($journal, $submission)->with('status', 'Undangan reviewer dibatalkan.');
+    }
+
+    /** Mengunduh lampiran review yang sudah pernah dikirim (draft reviewer tidak terlihat). */
+    public function downloadReviewFile(Journal $journal, Submission $submission, Review $review, SubmissionFile $file): StreamedResponse
+    {
+        Gate::authorize('downloadReviewFileAsSectionEditor', $submission);
+
+        abort_unless($file->file_stage === SubmissionFile::STAGE_REVIEW && $review->wasSubmittedWith($file), 404);
+        abort_unless(Storage::disk($file->disk)->exists($file->storage_path), 404);
+
+        return Storage::disk($file->disk)->download($file->storage_path, $file->file_name);
     }
 
     private function backToShow(Journal $journal, Submission $submission): RedirectResponse

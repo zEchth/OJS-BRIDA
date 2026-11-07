@@ -25,6 +25,14 @@
                                 <p class="whitespace-pre-line">{{ $review->comments_to_author }}</p>
                                 <p class="mt-2 font-semibold">Komentar untuk editor (rahasia)</p>
                                 <p class="whitespace-pre-line">{{ $review->comments_to_editor ?: '-' }}</p>
+                                @if ($review->currentFiles()->isNotEmpty())
+                                    <p class="mt-2 font-semibold">Lampiran</p>
+                                    <ul class="list-disc pl-4">
+                                        @foreach ($review->currentFiles() as $attachment)
+                                            <li><a href="{{ route('journal.editorial.assigned.reviews.files.download', [$journal, $submission, $review, $attachment]) }}" class="underline decoration-gold underline-offset-2">{{ $attachment->file_name }}</a></li>
+                                        @endforeach
+                                    </ul>
+                                @endif
                             </details>
                             @if ($review->revisions->count() > 1)
                                 @include('editorial.partials.review-versions', ['revisions' => $review->revisions])

@@ -45,6 +45,9 @@ class ReviewController extends Controller
             'manuscript'      => SubmissionFile::TYPE_MANUSCRIPT,
             'canSubmit'       => $request->user()->can('submit', $review),
             'canEdit'         => $request->user()->can('edit', $review),
+            'canAttach'       => $request->user()->can('manageAttachments', $review),
+            'attachments'     => $review->currentFiles(),
+            'attachmentMax'   => SubmissionFile::REVIEW_ATTACHMENT_MAX_COUNT,
             'revisions'       => $review->revisions,
             'recommendations' => collect(Review::RECOMMENDATIONS)->mapWithKeys(fn (string $value) => [$value => (new Review(['recommendation' => $value]))->recommendationLabel()])->all(),
         ]);

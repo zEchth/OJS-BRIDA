@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 /**
  * Undangan dan isi review satu reviewer pada satu ronde. `comments_to_editor` rahasia:
@@ -84,6 +85,29 @@ class Review extends Model
     public function revisions(): HasMany
     {
         return $this->hasMany(ReviewRevision::class)->orderBy('version_number');
+    }
+
+    /**
+     * Lampiran yang berlaku sekarang. Sebelum review dikirim: semua lampiran draft. Sesudahnya: yang
+     * tercantum di versi terbaru (lampiran yang dihapus tetap ada di tabel dan S3 untuk riwayat).
+     *
+     * @return Collection<int, SubmissionFile>
+     */
+    public function currentFiles(): Collection
+    {
+        if ($this->status !== self::STATUS_COMPLETED) {
+            return $this->files->sortBy('id')->values();
+        }
+
+        $ids = collect($this->revisions->last()?->files ?? [])->pluck('id')->all();
+
+        return $this->files->whereIn('id', $ids)->sortBy('id')->values();
+    }
+
+    /** Apakah berkas ini pernah tercantum di salah satu versi review yang sudah dikirim. */
+    public function wasSubmittedWith(SubmissionFile $file): bool
+    {
+        return $this->revisions->contains(fn (ReviewRevision $revision) => collect($revision->files ?? [])->pluck('id')->contains($file->id));
     }
 
     public function files(): HasMany

@@ -92,6 +92,12 @@ class SubmissionPolicy
         return $this->viewAsSectionEditor($user, $submission);
     }
 
+    /** Mengunduh lampiran review sebagai Section Editor: hak melihat naskah; pemeriksaan berkas ada di controller. */
+    public function downloadReviewFileAsSectionEditor(User $user, Submission $submission): bool
+    {
+        return $this->viewAsSectionEditor($user, $submission);
+    }
+
     /** Mengelola reviewer (undang, batalkan): Section Editor yang bertugas, selama naskah dalam review. */
     public function manageReviews(User $user, Submission $submission): bool
     {

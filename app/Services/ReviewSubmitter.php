@@ -43,7 +43,7 @@ class ReviewSubmitter
 
             $locked->update($values + ['status' => Review::STATUS_COMPLETED, 'submitted_at' => now()]);
 
-            ReviewRevision::create($values + ['review_id' => $locked->id, 'version_number' => 1, 'files' => []]);
+            ReviewRevision::create($values + ['review_id' => $locked->id, 'version_number' => 1, 'files' => $this->filesSnapshot($locked)]);
 
             SubmissionLog::create([
                 'submission_id' => $submission->id,
@@ -116,7 +116,7 @@ class ReviewSubmitter
      *
      * @throws ReviewBlockedException
      */
-    private function lock(Review $review, User $reviewer): array
+    public function lock(Review $review, User $reviewer): array
     {
         $submission = Submission::whereKey($review->round->submission_id)->lockForUpdate()->firstOrFail();
         $locked     = Review::whereKey($review->id)->lockForUpdate()->firstOrFail();
@@ -129,7 +129,7 @@ class ReviewSubmitter
     }
 
     /** @throws ReviewBlockedException */
-    private function guardOpen(Submission $submission, Review $review): void
+    public function guardOpen(Submission $submission, Review $review): void
     {
         if ($submission->status !== SubmissionStatus::InReview || ! $review->round->isOpen()) {
             throw new ReviewBlockedException('Naskah ini tidak sedang dalam review.');
@@ -147,5 +147,47 @@ class ReviewSubmitter
             'comments_to_author' => trim($data['comments_to_author']),
             'comments_to_editor' => filled($data['comments_to_editor'] ?? null) ? trim($data['comments_to_editor']) : null,
         ];
+    }
+
+    /**
+     * Snapshot lampiran yang berlaku sekarang untuk disimpan di sebuah versi.
+     *
+     * @return list<array{id: int, file_name: string, file_size: int|null}>
+     */
+    public function filesSnapshot(Review $review): array
+    {
+        return $review->files()->orderBy('id')->get()
+            ->map(fn ($file) => ['id' => $file->id, 'file_name' => $file->file_name, 'file_size' => $file->file_size])
+            ->all();
+    }
+
+    /**
+     * Menambah satu versi karena lampiran berubah pada review yang sudah dikirim: teks sama dengan
+     * versi terbaru, daftar lampiran baru. Dipanggil di dalam transaksi pemanggil dengan review terkunci.
+     *
+     * @param  list<array{id: int, file_name: string, file_size: int|null}>  $files
+     */
+    public function appendFilesVersion(Submission $submission, Review $locked, User $reviewer, array $files): void
+    {
+        $version = ($locked->revisions()->max('version_number') ?? 0) + 1;
+
+        ReviewRevision::create([
+            'review_id'          => $locked->id,
+            'version_number'     => $version,
+            'recommendation'     => $locked->recommendation,
+            'comments_to_author' => $locked->comments_to_author,
+            'comments_to_editor' => $locked->comments_to_editor,
+            'files'              => $files,
+        ]);
+
+        SubmissionLog::create([
+            'submission_id' => $submission->id,
+            'user_id'       => $reviewer->id,
+            'action'        => 'review_updated',
+            'description'   => $reviewer->name,
+            'meta'          => ['reviewer_id' => $reviewer->id, 'review_round_id' => $locked->review_round_id, 'version' => $version, 'attachments' => true],
+        ]);
+
+        $this->notifier->reviewUpdated($submission, $reviewer);
     }
 }

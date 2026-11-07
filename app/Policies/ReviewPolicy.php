@@ -53,6 +53,20 @@ class ReviewPolicy
             && $review->round->isOpen();
     }
 
+    /** Menambah atau menghapus lampiran: sebelum dikirim sama dengan hak kirim, sesudahnya sama dengan hak ubah. */
+    public function manageAttachments(User $user, Review $review): bool
+    {
+        return $this->submit($user, $review) || $this->edit($user, $review);
+    }
+
+    /** Mengunduh lampiran review sendiri (termasuk yang sudah dihapus dari versi terbaru): hak membaca ditambah berkas milik review ini. */
+    public function downloadAttachment(User $user, Review $review, SubmissionFile $file): bool
+    {
+        return $this->view($user, $review)
+            && $file->review_id === $review->id
+            && $file->file_stage === SubmissionFile::STAGE_REVIEW;
+    }
+
     /** Mengunduh berkas: hak membaca ditambah berkas milik naskah ini, tahap submission, dan terlihat reviewer. */
     public function downloadFile(User $user, Review $review, SubmissionFile $file): bool
     {
