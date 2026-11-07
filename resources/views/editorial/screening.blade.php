@@ -57,7 +57,7 @@
                             <x-submission-id :id="$submission->id" />
                         </td>
                         <td class="max-w-sm px-5 py-4">
-                            <span class="line-clamp-2 font-medium text-ink" title="{{ $submission->display_title }}">{{ $submission->display_title }}</span>
+                            <a href="{{ route('journal.editorial.submissions.show', [$journal, $submission]) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $submission->display_title }}">{{ $submission->display_title }}</a>
                             <span class="text-xs text-muted">{{ $submission->manuscriptType->name }}</span>
                         </td>
                         <td class="px-5 py-4 text-ink/80">{{ $submission->author->name }}</td>

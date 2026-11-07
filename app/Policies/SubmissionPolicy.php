@@ -58,6 +58,12 @@ class SubmissionPolicy
             && $user->hasRole(RoleSlug::Eic, $submission->journal);
     }
 
+    /** Mengunduh berkas naskah di sisi editorial; sama dengan hak melihat. */
+    public function downloadFileAsEditor(User $user, Submission $submission): bool
+    {
+        return $this->viewAsEditor($user, $submission);
+    }
+
     private function isOwner(User $user, Submission $submission): bool
     {
         return $submission->author_id === $user->id;

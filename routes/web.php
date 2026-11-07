@@ -14,6 +14,7 @@ use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Editorial\ScreeningController;
+use App\Http\Controllers\Editorial\SubmissionController as EditorialSubmissionController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Manage\CoverController;
 use App\Http\Controllers\Manage\DeadlineController;
@@ -269,6 +270,8 @@ Route::prefix('j/{journal:slug}')
                 // EIC
                 Route::middleware('role:eic')->group(function () {
                     Route::get('screening', [ScreeningController::class, 'index'])->name('screening');
+                    Route::get('submissions/{submission}', [EditorialSubmissionController::class, 'show'])->name('submissions.show');
+                    Route::get('submissions/{submission}/files/{file}', [EditorialSubmissionController::class, 'downloadFile'])->name('submissions.files.download');
                 });
             });
 
