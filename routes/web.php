@@ -271,6 +271,7 @@ Route::prefix('j/{journal:slug}')
                 Route::middleware('role:eic')->group(function () {
                     Route::get('screening', [ScreeningController::class, 'index'])->name('screening');
                     Route::get('submissions/{submission}', [EditorialSubmissionController::class, 'show'])->name('submissions.show');
+                    Route::post('submissions/{submission}/send-to-review', [EditorialSubmissionController::class, 'sendToReview'])->name('submissions.send-to-review');
                     Route::get('submissions/{submission}/files/{file}', [EditorialSubmissionController::class, 'downloadFile'])->name('submissions.files.download');
                 });
             });

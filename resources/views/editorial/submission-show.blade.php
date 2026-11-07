@@ -17,6 +17,31 @@
         <h2 class="w-full text-xl font-bold tracking-tight text-ink sm:w-auto sm:flex-1">{{ $submission->display_title }}</h2>
     </div>
 
+    @if ($errors->has('screening'))
+        <x-alert type="error" class="mb-6">{{ $errors->first('screening') }}</x-alert>
+    @endif
+
+    @if ($conflict)
+        <x-alert type="warning" class="mb-6">Anda adalah penulis naskah ini sehingga tidak dapat memutuskannya. EIC lain harus memprosesnya.</x-alert>
+    @elseif ($canScreen)
+        <x-panel class="mb-6" title="Keputusan screening" subtitle="Teruskan naskah ke review dengan memilih Section Editor, atau tolak (desk reject).">
+            @if ($candidates->isEmpty())
+                <div class="p-5">
+                    <x-alert type="warning">Seksi ini belum punya Section Editor aktif. Minta Admin Jurnal menambahkannya di Seksi &amp; Jenis Naskah sebelum naskah dapat diteruskan.</x-alert>
+                </div>
+            @else
+                <form method="POST" action="{{ route('journal.editorial.submissions.send-to-review', [$journal, $submission]) }}" class="space-y-4 p-5">
+                    @csrf
+                    <x-select name="section_editor_id" label="Section Editor" required :options="$candidates->pluck('name', 'id')->all()" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
+                    <x-textarea name="internal_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="3" maxlength="2000" :value="old('internal_notes')" />
+                    <div class="flex justify-end">
+                        <x-button type="submit" variant="gold">Teruskan ke review</x-button>
+                    </div>
+                </form>
+            @endif
+        </x-panel>
+    @endif
+
     <div class="grid items-start gap-6 xl:grid-cols-3">
         <div class="space-y-6 xl:col-span-2">
             <x-panel title="Metadata">

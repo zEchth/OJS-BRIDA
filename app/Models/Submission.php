@@ -64,6 +64,13 @@ class Submission extends Model
         };
     }
 
+    /** Apakah pengguna ini penulis naskah: pengirim atau co-author dengan akun tertaut (konflik kepentingan). */
+    public function isWrittenBy(User $user): bool
+    {
+        return $this->author_id === $user->id
+            || $this->contributors()->where('user_id', $user->id)->exists();
+    }
+
     public function journal(): BelongsTo
     {
         return $this->belongsTo(Journal::class);

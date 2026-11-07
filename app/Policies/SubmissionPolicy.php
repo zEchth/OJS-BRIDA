@@ -64,6 +64,16 @@ class SubmissionPolicy
         return $this->viewAsEditor($user, $submission);
     }
 
+    /**
+     * Memutuskan screening: EIC aktif di jurnal naskah yang bukan penulis naskah itu (konflik
+     * kepentingan). Status naskah sengaja tidak dicek di sini: EIC kedua yang terlambat mendapat
+     * pesan "sudah diputuskan", bukan 403; keputusan yang sebenarnya dijaga di ScreeningDecider.
+     */
+    public function screen(User $user, Submission $submission): bool
+    {
+        return $this->viewAsEditor($user, $submission) && ! $submission->isWrittenBy($user);
+    }
+
     private function isOwner(User $user, Submission $submission): bool
     {
         return $submission->author_id === $user->id;

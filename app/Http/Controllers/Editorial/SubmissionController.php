@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers\Editorial;
 
+use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Journal;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
+use App\Services\ScreeningBlockedException;
+use App\Services\ScreeningDecider;
 use App\Support\Countries;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -33,7 +38,40 @@ class SubmissionController extends Controller
             'manuscript' => SubmissionFile::TYPE_MANUSCRIPT,
             'countries'  => Countries::all(),
             'actions'    => SubmissionLog::AUTHOR_VISIBLE,
+            'canScreen'  => $submission->status === SubmissionStatus::Submitted && request()->user()->can('screen', $submission),
+            'conflict'   => $submission->status === SubmissionStatus::Submitted && $submission->isWrittenBy(request()->user()),
+            'candidates' => $submission->section->assignableEditors()->get(['users.id', 'users.name']),
         ]);
+    }
+
+    /** Meloloskan naskah ke review sekaligus menugaskan Section Editor. */
+    public function sendToReview(Request $request, Journal $journal, Submission $submission, ScreeningDecider $decider): RedirectResponse
+    {
+        Gate::authorize('screen', $submission);
+
+        $data = $request->validate(
+            [
+                'section_editor_id' => ['required', 'integer'],
+                'internal_notes'    => ['nullable', 'string', 'max:2000'],
+            ],
+            [
+                'section_editor_id.required' => 'Pilih Section Editor.',
+                'internal_notes.max'         => 'Catatan internal maksimal 2000 karakter.',
+            ],
+            ['section_editor_id' => 'Section Editor', 'internal_notes' => 'catatan internal']
+        );
+
+        try {
+            $decided = $decider->sendToReview($submission, $request->user(), (int) $data['section_editor_id'], $data['internal_notes'] ?? null);
+        } catch (ScreeningBlockedException $e) {
+            return back()->withInput()->withErrors([$e->field ?? 'screening' => $e->getMessage()]);
+        }
+
+        $back = redirect()->route('journal.editorial.submissions.show', [$journal, $submission]);
+
+        return $decided
+            ? $back->with('status', 'Naskah diteruskan ke review dan Section Editor ditugaskan.')
+            : $back->withErrors(['screening' => 'Naskah ini sudah diputuskan oleh EIC lain.']);
     }
 
     public function downloadFile(Journal $journal, Submission $submission, SubmissionFile $file): StreamedResponse

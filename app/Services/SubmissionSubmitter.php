@@ -9,7 +9,6 @@ use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
 use App\Models\User;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -115,7 +114,7 @@ class SubmissionSubmitter
                 'status'           => SubmissionStatus::Submitted,
                 'current_stage'    => DeadlineStage::Screening->value,
                 'stage_entered_at' => $now,
-                'due_at'           => $this->screeningDueAt($locked->journal_id, $now),
+                'due_at'           => StageDueDate::for($locked->journal_id, DeadlineStage::Screening, $now),
                 'submitted_at'     => $now,
             ]);
 
@@ -129,24 +128,5 @@ class SubmissionSubmitter
 
             return true;
         });
-    }
-
-    /**
-     * Tenggat tahap Screening. Baris tenggat tidak ada: durasi bawaan. Ada tetapi nonaktif: jurnal
-     * sengaja tidak memantau tahap ini, jadi tidak ada tenggat (NULL, tidak pernah terlambat).
-     * Konfigurasi tenggat tidak pernah memblokir pengiriman.
-     */
-    private function screeningDueAt(int $journalId, Carbon $from): ?Carbon
-    {
-        $deadline = DB::table('journal_stage_deadlines')
-            ->where('journal_id', $journalId)
-            ->where('stage', DeadlineStage::Screening->value)
-            ->first();
-
-        if ($deadline === null) {
-            return $from->copy()->addDays(DeadlineStage::Screening->defaultDays());
-        }
-
-        return $deadline->is_active ? $from->copy()->addDays((int) $deadline->duration_days) : null;
     }
 }
