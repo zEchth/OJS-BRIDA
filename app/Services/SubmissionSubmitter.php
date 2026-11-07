@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\DB;
  */
 class SubmissionSubmitter
 {
+    public function __construct(private readonly SubmissionNotifier $notifier) {}
+
     public const MIN_KEYWORDS = 3;
 
     public const MAX_KEYWORDS = 8;
@@ -125,6 +127,8 @@ class SubmissionSubmitter
                 'from_status'   => SubmissionStatus::Draft->value,
                 'to_status'     => SubmissionStatus::Submitted->value,
             ]);
+
+            $this->notifier->submitted($locked);
 
             return true;
         });

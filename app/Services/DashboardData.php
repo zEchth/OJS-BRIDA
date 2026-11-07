@@ -67,7 +67,7 @@ class DashboardData
         ];
 
         $journals = Journal::orderBy('name')->limit(8)->get();
-        $ids = $journals->pluck('id');
+        $ids      = $journals->pluck('id');
 
         $staff = DB::table('user_journal_roles as ujr')
             ->join('roles as r', 'r.id', '=', 'ujr.role_id')
@@ -106,7 +106,7 @@ class DashboardData
             ->where('ujr.status', 'pending');
 
         $pendingCount = $pendingQuery()->count();
-        $late = $this->late($this->journalSubmissions());
+        $late         = $this->late($this->journalSubmissions());
 
         $stats = [
             ['label' => 'Permintaan Peran', 'value' => $pendingCount, 'tone' => $this->tone($pendingCount, 'warn')],
@@ -129,22 +129,21 @@ class DashboardData
     // -----------------------------------------------------------------
     private function eic(): array
     {
-        $screening = $this->journalSubmissions()->where('status', 'submitted')
-            ->where(fn ($q) => $q->whereNull('current_stage')->orWhere('current_stage', 'screening'))
-            ->count();
+        $journal = $this->assignment->journal;
 
-        $toAssign = $this->journalSubmissions()->where('status', 'submitted')
-            ->where('current_stage', 'editor_assignment')
-            ->count();
+        // Definisi sama dengan antrean Screening: naskah berstatus submitted di jurnal ini
+        $waiting = fn () => $this->journalSubmissions()->where('status', SubmissionStatus::Submitted->value);
 
-        $decision = $this->journalSubmissions()->where('status', 'awaiting_decision')->count();
-        $late = $this->late($this->journalSubmissions());
+        $screening     = $waiting()->count();
+        $lateScreening = $waiting()->where('due_at', '<', now())->count();
+        $inReview      = $this->journalSubmissions()->where('status', SubmissionStatus::InReview->value)->count();
+        $decision      = $this->journalSubmissions()->where('status', 'awaiting_decision')->count();
 
         $stats = [
-            ['label' => 'Menunggu Screening',    'value' => $screening],
-            ['label' => 'Menunggu Penugasan Editor', 'value' => $toAssign],
-            ['label' => 'Menunggu Keputusan',    'value' => $decision],
-            ['label' => 'Terlambat',             'value' => $late, 'tone' => $this->tone($late, 'bad')],
+            ['label' => 'Menunggu Screening',   'value' => $screening, 'href' => route('journal.editorial.screening', $journal)],
+            ['label' => 'Screening Terlambat',  'value' => $lateScreening, 'tone' => $this->tone($lateScreening, 'bad'), 'href' => route('journal.editorial.screening', [$journal, 'terlambat' => 1])],
+            ['label' => 'Dalam Review',         'value' => $inReview, 'href' => route('journal.editorial.submissions.index', [$journal, 'status' => SubmissionStatus::InReview->value])],
+            ['label' => 'Menunggu Keputusan',   'value' => $decision],
         ];
 
         $queue = DB::table('submissions as s')
@@ -155,7 +154,7 @@ class DashboardData
             ->limit(10)
             ->get(['s.id', 's.title', 's.status', 's.current_stage', 's.due_at', 'a.name as author_name']);
 
-        return compact('stats', 'queue');
+        return compact('stats', 'queue', 'journal');
     }
 
     // -----------------------------------------------------------------
@@ -268,7 +267,7 @@ class DashboardData
         $stats = [
             ['label' => 'Total Naskah',  'value' => $mine()->count()],
             ['label' => 'Dalam Review',  'value' => $mine()->whereIn('status', ['in_review', 'awaiting_decision'])->count()],
-            ['label' => 'Perlu Revisi',  'value' => $mine()->where('status', 'revision_required')->count(),
+            ['label'   => 'Perlu Revisi',  'value' => $mine()->where('status', 'revision_required')->count(),
                 'tone' => $this->tone($mine()->where('status', 'revision_required')->count(), 'warn')],
             ['label' => 'Terbit',        'value' => $mine()->where('status', 'published')->count()],
         ];

@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\DB;
  */
 class ScreeningDecider
 {
+    public function __construct(private readonly SubmissionNotifier $notifier) {}
+
     /**
      * Meloloskan naskah, menugaskan Section Editor, dan memulai tahap penugasan editor dalam satu aksi.
      *
@@ -74,6 +76,8 @@ class ScreeningDecider
                 'meta'          => ['section_editor_id' => $editor->id],
             ]);
 
+            $this->notifier->sentToReview($locked, $editor);
+
             return true;
         });
     }
@@ -122,6 +126,8 @@ class ScreeningDecider
                 'from_status'   => SubmissionStatus::Submitted->value,
                 'to_status'     => SubmissionStatus::DeskRejected->value,
             ]);
+
+            $this->notifier->deskRejected($locked);
 
             return true;
         });

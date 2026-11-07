@@ -29,7 +29,7 @@
                             <x-due-flag :at="$row->due_at" />
                             <x-submission-id :id="$row->id" />
                         </td>
-                        <td class="max-w-sm px-5 py-4"><p class="line-clamp-2 font-medium text-ink" title="{{ $row->title }}">{{ $row->title }}</p></td>
+                        <td class="max-w-sm px-5 py-4"><a href="{{ route('journal.editorial.submissions.show', [$journal, $row->id]) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $row->title }}">{{ $row->title }}</a></td>
                         <td class="px-5 py-4 text-ink/80">{{ $row->author_name }}</td>
                         <td class="px-5 py-4 text-ink/80">{{ \App\Enums\DeadlineStage::tryFrom($row->current_stage ?? '')?->label() ?? '-' }}</td>
                         <td class="px-5 py-4"><x-status-badge :status="$row->status" /></td>

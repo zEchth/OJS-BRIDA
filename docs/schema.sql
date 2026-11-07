@@ -573,7 +573,7 @@ CREATE TABLE `user_notifications` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL,
   `submission_id` BIGINT UNSIGNED NULL,
-  `type` VARCHAR(50) NOT NULL COMMENT 'review_invitation, review_submitted, editor_assigned, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, deadline_reminder, published, role_assigned, role_approved, role_rejected',
+  `type` VARCHAR(50) NOT NULL COMMENT 'review_invitation, review_submitted, editor_assigned, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, deadline_reminder, published, role_assigned, role_approved, role_rejected',
   `title` VARCHAR(255) NOT NULL,
   `message` TEXT NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,

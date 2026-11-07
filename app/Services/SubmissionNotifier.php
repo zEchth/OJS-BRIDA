@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Submission;
+use App\Models\User;
+use App\Models\UserNotification;
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * Notifikasi in-app untuk kejadian pada naskah. Dipanggil dari dalam transaksi service yang
+ * mengubah naskah, sehingga notifikasi hanya ada bila perubahannya berhasil (dan tidak ganda pada
+ * permintaan ulang). Email dan pengingat menyusul di Fase 9.
+ *
+ * Isi notifikasi untuk author tidak pernah memuat identitas EIC atau catatan internal.
+ */
+class SubmissionNotifier
+{
+    /** Naskah baru masuk: ke semua EIC aktif di jurnalnya, kecuali bila EIC itu penulisnya sendiri. */
+    public function submitted(Submission $submission): void
+    {
+        $this->activeEics($submission)
+            ->reject(fn (User $eic) => $submission->isWrittenBy($eic))
+            ->each(fn (User $eic) => $this->notify(
+                $eic,
+                $submission,
+                'submission_received',
+                'Naskah baru menunggu screening',
+                "{$submission->display_id}: {$submission->display_title}"
+            ));
+    }
+
+    /** Naskah diteruskan ke review: ke Section Editor yang ditugaskan dan ke author. */
+    public function sentToReview(Submission $submission, User $sectionEditor): void
+    {
+        $this->notify(
+            $sectionEditor,
+            $submission,
+            'editor_assigned',
+            'Anda ditugaskan pada sebuah naskah',
+            "{$submission->display_id}: {$submission->display_title}"
+        );
+
+        $this->notify(
+            $submission->author,
+            $submission,
+            'submission_in_review',
+            'Naskah Anda diteruskan ke review',
+            "{$submission->display_id}: {$submission->display_title} lolos screening dan masuk tahap review."
+        );
+    }
+
+    /** Desk reject: ke author. Alasan lengkap dibaca di detail naskah, bukan di notifikasi. */
+    public function deskRejected(Submission $submission): void
+    {
+        $this->notify(
+            $submission->author,
+            $submission,
+            'desk_rejected',
+            'Naskah Anda ditolak pada tahap screening',
+            "{$submission->display_id}: {$submission->display_title}. Buka detail naskah untuk membaca alasannya."
+        );
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    private function activeEics(Submission $submission): Collection
+    {
+        return User::query()
+            ->where('is_active', true)
+            ->whereHas('journalRoles', fn ($query) => $query
+                ->where('journal_id', $submission->journal_id)
+                ->where('status', 'active')
+                ->whereHas('role', fn ($role) => $role->where('slug', 'eic')))
+            ->get();
+    }
+
+    private function notify(User $user, Submission $submission, string $type, string $title, string $message): void
+    {
+        UserNotification::create([
+            'user_id'       => $user->id,
+            'submission_id' => $submission->id,
+            'type'          => $type,
+            'title'         => $title,
+            'message'       => $message,
+        ]);
+    }
+}
