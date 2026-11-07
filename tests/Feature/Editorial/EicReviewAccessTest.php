@@ -70,6 +70,19 @@ describe('EIC membaca review', function () {
             ->assertDontSee('Batalkan');
     });
 
+    it('memisahkan ruang diskusi per ronde dan menampilkan waktu dalam WITA', function () {
+        $review = sentReview($this);
+        $review->forceFill(['submitted_at' => '2026-11-07 16:30:00'])->save();
+
+        $this->actingAs($this->eic)->get(eicShowUrl($this))
+            ->assertOk()
+            ->assertSee('Proses review')
+            ->assertSee('Ruang diskusi')
+            ->assertSee('Ronde 1')
+            ->assertSee('Rahasia: hanya untuk editor')
+            ->assertSee('8 Nov 2026 00.30 WITA');
+    });
+
     it('menampilkan riwayat versi review kepada EIC', function () {
         $review = sentReview($this);
         $this->actingAs($this->reviewer)->put(route('journal.review.update', [$this->journal, $review]), [

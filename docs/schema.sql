@@ -500,7 +500,7 @@ CREATE TABLE `submission_files` (
   `review_id` BIGINT UNSIGNED NULL COMMENT 'Lampiran milik review ini (file_stage = review)',
   `revision_id` BIGINT UNSIGNED NULL,
   `file_stage` VARCHAR(30) NOT NULL DEFAULT 'submission' COMMENT 'submission | review | revision | copyedit',
-  `file_type` VARCHAR(50) NOT NULL COMMENT 'manuscript | supplementary | figure | dataset | response_letter | review_attachment | copyedited',
+  `file_type` VARCHAR(50) NOT NULL COMMENT 'manuscript | supplementary | tracked_changes | figure | dataset | response_letter | review_attachment | copyedited',
   `version_number` INT UNSIGNED NOT NULL DEFAULT 1,
   `visible_to_reviewer` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Penting untuk double-blind',
   `visible_to_author` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Lampiran review yang boleh dilihat author (dipakai Fase 7)',

@@ -34,7 +34,7 @@
                         <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $row->journal_name }}</td>
                         <td class="hidden md:table-cell px-5 py-4"><x-status-badge :status="$row->status" /></td>
                         <td class="hidden md:table-cell whitespace-nowrap px-5 py-4">
-                            <p class="tabular-nums text-ink/80">{{ $updated->translatedFormat('d M Y') }}</p>
+                            <p class="tabular-nums text-ink/80">{{ \App\Support\Wita::date($updated, 'd M Y') }}</p>
                             <p class="text-xs text-muted">{{ $updated->diffForHumans() }}</p>
                         </td>
                     </tr>

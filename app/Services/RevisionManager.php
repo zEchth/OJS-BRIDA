@@ -25,13 +25,18 @@ class RevisionManager
 
     public const KIND_SUPPLEMENTARY = SubmissionFile::TYPE_SUPPLEMENTARY;
 
+    public const KIND_TRACKED_CHANGES = SubmissionFile::TYPE_TRACKED_CHANGES;
+
+    /** Jenis berkas yang hanya boleh satu per revisi (unggah baru mengganti yang lama). */
+    private const SINGLE_KINDS = [self::KIND_MANUSCRIPT, self::KIND_TRACKED_CHANGES];
+
     public function __construct(private readonly SubmissionNotifier $notifier) {}
 
     /**
-     * Menyimpan berkas draft revisi. Naskah revisi hanya satu (mengganti yang lama); berkas pendukung
-     * dibatasi jumlahnya.
+     * Menyimpan berkas draft revisi. Naskah revisi dan versi tracked changes masing-masing hanya satu
+     * (mengganti yang lama); berkas pendukung dibatasi jumlahnya.
      *
-     * @param  'manuscript'|'supplementary'  $kind
+     * @param  'manuscript'|'supplementary'|'tracked_changes'  $kind
      *
      * @throws RevisionBlockedException
      */
@@ -52,7 +57,7 @@ class RevisionManager
 
                 $stored = SubmissionFile::storeUpload($locked, $upload);
 
-                if ($kind === self::KIND_MANUSCRIPT && $existing->isNotEmpty()) {
+                if (in_array($kind, self::SINGLE_KINDS, true) && $existing->isNotEmpty()) {
                     $current = $existing->first();
                     $replace = ['disk' => $current->disk, 'storage_path' => $current->storage_path];
                     $current->update($stored + ['uploaded_by' => $author->id, 'uploaded_at' => now()]);
@@ -66,7 +71,7 @@ class RevisionManager
                     'uploaded_by'         => $author->id,
                     'file_stage'          => SubmissionFile::STAGE_REVISION,
                     'file_type'           => $kind,
-                    'visible_to_reviewer' => $kind === self::KIND_MANUSCRIPT,
+                    'visible_to_reviewer' => in_array($kind, self::SINGLE_KINDS, true),
                 ]);
             });
         } catch (Throwable $e) {
@@ -85,7 +90,7 @@ class RevisionManager
     }
 
     /**
-     * Menghapus berkas pendukung draft revisi. Naskah revisi hanya bisa diganti, tidak dihapus.
+     * Menghapus berkas pendukung atau tracked changes draft revisi. Naskah revisi hanya bisa diganti, tidak dihapus.
      *
      * @throws RevisionBlockedException
      */
@@ -94,9 +99,9 @@ class RevisionManager
         DB::transaction(function () use ($submission, $author, $file): void {
             [, $revision] = $this->lockOpenRevision($submission, $author);
 
-            $current = $revision->files()->whereKey($file->id)->where('file_type', self::KIND_SUPPLEMENTARY)->first();
+            $current = $revision->files()->whereKey($file->id)->whereIn('file_type', [self::KIND_SUPPLEMENTARY, self::KIND_TRACKED_CHANGES])->first();
             if ($current === null) {
-                throw new RevisionBlockedException('Berkas pendukung ini tidak ditemukan pada revisi Anda.', 'file');
+                throw new RevisionBlockedException('Berkas ini tidak ditemukan pada revisi Anda.', 'file');
             }
 
             $current->delete();

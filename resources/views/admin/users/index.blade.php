@@ -137,7 +137,7 @@
                         <td class="px-5 py-4">
                             @if ($user->is_active) <x-badge tone="ok" :dot="true">Aktif</x-badge> @else <x-badge tone="bad" :dot="true">Nonaktif</x-badge> @endif
                         </td>
-                        <td class="whitespace-nowrap px-5 py-4 text-ink/80" title="{{ $user->last_login_at?->translatedFormat('l, d F Y H:i') }}">{{ $user->last_login_at?->diffForHumans() ?? 'Belum pernah' }}</td>
+                        <td class="whitespace-nowrap px-5 py-4 text-ink/80" title="{{ \App\Support\Wita::format($user->last_login_at, 'l, d F Y H:i') }}">{{ $user->last_login_at?->diffForHumans() ?? 'Belum pernah' }}</td>
                         <td class="px-5 py-4">
                             <div class="flex justify-end">
                                 <x-button variant="outline" size="icon" :href="route('admin.users.edit', $user)" title="Ubah pengguna" aria-label="Ubah pengguna {{ $user->name }}">

@@ -89,6 +89,25 @@ describe('menyiapkan draft revisi', function () {
         Storage::disk('s3')->assertExists($current->storage_path);
     });
 
+    it('menyimpan naskah dengan tanda perubahan: satu per revisi, terlihat reviewer, bisa diganti dan dihapus', function () {
+        uploadRevisionFile($this, 'tracked_changes', UploadedFile::fake()->create('tracked.docx', 100, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'))->assertSessionHasNoErrors();
+
+        $file = SubmissionFile::where('revision_id', $this->revision->id)->sole();
+        expect($file->file_type)->toBe('tracked_changes')->and($file->visible_to_reviewer)->toBeTrue()
+            ->and($file->revisionLabel())->toBe('Naskah dengan tanda perubahan');
+
+        uploadRevisionFile($this, 'tracked_changes', UploadedFile::fake()->create('tracked-2.pdf', 100, 'application/pdf'))->assertSessionHasNoErrors();
+        $same = SubmissionFile::where('revision_id', $this->revision->id)->sole();
+        expect($same->id)->toBe($file->id)->and($same->file_name)->toBe('tracked-2.pdf');
+
+        $this->actingAs($this->author)->delete(route('revision.files.destroy', [$this->submission, $same]))->assertSessionHasNoErrors();
+        expect(SubmissionFile::where('revision_id', $this->revision->id)->count())->toBe(0);
+    });
+
+    it('menolak format tracked changes yang bukan dokumen naskah', function () {
+        uploadRevisionFile($this, 'tracked_changes', UploadedFile::fake()->create('data.csv', 10, 'text/csv'))->assertSessionHasErrors('file');
+    });
+
     it('menambah dan menghapus berkas pendukung, tersembunyi dari reviewer', function () {
         uploadRevisionFile($this, 'supplementary', UploadedFile::fake()->create('data.csv', 10, 'text/csv'))->assertSessionHasNoErrors();
 

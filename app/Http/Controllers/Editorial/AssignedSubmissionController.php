@@ -16,6 +16,7 @@ use App\Services\ReviewInvitationManager;
 use App\Services\RevisionBlockedException;
 use App\Services\RevisionChecker;
 use App\Support\Countries;
+use App\Support\ReviewTimeline;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -85,6 +86,7 @@ class AssignedSubmissionController extends Controller
 
         return view('editorial.submission-show', [
             'reviewPanel'      => true,
+            'rounds'           => ReviewTimeline::build($submission, $reviews, false),
             'reviewFileRoute'  => 'journal.editorial.assigned.reviews.files.download',
             'ready'            => $submission->isReadyForEvaluation(),
             'reviews'          => $reviews,

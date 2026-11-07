@@ -18,6 +18,9 @@ class SubmissionFile extends Model
 
     public const TYPE_SUPPLEMENTARY = 'supplementary';
 
+    /** Versi naskah revisi dengan tanda perubahan (Track Changes); opsional, satu per revisi, terlihat reviewer. */
+    public const TYPE_TRACKED_CHANGES = 'tracked_changes';
+
     /** Ekstensi naskah utama; divalidasi dari isi berkas (mimes), bukan nama saja. */
     public const MANUSCRIPT_EXTENSIONS = ['docx', 'doc', 'odt', 'rtf', 'pdf'];
 
@@ -55,6 +58,16 @@ class SubmissionFile extends Model
             'visible_to_author'   => 'boolean',
             'uploaded_at'         => 'datetime',
         ];
+    }
+
+    /** Label berkas dalam konteks revisi. */
+    public function revisionLabel(): string
+    {
+        return match ($this->file_type) {
+            self::TYPE_MANUSCRIPT      => 'Naskah revisi',
+            self::TYPE_TRACKED_CHANGES => 'Naskah dengan tanda perubahan',
+            default                    => 'Berkas pendukung',
+        };
     }
 
     public function submission(): BelongsTo

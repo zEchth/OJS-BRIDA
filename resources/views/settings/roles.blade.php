@@ -36,7 +36,7 @@
                             <td class="px-5 py-4 font-semibold text-ink">{{ $row->role->name }}</td>
                             <td class="px-5 py-4 text-ink/80">{{ $row->journal?->name ?? 'Seluruh sistem' }}</td>
                             <td class="px-5 py-4"><x-badge :tone="$statusTone" :dot="true">{{ $statusLabel }}</x-badge></td>
-                            <td class="whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ $row->assigned_at->translatedFormat('d M Y') }}</td>
+                            <td class="whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ \App\Support\Wita::date($row->assigned_at, 'd M Y') }}</td>
                         </tr>
                     @endforeach
                 </x-table>

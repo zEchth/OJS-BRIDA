@@ -23,7 +23,11 @@ class RevisionController extends Controller
             return $this->back($submission)->withErrors([$e->field ?? 'revision' => $e->getMessage()]);
         }
 
-        return $this->back($submission)->with('status', $kind === RevisionManager::KIND_MANUSCRIPT ? 'Naskah revisi disimpan.' : 'Berkas pendukung ditambahkan.');
+        return $this->back($submission)->with('status', match ($kind) {
+            RevisionManager::KIND_MANUSCRIPT      => 'Naskah revisi disimpan.',
+            RevisionManager::KIND_TRACKED_CHANGES => 'Naskah dengan tanda perubahan disimpan.',
+            default                               => 'Berkas pendukung ditambahkan.',
+        });
     }
 
     public function destroyFile(Request $request, Submission $submission, SubmissionFile $file, RevisionManager $revisions): RedirectResponse
@@ -36,7 +40,7 @@ class RevisionController extends Controller
             return $this->back($submission)->withErrors([$e->field ?? 'revision' => $e->getMessage()]);
         }
 
-        return $this->back($submission)->with('status', 'Berkas pendukung dihapus.');
+        return $this->back($submission)->with('status', 'Berkas dihapus.');
     }
 
     public function submit(Request $request, Submission $submission, RevisionManager $revisions): RedirectResponse

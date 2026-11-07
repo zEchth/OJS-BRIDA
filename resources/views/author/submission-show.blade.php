@@ -1,6 +1,6 @@
 {{-- author/submission-show.blade.php -- Detail naskah untuk author. Hanya baca; draft punya tombol lanjutkan. --}}
 @php
-    $row   = 'grid gap-1 px-5 py-3 text-sm sm:grid-cols-4';
+    $row   = 'grid gap-0.5 px-4 py-2 text-xs sm:grid-cols-4';
     $size  = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
     $statusLabel = fn (?string $value) => \App\Enums\SubmissionStatus::tryFrom((string) $value)?->label() ?? $value;
 @endphp
@@ -10,10 +10,12 @@
         <x-button variant="outline" size="sm" :href="route('submissions.index')">&larr; Naskah Saya</x-button>
     </x-slot:actions>
 
-    <div class="mb-6 flex flex-wrap items-center gap-3">
+    <x-progress-tracker :submission="$submission" class="mb-4" />
+
+    <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <x-submission-id :id="$submission->id" />
         <x-status-badge :status="$submission->status->value" />
-        <h2 class="w-full text-xl font-bold tracking-tight text-ink sm:w-auto sm:flex-1">{{ $submission->display_title }}</h2>
+        <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
 
     @if ($screeningRejection)
@@ -39,37 +41,55 @@
     @endif
 
     @can('withdraw', $submission)
-        <x-panel class="mb-6" title="Tarik naskah" subtitle="Naskah dapat ditarik selama belum diterima untuk penyuntingan. Setelah ditarik, naskah tidak diproses lagi.">
-            <form method="POST" action="{{ route('submissions.withdraw', $submission) }}"
-                  x-data="{ open: {{ $errors->has('reason') ? 'true' : 'false' }} }"
-                  data-confirm="Tarik naskah ini? Tindakan ini tidak dapat dibatalkan."
-                  class="space-y-4 p-5">
-                @csrf
-                <div x-show="! open" class="flex justify-end">
-                    <x-button variant="outline" size="sm" x-on:click="open = true">Tarik naskah&hellip;</x-button>
+        <div class="mb-4" x-data="{ open: {{ $errors->has('reason') ? 'true' : 'false' }} }" x-on:keydown.escape.window="open = false">
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line-strong bg-white px-4 py-3 shadow-card">
+                <div>
+                    <h3 class="text-sm font-bold tracking-tight text-ink">Tarik naskah</h3>
+                    <p class="mt-0.5 text-[11px] text-muted">Naskah dapat ditarik selama belum diterima untuk penyuntingan. Setelah ditarik, naskah tidak diproses lagi.</p>
                 </div>
-                <div x-show="open" x-cloak class="space-y-4">
-                    <x-textarea name="reason" label="Alasan penarikan (opsional)" rows="3" maxlength="1000" />
-                    <div class="flex justify-end gap-2">
-                        <x-button variant="outline" size="sm" x-on:click="open = false">Batal</x-button>
-                        <x-button type="submit" variant="danger" size="sm">Tarik naskah</x-button>
+                <x-button type="button" variant="outline" size="sm" x-on:click="open = true">Tarik naskah</x-button>
+            </div>
+
+            <div x-show="open" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="withdraw-modal-title">
+                <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" x-show="open" x-transition.opacity.duration.150ms x-on:click="open = false" aria-hidden="true"></div>
+
+                <form method="POST" action="{{ route('submissions.withdraw', $submission) }}"
+                      data-confirm="Tarik naskah ini? Tindakan ini tidak dapat dibatalkan."
+                      x-show="open" x-transition.duration.150ms
+                      class="relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-line-strong bg-white shadow-pop">
+                    @csrf
+
+                    <header class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+                        <h2 id="withdraw-modal-title" class="text-sm font-bold tracking-tight text-ink">Tarik naskah</h2>
+                        <button type="button" class="rounded-md p-1.5 text-muted transition hover:bg-sand hover:text-ink" x-on:click="open = false" aria-label="Tutup"><x-icon name="x" class="h-5 w-5" /></button>
+                    </header>
+
+                    <div class="space-y-4 overflow-y-auto px-5 py-4 text-sm">
+                        <x-alert type="warning">Naskah yang ditarik tidak diproses lagi dan tindakan ini tidak dapat dibatalkan.</x-alert>
+                        <x-textarea name="reason" label="Alasan penarikan (opsional)" rows="3" maxlength="1000" />
                     </div>
-                </div>
-            </form>
-        </x-panel>
+
+                    <footer class="flex justify-end gap-2 border-t border-line bg-sand/60 px-5 py-3">
+                        <x-button type="button" variant="outline" size="sm" x-on:click="open = false">Batal</x-button>
+                        <x-button type="submit" variant="danger" size="sm">Tarik naskah</x-button>
+                    </footer>
+                </form>
+            </div>
+        </div>
     @endcan
 
     @can('delete', $submission)
-        <x-panel class="mb-6" title="Hapus draft">
-            <form method="POST" action="{{ route('submissions.destroy', $submission) }}"
-                  data-confirm="Hapus draft ini beserta semua berkasnya secara permanen?"
-                  class="flex flex-wrap items-center justify-between gap-4 p-5">
-                @csrf
-                @method('DELETE')
-                <p class="max-w-md text-sm text-ink/80">Draft dan semua berkas yang sudah diunggah dihapus permanen. Untuk pindah jurnal, hapus draft lalu mulai yang baru.</p>
-                <x-button type="submit" variant="danger" size="sm"><x-icon name="trash" class="h-4 w-4" /> Hapus draft</x-button>
-            </form>
-        </x-panel>
+        <form method="POST" action="{{ route('submissions.destroy', $submission) }}"
+              data-confirm="Hapus draft ini beserta semua berkasnya secara permanen?"
+              class="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line-strong bg-white px-4 py-3 shadow-card">
+            @csrf
+            @method('DELETE')
+            <div>
+                <h3 class="text-sm font-bold tracking-tight text-ink">Hapus draft</h3>
+                <p class="mt-0.5 max-w-xl text-[11px] text-muted">Draft dan semua berkas yang sudah diunggah dihapus permanen. Untuk pindah jurnal, hapus draft lalu mulai yang baru.</p>
+            </div>
+            <x-button type="submit" variant="danger" size="sm"><x-icon name="trash" class="h-3.5 w-3.5" /> Hapus draft</x-button>
+        </form>
     @endcan
 
     <div class="grid items-start gap-6 xl:grid-cols-3">
@@ -90,14 +110,14 @@
 
             <x-panel title="Penulis">
                 @if ($submission->contributors->isEmpty())
-                    <p class="px-5 py-4 text-sm text-muted">Belum ada penulis tercatat.</p>
+                    <p class="px-4 py-3 text-xs text-muted">Belum ada penulis tercatat.</p>
                 @else
                     <ol class="divide-y divide-line">
                         @foreach ($submission->contributors as $contributor)
-                            <li class="px-5 py-3 text-sm">
+                            <li class="px-4 py-2 text-xs">
                                 <span class="font-semibold text-ink">{{ $loop->iteration }}. {{ $contributor->author_name }}</span>
                                 @if ($contributor->is_corresponding) <x-badge tone="gold">Korespondensi</x-badge> @endif
-                                <span class="block text-xs text-muted">{{ collect([$contributor->email, $contributor->affiliation, $countries[$contributor->country] ?? null])->filter()->implode(' · ') }}</span>
+                                <span class="block text-[11px] text-muted">{{ collect([$contributor->email, $contributor->affiliation, $countries[$contributor->country] ?? null])->filter()->implode(' · ') }}</span>
                             </li>
                         @endforeach
                     </ol>
@@ -106,14 +126,14 @@
 
             <x-panel title="Berkas">
                 @if ($files->isEmpty())
-                    <p class="px-5 py-4 text-sm text-muted">Belum ada berkas.</p>
+                    <p class="px-4 py-3 text-xs text-muted">Belum ada berkas.</p>
                 @else
                     <ul class="divide-y divide-line">
                         @foreach ($files as $file)
-                            <li class="flex items-center justify-between gap-4 px-5 py-3 text-sm">
+                            <li class="flex items-center justify-between gap-4 px-4 py-2 text-xs">
                                 <span class="min-w-0">
                                     <a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                    <span class="block text-xs text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }} · {{ $size($file->file_size ?? 0) }}</span>
+                                    <span class="block text-[11px] text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }} · {{ $size($file->file_size ?? 0) }}</span>
                                 </span>
                             </li>
                         @endforeach
@@ -124,29 +144,29 @@
 
         <div class="space-y-6">
             <x-panel title="Ringkasan">
-                <dl class="divide-y divide-line text-sm">
-                    <div class="px-5 py-3"><dt class="text-xs font-semibold text-ink/70">Jurnal</dt><dd>{{ $submission->journal->name }}</dd></div>
-                    <div class="px-5 py-3"><dt class="text-xs font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
-                    <div class="px-5 py-3"><dt class="text-xs font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
-                    <div class="px-5 py-3"><dt class="text-xs font-semibold text-ink/70">Dikirim</dt><dd>{{ $submission->submitted_at?->translatedFormat('j F Y H:i') ?? 'Belum dikirim' }}</dd></div>
+                <dl class="divide-y divide-line text-xs">
+                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Jurnal</dt><dd>{{ $submission->journal->name }}</dd></div>
+                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
+                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
+                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Dikirim</dt><dd>{{ \App\Support\Wita::format($submission->submitted_at) ?? 'Belum dikirim' }}</dd></div>
                 </dl>
             </x-panel>
 
             <x-panel title="Riwayat">
                 @if ($history->isEmpty())
-                    <p class="px-5 py-4 text-sm text-muted">Belum ada riwayat.</p>
+                    <p class="px-4 py-3 text-xs text-muted">Belum ada riwayat.</p>
                 @else
                     <ol class="divide-y divide-line">
                         @foreach ($history as $log)
-                            <li class="px-5 py-3 text-sm">
+                            <li class="px-4 py-2 text-xs">
                                 <p class="font-semibold text-ink">{{ $historyLabels[$log->action] }}</p>
                                 @if ($log->from_status || $log->to_status)
-                                    <p class="text-xs text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
+                                    <p class="text-[11px] text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
                                 @endif
                                 @if ($log->description && in_array($log->action, $ownActions, true))
-                                    <p class="mt-1 whitespace-pre-line text-xs text-ink/80">{{ $log->description }}</p>
+                                    <p class="mt-0.5 whitespace-pre-line text-[11px] text-ink/80">{{ $log->description }}</p>
                                 @endif
-                                <p class="mt-0.5 text-xs text-muted">{{ $log->created_at->translatedFormat('j F Y H:i') }}</p>
+                                <p class="mt-0.5 text-[11px] text-muted">{{ \App\Support\Wita::format($log->created_at) }}</p>
                             </li>
                         @endforeach
                     </ol>

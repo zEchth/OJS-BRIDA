@@ -25,7 +25,7 @@
                         <div class="min-w-0">
                             <p class="truncate text-base font-bold tracking-tight text-ink" x-text="name || 'Nama lengkap'">{{ $user->name }}</p>
                             <p class="mt-0.5 text-xs text-ink/70">
-                                Terakhir masuk: {{ $user->last_login_at?->translatedFormat('d M Y H:i') ?? 'belum pernah' }}
+                                Terakhir masuk: {{ \App\Support\Wita::format($user->last_login_at, 'd M Y H:i') ?? 'belum pernah' }}
                             </p>
                         </div>
                     </div>

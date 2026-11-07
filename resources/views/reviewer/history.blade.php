@@ -31,7 +31,7 @@
                         <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden"><x-badge :tone="$tones[$review->status] ?? 'neutral'">{{ $review->statusLabel() }}</x-badge><span class="text-xs text-muted">{{ $review->recommendationLabel() ?? '-' }}</span></div></td>
                         <td class="hidden md:table-cell px-5 py-4"><x-badge :tone="$tones[$review->status] ?? 'neutral'">{{ $review->statusLabel() }}</x-badge></td>
                         <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $review->recommendationLabel() ?? '-' }}</td>
-                        <td class="hidden md:table-cell whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ ($review->submitted_at ?? $review->responded_at ?? $review->updated_at)->translatedFormat('d M Y') }}</td>
+                        <td class="hidden md:table-cell whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ \App\Support\Wita::date($review->submitted_at ?? $review->responded_at ?? $review->updated_at, 'd M Y') }}</td>
                     </tr>
                 @endforeach
             </x-table>
