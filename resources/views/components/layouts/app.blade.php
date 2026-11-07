@@ -95,16 +95,20 @@
                     <p class="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wide text-muted">Ganti peran</p>
 
                     @foreach ($myAssignments as $a)
+                        @php
+                            $isAuthorRole = $a->role->slug === 'author';
+                            $isCurrent    = $a->id === $activeAssignment?->id || ($isAuthorRole && $activeAssignment?->role->slug === 'author');
+                        @endphp
                         <form method="POST" action="{{ route('context.update') }}">
                             @csrf
                             <input type="hidden" name="assignment_id" value="{{ $a->id }}">
                             <button type="submit"
-                                    class="flex w-full items-start gap-2 rounded-md px-3 py-2 text-left text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 {{ $a->id === $activeAssignment?->id ? 'bg-gold-soft' : 'hover:bg-sand' }}">
+                                    class="flex w-full items-start gap-2 rounded-md px-3 py-2 text-left text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 {{ $isCurrent ? 'bg-gold-soft' : 'hover:bg-sand' }}">
                                 <span class="min-w-0 flex-1">
                                     <span class="block font-semibold">{{ $a->role->name }}</span>
-                                    <span class="block truncate text-xs text-muted">{{ $a->journal?->name ?? 'Seluruh sistem' }}</span>
+                                    <span class="block truncate text-xs text-muted">{{ $isAuthorRole ? 'Semua jurnal' : ($a->journal?->name ?? 'Seluruh sistem') }}</span>
                                 </span>
-                                @if ($a->id === $activeAssignment?->id)
+                                @if ($isCurrent)
                                     <x-icon name="check-circle" class="mt-0.5 h-4 w-4 shrink-0 text-ok" />
                                 @endif
                             </button>

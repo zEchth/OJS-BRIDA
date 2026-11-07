@@ -2,9 +2,11 @@
 
 namespace App\Support;
 
+use App\Enums\RoleSlug;
 use App\Models\Journal;
 use App\Models\User;
 use App\Models\UserJournalRole;
+use Illuminate\Support\Collection;
 
 class ActiveContext
 {
@@ -44,6 +46,24 @@ class ActiveContext
         }
 
         return $current;
+    }
+
+    /**
+     * Daftar pilihan di pemilih peran sidebar. Halaman Author bersifat lintas jurnal (Naskah Saya memuat
+     * naskah dari semua jurnal), jadi peran Author di banyak jurnal digabung menjadi satu pilihan.
+     * Peran lain tetap satu pilihan per jurnal karena halamannya terikat pada jurnal itu.
+     *
+     * @param  Collection<int, UserJournalRole>  $assignments
+     * @return Collection<int, UserJournalRole>
+     */
+    public static function switchable(Collection $assignments): Collection
+    {
+        $author = RoleSlug::Author->value;
+
+        return $assignments
+            ->reject(fn (UserJournalRole $a) => $a->role->slug === $author)
+            ->concat($assignments->filter(fn (UserJournalRole $a) => $a->role->slug === $author)->sortBy('id')->take(1))
+            ->values();
     }
 
     /** Penugasan aktif terbaik milik pengguna pada sebuah jurnal, atau null bila tidak punya. */
