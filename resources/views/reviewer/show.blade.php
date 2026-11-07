@@ -1,0 +1,52 @@
+{{-- reviewer/show.blade.php -- Naskah untuk reviewer (double-blind): tanpa data author, riwayat, atau komentar untuk editor. --}}
+@php
+    $size = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
+@endphp
+
+<x-layouts.app :title="$submission->display_id" heading="Review Berjalan">
+    <x-slot:actions>
+        <x-button variant="outline" size="sm" :href="route('journal.review.active', $journal)">&larr; Review Berjalan</x-button>
+    </x-slot:actions>
+
+    <div class="mb-6 flex flex-wrap items-center gap-3">
+        <x-submission-id :id="$submission->id" />
+        <h2 class="w-full text-xl font-bold tracking-tight text-ink sm:w-auto sm:flex-1">{{ trim($submission->prefix.' '.$submission->display_title) }}</h2>
+    </div>
+
+    <div class="grid items-start gap-6 xl:grid-cols-3">
+        <div class="space-y-6 xl:col-span-2">
+            <x-panel title="Naskah">
+                <dl class="divide-y divide-line text-sm">
+                    @if ($submission->subtitle)
+                        <div class="grid gap-1 px-5 py-3 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
+                    @endif
+                    <div class="grid gap-1 px-5 py-3 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
+                    <div class="grid gap-1 px-5 py-3 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
+                </dl>
+            </x-panel>
+
+            <x-panel title="Berkas" subtitle="Hanya berkas yang disediakan untuk reviewer.">
+                @if ($files->isEmpty())
+                    <p class="px-5 py-4 text-sm text-muted">Belum ada berkas yang disediakan.</p>
+                @else
+                    <ul class="divide-y divide-line">
+                        @foreach ($files as $file)
+                            <li class="px-5 py-3 text-sm">
+                                <a href="{{ route('journal.review.files.download', [$journal, $review, $file]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                <span class="block text-xs text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }} · {{ $size($file->file_size ?? 0) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </x-panel>
+        </div>
+
+        <x-panel title="Ringkasan">
+            <dl class="divide-y divide-line text-sm">
+                <div class="px-5 py-3"><dt class="text-xs font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
+                <div class="px-5 py-3"><dt class="text-xs font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
+                <div class="px-5 py-3"><dt class="text-xs font-semibold text-ink/70">Tenggat review</dt><dd><x-due-badge :at="$review->deadline" /></dd></div>
+            </dl>
+        </x-panel>
+    </div>
+</x-layouts.app>

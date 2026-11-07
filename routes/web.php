@@ -30,6 +30,7 @@ use App\Http\Controllers\Manage\TemplateController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\Reviewer\InvitationController;
+use App\Http\Controllers\Reviewer\ReviewController;
 use App\Http\Controllers\RoleRegistrationController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\Site\FileController;
@@ -299,6 +300,8 @@ Route::prefix('j/{journal:slug}')
                 Route::post('invitations/{review}/accept', [InvitationController::class, 'accept'])->withoutScopedBindings()->name('invitations.accept');
                 Route::post('invitations/{review}/decline', [InvitationController::class, 'decline'])->withoutScopedBindings()->name('invitations.decline');
                 Route::get('active', [InvitationController::class, 'active'])->name('active');
+                Route::get('reviews/{review}', [ReviewController::class, 'show'])->withoutScopedBindings()->name('show');
+                Route::get('reviews/{review}/files/{file}', [ReviewController::class, 'downloadFile'])->withoutScopedBindings()->name('files.download');
             });
 
         // Copy Editor

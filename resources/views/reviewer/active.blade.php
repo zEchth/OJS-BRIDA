@@ -24,7 +24,7 @@
                             <x-due-flag :at="$review->deadline" />
                             <x-submission-id :id="$submission->id" />
                         </td>
-                        <td class="max-w-sm px-5 py-4"><span class="line-clamp-2 font-medium text-ink" title="{{ $submission->display_title }}">{{ $submission->display_title }}</span></td>
+                        <td class="max-w-sm px-5 py-4"><a href="{{ route('journal.review.show', [$journal, $review]) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $submission->display_title }}">{{ $submission->display_title }}</a></td>
                         <td class="px-5 py-4 text-ink/80">{{ $submission->section?->name }}</td>
                         <td class="whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ $review->responded_at?->translatedFormat('d M Y') }}</td>
                         <td class="whitespace-nowrap px-5 py-4"><x-due-badge :at="$review->deadline" /></td>
