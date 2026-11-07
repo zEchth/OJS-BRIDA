@@ -39,6 +39,7 @@ class Navigation
                 ['Menunggu Keputusan', 'check-circle',    'journal.editorial.decisions', 'journal.editorial.decisions*'],
                 ['Semua Naskah',       'file-text',       'journal.editorial.submissions.index', 'journal.editorial.submissions.index'],
                 ['Copyediting',        'file-pen',        'journal.editorial.copyediting.index', 'journal.editorial.copyediting.*'],
+                ['Edisi',              'book-open',       'journal.editorial.issues.index', 'journal.editorial.issues.*'],
             ],
             'section_editor' => [
                 ['Dasbor',          'home',            'dashboard'],

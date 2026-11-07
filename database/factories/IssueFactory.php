@@ -28,6 +28,11 @@ class IssueFactory extends Factory
         ];
     }
 
+    public function draft(): static
+    {
+        return $this->state(['status' => Issue::STATUS_DRAFT]);
+    }
+
     public function scheduled(?\DateTimeInterface $at = null): static
     {
         return $this->state(['status' => Issue::STATUS_SCHEDULED, 'published_at' => $at ?? now()->addWeek()]);

@@ -1,0 +1,80 @@
+{{-- editorial/issues/index.blade.php -- Menu Edisi untuk EIC: daftar edisi jurnal. --}}
+@php
+    $url   = fn (array $except = []) => route('journal.editorial.issues.index', [$journal] + array_diff_key(array_filter(['q' => $search, 'status' => $status]), array_flip($except)));
+    $chips = array_values(array_filter([
+        $search !== '' ? ['label' => 'Cari: '.$search, 'url' => $url(['q'])] : null,
+        $status        ? ['label' => 'Status: '.$statuses[$status], 'url' => $url(['status'])] : null,
+    ]));
+@endphp
+<x-layouts.app title="Edisi" heading="Edisi">
+    <x-slot:actions>
+        <x-button variant="gold" size="sm" :href="route('journal.editorial.issues.create', $journal)"><x-icon name="plus" class="h-4 w-4" /> Edisi baru</x-button>
+    </x-slot:actions>
+
+    <x-panel>
+        <form method="GET" action="{{ route('journal.editorial.issues.index', $journal) }}" class="flex flex-wrap items-end gap-3 border-b border-line p-4">
+            <x-search-field class="flex-1 basis-64" placeholder="Cari volume, nomor, atau judul..." />
+            <div class="w-full sm:w-48">
+                <x-select size="sm" name="status" label="Status" :options="$statuses" :value="$status" placeholder="Semua (tanpa arsip)" />
+            </div>
+            <x-button type="submit" variant="outline" size="sm">Terapkan</x-button>
+        </form>
+
+        @if (count($chips) > 0)
+            <x-filter-chips :chips="$chips" :clear-url="route('journal.editorial.issues.index', $journal)" class="border-b border-line px-4 py-2" />
+        @endif
+
+        @if ($issues->isEmpty())
+            <div class="p-5">
+                @if (count($chips) > 0)
+                    <x-empty-state title="Tidak ada edisi yang cocok" icon="search-x">Coba ubah atau hapus filter.</x-empty-state>
+                @else
+                    <x-empty-state title="Belum ada edisi" icon="book-open">Buat edisi baru, lalu masukkan artikel yang sudah siap dijadwalkan.</x-empty-state>
+                @endif
+            </div>
+        @else
+            <x-table>
+                <x-slot:head>
+                    <tr>
+                        <th scope="col" class="px-5 py-3">Edisi</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Judul</th>
+                        <th scope="col" class="px-5 py-3">Artikel</th>
+                        <th scope="col" class="px-5 py-3">Status</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Terbit</th>
+                        <th scope="col" class="px-5 py-3 text-right">Aksi</th>
+                    </tr>
+                </x-slot:head>
+
+                @foreach ($issues as $issue)
+                    <tr>
+                        <td class="whitespace-nowrap px-5 py-3 font-semibold text-ink">{{ $issue->label() }}</td>
+                        <td class="hidden md:table-cell max-w-xs truncate px-5 py-3 text-ink/80" title="{{ $issue->title }}">{{ $issue->title ?: '-' }}</td>
+                        <td class="px-5 py-3 tabular-nums text-ink/80">{{ $issue->articles_count }}</td>
+                        <td class="px-5 py-3"><x-badge :tone="$issue->statusTone()" :dot="true">{{ $issue->statusLabel() }}</x-badge></td>
+                        <td class="hidden md:table-cell whitespace-nowrap px-5 py-3 text-ink/80">{{ $issue->published_at ? \App\Support\Wita::format($issue->published_at) : '-' }}</td>
+                        <td class="px-5 py-3">
+                            <div class="flex items-center justify-end gap-1.5">
+                                @can('update', $issue)
+                                    <a href="{{ route('journal.editorial.issues.edit', [$journal, $issue]) }}" title="Ubah edisi" aria-label="Ubah {{ $issue->label() }}"
+                                       class="flex h-8 w-8 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"><x-icon name="pen-line" class="h-4 w-4" /></a>
+                                @endcan
+                                @can('archive', $issue)
+                                    <form method="POST" action="{{ route('journal.editorial.issues.archive', [$journal, $issue]) }}" data-confirm="Arsipkan {{ $issue->label() }}? Edisi arsip disembunyikan dari daftar utama.">
+                                        @csrf
+                                        <button type="submit" title="Arsipkan edisi" aria-label="Arsipkan {{ $issue->label() }}"
+                                                class="flex h-8 w-8 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"><x-icon name="folder" class="h-4 w-4" /></button>
+                                    </form>
+                                @endcan
+                            </div>
+                        </td>
+                    </tr>
+                @endforeach
+            </x-table>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-sm text-muted">
+                <span>Menampilkan {{ $issues->firstItem() }}–{{ $issues->lastItem() }} dari {{ $issues->total() }}</span>
+                {{ $issues->links() }}
+            </div>
+        @endif
+    </x-panel>
+</x-layouts.app>

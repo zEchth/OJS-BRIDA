@@ -40,6 +40,38 @@ class Issue extends Model
         return $this->hasMany(IssueArticle::class)->orderBy('sequence')->orderBy('id');
     }
 
+    /** Penamaan edisi, mis. "Vol. 3 No. 2 (2026)". */
+    public function label(): string
+    {
+        return "Vol. {$this->volume} No. {$this->number} ({$this->year})";
+    }
+
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            self::STATUS_DRAFT     => 'Draf',
+            self::STATUS_SCHEDULED => 'Terjadwal',
+            self::STATUS_PUBLISHED => 'Terbit',
+            self::STATUS_ARCHIVED  => 'Diarsipkan',
+            default                => $this->status,
+        };
+    }
+
+    public function statusTone(): string
+    {
+        return match ($this->status) {
+            self::STATUS_SCHEDULED => 'gold',
+            self::STATUS_PUBLISHED => 'ok',
+            default                => 'neutral',
+        };
+    }
+
+    /** Identitas dan isi edisi hanya bisa diubah sebelum terbit. */
+    public function isEditable(): bool
+    {
+        return in_array($this->status, [self::STATUS_DRAFT, self::STATUS_SCHEDULED], true);
+    }
+
     public function isPublished(): bool
     {
         return $this->status === self::STATUS_PUBLISHED;

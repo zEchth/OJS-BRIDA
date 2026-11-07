@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\RoleSlug;
+use App\Models\Issue;
+use App\Models\Journal;
+use App\Models\User;
+
+/** Edisi dikelola EIC aktif di jurnal edisi itu. Edisi terbit dan diarsipkan terkunci. */
+class IssuePolicy
+{
+    public function viewAny(User $user, Journal $journal): bool
+    {
+        return $user->hasRole(RoleSlug::Eic, $journal);
+    }
+
+    public function create(User $user, Journal $journal): bool
+    {
+        return $user->hasRole(RoleSlug::Eic, $journal);
+    }
+
+    /** Mengubah volume, nomor, tahun, judul, dan deskripsi: hanya sebelum terbit. */
+    public function update(User $user, Issue $issue): bool
+    {
+        return $user->hasRole(RoleSlug::Eic, $issue->journal) && $issue->isEditable();
+    }
+
+    /** Mengarsipkan: hanya edisi draf yang belum berisi artikel, agar tidak ada artikel tertinggal. */
+    public function archive(User $user, Issue $issue): bool
+    {
+        return $user->hasRole(RoleSlug::Eic, $issue->journal)
+            && $issue->status === Issue::STATUS_DRAFT
+            && ($issue->articles_count ?? $issue->articles()->count()) === 0;
+    }
+}

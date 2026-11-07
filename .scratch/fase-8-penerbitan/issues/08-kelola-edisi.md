@@ -4,11 +4,19 @@
 
 **Blocked by:** 06.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 
-- [ ] Kombinasi volume, nomor, tahun unik per jurnal dan tervalidasi.
-- [ ] Hanya EIC jurnal itu yang bisa; jurnal lain dan peran lain ditolak.
-- [ ] Edisi `published` tidak bisa diubah selain koreksi halaman.
-- [ ] Tes lulus.
+- [x] Kombinasi volume, nomor, tahun unik per jurnal dan tervalidasi.
+- [x] Hanya EIC jurnal itu yang bisa; jurnal lain dan peran lain ditolak.
+- [x] Edisi `published` tidak bisa diubah selain koreksi halaman.
+- [x] Tes lulus.
+
+## Comments
+
+- Menu "Edisi" di sidebar EIC (`journal.editorial.issues.*`): daftar (cari volume/nomor/judul, filter status, paginasi, jumlah artikel, tanpa edisi arsip secara bawaan), buat, ubah, dan arsipkan. Edisi baru selalu `draft`; status dan jurnal tidak bisa diisi dari form.
+- `IssuePolicy` + `IssueRequest` (otorisasi sebelum validasi): hanya EIC aktif di jurnal. `update` hanya untuk `draft` dan `scheduled`; edisi `published` dan `archived` terkunci penuh (koreksi halaman artikel ada di tiket 09). `archive` hanya untuk edisi `draft` yang belum berisi artikel, agar tidak ada artikel tertinggal; tidak ada fitur pulihkan dari arsip (keputusan saya, belum dikonfirmasi pengguna).
+- Kombinasi volume + nomor + tahun unik per jurnal divalidasi di form (pesan jelas) selain constraint database; kombinasi yang sama di jurnal lain diizinkan.
+- `Issue` kini punya `label()` ("Vol. 3 No. 2 (2026)"), `statusLabel()`, `statusTone()`, `isEditable()`; `IssueFactory::draft()`.
+- Tes: `tests/Feature/Editorial/IssueManagementTest.php`.
