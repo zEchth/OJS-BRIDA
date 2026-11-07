@@ -35,6 +35,7 @@ class SubmissionLog extends Model
         'reviewer_accepted'  => 'Reviewer menerima undangan',
         'reviewer_declined'  => 'Reviewer menolak undangan',
         'review_submitted'   => 'Review dikirim',
+        'review_updated'     => 'Review diperbarui',
         'reviewer_cancelled' => 'Undangan reviewer dibatalkan',
     ];
 

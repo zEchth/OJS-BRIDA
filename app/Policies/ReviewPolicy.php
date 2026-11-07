@@ -38,6 +38,21 @@ class ReviewPolicy
         return $review->status === Review::STATUS_ACCEPTED && $this->view($user, $review);
     }
 
+    /**
+     * Mengubah review yang sudah dikirim: milik reviewer, peran aktif, dan hanya selama ronde terbuka
+     * dan naskah masih dalam review (setelah itu terkunci).
+     */
+    public function edit(User $user, Review $review): bool
+    {
+        $submission = $review->round->submission;
+
+        return $review->status === Review::STATUS_COMPLETED
+            && $review->reviewer_id === $user->id
+            && $user->hasRole(RoleSlug::Reviewer, $submission->journal)
+            && $submission->status === SubmissionStatus::InReview
+            && $review->round->isOpen();
+    }
+
     /** Mengunduh berkas: hak membaca ditambah berkas milik naskah ini, tahap submission, dan terlihat reviewer. */
     public function downloadFile(User $user, Review $review, SubmissionFile $file): bool
     {

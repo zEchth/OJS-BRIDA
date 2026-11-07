@@ -27,12 +27,7 @@ class ReviewSubmitter
     public function submit(Review $review, User $reviewer, array $data): void
     {
         DB::transaction(function () use ($review, $reviewer, $data): void {
-            $submission = Submission::whereKey($review->round->submission_id)->lockForUpdate()->firstOrFail();
-            $locked     = Review::whereKey($review->id)->lockForUpdate()->firstOrFail();
-
-            if ($locked->reviewer_id !== $reviewer->id || ! $reviewer->fresh()?->hasRole(RoleSlug::Reviewer, $submission->journal)) {
-                throw new ReviewBlockedException('Review ini bukan milik Anda.');
-            }
+            [$submission, $locked] = $this->lock($review, $reviewer);
 
             if ($locked->status === Review::STATUS_COMPLETED) {
                 throw new ReviewBlockedException('Review ini sudah dikirim.');
@@ -42,15 +37,9 @@ class ReviewSubmitter
                 throw new ReviewBlockedException('Review hanya dapat dikirim setelah undangan diterima.');
             }
 
-            if ($submission->status !== SubmissionStatus::InReview || ! $locked->round->isOpen()) {
-                throw new ReviewBlockedException('Naskah ini tidak sedang dalam review.');
-            }
+            $this->guardOpen($submission, $locked);
 
-            $values = [
-                'recommendation'     => $data['recommendation'],
-                'comments_to_author' => trim($data['comments_to_author']),
-                'comments_to_editor' => filled($data['comments_to_editor'] ?? null) ? trim($data['comments_to_editor']) : null,
-            ];
+            $values = $this->normalize($data);
 
             $locked->update($values + ['status' => Review::STATUS_COMPLETED, 'submitted_at' => now()]);
 
@@ -66,5 +55,97 @@ class ReviewSubmitter
 
             $this->notifier->reviewSubmitted($submission, $reviewer);
         });
+    }
+
+    /**
+     * Mengubah review yang sudah dikirim selama ronde terbuka dan naskah masih dalam review. Perubahan
+     * menambah satu versi di riwayat (lampiran ikut versi sebelumnya) dan memberi tahu Section Editor;
+     * `submitted_at` tidak berubah. Tanpa perubahan isi tidak ada versi baru.
+     *
+     * @param  array{recommendation: string, comments_to_author: string, comments_to_editor?: string|null}  $data
+     * @return bool false bila isi tidak berubah
+     *
+     * @throws ReviewBlockedException
+     */
+    public function update(Review $review, User $reviewer, array $data): bool
+    {
+        return DB::transaction(function () use ($review, $reviewer, $data): bool {
+            [$submission, $locked] = $this->lock($review, $reviewer);
+
+            if ($locked->status !== Review::STATUS_COMPLETED) {
+                throw new ReviewBlockedException('Review hanya dapat diubah setelah dikirim.');
+            }
+
+            $this->guardOpen($submission, $locked);
+
+            $values = $this->normalize($data);
+
+            if ($values === [
+                'recommendation'     => $locked->recommendation,
+                'comments_to_author' => $locked->comments_to_author,
+                'comments_to_editor' => filled($locked->comments_to_editor) ? $locked->comments_to_editor : null,
+            ]) {
+                return false;
+            }
+
+            $latest  = $locked->revisions()->reorder('version_number', 'desc')->first();
+            $version = ($latest?->version_number ?? 0) + 1;
+
+            $locked->update($values);
+
+            ReviewRevision::create($values + ['review_id' => $locked->id, 'version_number' => $version, 'files' => $latest?->files ?? []]);
+
+            SubmissionLog::create([
+                'submission_id' => $submission->id,
+                'user_id'       => $reviewer->id,
+                'action'        => 'review_updated',
+                'description'   => $reviewer->name,
+                'meta'          => ['reviewer_id' => $reviewer->id, 'review_round_id' => $locked->review_round_id, 'version' => $version],
+            ]);
+
+            $this->notifier->reviewUpdated($submission, $reviewer);
+
+            return true;
+        });
+    }
+
+    /**
+     * Mengunci naskah dan review, lalu memastikan review ini milik reviewer yang perannya masih aktif.
+     *
+     * @return array{0: Submission, 1: Review}
+     *
+     * @throws ReviewBlockedException
+     */
+    private function lock(Review $review, User $reviewer): array
+    {
+        $submission = Submission::whereKey($review->round->submission_id)->lockForUpdate()->firstOrFail();
+        $locked     = Review::whereKey($review->id)->lockForUpdate()->firstOrFail();
+
+        if ($locked->reviewer_id !== $reviewer->id || ! $reviewer->fresh()?->hasRole(RoleSlug::Reviewer, $submission->journal)) {
+            throw new ReviewBlockedException('Review ini bukan milik Anda.');
+        }
+
+        return [$submission, $locked];
+    }
+
+    /** @throws ReviewBlockedException */
+    private function guardOpen(Submission $submission, Review $review): void
+    {
+        if ($submission->status !== SubmissionStatus::InReview || ! $review->round->isOpen()) {
+            throw new ReviewBlockedException('Naskah ini tidak sedang dalam review.');
+        }
+    }
+
+    /**
+     * @param  array{recommendation: string, comments_to_author: string, comments_to_editor?: string|null}  $data
+     * @return array{recommendation: string, comments_to_author: string, comments_to_editor: string|null}
+     */
+    private function normalize(array $data): array
+    {
+        return [
+            'recommendation'     => $data['recommendation'],
+            'comments_to_author' => trim($data['comments_to_author']),
+            'comments_to_editor' => filled($data['comments_to_editor'] ?? null) ? trim($data['comments_to_editor']) : null,
+        ];
     }
 }

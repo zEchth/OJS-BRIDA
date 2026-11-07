@@ -59,7 +59,7 @@ class AssignedSubmissionController extends Controller
 
         $canManage = $request->user()->can('manageReviews', $submission);
         $search    = trim((string) $request->query('cari_reviewer'));
-        $reviews   = $submission->reviews()->with('reviewer:id,name,email')->orderBy('reviews.id')->get();
+        $reviews   = $submission->reviews()->with(['reviewer:id,name,email', 'revisions'])->orderBy('reviews.id')->get();
 
         return view('editorial.submission-show', [
             'reviewPanel'   => true,

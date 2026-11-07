@@ -107,6 +107,17 @@ class SubmissionNotifier
         );
     }
 
+    /** Reviewer mengubah review yang sudah dikirim: ke Section Editor naskah. Perubahan dibaca di riwayat versi. */
+    public function reviewUpdated(Submission $submission, User $reviewer): void
+    {
+        $this->notifyEditor(
+            $submission,
+            'review_updated',
+            'Review diperbarui',
+            "{$reviewer->name} memperbarui review {$submission->display_id}: {$submission->display_title}"
+        );
+    }
+
     private function notifyEditor(Submission $submission, string $type, string $title, string $message): void
     {
         if ($submission->sectionEditor !== null) {

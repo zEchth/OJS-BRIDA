@@ -25,6 +25,29 @@
                 <div class="grid gap-1 px-5 py-3 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $review->comments_to_editor ?: '-' }}</dd></div>
             </dl>
         </x-panel>
+
+        @if ($canEdit)
+            <x-panel class="mb-6" title="Ubah review" subtitle="Setiap perubahan disimpan sebagai versi baru dan Section Editor diberi tahu. Riwayat versi terlihat oleh Section Editor dan EIC.">
+                <form method="POST" action="{{ route('journal.review.update', [$journal, $review]) }}" class="space-y-4 p-5">
+                    @csrf
+                    @method('PUT')
+                    <x-select name="recommendation" label="Rekomendasi" required :options="$recommendations" :value="old('recommendation', $review->recommendation)" />
+                    <x-textarea name="comments_to_author" label="Komentar untuk author" required rows="6" maxlength="5000" :value="old('comments_to_author', $review->comments_to_author)" hint="Minimal 10 karakter." />
+                    <x-textarea name="comments_to_editor" label="Komentar untuk editor (opsional, rahasia)" rows="3" maxlength="5000" :value="old('comments_to_editor', $review->comments_to_editor)" />
+                    <div class="flex justify-end">
+                        <x-button type="submit" variant="gold">Simpan perubahan</x-button>
+                    </div>
+                </form>
+            </x-panel>
+        @else
+            <x-alert type="info" class="mb-6">Review ini sudah terkunci dan tidak dapat diubah lagi.</x-alert>
+        @endif
+
+        @if ($revisions->count() > 1)
+            <x-panel class="mb-6" title="Riwayat versi">
+                <div class="p-5">@include('editorial.partials.review-versions', ['revisions' => $revisions])</div>
+            </x-panel>
+        @endif
     @elseif ($canSubmit)
         <x-panel class="mb-6" title="Kirim review" subtitle="Komentar untuk author terlihat oleh author (tanpa identitas Anda). Komentar untuk editor bersifat rahasia.">
             <form method="POST" action="{{ route('journal.review.submit', [$journal, $review]) }}" class="space-y-4 p-5">

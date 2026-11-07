@@ -26,6 +26,9 @@
                                 <p class="mt-2 font-semibold">Komentar untuk editor (rahasia)</p>
                                 <p class="whitespace-pre-line">{{ $review->comments_to_editor ?: '-' }}</p>
                             </details>
+                            @if ($review->revisions->count() > 1)
+                                @include('editorial.partials.review-versions', ['revisions' => $review->revisions])
+                            @endif
                         @endif
                     </span>
                     <span class="flex items-center gap-3">

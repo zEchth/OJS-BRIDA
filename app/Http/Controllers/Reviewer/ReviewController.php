@@ -44,6 +44,8 @@ class ReviewController extends Controller
                 ->get(['id', 'submission_id', 'file_type', 'file_name', 'file_size']),
             'manuscript'      => SubmissionFile::TYPE_MANUSCRIPT,
             'canSubmit'       => $request->user()->can('submit', $review),
+            'canEdit'         => $request->user()->can('edit', $review),
+            'revisions'       => $review->revisions,
             'recommendations' => collect(Review::RECOMMENDATIONS)->mapWithKeys(fn (string $value) => [$value => (new Review(['recommendation' => $value]))->recommendationLabel()])->all(),
         ]);
     }
@@ -69,7 +71,41 @@ class ReviewController extends Controller
         $this->abortUnlessOwn($request, $journal, $review);
         Gate::authorize('submit', $review);
 
-        $data = $request->validate(
+        $data = $this->validated($request);
+
+        try {
+            $submitter->submit($review, $request->user(), $data);
+        } catch (ReviewBlockedException $e) {
+            return redirect()->route('journal.review.show', [$journal, $review])->withErrors(['review' => $e->getMessage()]);
+        }
+
+        return redirect()->route('journal.review.show', [$journal, $review])->with('status', 'Review terkirim. Terima kasih.');
+    }
+
+    /** Mengubah review yang sudah dikirim; setiap perubahan menjadi versi baru di riwayat. */
+    public function update(Request $request, Journal $journal, Review $review, ReviewSubmitter $submitter): RedirectResponse
+    {
+        $this->abortUnlessOwn($request, $journal, $review);
+        Gate::authorize('edit', $review);
+
+        $data = $this->validated($request);
+        $back = redirect()->route('journal.review.show', [$journal, $review]);
+
+        try {
+            $changed = $submitter->update($review, $request->user(), $data);
+        } catch (ReviewBlockedException $e) {
+            return $back->withErrors(['review' => $e->getMessage()]);
+        }
+
+        return $back->with('status', $changed ? 'Review diperbarui. Section Editor diberi tahu.' : 'Tidak ada perubahan pada review.');
+    }
+
+    /**
+     * @return array{recommendation: string, comments_to_author: string, comments_to_editor: string|null}
+     */
+    private function validated(Request $request): array
+    {
+        return $request->validate(
             [
                 'recommendation'     => ['required', Rule::in(Review::RECOMMENDATIONS)],
                 'comments_to_author' => ['required', 'string', 'min:10', 'max:5000'],
@@ -84,14 +120,6 @@ class ReviewController extends Controller
                 'comments_to_editor.max'      => 'Komentar untuk editor maksimal 5000 karakter.',
             ]
         );
-
-        try {
-            $submitter->submit($review, $request->user(), $data);
-        } catch (ReviewBlockedException $e) {
-            return redirect()->route('journal.review.show', [$journal, $review])->withErrors(['review' => $e->getMessage()]);
-        }
-
-        return redirect()->route('journal.review.show', [$journal, $review])->with('status', 'Review terkirim. Terima kasih.');
     }
 
     public function downloadFile(Request $request, Journal $journal, Review $review, SubmissionFile $file): StreamedResponse
