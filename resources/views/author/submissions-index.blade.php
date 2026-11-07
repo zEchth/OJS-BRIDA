@@ -51,7 +51,7 @@
                         <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->journal->name }}</td>
                         <td class="hidden md:table-cell px-5 py-4"><x-status-badge :status="$submission->status->value" /></td>
                         <td class="hidden md:table-cell whitespace-nowrap px-5 py-4">
-                            <p class="tabular-nums text-ink/80">{{ $submission->updated_at->translatedFormat('d M Y') }}</p>
+                            <p class="tabular-nums text-ink/80">{{ \App\Support\Wita::date($submission->updated_at, 'd M Y') }}</p>
                             <p class="text-xs text-muted">{{ $submission->updated_at->diffForHumans() }}</p>
                         </td>
                     </tr>

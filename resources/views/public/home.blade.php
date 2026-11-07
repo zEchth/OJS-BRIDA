@@ -107,7 +107,7 @@
                                 {{ $article->journal_name }}
                             </a>
                             <span class="text-xs text-muted">
-                                Diterbitkan {{ \Illuminate\Support\Carbon::parse($article->published_at)->translatedFormat('d M Y') }}
+                                Diterbitkan {{ \App\Support\Wita::date($article->published_at, 'd M Y') }}
                             </span>
                         </div>
 

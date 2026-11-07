@@ -62,7 +62,7 @@
                         <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden"><x-due-badge :at="$submission->due_at" /><span class="text-xs text-muted">{{ $submission->author->name }} · {{ $submission->section->name }}</span></div></td>
                         <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->author->name }}</td>
                         <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->section->name }}</td>
-                        <td class="hidden md:table-cell whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ $submission->submitted_at?->translatedFormat('d M Y') }}</td>
+                        <td class="hidden md:table-cell whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ \App\Support\Wita::date($submission->submitted_at, 'd M Y') }}</td>
                         <td class="hidden md:table-cell whitespace-nowrap px-5 py-4"><x-due-badge :at="$submission->due_at" /></td>
                     </tr>
                 @endforeach

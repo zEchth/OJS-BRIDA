@@ -30,7 +30,7 @@
                         </td>
                         <td class="max-w-sm px-5 py-4"><a href="{{ route('journal.review.show', [$journal, $review]) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $submission->display_title }}">{{ $submission->display_title }}</a><div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden"><x-due-badge :at="$review->deadline" /><span class="text-xs text-muted">{{ $submission->section?->name }}</span></div></td>
                         <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->section?->name }}</td>
-                        <td class="hidden md:table-cell whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ $review->responded_at?->translatedFormat('d M Y') }}</td>
+                        <td class="hidden md:table-cell whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ \App\Support\Wita::date($review->responded_at, 'd M Y') }}</td>
                         <td class="hidden md:table-cell whitespace-nowrap px-5 py-4"><x-due-badge :at="$review->deadline" /></td>
                     </tr>
                 @endforeach

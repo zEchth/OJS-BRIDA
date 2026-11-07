@@ -18,6 +18,7 @@ use App\Services\ScreeningBlockedException;
 use App\Services\ScreeningDecider;
 use App\Services\StageDueDate;
 use App\Support\Countries;
+use App\Support\ReviewTimeline;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -98,6 +99,7 @@ class SubmissionController extends Controller
             'decisions'          => EditorialDecision::where('submission_id', $submission->id)->where('decision_stage', EditorialDecision::STAGE_REVIEW)->with(['editor:id,name', 'revision'])->latest('id')->get(),
             'revisionDueDefault' => StageDueDate::for($journal->id, DeadlineStage::Revision, now())?->toDateString(),
             'reviewPanel'        => $reviews->isNotEmpty(),
+            'rounds'             => ReviewTimeline::build($submission, $reviews, true),
             'reviews'            => $reviews,
             'currentRoundId'     => $latest?->id,
             'canManage'          => false,

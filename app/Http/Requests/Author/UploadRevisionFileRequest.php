@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Berkas draft revisi: satu berkas per permintaan (batas unggah PHP/nginx 55 MB). Otorisasi lebih dulu
- * dari validasi (403, bukan pesan validasi). `kind` dari URL: manuscript atau supplementary.
+ * dari validasi (403, bukan pesan validasi). `kind` dari URL: manuscript, tracked_changes (aturan sama dengan naskah), atau supplementary.
  */
 class UploadRevisionFileRequest extends FormRequest
 {
@@ -21,7 +21,7 @@ class UploadRevisionFileRequest extends FormRequest
      */
     public function rules(): array
     {
-        $manuscript = $this->route('kind') === 'manuscript';
+        $manuscript = $this->isManuscriptLike();
 
         return [
             'file' => [
@@ -38,13 +38,13 @@ class UploadRevisionFileRequest extends FormRequest
      */
     public function messages(): array
     {
-        $manuscript = $this->route('kind') === 'manuscript';
+        $manuscript = $this->isManuscriptLike();
 
         return [
             'file.required' => 'Pilih berkas terlebih dahulu.',
             'file.uploaded' => 'Berkas gagal diunggah. Periksa ukurannya (maksimal '.($manuscript ? '20' : '50').' MB).',
             'file.mimes'    => $manuscript
-                ? 'Naskah revisi harus berformat DOCX, DOC, ODT, RTF, atau PDF.'
+                ? ($this->route('kind') === 'tracked_changes' ? 'Naskah dengan tanda perubahan' : 'Naskah revisi').' harus berformat DOCX, DOC, ODT, RTF, atau PDF.'
                 : 'Format berkas pendukung tidak diizinkan. Gunakan dokumen, tabel, presentasi, gambar, atau ZIP.',
             'file.max' => 'Ukuran berkas maksimal '.($manuscript ? '20' : '50').' MB.',
         ];
@@ -55,6 +55,15 @@ class UploadRevisionFileRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return ['file' => $this->route('kind') === 'manuscript' ? 'naskah revisi' : 'berkas pendukung'];
+        return ['file' => match ($this->route('kind')) {
+            'manuscript'      => 'naskah revisi',
+            'tracked_changes' => 'naskah dengan tanda perubahan',
+            default           => 'berkas pendukung',
+        }];
+    }
+
+    private function isManuscriptLike(): bool
+    {
+        return in_array($this->route('kind'), ['manuscript', 'tracked_changes'], true);
     }
 }

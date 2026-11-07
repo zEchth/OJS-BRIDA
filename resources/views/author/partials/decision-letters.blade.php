@@ -1,9 +1,23 @@
-{{-- author/partials/decision-letters.blade.php -- Blok "Keputusan" untuk author: surat EIC, komentar reviewer yang diteruskan (anonim), lampiran. --}}
+{{-- author/partials/decision-letters.blade.php -- Kartu "Keputusan" untuk author: ringkas, detail (surat EIC, komentar reviewer anonim, lampiran) dibuka lewat "Lihat detail". --}}
 @foreach ($decisions as $letter)
-    <x-panel class="mb-6" :title="'Keputusan: '.$letter['label']" :subtitle="'Diputuskan '.$letter['decided_at']->translatedFormat('j M Y')">
-        <div class="space-y-5 p-5 text-sm">
+    @php
+        $text = ['Diterima' => 'text-ok', 'Revisi minor' => 'text-info', 'Revisi major' => 'text-warn', 'Ditolak' => 'text-bad'][$letter['label']] ?? 'text-ink';
+    @endphp
+    <section x-data="{ open: false }" class="mb-4 overflow-hidden rounded-lg border border-line-strong bg-white shadow-card">
+        <header class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5" x-bind:class="open && 'border-b border-line bg-sand/60'">
+            <div class="min-w-0">
+                <h2 class="text-sm font-bold tracking-tight {{ $text }}">Keputusan: {{ $letter['label'] }}</h2>
+                <p class="text-[11px] text-muted">Diputuskan {{ \App\Support\Wita::format($letter['decided_at']) }}</p>
+            </div>
+            <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-ink transition hover:bg-sand">
+                <span x-text="open ? 'Sembunyikan' : 'Lihat detail'">Lihat detail</span>
+                <x-icon name="chevron-down" class="h-3 w-3 transition-transform" x-bind:class="open && 'rotate-180'" />
+            </button>
+        </header>
+
+        <div x-show="open" x-cloak class="space-y-3 p-4 text-xs">
             <div>
-                <h3 class="mb-1 font-semibold text-ink">Surat dari editor</h3>
+                <h3 class="mb-0.5 text-[10px] font-bold uppercase tracking-wide text-ink/70">Surat dari editor</h3>
                 <p class="whitespace-pre-line text-ink">{{ $letter['letter'] ?: 'Tanpa surat.' }}</p>
             </div>
 
@@ -12,11 +26,11 @@
             @endif
 
             @foreach ($letter['comments'] as $comment)
-                <div class="rounded-lg border border-line p-4">
-                    <h3 class="mb-1 font-semibold text-ink">{{ $comment['label'] }}</h3>
+                <div class="rounded-md border border-line p-3">
+                    <h3 class="mb-0.5 text-[10px] font-bold uppercase tracking-wide text-ink/70">{{ $comment['label'] }}</h3>
                     <p class="whitespace-pre-line text-ink/90">{{ $comment['text'] }}</p>
                     @if (count($comment['files']) > 0)
-                        <ul class="mt-3 list-disc space-y-1 pl-5">
+                        <ul class="mt-2 list-disc space-y-0.5 pl-4">
                             @foreach ($comment['files'] as $attachment)
                                 <li><a href="{{ route('submissions.decision-files.download', [$submission, $attachment['id']]) }}" class="underline decoration-gold underline-offset-2">{{ $attachment['name'] }}</a></li>
                             @endforeach
@@ -25,5 +39,5 @@
                 </div>
             @endforeach
         </div>
-    </x-panel>
+    </section>
 @endforeach

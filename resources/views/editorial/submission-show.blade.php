@@ -1,6 +1,6 @@
 {{-- editorial/submission-show.blade.php -- Detail naskah untuk EIC (hanya baca; aksi keputusan di tiket berikutnya). --}}
 @php
-    $row   = 'grid gap-1 px-5 py-3 text-sm sm:grid-cols-4';
+    $row   = 'grid gap-0.5 px-4 py-2 text-xs sm:grid-cols-4';
     $size  = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
     $statusLabel = fn (?string $value) => \App\Enums\SubmissionStatus::tryFrom((string) $value)?->label() ?? $value;
     $snapshot = collect($submission->requirements_snapshot ?? []);
@@ -11,13 +11,15 @@
         <x-button variant="outline" size="sm" :href="$backUrl ?? route('journal.editorial.screening', $journal)">&larr; {{ $backLabel ?? 'Screening' }}</x-button>
     </x-slot:actions>
 
-    <div class="mb-6 flex flex-wrap items-center gap-3">
+    <x-progress-tracker :submission="$submission" class="mb-4" />
+
+    <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <x-submission-id :id="$submission->id" />
         <x-status-badge :status="$submission->status->value" />
         @if ($ready ?? false)
             <x-badge tone="ok" :dot="true">Siap dievaluasi</x-badge>
         @endif
-        <h2 class="w-full text-xl font-bold tracking-tight text-ink sm:w-auto sm:flex-1">{{ $submission->display_title }}</h2>
+        <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
 
     @if ($errors->has('review') || $errors->has('reviewer_id'))
@@ -30,7 +32,7 @@
     @if ($conflict)
         <x-alert type="warning" class="mb-6">Anda adalah penulis naskah ini sehingga tidak dapat memutuskannya. EIC lain harus memprosesnya.</x-alert>
     @elseif ($canScreen)
-        <x-panel class="mb-6" title="Keputusan screening" subtitle="Teruskan naskah ke review dengan memilih Section Editor, atau tolak (desk reject).">
+        <x-panel class="mb-6 border-gold/50" title="Keputusan screening" subtitle="Teruskan naskah ke review dengan memilih Section Editor, atau tolak (desk reject).">
             <div class="grid divide-y divide-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
                 <div class="p-5">
                     <h3 class="mb-3 text-sm font-bold text-ink">Teruskan ke review</h3>
@@ -42,7 +44,7 @@
                             <x-select name="section_editor_id" label="Section Editor" required :options="$candidates->pluck('name', 'id')->all()" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
                             <x-textarea name="internal_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="3" maxlength="2000" :value="old('internal_notes')" />
                             <div class="flex justify-end">
-                                <x-button type="submit" variant="gold">Teruskan ke review</x-button>
+                                <x-button type="submit" variant="gold" size="sm">Teruskan ke review</x-button>
                             </div>
                         </form>
                     @endif
@@ -57,7 +59,7 @@
                         <x-textarea name="comments_to_author" label="Alasan untuk author" required rows="4" maxlength="5000" :value="old('comments_to_author')" hint="Alasan ini ditampilkan kepada author." />
                         <x-textarea name="reject_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="2" maxlength="2000" :value="old('reject_notes')" />
                         <div class="flex justify-end">
-                            <x-button type="submit" variant="danger">Tolak naskah</x-button>
+                            <x-button type="submit" variant="danger" size="sm">Tolak naskah</x-button>
                         </div>
                     </form>
                 </div>
@@ -65,25 +67,31 @@
         </x-panel>
     @endif
 
-    @if ($reviewPanel ?? false)
-        @include('editorial.partials.reviewers-panel')
+    @php
+        $hasRounds    = isset($rounds) && $rounds->isNotEmpty();
+        $showInvite   = ($canManage ?? false);
+        $showReview   = $hasRounds || $showInvite;
+        $currentItem  = $hasRounds ? $rounds->firstWhere('isCurrent', true) : null;
+        $wantsCheck   = ($canCheckRevision ?? false) && isset($revisions) && $revisions->isNotEmpty();
+        $wantsDecide  = isset($decisions) && ($canDecide ?? false);
+        $wantsRecomm  = ($canRecommend ?? false);
+        $hasActions   = $wantsCheck || $wantsDecide || $wantsRecomm;
+    @endphp
+
+    @if ($hasActions)
+        <h2 class="mb-1.5 text-xs font-bold uppercase tracking-wide text-gold-dark">Perlu tindakan Anda</h2>
+        @if ($wantsRecomm) @include('editorial.partials.recommendation-form') @endif
+        @if ($wantsCheck) @include('editorial.partials.revision-check-form') @endif
+        @if ($wantsDecide) @include('editorial.partials.decision-form') @endif
     @endif
 
-    @if (($canRecommend ?? false) || ! empty($recommendations ?? null) && $recommendations->isNotEmpty())
-        @include('editorial.partials.recommendation-panel')
-    @endif
-
-    @if (isset($revisions) && $revisions->isNotEmpty())
-        @include('editorial.partials.revisions-panel')
-    @endif
-
-    @if (isset($decisions))
-        @include('editorial.partials.decision-panel')
+    @if ($showReview)
+        @include('editorial.partials.round-tabs')
     @endif
 
     <div class="grid items-start gap-6 xl:grid-cols-3">
         <div class="space-y-6 xl:col-span-2">
-            <x-panel title="Metadata">
+            <x-panel icon="file-text" title="Metadata">
                 <dl class="divide-y divide-line">
                     <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Judul</dt><dd class="font-semibold sm:col-span-3">{{ trim($submission->prefix.' '.$submission->display_title) }}</dd></div>
                     @if ($submission->subtitle)
@@ -95,52 +103,61 @@
                 </dl>
             </x-panel>
 
-            <x-panel title="Penulis">
+            <x-panel icon="users" title="Penulis">
                 @if ($submission->contributors->isEmpty())
-                    <p class="px-5 py-4 text-sm text-muted">Belum ada penulis tercatat.</p>
+                    <p class="px-4 py-3 text-xs text-muted">Belum ada penulis tercatat.</p>
                 @else
                     <ol class="divide-y divide-line">
                         @foreach ($submission->contributors as $contributor)
-                            <li class="px-5 py-3 text-sm">
+                            <li class="px-4 py-2 text-xs">
                                 <span class="font-semibold text-ink">{{ $loop->iteration }}. {{ $contributor->author_name }}</span>
                                 @if ($contributor->is_corresponding) <x-badge tone="gold">Korespondensi</x-badge> @endif
                                 @if ($contributor->user_id === $submission->author_id) <x-badge tone="neutral">Pengirim</x-badge> @endif
-                                <span class="block text-xs text-muted">{{ collect([$contributor->email, $contributor->affiliation, $countries[$contributor->country] ?? null, $contributor->orcid])->filter()->implode(' · ') }}</span>
+                                <span class="block text-[11px] text-muted">{{ collect([$contributor->email, $contributor->affiliation, $countries[$contributor->country] ?? null, $contributor->orcid])->filter()->implode(' · ') }}</span>
                             </li>
                         @endforeach
                     </ol>
                 @endif
             </x-panel>
 
-            <x-panel title="Berkas">
-                @if ($files->isEmpty())
-                    <p class="px-5 py-4 text-sm text-muted">Belum ada berkas.</p>
+            <x-panel icon="folder" title="Berkas">
+                @php $revisionFiles = isset($revisions) ? $revisions->flatMap(fn ($rev) => $rev->files->map(fn ($f) => [$rev, $f])) : collect(); @endphp
+                @if ($files->isEmpty() && $revisionFiles->isEmpty())
+                    <p class="px-4 py-3 text-xs text-muted">Belum ada berkas.</p>
                 @else
                     <ul class="divide-y divide-line">
                         @foreach ($files as $file)
-                            <li class="flex items-center justify-between gap-4 px-5 py-3 text-sm">
+                            <li class="flex items-center justify-between gap-4 px-4 py-2 text-xs">
                                 <span class="min-w-0">
                                     <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                    <span class="block text-xs text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }} · {{ $size($file->file_size ?? 0) }}</span>
+                                    <span class="block text-[11px] text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }} · {{ $size($file->file_size ?? 0) }}</span>
                                 </span>
                                 @unless ($file->visible_to_reviewer)
                                     <x-badge tone="neutral">Tidak terlihat reviewer</x-badge>
                                 @endunless
                             </li>
                         @endforeach
+                        @foreach ($revisionFiles as [$rev, $file])
+                            <li class="flex items-center justify-between gap-4 bg-info-soft/30 px-4 py-2 text-xs">
+                                <span class="min-w-0">
+                                    <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                    <span class="block text-[11px] text-muted">{{ $file->revisionLabel() }} ke-{{ $rev->revision_number }} · {{ $size($file->file_size ?? 0) }}</span>
+                                </span>
+                            </li>
+                        @endforeach
                     </ul>
                 @endif
             </x-panel>
 
-            <x-panel title="Persyaratan yang disetujui author" :subtitle="$submission->requirements_agreed_at ? 'Disetujui '.$submission->requirements_agreed_at->translatedFormat('j F Y H:i') : null">
+            <x-panel icon="clipboard-check" title="Persyaratan yang disetujui author" :subtitle="$submission->requirements_agreed_at ? 'Disetujui '.\App\Support\Wita::format($submission->requirements_agreed_at) : null">
                 @if ($snapshot->isEmpty())
-                    <p class="px-5 py-4 text-sm text-muted">Tidak ada butir persyaratan yang dicentang.</p>
+                    <p class="px-4 py-3 text-xs text-muted">Tidak ada butir persyaratan yang dicentang.</p>
                 @else
                     <ul class="divide-y divide-line">
                         @foreach ($snapshot as $item)
-                            <li class="flex items-start gap-2 px-5 py-3 text-sm">
-                                <x-icon name="check-circle" class="mt-0.5 h-4 w-4 shrink-0 text-ok" />
-                                <span>{{ $item['content'] ?? '' }} @if (! empty($item['is_required'])) <span class="text-xs text-muted">(wajib)</span> @endif</span>
+                            <li class="flex items-start gap-2 px-4 py-2 text-xs">
+                                <x-icon name="check-circle" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-ok" />
+                                <span>{{ $item['content'] ?? '' }} @if (! empty($item['is_required'])) <span class="text-[11px] text-muted">(wajib)</span> @endif</span>
                             </li>
                         @endforeach
                     </ul>
@@ -149,31 +166,31 @@
         </div>
 
         <div class="space-y-6">
-            <x-panel title="Ringkasan">
-                <dl class="divide-y divide-line text-sm">
-                    <div class="px-5 py-3"><dt class="text-xs font-semibold text-ink/70">Author (pengirim)</dt><dd>{{ $submission->author->name }}<span class="block text-xs text-muted">{{ $submission->author->email }}</span></dd></div>
-                    <div class="px-5 py-3"><dt class="text-xs font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
-                    <div class="px-5 py-3"><dt class="text-xs font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
-                    <div class="px-5 py-3"><dt class="text-xs font-semibold text-ink/70">Dikirim</dt><dd>{{ $submission->submitted_at?->translatedFormat('j F Y H:i') ?? '-' }}</dd></div>
-                    <div class="px-5 py-3"><dt class="text-xs font-semibold text-ink/70">Tenggat tahap</dt><dd><x-due-badge :at="$submission->due_at" /></dd></div>
+            <x-panel icon="info" title="Ringkasan">
+                <dl class="divide-y divide-line text-xs">
+                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Author (pengirim)</dt><dd>{{ $submission->author->name }}<span class="block text-[11px] text-muted">{{ $submission->author->email }}</span></dd></div>
+                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
+                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
+                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Dikirim</dt><dd>{{ \App\Support\Wita::format($submission->submitted_at) ?? '-' }}</dd></div>
+                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Tenggat tahap</dt><dd><x-due-badge :at="$submission->due_at" /></dd></div>
                 </dl>
             </x-panel>
 
-            <x-panel title="Riwayat">
+            <x-panel icon="history" title="Riwayat">
                 @if ($history->isEmpty())
-                    <p class="px-5 py-4 text-sm text-muted">Belum ada riwayat.</p>
+                    <p class="px-4 py-3 text-xs text-muted">Belum ada riwayat.</p>
                 @else
                     <ol class="divide-y divide-line">
                         @foreach ($history as $log)
-                            <li class="px-5 py-3 text-sm">
+                            <li class="px-4 py-2 text-xs">
                                 <p class="font-semibold text-ink">{{ $actions[$log->action] ?? $log->action }}</p>
                                 @if ($log->from_status || $log->to_status)
-                                    <p class="text-xs text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
+                                    <p class="text-[11px] text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
                                 @endif
                                 @if ($log->description)
-                                    <p class="mt-1 whitespace-pre-line text-xs text-ink/80">{{ $log->description }}</p>
+                                    <p class="mt-0.5 whitespace-pre-line text-[11px] text-ink/80">{{ $log->description }}</p>
                                 @endif
-                                <p class="mt-0.5 text-xs text-muted">{{ $log->user?->name ?? 'Sistem' }} · {{ $log->created_at->translatedFormat('j F Y H:i') }}</p>
+                                <p class="mt-0.5 text-[11px] text-muted">{{ $log->user?->name ?? 'Sistem' }} · {{ \App\Support\Wita::format($log->created_at) }}</p>
                             </li>
                         @endforeach
                     </ol>
