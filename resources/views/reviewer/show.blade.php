@@ -13,6 +13,32 @@
         <h2 class="w-full text-xl font-bold tracking-tight text-ink sm:w-auto sm:flex-1">{{ trim($submission->prefix.' '.$submission->display_title) }}</h2>
     </div>
 
+    @if ($errors->has('review'))
+        <x-alert type="error" class="mb-6">{{ $errors->first('review') }}</x-alert>
+    @endif
+
+    @if ($review->status === 'completed')
+        <x-panel class="mb-6" title="Review Anda" :subtitle="'Dikirim '.$review->submitted_at?->translatedFormat('j F Y H:i')">
+            <dl class="divide-y divide-line text-sm">
+                <div class="grid gap-1 px-5 py-3 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Rekomendasi</dt><dd class="sm:col-span-3"><x-badge tone="gold">{{ $review->recommendationLabel() }}</x-badge></dd></div>
+                <div class="grid gap-1 px-5 py-3 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Komentar untuk author</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $review->comments_to_author }}</dd></div>
+                <div class="grid gap-1 px-5 py-3 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $review->comments_to_editor ?: '-' }}</dd></div>
+            </dl>
+        </x-panel>
+    @elseif ($canSubmit)
+        <x-panel class="mb-6" title="Kirim review" subtitle="Komentar untuk author terlihat oleh author (tanpa identitas Anda). Komentar untuk editor bersifat rahasia.">
+            <form method="POST" action="{{ route('journal.review.submit', [$journal, $review]) }}" class="space-y-4 p-5">
+                @csrf
+                <x-select name="recommendation" label="Rekomendasi" required :options="$recommendations" :value="old('recommendation')" placeholder="Pilih rekomendasi" />
+                <x-textarea name="comments_to_author" label="Komentar untuk author" required rows="6" maxlength="5000" :value="old('comments_to_author')" hint="Minimal 10 karakter." />
+                <x-textarea name="comments_to_editor" label="Komentar untuk editor (opsional, rahasia)" rows="3" maxlength="5000" :value="old('comments_to_editor')" />
+                <div class="flex justify-end">
+                    <x-button type="submit" variant="gold">Kirim review</x-button>
+                </div>
+            </form>
+        </x-panel>
+    @endif
+
     <div class="grid items-start gap-6 xl:grid-cols-3">
         <div class="space-y-6 xl:col-span-2">
             <x-panel title="Naskah">

@@ -49,7 +49,7 @@ class Navigation
                 ['Dasbor',          'home',     'dashboard'],
                 ['Undangan',        'inbox',    'journal.review.invitations', 'journal.review.invitations*'],
                 ['Review Berjalan', 'pen-line', 'journal.review.active', 'journal.review.active*'],
-                ['Riwayat',         'clock',    null],
+                ['Riwayat',         'clock',    'journal.review.history', 'journal.review.history*'],
             ],
             'copy_editor' => [
                 ['Dasbor',    'home',         'dashboard'],

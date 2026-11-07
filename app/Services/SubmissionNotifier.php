@@ -96,6 +96,17 @@ class SubmissionNotifier
         );
     }
 
+    /** Reviewer mengirim review: ke Section Editor naskah. Isi review dibaca di detail naskah, bukan di notifikasi. */
+    public function reviewSubmitted(Submission $submission, User $reviewer): void
+    {
+        $this->notifyEditor(
+            $submission,
+            'review_submitted',
+            'Review masuk',
+            "{$reviewer->name} mengirim review {$submission->display_id}: {$submission->display_title}"
+        );
+    }
+
     private function notifyEditor(Submission $submission, string $type, string $title, string $message): void
     {
         if ($submission->sectionEditor !== null) {

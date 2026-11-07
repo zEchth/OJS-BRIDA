@@ -18,7 +18,14 @@
                             <span class="mt-1 block whitespace-pre-line text-xs text-ink/80">Alasan menolak: {{ $review->decline_reason }}</span>
                         @endif
                         @if ($review->recommendation)
-                            <span class="mt-1 block text-xs text-ink/80">Rekomendasi: {{ $review->recommendation }}</span>
+                            <span class="mt-1 block text-xs text-ink/80">Rekomendasi: <strong>{{ $review->recommendationLabel() }}</strong></span>
+                            <details class="mt-1 text-xs text-ink/80">
+                                <summary class="cursor-pointer font-semibold text-ink">Baca review</summary>
+                                <p class="mt-2 font-semibold">Komentar untuk author</p>
+                                <p class="whitespace-pre-line">{{ $review->comments_to_author }}</p>
+                                <p class="mt-2 font-semibold">Komentar untuk editor (rahasia)</p>
+                                <p class="whitespace-pre-line">{{ $review->comments_to_editor ?: '-' }}</p>
+                            </details>
                         @endif
                     </span>
                     <span class="flex items-center gap-3">

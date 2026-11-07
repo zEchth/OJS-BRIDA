@@ -300,6 +300,8 @@ Route::prefix('j/{journal:slug}')
                 Route::post('invitations/{review}/accept', [InvitationController::class, 'accept'])->withoutScopedBindings()->name('invitations.accept');
                 Route::post('invitations/{review}/decline', [InvitationController::class, 'decline'])->withoutScopedBindings()->name('invitations.decline');
                 Route::get('active', [InvitationController::class, 'active'])->name('active');
+                Route::get('history', [ReviewController::class, 'history'])->name('history');
+                Route::post('reviews/{review}/submit', [ReviewController::class, 'submit'])->withoutScopedBindings()->name('submit');
                 Route::get('reviews/{review}', [ReviewController::class, 'show'])->withoutScopedBindings()->name('show');
                 Route::get('reviews/{review}/files/{file}', [ReviewController::class, 'downloadFile'])->withoutScopedBindings()->name('files.download');
             });

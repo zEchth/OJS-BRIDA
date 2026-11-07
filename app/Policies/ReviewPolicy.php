@@ -32,6 +32,12 @@ class ReviewPolicy
         };
     }
 
+    /** Mengirim review: undangan sudah diterima, belum dikirim, naskah masih dalam review di ronde terbuka. */
+    public function submit(User $user, Review $review): bool
+    {
+        return $review->status === Review::STATUS_ACCEPTED && $this->view($user, $review);
+    }
+
     /** Mengunduh berkas: hak membaca ditambah berkas milik naskah ini, tahap submission, dan terlihat reviewer. */
     public function downloadFile(User $user, Review $review, SubmissionFile $file): bool
     {

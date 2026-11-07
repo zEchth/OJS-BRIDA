@@ -55,6 +55,17 @@ class Review extends Model
         };
     }
 
+    public function recommendationLabel(): ?string
+    {
+        return match ($this->recommendation) {
+            'accept'         => 'Terima',
+            'minor_revision' => 'Revisi minor',
+            'major_revision' => 'Revisi mayor',
+            'reject'         => 'Tolak',
+            default          => $this->recommendation,
+        };
+    }
+
     public function round(): BelongsTo
     {
         return $this->belongsTo(ReviewRound::class, 'review_round_id');

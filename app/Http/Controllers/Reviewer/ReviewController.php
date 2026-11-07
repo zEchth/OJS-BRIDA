@@ -6,9 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Journal;
 use App\Models\Review;
 use App\Models\SubmissionFile;
+use App\Services\ReviewBlockedException;
+use App\Services\ReviewSubmitter;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -38,8 +42,56 @@ class ReviewController extends Controller
                 ->where('visible_to_reviewer', true)
                 ->orderBy('file_type')->orderBy('id')
                 ->get(['id', 'submission_id', 'file_type', 'file_name', 'file_size']),
-            'manuscript' => SubmissionFile::TYPE_MANUSCRIPT,
+            'manuscript'      => SubmissionFile::TYPE_MANUSCRIPT,
+            'canSubmit'       => $request->user()->can('submit', $review),
+            'recommendations' => collect(Review::RECOMMENDATIONS)->mapWithKeys(fn (string $value) => [$value => (new Review(['recommendation' => $value]))->recommendationLabel()])->all(),
         ]);
+    }
+
+    /** Riwayat: review yang sudah dikirim, ditolak, atau dibatalkan. */
+    public function history(Request $request, Journal $journal): View
+    {
+        $reviews = Review::query()
+            ->where('reviews.reviewer_id', $request->user()->id)
+            ->whereIn('reviews.status', [Review::STATUS_COMPLETED, Review::STATUS_DECLINED, Review::STATUS_CANCELLED])
+            ->whereHas('round.submission', fn ($submission) => $submission->where('journal_id', $journal->id))
+            ->with(['round.submission' => fn ($submission) => $submission->select('id', 'journal_id', 'title'), 'round'])
+            ->orderByDesc('reviews.updated_at')
+            ->orderByDesc('reviews.id')
+            ->paginate(10);
+
+        return view('reviewer.history', ['journal' => $journal, 'reviews' => $reviews]);
+    }
+
+    /** Mengirim review; pengiriman pertama = versi 1. */
+    public function submit(Request $request, Journal $journal, Review $review, ReviewSubmitter $submitter): RedirectResponse
+    {
+        $this->abortUnlessOwn($request, $journal, $review);
+        Gate::authorize('submit', $review);
+
+        $data = $request->validate(
+            [
+                'recommendation'     => ['required', Rule::in(Review::RECOMMENDATIONS)],
+                'comments_to_author' => ['required', 'string', 'min:10', 'max:5000'],
+                'comments_to_editor' => ['nullable', 'string', 'max:5000'],
+            ],
+            [
+                'recommendation.required'     => 'Pilih rekomendasi.',
+                'recommendation.in'           => 'Rekomendasi tidak valid.',
+                'comments_to_author.required' => 'Komentar untuk author wajib diisi.',
+                'comments_to_author.min'      => 'Komentar untuk author minimal 10 karakter.',
+                'comments_to_author.max'      => 'Komentar untuk author maksimal 5000 karakter.',
+                'comments_to_editor.max'      => 'Komentar untuk editor maksimal 5000 karakter.',
+            ]
+        );
+
+        try {
+            $submitter->submit($review, $request->user(), $data);
+        } catch (ReviewBlockedException $e) {
+            return redirect()->route('journal.review.show', [$journal, $review])->withErrors(['review' => $e->getMessage()]);
+        }
+
+        return redirect()->route('journal.review.show', [$journal, $review])->with('status', 'Review terkirim. Terima kasih.');
     }
 
     public function downloadFile(Request $request, Journal $journal, Review $review, SubmissionFile $file): StreamedResponse
