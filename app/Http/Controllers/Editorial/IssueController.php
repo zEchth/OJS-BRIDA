@@ -9,8 +9,11 @@ use App\Models\IssueArticle;
 use App\Models\Journal;
 use App\Services\IssueBlockedException;
 use App\Services\IssueComposer;
+use App\Services\IssuePublisher;
+use App\Support\Wita;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -78,6 +81,58 @@ class IssueController extends Controller
                     ->get()
                 : collect(),
         ]);
+    }
+
+    /** Menjadwalkan edisi draf pada tanggal tertentu (waktu WITA). */
+    public function schedule(Request $request, Journal $journal, Issue $issue, IssuePublisher $publisher): RedirectResponse
+    {
+        Gate::authorize('schedule', $issue);
+
+        $today = Carbon::now(Wita::TIMEZONE)->toDateString();
+        $data  = $request->validate(
+            ['scheduled_for' => ['required', 'date', 'after_or_equal:'.$today]],
+            [
+                'scheduled_for.required'       => 'Pilih tanggal terbit.',
+                'scheduled_for.date'           => 'Tanggal terbit bukan tanggal yang valid.',
+                'scheduled_for.after_or_equal' => 'Tanggal terbit tidak boleh sebelum hari ini.',
+            ],
+            ['scheduled_for' => 'tanggal terbit']
+        );
+
+        try {
+            $publisher->schedule($issue, $request->user(), Carbon::parse($data['scheduled_for'], Wita::TIMEZONE)->startOfDay()->utc());
+        } catch (IssueBlockedException $e) {
+            return $this->backToShow($journal, $issue)->withInput()->withErrors([$e->field ?? 'issue' => $e->getMessage()]);
+        }
+
+        return $this->backToShow($journal, $issue)->with('status', "{$issue->label()} dijadwalkan terbit.");
+    }
+
+    /** Menerbitkan edisi sekarang. */
+    public function publish(Request $request, Journal $journal, Issue $issue, IssuePublisher $publisher): RedirectResponse
+    {
+        Gate::authorize('publish', $issue);
+
+        try {
+            $publisher->publish($issue, $request->user());
+        } catch (IssueBlockedException $e) {
+            return $this->backToShow($journal, $issue)->withErrors([$e->field ?? 'issue' => $e->getMessage()]);
+        }
+
+        return $this->backToShow($journal, $issue)->with('status', "{$issue->label()} diterbitkan.");
+    }
+
+    public function unschedule(Request $request, Journal $journal, Issue $issue, IssuePublisher $publisher): RedirectResponse
+    {
+        Gate::authorize('unschedule', $issue);
+
+        try {
+            $publisher->unschedule($issue, $request->user());
+        } catch (IssueBlockedException $e) {
+            return $this->backToShow($journal, $issue)->withErrors([$e->field ?? 'issue' => $e->getMessage()]);
+        }
+
+        return $this->backToShow($journal, $issue)->with('status', 'Jadwal terbit dibatalkan. Edisi kembali menjadi draf.');
     }
 
     public function addArticle(Request $request, Journal $journal, Issue $issue, IssueComposer $composer): RedirectResponse

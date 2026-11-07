@@ -299,6 +299,9 @@ Route::prefix('j/{journal:slug}')
                     Route::post('issues', [IssueController::class, 'store'])->name('issues.store');
                     Route::get('issues/{issue}', [IssueController::class, 'show'])->name('issues.show');
                     Route::get('issues/{issue}/edit', [IssueController::class, 'edit'])->name('issues.edit');
+                    Route::post('issues/{issue}/schedule', [IssueController::class, 'schedule'])->name('issues.schedule');
+                    Route::post('issues/{issue}/publish', [IssueController::class, 'publish'])->name('issues.publish');
+                    Route::post('issues/{issue}/unschedule', [IssueController::class, 'unschedule'])->name('issues.unschedule');
                     Route::post('issues/{issue}/articles', [IssueController::class, 'addArticle'])->name('issues.articles.store');
                     Route::put('issues/{issue}/pages', [IssueController::class, 'updatePages'])->name('issues.pages.update');
                     Route::delete('issues/{issue}/articles/{article}', [IssueController::class, 'removeArticle'])->scopeBindings()->name('issues.articles.destroy');

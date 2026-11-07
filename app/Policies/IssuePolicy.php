@@ -51,4 +51,22 @@ class IssuePolicy
     {
         return $user->hasRole(RoleSlug::Eic, $issue->journal) && $issue->isEditable();
     }
+
+    /** Menjadwalkan terbit: edisi draf. */
+    public function schedule(User $user, Issue $issue): bool
+    {
+        return $user->hasRole(RoleSlug::Eic, $issue->journal) && $issue->status === Issue::STATUS_DRAFT;
+    }
+
+    /** Menerbitkan sekarang: edisi draf atau terjadwal (penerbitan otomatis menunggu scheduler Fase 9). */
+    public function publish(User $user, Issue $issue): bool
+    {
+        return $user->hasRole(RoleSlug::Eic, $issue->journal) && in_array($issue->status, [Issue::STATUS_DRAFT, Issue::STATUS_SCHEDULED], true);
+    }
+
+    /** Membatalkan jadwal: edisi terjadwal kembali ke draf. */
+    public function unschedule(User $user, Issue $issue): bool
+    {
+        return $user->hasRole(RoleSlug::Eic, $issue->journal) && $issue->status === Issue::STATUS_SCHEDULED;
+    }
 }

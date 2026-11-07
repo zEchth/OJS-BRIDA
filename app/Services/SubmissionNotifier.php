@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Issue;
 use App\Models\Submission;
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Support\Wita;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 
@@ -272,6 +274,30 @@ class SubmissionNotifier
             'copyedit_completed',
             'Copyediting ditutup',
             "Section Editor menutup copyediting {$submission->display_id}: {$submission->display_title}. Terima kasih."
+        );
+    }
+
+    /** Edisi dijadwalkan: ke author artikel. */
+    public function articleScheduled(Submission $submission, Issue $issue): void
+    {
+        $this->notify(
+            $submission->author,
+            $submission,
+            'article_scheduled',
+            'Artikel Anda dijadwalkan terbit',
+            "{$submission->display_id}: {$submission->display_title} dijadwalkan terbit di {$issue->label()} pada ".Wita::date($issue->published_at).'.'
+        );
+    }
+
+    /** Edisi terbit: ke author artikel. */
+    public function articlePublished(Submission $submission, Issue $issue): void
+    {
+        $this->notify(
+            $submission->author,
+            $submission,
+            'published',
+            'Artikel Anda terbit',
+            "{$submission->display_id}: {$submission->display_title} telah terbit di {$issue->label()}."
         );
     }
 

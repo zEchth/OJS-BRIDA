@@ -25,6 +25,7 @@ class SubmissionLog extends Model
         'desk_rejected'     => 'Ditolak pada tahap screening',
         'decision_made'     => 'Keputusan editorial',
         'revision_uploaded' => 'Revisi dikirim',
+        'scheduled'         => 'Dijadwalkan terbit',
         'published'         => 'Naskah diterbitkan',
         'withdrawn'         => 'Naskah ditarik',
     ];
@@ -50,6 +51,7 @@ class SubmissionLog extends Model
         'production_metadata_saved' => 'Metadata artikel disimpan',
         'issue_article_added'       => 'Dimasukkan ke edisi',
         'issue_article_removed'     => 'Dikeluarkan dari edisi',
+        'unscheduled'               => 'Jadwal terbit dibatalkan',
     ];
 
     /** Aksi milik author sendiri; hanya untuk ini kolom description boleh ditampilkan ke author. */

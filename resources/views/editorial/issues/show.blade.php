@@ -8,11 +8,42 @@
     <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
         <x-badge :tone="$issue->statusTone()" :dot="true">{{ $issue->statusLabel() }}</x-badge>
         @if ($issue->title)<span class="font-semibold text-ink">{{ $issue->title }}</span>@endif
-        @if ($issue->published_at)<span class="text-muted">{{ $issue->isPublished() ? 'Terbit' : 'Dijadwalkan' }} {{ \App\Support\Wita::format($issue->published_at) }}</span>@endif
+        @if ($issue->published_at)<span class="text-muted">{{ $issue->isPublished() ? 'Terbit '.\App\Support\Wita::format($issue->published_at) : 'Dijadwalkan '.\App\Support\Wita::date($issue->published_at) }}</span>@endif
         @can('update', $issue)
             <a href="{{ route('journal.editorial.issues.edit', [$journal, $issue]) }}" class="font-semibold text-gold-dark hover:underline">Ubah data edisi</a>
         @endcan
     </div>
+
+    @if ($errors->has('scheduled_for'))
+        <x-alert type="error" class="mb-3">{{ $errors->first('scheduled_for') }}</x-alert>
+    @endif
+    @canany(['schedule', 'publish', 'unschedule'], $issue)
+        <x-panel class="mb-3" title="Penerbitan" icon="send" subtitle="Menjadwalkan atau menerbitkan mengubah status edisi dan semua artikelnya sekaligus. Penerbitan otomatis pada tanggal terjadwal belum ada; terbitkan manual saat waktunya tiba.">
+            <div class="flex flex-wrap items-end gap-x-6 gap-y-3 px-3 py-2.5">
+                @can('schedule', $issue)
+                    <form method="POST" action="{{ route('journal.editorial.issues.schedule', [$journal, $issue]) }}" class="flex flex-wrap items-end gap-2">
+                        @csrf
+                        <x-input size="sm" type="date" name="scheduled_for" label="Tanggal terbit" :value="old('scheduled_for')" />
+                        <x-button type="submit" variant="outline" size="sm" data-confirm="Jadwalkan edisi ini? Semua artikelnya ikut berstatus terjadwal.">Jadwalkan</x-button>
+                    </form>
+                @endcan
+                <div class="flex flex-wrap items-center gap-2">
+                    @can('publish', $issue)
+                        <form method="POST" action="{{ route('journal.editorial.issues.publish', [$journal, $issue]) }}" data-confirm="Terbitkan {{ $issue->label() }} sekarang? Semua artikelnya terbit dan tidak dapat ditarik kembali.">
+                            @csrf
+                            <x-button type="submit" variant="gold" size="sm">Terbitkan sekarang</x-button>
+                        </form>
+                    @endcan
+                    @can('unschedule', $issue)
+                        <form method="POST" action="{{ route('journal.editorial.issues.unschedule', [$journal, $issue]) }}" data-confirm="Batalkan jadwal terbit? Edisi kembali menjadi draf.">
+                            @csrf
+                            <x-button type="submit" variant="outline" size="sm">Batalkan jadwal</x-button>
+                        </form>
+                    @endcan
+                </div>
+            </div>
+        </x-panel>
+    @endcanany
 
     @if ($errors->has('issue') || $errors->has('submission_id') || $errors->has('pages'))
         <x-alert type="error" class="mb-3">{{ $errors->first('issue') ?: ($errors->first('submission_id') ?: $errors->first('pages')) }}</x-alert>
