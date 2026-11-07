@@ -1,6 +1,6 @@
 # PROGRESS: OJS BRIDA (Multi-Jurnal)
 
-Terakhir diperbarui: 7 November 2026 · Skema database: v3.0 (`docs/schema.sql`)
+Terakhir diperbarui: 7 November 2026 · Skema database: v3.1 (`docs/schema.sql`)
 
 Aturan kerja:
 - Setiap perubahan migration wajib diikuti pembaruan `docs/schema.sql`.
@@ -65,8 +65,8 @@ Tambahan yang belum ada di diagram dan akan diimplementasikan: author menarik na
 | 3C-1 | Migrasi timestamp (skema v2.3), Halaman Jurnal (Quick Menu, konten Markdown), checklist persyaratan pengiriman, tampilan publik halaman jurnal | ✅ Selesai |
 | 3D | Hardening sebelum 3C-2: fondasi tes Pest, skema v3.0, isolasi data antarjurnal (scoped bindings), otorisasi dari URL dan Policy, logout akun nonaktif, aturan Admin Sistem terakhir yang aman dari race condition, tolak arsip jurnal dengan naskah berjalan, aturan withdraw | ✅ Selesai |
 | 3C-2 | Template manuskrip dan sampul jurnal (unggah berkas ke S3/RustFS, unduh lewat controller) | ✅ Selesai |
-| 4 | Author: wizard Kirim Naskah 6 langkah, unggah berkas ke S3, co-author, Naskah Saya | ⏳ Berikutnya |
-| 5 | EIC: screening, desk reject, penugasan Section Editor | ⏳ |
+| 4 | Author: wizard Kirim Naskah 6 langkah, unggah berkas ke S3, co-author, Naskah Saya, hapus draft, tarik naskah | ✅ Selesai |
+| 5 | EIC: screening, desk reject, penugasan Section Editor | ⏳ Berikutnya |
 | 6 | Section Editor mengundang reviewer. Reviewer menerima/menolak dan mengirim review | ⏳ |
 | 7 | Rekomendasi editor, keputusan EIC, revisi, pemeriksaan revisi, ronde ulang | ⏳ |
 | 8 | Copyediting, production (galley), edisi, halaman jurnal publik, pencarian artikel dan penulis, tombol Unduh PDF dan Kutip | ⏳ |
@@ -179,6 +179,20 @@ Pola unggah/unduh berkas S3 untuk fase berikutnya. Spec: `.scratch/3c-2-berkas-j
 - Komponen baru `<x-file-field>`. Factory baru `JournalTemplateFactory`. Tes memakai `Storage::fake('s3')`. 161 tes.
 - `.env.example`: komentar dan endpoint dibetulkan ke RustFS.
 
+### Fase 4 (Author: Kirim Naskah dan Naskah Saya)
+Spec dan 10 tiket: `.scratch/fase-4-kirim-naskah/`. 400 tes.
+- **Skema v3.1:** `submissions.keywords` (JSON, array string). Database dev lama perlu `migrate:fresh --seed`.
+- **Model dan Policy:** `Submission` (aksesor `display_id` = `BR-{id}`, `display_title`, `resumeRoute()`, `ensureSubmitterContributor()`), `SubmissionAuthor`, `SubmissionFile`, `SubmissionLog` + factory. `SubmissionPolicy` (hanya pemilik): `view`, `downloadFile`, `update` (draft), `delete` (draft), `withdraw` (bukan draft dan `canTransitionTo(Withdrawn)`).
+- **Wizard** (URL global `/submissions/...`, nama route `wizard.*`):
+  - Langkah 0 Pilih Jurnal: jurnal aktif + peran Author aktif (`Journal::openToAuthor`), seksi dan jenis naskah aktif. Draft dibuat saat Save and Continue pertama, `title` kosong. **Jurnal terkunci** sejak draft dibuat.
+  - Langkah 1 Persyaratan: checklist, template yang cocok, `requirements_snapshot` berisi **butir yang dicentang** + `requirements_agreed_at`.
+  - Langkah 2 Upload: satu naskah utama (DOCX/DOC/ODT/RTF/PDF, 20 MB, diganti di tempat) + hingga 10 berkas pendukung (daftar putih ekstensi, 50 MB, satu per permintaan). Path S3 `journals/{journal}/submissions/{submission}/{uuid}.{ext}`; unduh lewat controller (`submissions.files.download`) dengan Policy dan scoped binding.
+  - Langkah 3 Metadata: judul wajib, abstrak (3000), kata kunci (isian teks → array, maks 8), komentar editor; panel Penulis (pengirim penulis pertama dari profil, co-author tanpa undangan dan tanpa akses, tepat satu korespondensi, email unik per naskah, tautan akun menurut email).
+  - Langkah 4 Konfirmasi dan 5 Selanjutnya: `SubmissionSubmitter` memeriksa penghalang di server lalu mengirim dalam satu transaksi (baris terkunci): `Submitted`, tahap `screening`, `due_at`, satu `submission_logs`.
+- **Naskah Saya** (`submissions.index/show`): daftar + filter status + paginasi; detail hanya baca; riwayat author lewat daftar putih aksi; tombol Lanjutkan draft.
+- **Hapus draft** (baris + objek S3) dan **tarik naskah** (`SubmissionWithdrawer`; alasan opsional; kosongkan `current_stage` dan `due_at`).
+- Komponen baru: `<x-wizard-stepper>`, `<x-file-field>` (3C-2). Menu sidebar Author "Kirim Naskah" dan "Naskah Saya" aktif.
+
 ### Perbaikan setelah uji pengguna
 - Tombol X dipindah ke dalam kartu login/register (komponen baru `auth-card`).
 - Bug ukuran ikon: kelas `h-4 w-4` yang dikirim ke `<x-icon>` kalah oleh bawaan `h-5 w-5`. Diperbaiki, kelas dari pemanggil sekarang menggantikan bawaan.
@@ -203,6 +217,14 @@ Pola unggah/unduh berkas S3 untuk fase berikutnya. Spec: `.scratch/3c-2-berkas-j
 13. Jurnal tidak bisa diarsipkan selama masih punya naskah berjalan (`SubmissionStatus::active()`).
 14. Author boleh menarik naskah sampai sebelum diterima. Sejak `in_copyediting` tidak bisa; penghentian oleh EIC dirancang di Fase 8.
 15. Harus selalu tersisa minimal satu Admin Sistem aktif. Admin Sistem tidak bisa mencabut peran atau menonaktifkan akunnya sendiri.
+16. `SubmissionPolicy` hanya mengenal pemilik (`author_id`). Fase 5 menambah aturan EIC dan Section Editor tanpa mengubah aturan pemilik; Admin Jurnal dan Admin Sistem sengaja belum punya akses ke naskah.
+17. Naskah terkunci setelah dikirim: seluruh langkah wizard menjawab 403, author hanya melihat, mengunduh, atau menarik. Draft bisa diubah dan dihapus.
+18. Jurnal pada draft tidak bisa diganti; hanya seksi dan jenis naskah. Pindah jurnal = hapus draft lalu mulai baru (persyaratan, snapshot, template, tenggat, dan path berkas terikat jurnal).
+19. `requirements_snapshot` = butir yang dicentang author, bukan semua butir aktif. Butir wajib yang ditambah Admin Jurnal sesudah persetujuan tidak memblokir pengiriman.
+20. `due_at` tahap Screening saat kirim: baris tenggat aktif → `now + durasi`; tidak ada → durasi bawaan; ada tapi nonaktif → NULL (tidak pernah terlambat). Konfigurasi tenggat tidak pernah memblokir pengiriman.
+21. Otorisasi dijalankan **sebelum** validasi: pada `FormRequest` pakai `authorize()` (Policy), pada controller panggil `Gate::authorize` sebelum `validate`. Pengguna yang tak berhak harus mendapat 403, bukan pesan validasi.
+22. Riwayat naskah untuk author memakai daftar putih aksi (`SubmissionLog::AUTHOR_VISIBLE`); aksi baru otomatis tersembunyi. Tampilan hanya label tetap, tanggal, perpindahan status; `description` hanya untuk aksi milik author; pelaku tidak pernah ditampilkan. Berkas untuk author juga daftar putih tahap (`submission`).
+23. Pengiriman dan penarikan idempoten: transaksi + `lockForUpdate` + cek ulang transisi; permintaan kedua tidak membuat log kedua.
 
 ---
 
@@ -250,6 +272,7 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 | `composer.json is not writable`, `tempnam()` | File dimiliki root | `chown -R app:app` atau jalankan PHP sebagai root saat dev |
 | `Table 'ojs.user_notifications' doesn't exist` | Migration diubah (skema v3.0), database dev masih skema lama | `migrate:fresh --seed` lalu `db:seed --class=DemoDataSeeder` |
 | Tes gagal `Unknown database 'ojs_testing'` | Volume MySQL dibuat sebelum skrip `docker/mysql/init` ada | Buat manual: `CREATE DATABASE ojs_testing` dan beri hak ke user aplikasi, atau hapus volume MySQL |
+| `Unknown column 'keywords'` / `Column not found` pada `submissions` | Skema v3.1 menambah `keywords`, database dev masih skema lama | `migrate:fresh --seed` lalu `db:seed --class=DemoDataSeeder` |
 | Tampilan berantakan: tanpa padding/gap, sampul melebar, grid 1 kolom, `line-clamp` tidak jalan | Vite di Docker (drive Windows) tidak mendeteksi file Blade baru, sehingga Tailwind tidak membuat CSS untuk kelas baru | `docker compose restart node` lalu hard refresh. Lakukan setiap selesai menambah file Blade baru |
 
 ---
@@ -268,4 +291,12 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 - Uji concurrency sungguhan untuk aturan Admin Sistem terakhir (saat ini disimulasikan di tes service).
 - Berkas S3 jurnal tidak dibersihkan bila jurnal dihapus (saat ini jurnal tidak bisa dihapus, hanya diarsipkan). Tambahkan pembersihan bila fitur hapus jurnal dibuat.
 - Foto profil pengguna bisa memakai pola unggah 3C-2 (belum dikerjakan).
+- Notifikasi in-app/email ke EIC saat naskah baru masuk, dan konfirmasi ke author (Fase 9).
+- Draft terbengkalai tidak dihapus otomatis dan jumlah draft tidak dibatasi; pertimbangkan pembersihan terjadwal di Fase 9.
+- Co-author hanya dicatat (tanpa akses, tanpa undangan, peran kontributor hanya `author`). Perlu akses atau peran translator/contributor di fase berikutnya?
+- `DemoDataSeeder` belum mengisi penulis, berkas, kata kunci, dan log untuk naskah demo (detail naskah demo tampil "Belum ada penulis/berkas").
+- `JournalTemplate::storeUpload` (3C-2) masih memakai ekstensi dari klien untuk nama berkas S3, sedangkan berkas naskah memakai ekstensi hasil deteksi isi; seragamkan.
+- Mengubah daftar penulis memuat ulang halaman Metadata sehingga isian yang belum disimpan hilang; pertimbangkan simpan otomatis.
+- Fase 7: isi keputusan/surat keputusan perlu tampilan sendiri untuk author (bukan lewat `description` riwayat).
+- Uji konkurensi sungguhan untuk kirim dan tarik naskah (saat ini dilindungi `lockForUpdate`, diuji berurutan).
 - Refaktor `DatabaseSeeder` agar memakai `JournalProvisioner` (logika bawaan jurnal masih duplikat).
