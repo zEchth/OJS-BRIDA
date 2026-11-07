@@ -5,6 +5,7 @@
         'sm' => 'h-28 w-20 text-[10px]',
         'md' => 'h-40 w-28 text-xs',
         'lg' => 'h-52 w-40 text-sm',
+        'xl' => 'h-60 w-44 text-sm',
     ];
 
     // Dua variasi warna sampul agar daftar tidak monoton

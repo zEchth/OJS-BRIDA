@@ -21,20 +21,27 @@
             <div class="mx-auto max-w-5xl">
                 <h2 class="text-center text-xl font-bold uppercase tracking-wide text-ink">Jurnal Unggulan</h2>
 
-                <div class="mt-8 grid gap-5 md:grid-cols-3">
+                @php
+                    $columns = match ($featured->count()) {
+                        1       => 'md:grid-cols-1',
+                        2       => 'md:grid-cols-2',
+                        default => 'md:grid-cols-3',
+                    };
+                @endphp
+
+                {{-- Satu pembungkus besar untuk semua jurnal unggulan: sampul besar, judul di bawahnya --}}
+                <div class="mt-8 grid divide-y divide-line overflow-hidden rounded-xl border border-line-strong bg-white md:divide-x md:divide-y-0 {{ $columns }}">
                     @foreach ($featured as $journal)
                         <a href="{{ route('journal.home', ['journal' => $journal]) }}"
-                           class="flex gap-4 rounded-xl border border-line-strong bg-white p-4 transition hover:border-gold/60">
-                            <x-journal-cover :journal="$journal" size="md" />
-                            <div class="flex min-w-0 flex-col justify-between py-1">
-                                <div>
-                                    <h3 class="line-clamp-4 text-sm font-bold leading-snug text-ink">{{ $journal->name }}</h3>
-                                    @if ($journal->eissn)
-                                        <p class="mt-3 text-xs text-muted">e-ISSN: {{ $journal->eissn }}</p>
-                                    @endif
-                                </div>
+                           class="group flex flex-col items-center gap-5 px-6 py-8 text-center transition-colors hover:bg-sand/60 focus:outline-none focus-visible:bg-sand/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold/60">
+                            <x-journal-cover :journal="$journal" size="xl" class="transition duration-300 motion-safe:group-hover:-translate-y-1 group-hover:shadow-lg" />
+                            <div class="flex min-w-0 flex-col items-center gap-2">
+                                <h3 class="line-clamp-3 text-base font-bold leading-snug text-ink">{{ $journal->name }}</h3>
+                                @if ($journal->eissn)
+                                    <p class="text-xs text-muted">e-ISSN: {{ $journal->eissn }}</p>
+                                @endif
                                 @if ($journal->accreditation)
-                                    <div><x-badge tone="warn">{{ $journal->accreditation }}</x-badge></div>
+                                    <x-badge tone="warn">{{ $journal->accreditation }}</x-badge>
                                 @endif
                             </div>
                         </a>
