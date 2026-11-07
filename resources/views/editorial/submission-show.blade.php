@@ -6,17 +6,23 @@
     $snapshot = collect($submission->requirements_snapshot ?? []);
 @endphp
 
-<x-layouts.app :title="$submission->display_id" heading="Screening">
+<x-layouts.app :title="$submission->display_id" :heading="$heading ?? 'Screening'">
     <x-slot:actions>
-        <x-button variant="outline" size="sm" :href="route('journal.editorial.screening', $journal)">&larr; Screening</x-button>
+        <x-button variant="outline" size="sm" :href="$backUrl ?? route('journal.editorial.screening', $journal)">&larr; {{ $backLabel ?? 'Screening' }}</x-button>
     </x-slot:actions>
 
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <x-submission-id :id="$submission->id" />
         <x-status-badge :status="$submission->status->value" />
+        @if ($ready ?? false)
+            <x-badge tone="ok" :dot="true">Siap dievaluasi</x-badge>
+        @endif
         <h2 class="w-full text-xl font-bold tracking-tight text-ink sm:w-auto sm:flex-1">{{ $submission->display_title }}</h2>
     </div>
 
+    @if ($errors->has('review') || $errors->has('reviewer_id'))
+        <x-alert type="error" class="mb-6">{{ $errors->first('review') ?: $errors->first('reviewer_id') }}</x-alert>
+    @endif
     @if ($errors->has('screening'))
         <x-alert type="error" class="mb-6">{{ $errors->first('screening') }}</x-alert>
     @endif
@@ -59,6 +65,10 @@
         </x-panel>
     @endif
 
+    @if ($reviewPanel ?? false)
+        @include('editorial.partials.reviewers-panel')
+    @endif
+
     <div class="grid items-start gap-6 xl:grid-cols-3">
         <div class="space-y-6 xl:col-span-2">
             <x-panel title="Metadata">
@@ -98,7 +108,7 @@
                         @foreach ($files as $file)
                             <li class="flex items-center justify-between gap-4 px-5 py-3 text-sm">
                                 <span class="min-w-0">
-                                    <a href="{{ route('journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                    <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
                                     <span class="block text-xs text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }} · {{ $size($file->file_size ?? 0) }}</span>
                                 </span>
                                 @unless ($file->visible_to_reviewer)

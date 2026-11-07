@@ -48,6 +48,12 @@ class User extends Authenticatable
     /** Cache penugasan peran selama satu request. */
     protected ?Collection $assignmentCache = null;
 
+    /** Keikutsertaan sebagai penulis (kontributor berakun) pada naskah. */
+    public function contributions(): HasMany
+    {
+        return $this->hasMany(SubmissionAuthor::class);
+    }
+
     public function journalRoles(): HasMany
     {
         return $this->hasMany(UserJournalRole::class);

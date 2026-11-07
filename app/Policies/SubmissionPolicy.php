@@ -10,7 +10,7 @@ use App\Models\User;
 /**
  * Aturan akses naskah. Fase 4: hanya pemilik (pengirim, kolom author_id).
  * Fase 5: EIC aktif di jurnal naskah lewat ability `*AsEditor` terpisah; aturan pemilik tidak berubah.
- * Section Editor menyusul di Fase 6. Admin Jurnal dan Admin Sistem sengaja tanpa akses (keputusan 11).
+ * Fase 6: Section Editor yang ditugaskan (ability `*AsSectionEditor`). Admin Jurnal dan Admin Sistem sengaja tanpa akses (keputusan 11).
  * Otorisasi tidak membaca peran aktif di sesi (keputusan desain 9). Kelayakan mengirim ke sebuah
  * jurnal (jurnal aktif + peran Author aktif) diperiksa oleh alur wizard, bukan oleh Policy ini.
  */
@@ -72,6 +72,43 @@ class SubmissionPolicy
     public function screen(User $user, Submission $submission): bool
     {
         return $this->viewAsEditor($user, $submission) && ! $submission->isWrittenBy($user);
+    }
+
+    /**
+     * Melihat naskah sebagai Section Editor: yang ditugaskan pada naskah ini, peran SE aktif di
+     * jurnal naskah, dan bukan penulis naskah itu (konflik kepentingan). Draft tidak pernah terlihat.
+     */
+    public function viewAsSectionEditor(User $user, Submission $submission): bool
+    {
+        return ! $submission->isDraft()
+            && $submission->section_editor_id === $user->id
+            && $user->hasRole(RoleSlug::SectionEditor, $submission->journal)
+            && ! $submission->isWrittenBy($user);
+    }
+
+    /** Mengunduh berkas naskah sebagai Section Editor; sama dengan hak melihat. */
+    public function downloadFileAsSectionEditor(User $user, Submission $submission): bool
+    {
+        return $this->viewAsSectionEditor($user, $submission);
+    }
+
+    /** Mengunduh lampiran review sebagai EIC: hak melihat naskah di sisi editorial; pemeriksaan berkas ada di controller. */
+    public function downloadReviewFileAsEditor(User $user, Submission $submission): bool
+    {
+        return $this->viewAsEditor($user, $submission);
+    }
+
+    /** Mengunduh lampiran review sebagai Section Editor: hak melihat naskah; pemeriksaan berkas ada di controller. */
+    public function downloadReviewFileAsSectionEditor(User $user, Submission $submission): bool
+    {
+        return $this->viewAsSectionEditor($user, $submission);
+    }
+
+    /** Mengelola reviewer (undang, batalkan): Section Editor yang bertugas, selama naskah dalam review. */
+    public function manageReviews(User $user, Submission $submission): bool
+    {
+        return $this->viewAsSectionEditor($user, $submission)
+            && $submission->status === SubmissionStatus::InReview;
     }
 
     private function isOwner(User $user, Submission $submission): bool

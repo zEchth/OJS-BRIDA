@@ -41,15 +41,15 @@ class Navigation
             ],
             'section_editor' => [
                 ['Dasbor',          'home',            'dashboard'],
-                ['Naskah Saya',     'file-text',       null],
+                ['Naskah Saya',     'file-text',       'journal.editorial.assigned.index', 'journal.editorial.assigned.*'],
                 ['Evaluasi Review', 'clipboard-check', null],
                 ['Periksa Revisi',  'pen-line',        null],
             ],
             'reviewer' => [
                 ['Dasbor',          'home',     'dashboard'],
-                ['Undangan',        'inbox',    null],
-                ['Review Berjalan', 'pen-line', null],
-                ['Riwayat',         'clock',    null],
+                ['Undangan',        'inbox',    'journal.review.invitations', 'journal.review.invitations*'],
+                ['Review Berjalan', 'pen-line', 'journal.review.active', 'journal.review.active*'],
+                ['Riwayat',         'clock',    'journal.review.history', 'journal.review.history*'],
             ],
             'copy_editor' => [
                 ['Dasbor',    'home',         'dashboard'],

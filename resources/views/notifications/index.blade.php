@@ -15,11 +15,16 @@
     @else
         <x-panel>
             @foreach ($notifications as $n)
+                @php $link = \App\Support\NotificationLink::for($n, auth()->user()); @endphp
                 <div class="flex items-start gap-4 border-b border-line px-5 py-4 last:border-b-0 {{ $n->is_read ? '' : 'bg-gold-soft/40' }}">
                     <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ $n->is_read ? 'bg-transparent' : 'bg-gold' }}"></span>
 
                     <div class="min-w-0 flex-1">
-                        <p class="text-sm font-semibold text-ink">{{ $n->title }}</p>
+                        @if ($link)
+                            <a href="{{ $link }}" class="text-sm font-semibold text-ink underline decoration-gold underline-offset-2">{{ $n->title }}</a>
+                        @else
+                            <p class="text-sm font-semibold text-ink">{{ $n->title }}</p>
+                        @endif
                         @if ($n->message)
                             <p class="mt-0.5 text-sm text-ink/70">{{ $n->message }}</p>
                         @endif

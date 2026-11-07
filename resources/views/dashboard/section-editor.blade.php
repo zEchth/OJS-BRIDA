@@ -28,9 +28,14 @@
                             <x-due-flag :at="$row->due_at" />
                             <x-submission-id :id="$row->id" />
                         </td>
-                        <td class="max-w-sm px-5 py-4"><p class="line-clamp-2 font-medium text-ink" title="{{ $row->title }}">{{ $row->title }}</p></td>
+                        <td class="max-w-sm px-5 py-4"><a href="{{ route('journal.editorial.assigned.show', [$journal, $row]) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $row->display_title }}">{{ $row->display_title }}</a></td>
                         <td class="px-5 py-4 text-ink/80">{{ \App\Enums\DeadlineStage::tryFrom($row->current_stage ?? '')?->label() ?? '-' }}</td>
-                        <td class="px-5 py-4"><x-status-badge :status="$row->status" /></td>
+                        <td class="px-5 py-4">
+                            <x-status-badge :status="$row->status->value" />
+                            @if (in_array($row->id, $readyIds, true))
+                                <x-badge tone="ok" :dot="true" class="mt-1">Siap dievaluasi</x-badge>
+                            @endif
+                        </td>
                         <td class="px-5 py-4"><x-due-badge :at="$row->due_at" /></td>
                     </tr>
                 @endforeach

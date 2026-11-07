@@ -33,6 +33,12 @@ class SubmissionFile extends Model
 
     public const SUPPLEMENTARY_MAX_COUNT = 10;
 
+    public const REVIEW_ATTACHMENT_MAX_COUNT = 5;
+
+    public const STAGE_REVIEW = 'review';
+
+    public const TYPE_REVIEW_ATTACHMENT = 'review_attachment';
+
     protected $guarded = [];
 
     /**
@@ -42,6 +48,7 @@ class SubmissionFile extends Model
     {
         return [
             'visible_to_reviewer' => 'boolean',
+            'visible_to_author'   => 'boolean',
             'uploaded_at'         => 'datetime',
         ];
     }
@@ -49,6 +56,11 @@ class SubmissionFile extends Model
     public function submission(): BelongsTo
     {
         return $this->belongsTo(Submission::class);
+    }
+
+    public function review(): BelongsTo
+    {
+        return $this->belongsTo(Review::class);
     }
 
     public function uploader(): BelongsTo

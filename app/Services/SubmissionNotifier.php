@@ -62,6 +62,69 @@ class SubmissionNotifier
         );
     }
 
+    /** Undangan review: ke reviewer. Hanya judul dan ID naskah; tidak ada data author (double-blind). */
+    public function reviewerInvited(Submission $submission, User $reviewer): void
+    {
+        $this->notify(
+            $reviewer,
+            $submission,
+            'reviewer_invited',
+            'Anda diundang menelaah sebuah naskah',
+            "{$submission->display_id}: {$submission->display_title}"
+        );
+    }
+
+    /** Reviewer menerima undangan: ke Section Editor naskah. */
+    public function reviewAccepted(Submission $submission, User $reviewer): void
+    {
+        $this->notifyEditor(
+            $submission,
+            'review_accepted',
+            'Reviewer menerima undangan',
+            "{$reviewer->name} menerima undangan review {$submission->display_id}: {$submission->display_title}"
+        );
+    }
+
+    /** Reviewer menolak undangan: ke Section Editor naskah. Alasan dibaca di detail naskah. */
+    public function reviewDeclined(Submission $submission, User $reviewer): void
+    {
+        $this->notifyEditor(
+            $submission,
+            'review_declined',
+            'Reviewer menolak undangan',
+            "{$reviewer->name} menolak undangan review {$submission->display_id}: {$submission->display_title}. Pilih reviewer lain."
+        );
+    }
+
+    /** Reviewer mengirim review: ke Section Editor naskah. Isi review dibaca di detail naskah, bukan di notifikasi. */
+    public function reviewSubmitted(Submission $submission, User $reviewer): void
+    {
+        $this->notifyEditor(
+            $submission,
+            'review_submitted',
+            'Review masuk',
+            "{$reviewer->name} mengirim review {$submission->display_id}: {$submission->display_title}"
+        );
+    }
+
+    /** Reviewer mengubah review yang sudah dikirim: ke Section Editor naskah. Perubahan dibaca di riwayat versi. */
+    public function reviewUpdated(Submission $submission, User $reviewer): void
+    {
+        $this->notifyEditor(
+            $submission,
+            'review_updated',
+            'Review diperbarui',
+            "{$reviewer->name} memperbarui review {$submission->display_id}: {$submission->display_title}"
+        );
+    }
+
+    private function notifyEditor(Submission $submission, string $type, string $title, string $message): void
+    {
+        if ($submission->sectionEditor !== null) {
+            $this->notify($submission->sectionEditor, $submission, $type, $title, $message);
+        }
+    }
+
     /**
      * @return Collection<int, User>
      */

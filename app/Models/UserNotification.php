@@ -23,6 +23,11 @@ class UserNotification extends Model
         ];
     }
 
+    public function submission(): BelongsTo
+    {
+        return $this->belongsTo(Submission::class);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

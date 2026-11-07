@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.2  (Fase 5: jenis notifikasi screening, komentar saja)
+-- Versi   : 3.3  (Fase 6: riwayat review, lampiran review)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,10 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.3  Tabel baru review_revisions (riwayat versi review; satu baris per kirim/edit). submission_files: tambah review_id
+--       (FK nullable ke reviews, lampiran milik review) dan visible_to_author (default 0, dipakai Fase 7).
+--       user_notifications.type dan submission_logs.action: jenis reviewer_invited, review_accepted, review_declined,
+--       review_submitted, review_updated (komentar saja; review_invitation diganti reviewer_invited).
 -- v3.2  user_notifications.type: tambah jenis submission_received, submission_in_review, desk_rejected (komentar saja,
 --       kolom VARCHAR; tanpa migration baru). Tidak ada perubahan struktur tabel.
 -- v3.1  submissions: tambah keywords (JSON, array string; 3 sampai 8 butir, wajib saat kirim). Migration asli diubah
@@ -410,6 +414,20 @@ CREATE TABLE `reviews` (
   CONSTRAINT `reviews_invited_by_fk` FOREIGN KEY (`invited_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE `review_revisions` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `review_id` BIGINT UNSIGNED NOT NULL,
+  `version_number` INT UNSIGNED NOT NULL COMMENT 'Kirim pertama = 1; tiap edit yang mengubah isi menambah 1',
+  `recommendation` VARCHAR(50) NOT NULL COMMENT 'accept | minor_revision | major_revision | reject',
+  `comments_to_author` TEXT NOT NULL,
+  `comments_to_editor` TEXT NULL COMMENT 'RAHASIA: tidak boleh terlihat author',
+  `files` JSON NULL COMMENT 'Snapshot lampiran: [{id, file_name, file_size}]',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `rrev_review_version_unique` (`review_id`, `version_number`),
+  CONSTRAINT `rrev_review_fk` FOREIGN KEY (`review_id`) REFERENCES `reviews` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE `editor_recommendations` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `submission_id` BIGINT UNSIGNED NOT NULL,
@@ -475,11 +493,13 @@ CREATE TABLE `submission_files` (
   `submission_id` BIGINT UNSIGNED NOT NULL,
   `uploaded_by` BIGINT UNSIGNED NOT NULL,
   `review_round_id` BIGINT UNSIGNED NULL,
+  `review_id` BIGINT UNSIGNED NULL COMMENT 'Lampiran milik review ini (file_stage = review)',
   `revision_id` BIGINT UNSIGNED NULL,
   `file_stage` VARCHAR(30) NOT NULL DEFAULT 'submission' COMMENT 'submission | review | revision | copyedit',
   `file_type` VARCHAR(50) NOT NULL COMMENT 'manuscript | supplementary | figure | dataset | response_letter | review_attachment | copyedited',
   `version_number` INT UNSIGNED NOT NULL DEFAULT 1,
   `visible_to_reviewer` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Penting untuk double-blind',
+  `visible_to_author` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Lampiran review yang boleh dilihat author (dipakai Fase 7)',
   `file_name` VARCHAR(255) NOT NULL,
   `disk` VARCHAR(20) NOT NULL DEFAULT 's3',
   `storage_path` VARCHAR(255) NOT NULL,
@@ -493,6 +513,7 @@ CREATE TABLE `submission_files` (
   CONSTRAINT `sfiles_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
   CONSTRAINT `sfiles_uploader_fk` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
   CONSTRAINT `sfiles_round_fk` FOREIGN KEY (`review_round_id`) REFERENCES `review_rounds` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `sfiles_review_fk` FOREIGN KEY (`review_id`) REFERENCES `reviews` (`id`) ON DELETE SET NULL,
   CONSTRAINT `sfiles_revision_fk` FOREIGN KEY (`revision_id`) REFERENCES `submission_revisions` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -500,7 +521,7 @@ CREATE TABLE `submission_logs` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `submission_id` BIGINT UNSIGNED NOT NULL,
   `user_id` BIGINT UNSIGNED NULL COMMENT 'NULL = aksi otomatis sistem',
-  `action` VARCHAR(50) NOT NULL COMMENT 'submitted, screening_passed, desk_rejected, editor_assigned, reviewer_invited, reviewer_declined, review_submitted, recommendation_sent, decision_made, revision_uploaded, deadline_extended, copyedit_assigned, copyedit_completed, published, withdrawn',
+  `action` VARCHAR(50) NOT NULL COMMENT 'submitted, screening_passed, desk_rejected, editor_assigned, reviewer_invited, reviewer_accepted, reviewer_declined, reviewer_cancelled, review_submitted, review_updated, recommendation_sent, decision_made, revision_uploaded, deadline_extended, copyedit_assigned, copyedit_completed, published, withdrawn',
   `from_status` VARCHAR(50) NULL,
   `to_status` VARCHAR(50) NULL,
   `description` TEXT NULL,
@@ -575,7 +596,7 @@ CREATE TABLE `user_notifications` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL,
   `submission_id` BIGINT UNSIGNED NULL,
-  `type` VARCHAR(50) NOT NULL COMMENT 'review_invitation, review_submitted, editor_assigned, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, deadline_reminder, published, role_assigned, role_approved, role_rejected',
+  `type` VARCHAR(50) NOT NULL COMMENT 'reviewer_invited, review_accepted, review_declined, review_submitted, review_updated, editor_assigned, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, deadline_reminder, published, role_assigned, role_approved, role_rejected',
   `title` VARCHAR(255) NOT NULL,
   `message` TEXT NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,
