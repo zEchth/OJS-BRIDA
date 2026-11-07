@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\RoleSlug;
+use App\Models\User;
+use App\Models\UserNotification;
+
+/**
+ * Tautan tujuan sebuah notifikasi menurut jenis dan peran penerima. Tautan hanya diberikan bila penerima
+ * masih berhak membuka halamannya (peran masih aktif, naskah masih ditugaskan); selain itu null dan
+ * notifikasi tampil sebagai teks biasa.
+ */
+class NotificationLink
+{
+    public static function for(UserNotification $notification, User $user): ?string
+    {
+        $submission = $notification->submission;
+
+        if ($submission === null || $submission->journal === null) {
+            return null;
+        }
+
+        $journal = $submission->journal;
+
+        return match ($notification->type) {
+            'submission_received' => $user->can('viewAsEditor', $submission)
+                ? route('journal.editorial.submissions.show', [$journal, $submission])
+                : null,
+            'editor_assigned', 'review_accepted', 'review_declined', 'review_submitted', 'review_updated' => $user->can('viewAsSectionEditor', $submission)
+                ? route('journal.editorial.assigned.show', [$journal, $submission])
+                : null,
+            'submission_in_review', 'desk_rejected' => $user->can('view', $submission)
+                ? route('submissions.show', $submission)
+                : null,
+            'reviewer_invited' => $user->hasRole(RoleSlug::Reviewer, $journal)
+                ? route('journal.review.invitations', $journal)
+                : null,
+            default => null,
+        };
+    }
+}

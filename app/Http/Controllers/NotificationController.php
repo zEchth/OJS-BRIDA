@@ -12,6 +12,7 @@ class NotificationController extends Controller
     public function index(Request $request): View
     {
         $notifications = UserNotification::where('user_id', $request->user()->id)
+            ->with('submission.journal')
             ->orderByDesc('created_at')
             ->paginate(15);
 

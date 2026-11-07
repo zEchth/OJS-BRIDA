@@ -1,5 +1,9 @@
 {{-- reviewer/active.blade.php -- Review Berjalan: undangan yang sudah diterima dan belum dikirim. --}}
 <x-layouts.app title="Review Berjalan" heading="Review Berjalan">
+    @if ($nearDue)
+        <x-alert type="info" class="mb-6">Menampilkan review yang tenggatnya dalam 3 hari atau sudah lewat. <a href="{{ route('journal.review.active', $journal) }}" class="font-semibold underline">Tampilkan semua</a></x-alert>
+    @endif
+
     <x-panel>
         @if ($reviews->isEmpty())
             <div class="p-5">

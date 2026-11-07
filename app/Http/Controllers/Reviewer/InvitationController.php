@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Reviewer;
 
-use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Journal;
 use App\Models\Review;
@@ -32,13 +31,16 @@ class InvitationController extends Controller
 
     public function active(Request $request, Journal $journal): View
     {
+        $nearDue = $request->boolean('mendekati');
+
         $reviews = $this->ownReviews($request, $journal, Review::STATUS_ACCEPTED)
+            ->when($nearDue, fn ($query) => $query->where('reviews.deadline', '<=', now()->addDays(3)))
             ->orderByRaw('deadline is null')
             ->orderBy('deadline')
             ->orderBy('reviews.id')
             ->paginate(10);
 
-        return view('reviewer.active', ['journal' => $journal, 'reviews' => $reviews]);
+        return view('reviewer.active', ['journal' => $journal, 'reviews' => $reviews->withQueryString(), 'nearDue' => $nearDue]);
     }
 
     public function accept(Request $request, Journal $journal, Review $review, ReviewResponder $responder): RedirectResponse
@@ -84,13 +86,7 @@ class InvitationController extends Controller
     private function ownReviews(Request $request, Journal $journal, string $status): Builder
     {
         return Review::query()
-            ->where('reviews.reviewer_id', $request->user()->id)
-            ->where('reviews.status', $status)
-            ->whereHas('round', fn ($round) => $round
-                ->where('status', 'open')
-                ->whereHas('submission', fn ($submission) => $submission
-                    ->where('journal_id', $journal->id)
-                    ->where('status', SubmissionStatus::InReview->value)))
+            ->liveFor($request->user(), $journal, $status)
             ->with(['round.submission' => fn ($submission) => $submission->select('id', 'journal_id', 'section_id', 'title', 'abstract'), 'round.submission.section:id,name']);
     }
 

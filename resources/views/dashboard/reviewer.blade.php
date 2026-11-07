@@ -21,12 +21,16 @@
                 </x-slot:head>
 
                 @foreach ($rows as $row)
-                    @php $dueAt = $row->status === 'invited' ? $row->response_due_at : $row->deadline; @endphp
+                    @php
+                        $dueAt = $row->status === 'invited' ? $row->response_due_at : $row->deadline;
+                        $href  = $row->status === 'invited' ? route('journal.review.invitations', $journal) : route('journal.review.show', [$journal, $row]);
+                        $submission = $row->round->submission;
+                    @endphp
                     <tr>
                         <td class="relative max-w-md px-5 py-4">
                             <x-due-flag :at="$dueAt" />
-                            <p class="line-clamp-2 font-semibold text-ink" title="{{ $row->title }}">{{ $row->title }}</p>
-                            <div class="mt-1.5"><x-submission-id :id="$row->submission_id" /></div>
+                            <a href="{{ $href }}" class="line-clamp-2 font-semibold text-ink hover:underline" title="{{ $submission->display_title }}">{{ $submission->display_title }}</a>
+                            <div class="mt-1.5"><x-submission-id :id="$submission->id" /></div>
                         </td>
                         <td class="px-5 py-4">
                             @if ($row->status === 'invited')

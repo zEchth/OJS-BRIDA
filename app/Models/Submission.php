@@ -49,6 +49,48 @@ class Submission extends Model
 
     /** Pencarian editor: judul mengandung teks, atau ID (angka atau BR-{id}) sama persis. */
     /**
+     * Naskah yang ditugaskan kepada Section Editor ini dan boleh ia kelola: bukan draft dan bukan
+     * naskah yang ia tulis sendiri (pengirim atau co-author berakun). Dipakai Naskah Saya dan dasbor.
+     *
+     * @param  Builder<Submission>  $query
+     * @return Builder<Submission>
+     */
+    public function scopeAssignedToEditor(Builder $query, User $editor): Builder
+    {
+        return $query->where('section_editor_id', $editor->id)
+            ->where('status', '!=', SubmissionStatus::Draft->value)
+            ->where('author_id', '!=', $editor->id)
+            ->whereDoesntHave('contributors', fn (Builder $contributors) => $contributors->where('user_id', $editor->id));
+    }
+
+    /** Naskah masih berjalan (bukan draft dan belum berstatus akhir). */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereIn('status', SubmissionStatus::active());
+    }
+
+    /** Naskah berjalan yang tenggat tahapnya sudah lewat. */
+    public function scopeOverdue(Builder $query): Builder
+    {
+        return $query->active()->where('due_at', '<', now());
+    }
+
+    /**
+     * Naskah dalam review yang belum punya reviewer: tidak ada review diundang, diterima, atau selesai
+     * di ronde yang terbuka (undangan ditolak atau dibatalkan tidak dihitung).
+     *
+     * @param  Builder<Submission>  $query
+     * @return Builder<Submission>
+     */
+    public function scopeNeedsReviewer(Builder $query): Builder
+    {
+        return $query->where('status', SubmissionStatus::InReview->value)
+            ->whereDoesntHave('reviewRounds', fn (Builder $round) => $round
+                ->where('status', ReviewRound::STATUS_OPEN)
+                ->whereHas('reviews', fn (Builder $review) => $review->whereIn('status', [Review::STATUS_INVITED, Review::STATUS_ACCEPTED, Review::STATUS_COMPLETED])));
+    }
+
+    /**
      * Naskah dalam review yang siap dievaluasi Section Editor: di ronde yang terbuka ada minimal satu
      * review selesai dan tidak ada undangan yang masih berjalan (menunggu jawaban atau belum dikirim).
      * Undangan yang ditolak atau dibatalkan tidak dihitung. Hanya penanda; status tidak berubah.

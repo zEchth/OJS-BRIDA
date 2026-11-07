@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\SubmissionStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -42,6 +44,24 @@ class Review extends Model
             'deadline'        => 'datetime',
             'submitted_at'    => 'datetime',
         ];
+    }
+
+    /**
+     * Review milik reviewer ini di jurnal itu dengan status tertentu, pada naskah yang masih dalam review
+     * di ronde yang terbuka. Dipakai halaman Undangan, Review Berjalan, dan dasbor reviewer.
+     *
+     * @param  Builder<Review>  $query
+     * @return Builder<Review>
+     */
+    public function scopeLiveFor(Builder $query, User $reviewer, Journal $journal, string $status): Builder
+    {
+        return $query->where('reviews.reviewer_id', $reviewer->id)
+            ->where('reviews.status', $status)
+            ->whereHas('round', fn (Builder $round) => $round
+                ->where('status', ReviewRound::STATUS_OPEN)
+                ->whereHas('submission', fn (Builder $submission) => $submission
+                    ->where('journal_id', $journal->id)
+                    ->where('status', SubmissionStatus::InReview->value)));
     }
 
     public function statusLabel(): string

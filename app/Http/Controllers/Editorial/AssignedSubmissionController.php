@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Editorial;
 
-use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Journal;
 use App\Models\Review;
@@ -25,18 +24,27 @@ class AssignedSubmissionController extends Controller
     /** Tahap berkas yang bisa diunduh Section Editor pada fase ini. */
     private const FILE_STAGES = ['submission'];
 
+    /** Filter daftar; sama dengan definisi kartu di dasbor Section Editor. */
+    public const FILTERS = [
+        'aktif'           => 'Masih berjalan',
+        'perlu_reviewer'  => 'Perlu reviewer',
+        'siap_dievaluasi' => 'Hanya yang siap dievaluasi',
+        'terlambat'       => 'Terlambat',
+    ];
+
     public function index(Request $request, Journal $journal): View
     {
-        $user   = $request->user();
         $search = trim((string) $request->query('q'));
+        $filter = array_key_exists((string) $request->query('filter'), self::FILTERS) ? (string) $request->query('filter') : null;
 
         $submissions = $journal->submissions()
             ->reorder()
-            ->where('section_editor_id', $user->id)
-            ->where('status', '!=', SubmissionStatus::Draft->value)
-            ->where('author_id', '!=', $user->id)
-            ->whereDoesntHave('contributors', fn ($query) => $query->where('user_id', $user->id))
+            ->assignedToEditor($request->user())
             ->when($search !== '', fn ($query) => $query->matchingSearch($search))
+            ->when($filter === 'aktif', fn ($query) => $query->active())
+            ->when($filter === 'perlu_reviewer', fn ($query) => $query->needsReviewer())
+            ->when($filter === 'siap_dievaluasi', fn ($query) => $query->readyForEvaluation())
+            ->when($filter === 'terlambat', fn ($query) => $query->overdue())
             ->with(['author:id,name', 'section:id,name'])
             ->orderByRaw('due_at is null')
             ->orderBy('due_at')
@@ -49,6 +57,8 @@ class AssignedSubmissionController extends Controller
             'journal'     => $journal,
             'submissions' => $submissions,
             'search'      => $search,
+            'filter'      => $filter,
+            'filters'     => self::FILTERS,
         ]);
     }
 

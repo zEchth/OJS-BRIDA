@@ -1,13 +1,18 @@
 {{-- editorial/assigned-index.blade.php -- Naskah Saya untuk Section Editor: naskah yang ditugaskan kepadanya. --}}
 @php
+    $url   = fn (array $except = []) => route('journal.editorial.assigned.index', [$journal] + array_diff_key(array_filter(['q' => $search, 'filter' => $filter]), array_flip($except)));
     $chips = array_values(array_filter([
-        $search !== '' ? ['label' => 'Cari: '.$search, 'url' => route('journal.editorial.assigned.index', $journal)] : null,
+        $search !== '' ? ['label' => 'Cari: '.$search, 'url' => $url(['q'])] : null,
+        $filter        ? ['label' => 'Filter: '.$filters[$filter], 'url' => $url(['filter'])] : null,
     ]));
 @endphp
 <x-layouts.app title="Naskah Saya" heading="Naskah Saya">
     <x-panel>
         <form method="GET" action="{{ route('journal.editorial.assigned.index', $journal) }}" class="flex flex-wrap items-end gap-3 border-b border-line p-5">
             <x-search-field class="flex-1 basis-64" placeholder="Cari judul atau ID (mis. BR-12)..." />
+            <div class="w-full sm:w-52">
+                <x-select name="filter" label="Filter" :options="$filters" :value="$filter" placeholder="Semua naskah" />
+            </div>
             <x-button type="submit" variant="outline" size="sm">Terapkan</x-button>
         </form>
 

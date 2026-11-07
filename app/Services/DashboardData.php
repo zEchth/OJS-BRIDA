@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Enums\SubmissionStatus;
 use App\Models\Journal;
+use App\Models\Review;
+use App\Models\Submission;
 use App\Models\User;
 use App\Models\UserJournalRole;
 use Illuminate\Database\Query\Builder;
@@ -158,75 +160,70 @@ class DashboardData
     }
 
     // -----------------------------------------------------------------
-    // Section Editor
+    // Section Editor: definisi kartu sama dengan filter daftar Naskah Saya
     // -----------------------------------------------------------------
     private function sectionEditor(): array
     {
-        $mine = fn () => $this->journalSubmissions()->where('section_editor_id', $this->user->id);
+        $journal = $this->assignment->journal;
+        $mine    = fn () => Submission::query()->where('journal_id', $this->jid())->assignedToEditor($this->user);
+        $list    = fn (string $filter) => route('journal.editorial.assigned.index', [$journal, 'filter' => $filter]);
 
-        $needReviewer = $mine()->where('status', 'in_review')
-            ->whereNotExists(function ($q) {
-                $q->select(DB::raw(1))
-                    ->from('review_rounds as rr')
-                    ->join('reviews as rv', 'rv.review_round_id', '=', 'rr.id')
-                    ->whereColumn('rr.submission_id', 'submissions.id')
-                    ->whereIn('rv.status', ['invited', 'accepted', 'completed']);
-            })
-            ->count();
-
-        $needEvaluation = $mine()->where('status', 'in_review')
-            ->where('current_stage', 'editor_evaluation')
-            ->count();
-
-        $late = $this->late($mine());
+        $needReviewer   = $mine()->needsReviewer()->count();
+        $needEvaluation = $mine()->readyForEvaluation()->count();
+        $late           = $mine()->overdue()->count();
 
         $stats = [
-            ['label' => 'Naskah Saya',    'value' => $mine()->whereIn('status', SubmissionStatus::active())->count()],
-            ['label' => 'Perlu Reviewer', 'value' => $needReviewer, 'tone' => $this->tone($needReviewer, 'warn')],
-            ['label' => 'Perlu Evaluasi', 'value' => $needEvaluation, 'tone' => $this->tone($needEvaluation, 'warn')],
-            ['label' => 'Terlambat',      'value' => $late, 'tone' => $this->tone($late, 'bad')],
+            ['label' => 'Naskah Saya',    'value' => $mine()->active()->count(), 'href' => $list('aktif')],
+            ['label' => 'Perlu Reviewer', 'value' => $needReviewer, 'tone' => $this->tone($needReviewer, 'warn'), 'href' => $list('perlu_reviewer')],
+            ['label' => 'Perlu Evaluasi', 'value' => $needEvaluation, 'tone' => $this->tone($needEvaluation, 'warn'), 'href' => $list('siap_dievaluasi')],
+            ['label' => 'Terlambat',      'value' => $late, 'tone' => $this->tone($late, 'bad'), 'href' => $list('terlambat')],
         ];
 
-        $queue = DB::table('submissions as s')
-            ->where('s.journal_id', $this->jid())
-            ->where('s.section_editor_id', $this->user->id)
-            ->whereIn('s.status', SubmissionStatus::active())
-            ->orderByRaw('s.due_at IS NULL, s.due_at ASC')
+        $queue = $mine()->active()
+            ->orderByRaw('due_at IS NULL')
+            ->orderBy('due_at')
             ->limit(10)
-            ->get(['s.id', 's.title', 's.status', 's.current_stage', 's.due_at']);
+            ->get(['id', 'journal_id', 'title', 'status', 'current_stage', 'due_at']);
 
-        return compact('stats', 'queue');
+        $readyIds = Submission::whereIn('id', $queue->pluck('id'))->readyForEvaluation()->pluck('id')->all();
+
+        return compact('stats', 'queue', 'journal', 'readyIds');
     }
 
     // -----------------------------------------------------------------
-    // Reviewer (tidak menampilkan nama penulis: double-blind)
+    // Reviewer (tidak menampilkan nama penulis: double-blind).
+    // Definisi kartu sama dengan halaman Undangan, Review Berjalan, dan Riwayat.
     // -----------------------------------------------------------------
     private function reviewer(): array
     {
-        $reviews = fn () => DB::table('reviews as rv')
-            ->join('review_rounds as rr', 'rr.id', '=', 'rv.review_round_id')
-            ->join('submissions as s', 's.id', '=', 'rr.submission_id')
-            ->where('rv.reviewer_id', $this->user->id)
-            ->where('s.journal_id', $this->jid());
+        $journal = $this->assignment->journal;
+        $live    = fn (string $status) => Review::query()->liveFor($this->user, $journal, $status);
 
-        $nearDue = $reviews()->where('rv.status', 'accepted')
-            ->whereBetween('rv.deadline', [now(), now()->addDays(3)])
+        $completed = Review::query()
+            ->where('reviewer_id', $this->user->id)
+            ->where('status', Review::STATUS_COMPLETED)
+            ->whereHas('round.submission', fn ($submission) => $submission->where('journal_id', $this->jid()))
             ->count();
 
+        $nearDue = $live(Review::STATUS_ACCEPTED)->where('reviews.deadline', '<=', now()->addDays(3))->count();
+
         $stats = [
-            ['label' => 'Undangan Menunggu',  'value' => $reviews()->where('rv.status', 'invited')->count()],
-            ['label' => 'Review Berjalan',    'value' => $reviews()->where('rv.status', 'accepted')->count()],
-            ['label' => 'Selesai',            'value' => $reviews()->where('rv.status', 'completed')->count()],
-            ['label' => 'Mendekati Tenggat',  'value' => $nearDue, 'tone' => $this->tone($nearDue, 'warn')],
+            ['label' => 'Undangan Menunggu', 'value' => $live(Review::STATUS_INVITED)->count(), 'href' => route('journal.review.invitations', $journal)],
+            ['label' => 'Review Berjalan',   'value' => $live(Review::STATUS_ACCEPTED)->count(), 'href' => route('journal.review.active', $journal)],
+            ['label' => 'Selesai',           'value' => $completed, 'href' => route('journal.review.history', $journal)],
+            ['label' => 'Mendekati Tenggat', 'value' => $nearDue, 'tone' => $this->tone($nearDue, 'warn'), 'href' => route('journal.review.active', [$journal, 'mendekati' => 1])],
         ];
 
-        $rows = $reviews()
-            ->whereIn('rv.status', ['invited', 'accepted'])
-            ->orderByRaw('COALESCE(rv.deadline, rv.response_due_at) IS NULL, COALESCE(rv.deadline, rv.response_due_at) ASC')
-            ->limit(10)
-            ->get(['rv.id', 'rv.status', 'rv.response_due_at', 'rv.deadline', 's.id as submission_id', 's.title']);
+        $with = ['round.submission' => fn ($submission) => $submission->select('id', 'journal_id', 'title')];
 
-        return compact('stats', 'rows');
+        $rows = $live(Review::STATUS_INVITED)->with($with)->get()
+            ->concat($live(Review::STATUS_ACCEPTED)->with($with)->get())
+            ->sortBy(fn (Review $review) => $review->status === Review::STATUS_INVITED ? $review->response_due_at : $review->deadline)
+            ->sortBy(fn (Review $review) => ($review->status === Review::STATUS_INVITED ? $review->response_due_at : $review->deadline) === null)
+            ->take(10)
+            ->values();
+
+        return compact('stats', 'rows', 'journal');
     }
 
     // -----------------------------------------------------------------
