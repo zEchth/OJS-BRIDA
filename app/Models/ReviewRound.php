@@ -40,4 +40,9 @@ class ReviewRound extends Model
     {
         return $this->hasMany(Review::class);
     }
+
+    public function recommendations(): HasMany
+    {
+        return $this->hasMany(EditorRecommendation::class);
+    }
 }

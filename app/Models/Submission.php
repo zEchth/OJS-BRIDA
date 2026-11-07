@@ -177,6 +177,21 @@ class Submission extends Model
         return $this->hasMany(ReviewRound::class)->orderBy('round_number');
     }
 
+    public function recommendations(): HasMany
+    {
+        return $this->hasMany(EditorRecommendation::class)->orderBy('id');
+    }
+
+    public function editorialDecisions(): HasMany
+    {
+        return $this->hasMany(EditorialDecision::class)->orderBy('id');
+    }
+
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(SubmissionRevision::class)->orderBy('revision_number');
+    }
+
     /** Semua review naskah (lintas ronde). */
     public function reviews(): HasManyThrough
     {

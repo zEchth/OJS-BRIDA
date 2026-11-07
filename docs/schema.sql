@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.3  (Fase 6: riwayat review, lampiran review)
+-- Versi   : 3.4  (Fase 7: minor/major revision, kurasi review untuk author)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,9 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.4  editor_recommendations.recommendation dan editorial_decisions.decision: request_revision diganti
+--       minor_revision dan major_revision (komentar saja; kolom VARCHAR, belum ada data request_revision).
+--       reviews: tambah forward_to_author (default 0; pilihan EIC, komentar review ini diteruskan ke author).
 -- v3.3  Tabel baru review_revisions (riwayat versi review; satu baris per kirim/edit). submission_files: tambah review_id
 --       (FK nullable ke reviews, lampiran milik review) dan visible_to_author (default 0, dipakai Fase 7).
 --       user_notifications.type dan submission_logs.action: jenis reviewer_invited, review_accepted, review_declined,
@@ -403,6 +406,7 @@ CREATE TABLE `reviews` (
   `recommendation` VARCHAR(50) NULL COMMENT 'accept | minor_revision | major_revision | reject',
   `comments_to_author` TEXT NULL COMMENT 'Anonim bila double-blind',
   `comments_to_editor` TEXT NULL COMMENT 'RAHASIA: tidak boleh terlihat author',
+  `forward_to_author` TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Pilihan EIC: komentar review ini diteruskan ke author',
   `submitted_at` TIMESTAMP NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -433,7 +437,7 @@ CREATE TABLE `editor_recommendations` (
   `submission_id` BIGINT UNSIGNED NOT NULL,
   `review_round_id` BIGINT UNSIGNED NOT NULL,
   `section_editor_id` BIGINT UNSIGNED NOT NULL,
-  `recommendation` VARCHAR(30) NOT NULL COMMENT 'accept | request_revision | reject',
+  `recommendation` VARCHAR(30) NOT NULL COMMENT 'accept | minor_revision | major_revision | reject',
   `comments_to_eic` TEXT NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -449,7 +453,7 @@ CREATE TABLE `editorial_decisions` (
   `review_round_id` BIGINT UNSIGNED NULL COMMENT 'NULL untuk keputusan screening',
   `editor_id` BIGINT UNSIGNED NOT NULL COMMENT 'EIC pengambil keputusan',
   `decision_stage` VARCHAR(20) NOT NULL COMMENT 'screening | review',
-  `decision` VARCHAR(50) NOT NULL COMMENT 'send_to_review | desk_reject | request_revision | accept | reject',
+  `decision` VARCHAR(50) NOT NULL COMMENT 'send_to_review | desk_reject | minor_revision | major_revision | accept | reject',
   `comments_to_author` TEXT NULL,
   `internal_notes` TEXT NULL COMMENT 'Tidak terlihat author',
   `decided_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -464,7 +468,7 @@ CREATE TABLE `editorial_decisions` (
 CREATE TABLE `submission_revisions` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `submission_id` BIGINT UNSIGNED NOT NULL,
-  `editorial_decision_id` BIGINT UNSIGNED NOT NULL COMMENT 'Keputusan request_revision pemicu revisi',
+  `editorial_decision_id` BIGINT UNSIGNED NOT NULL COMMENT 'Keputusan minor_revision atau major_revision pemicu revisi',
   `revision_number` INT UNSIGNED NOT NULL DEFAULT 1,
   `status` VARCHAR(20) NOT NULL DEFAULT 'awaiting_author' COMMENT 'awaiting_author | submitted | checked',
   `due_date` TIMESTAMP NULL,
