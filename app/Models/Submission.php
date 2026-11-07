@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SubmissionStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -43,6 +44,20 @@ class Submission extends Model
     protected function displayTitle(): Attribute
     {
         return Attribute::get(fn (): string => $this->title !== '' ? $this->title : '(Draft tanpa judul)');
+    }
+
+    /** Pencarian editor: judul mengandung teks, atau ID (angka atau BR-{id}) sama persis. */
+    public function scopeMatchingSearch(Builder $query, string $search): Builder
+    {
+        $idMatch = preg_match('/^(?:BR-)?(\d+)$/i', $search, $matches) ? (int) $matches[1] : null;
+
+        return $query->where(function (Builder $query) use ($search, $idMatch) {
+            $query->where('title', 'like', '%'.addcslashes($search, '%_\\').'%');
+
+            if ($idMatch !== null) {
+                $query->orWhere('id', $idMatch);
+            }
+        });
     }
 
     public function isDraft(): bool

@@ -24,6 +24,40 @@ class SubmissionController extends Controller
     /** Tahap berkas yang bisa diunduh EIC pada fase ini. */
     private const FILE_STAGES = ['submission'];
 
+    /** Semua Naskah: daftar baca-saja seluruh naskah jurnal selain draft. */
+    public function index(Request $request, Journal $journal): View
+    {
+        $search  = trim((string) $request->query('q'));
+        $status  = SubmissionStatus::tryFrom((string) $request->query('status'));
+        $status  = $status === SubmissionStatus::Draft ? null : $status;
+        $section = $journal->sections()->whereKey((int) $request->query('seksi'))->first();
+
+        $submissions = $journal->submissions()
+            ->reorder()
+            ->where('status', '!=', SubmissionStatus::Draft->value)
+            ->when($search !== '', fn ($query) => $query->matchingSearch($search))
+            ->when($status, fn ($query) => $query->where('status', $status->value))
+            ->when($section, fn ($query) => $query->where('section_id', $section->id))
+            ->with(['author:id,name', 'section:id,name', 'sectionEditor:id,name'])
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('editorial.submissions-index', [
+            'journal'       => $journal,
+            'submissions'   => $submissions,
+            'search'        => $search,
+            'status'        => $status,
+            'section'       => $section,
+            'sections'      => $journal->sections()->pluck('name', 'id')->all(),
+            'statusOptions' => collect(SubmissionStatus::cases())
+                ->reject(fn (SubmissionStatus $case) => $case === SubmissionStatus::Draft)
+                ->mapWithKeys(fn (SubmissionStatus $case) => [$case->value => $case->label()])
+                ->all(),
+        ]);
+    }
+
     public function show(Journal $journal, Submission $submission): View
     {
         Gate::authorize('viewAsEditor', $submission);

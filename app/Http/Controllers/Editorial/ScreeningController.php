@@ -20,17 +20,7 @@ class ScreeningController extends Controller
         $submissions = $journal->submissions()
             ->reorder()
             ->where('status', SubmissionStatus::Submitted->value)
-            ->when($search !== '', function ($query) use ($search) {
-                $idMatch = preg_match('/^(?:BR-)?(\d+)$/i', $search, $matches) ? (int) $matches[1] : null;
-
-                $query->where(function ($query) use ($search, $idMatch) {
-                    $query->where('title', 'like', '%'.addcslashes($search, '%_\\').'%');
-
-                    if ($idMatch !== null) {
-                        $query->orWhere('id', $idMatch);
-                    }
-                });
-            })
+            ->when($search !== '', fn ($query) => $query->matchingSearch($search))
             ->when($section, fn ($query) => $query->where('section_id', $section->id))
             ->when($overdue, fn ($query) => $query->where('due_at', '<', now()))
             ->with(['author:id,name', 'section:id,name', 'manuscriptType:id,name'])
