@@ -1,6 +1,6 @@
 @props(['title', 'subtitle' => null])
 
-<div {{ $attributes->merge(['class' => 'relative w-full max-w-md rounded-xl border border-line bg-white p-8 shadow-sm']) }}>
+<div {{ $attributes->merge(['class' => 'relative w-full max-w-md rounded-xl border border-line-strong bg-white p-8 shadow-sm']) }}>
     <a href="{{ route('home') }}"
        class="absolute right-4 top-4 rounded-full p-2 text-ink/60 transition hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
        aria-label="Tutup dan kembali ke beranda">

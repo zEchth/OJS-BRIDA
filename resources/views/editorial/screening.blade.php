@@ -15,7 +15,7 @@
                 <x-select name="seksi" label="Seksi" :options="$sections" :value="$section?->id" placeholder="Semua seksi" />
             </div>
             <label class="flex items-center gap-2 pb-2.5 text-sm font-semibold text-ink">
-                <input type="checkbox" name="terlambat" value="1" @checked($overdue) class="rounded border-line text-gold focus:ring-gold/30">
+                <input type="checkbox" name="terlambat" value="1" @checked($overdue) class="rounded border-control text-gold focus:ring-gold/30">
                 Hanya yang terlambat
             </label>
             <x-button type="submit" variant="outline" size="sm">Terapkan</x-button>

@@ -3,7 +3,7 @@
      Slot = tombol-tombolnya. Prop note = keterangan yang tampil selama belum ada perubahan. --}}
 @props(['note' => null])
 
-<div {{ $attributes->merge(['class' => 'sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white/90 px-4 py-3 shadow-pop backdrop-blur-md']) }}>
+<div {{ $attributes->merge(['class' => 'sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-xl border border-line-strong bg-white/90 px-4 py-3 shadow-pop backdrop-blur-md']) }}>
     <p class="flex items-center gap-2 text-sm text-ink" aria-live="polite">
         <span x-show="dirty" x-cloak class="flex items-center gap-2 font-medium">
             <span class="h-2 w-2 rounded-full bg-gold" aria-hidden="true"></span>

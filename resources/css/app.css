@@ -38,6 +38,10 @@
     --color-info-soft: #e8f0fb;
     --color-line-soft: #efebe3;    /* pemisah halus di dalam panel/tabel */
 
+    /* Turunan line (hue sama, lebih gelap) supaya batas elemen terlihat di atas latar krem dan putih */
+    --color-line-strong: #cbc3b3;  /* tepi panel, kartu, tombol outline (±1,75:1 di atas putih) */
+    --color-control: #8c8472;      /* tepi input, select, textarea, checkbox (±3,7:1; batas WCAG 1.4.11 untuk kontrol form) */
+
     /* Bayangan berlapis, hangat (bernuansa navy, bukan abu-abu murni) */
     --shadow-card: 0 1px 2px rgb(15 27 51 / 0.04), 0 1px 3px rgb(15 27 51 / 0.05);
     --shadow-card-hover: 0 2px 4px rgb(15 27 51 / 0.04), 0 14px 28px -10px rgb(15 27 51 / 0.16);

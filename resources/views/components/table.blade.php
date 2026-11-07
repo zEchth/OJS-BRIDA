@@ -10,7 +10,7 @@
         <thead class="border-b border-line bg-sand/80 text-[11px] font-bold uppercase tracking-wide text-ink/70">
             {{ $head ?? '' }}
         </thead>
-        <tbody class="divide-y divide-line-soft [&>tr]:transition-colors [&>tr:hover]:bg-gold-soft/40">
+        <tbody class="divide-y divide-line [&>tr]:transition-colors [&>tr:hover]:bg-gold-soft/40">
             {{ $slot }}
         </tbody>
     </table>

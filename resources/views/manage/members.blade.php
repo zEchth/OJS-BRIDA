@@ -9,7 +9,7 @@
 
     @php $hasFilter = request()->filled('q') || request()->filled('role') || request()->filled('status'); @endphp
 
-    <form method="GET" action="{{ route('journal.manage.members.index', $journal) }}" class="rounded-xl border border-line bg-white p-4 shadow-card">
+    <form method="GET" action="{{ route('journal.manage.members.index', $journal) }}" class="rounded-xl border border-line-strong bg-white p-4 shadow-card">
         <div class="grid gap-4 sm:grid-cols-3">
             <div class="sm:col-span-3">
                 <x-search-field placeholder="Cari berdasarkan nama, email, atau afiliasi..." />

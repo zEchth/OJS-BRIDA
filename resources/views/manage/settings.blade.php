@@ -29,7 +29,7 @@
         <x-panel title="Identitas jurnal" subtitle="Nama, nomor ISSN, akreditasi, dan penerbit.">
             <div class="grid gap-5 p-5 sm:grid-cols-2">
                 {{-- Info yang hanya bisa diubah Admin Sistem --}}
-                <div class="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-line bg-sand/70 px-4 py-3 sm:col-span-2">
+                <div class="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-line-strong bg-sand/70 px-4 py-3 sm:col-span-2">
                     <div x-data="{
                             copied: false,
                             copy() {
@@ -43,7 +43,7 @@
                         <div class="mt-1 flex items-center gap-2">
                             <span class="text-sm font-bold text-ink">/j/{{ $journal->slug }}</span>
                             <button type="button" x-on:click="copy()"
-                                    class="inline-flex items-center gap-1 rounded-md border border-line bg-white px-2 py-1 text-xs font-semibold text-ink shadow-xs transition hover:border-navy/25 hover:bg-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+                                    class="inline-flex items-center gap-1 rounded-md border border-line-strong bg-white px-2 py-1 text-xs font-semibold text-ink shadow-xs transition hover:border-navy/25 hover:bg-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
                                     x-bind:aria-label="copied ? 'Alamat tersalin' : 'Salin alamat jurnal'">
                                 <svg x-show="! copied" class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                                 <svg x-show="copied" x-cloak class="h-3.5 w-3.5 text-ok" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -111,7 +111,7 @@
         </x-panel>
 
         {{-- Bilah simpan menempel di bawah layar --}}
-        <div class="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white/90 px-4 py-3 shadow-pop backdrop-blur-md">
+        <div class="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-xl border border-line-strong bg-white/90 px-4 py-3 shadow-pop backdrop-blur-md">
             <p class="flex items-center gap-2 text-sm font-medium text-ink" aria-live="polite">
                 <span x-show="dirty" x-cloak class="flex items-center gap-2">
                     <span class="h-2 w-2 rounded-full bg-gold" aria-hidden="true"></span>

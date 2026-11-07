@@ -2,7 +2,7 @@
      Langkah 3: Masukkan Metadata. Panel Penulis di atas (dikelola lewat form tersendiri), lalu form metadata.
      Penulis ditempatkan lebih dulu agar mengubah daftar penulis tidak membuang isian metadata. --}}
 @php
-    $iconBtn = 'inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-white text-ink/70 transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
+    $iconBtn = 'inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
 @endphp
 
 <x-layouts.app title="Kirim Naskah" heading="Kirim Naskah">
@@ -63,7 +63,7 @@
                         @endunless
                     </div>
 
-                    <form method="POST" action="{{ route('wizard.contributors.update', [$submission, $contributor]) }}" x-show="editing" x-cloak class="mt-4 space-y-4 rounded-lg border border-line bg-cream/60 p-4">
+                    <form method="POST" action="{{ route('wizard.contributors.update', [$submission, $contributor]) }}" x-show="editing" x-cloak class="mt-4 space-y-4 rounded-lg border border-line-strong bg-cream/60 p-4">
                         @csrf @method('PUT')
                         <input type="hidden" name="editing_id" value="{{ $contributor->id }}">
                         @include('author.partials.contributor-fields', ['contributor' => $contributor, 'countries' => $countries, 'prefix' => 'edit'.$contributor->id])

@@ -19,7 +19,7 @@
                     <x-textarea name="content" label="Isi persyaratan" rows="5" :value="$requirement->content" required />
 
                     <label class="flex items-start gap-3 text-sm text-ink">
-                        <input type="checkbox" name="is_required" value="1" @checked($isRequired) class="mt-0.5 h-4 w-4 rounded border-line accent-gold">
+                        <input type="checkbox" name="is_required" value="1" @checked($isRequired) class="mt-0.5 h-4 w-4 rounded border-control accent-gold">
                         <span>
                             <span class="font-semibold">Wajib dicentang author</span>
                             <span class="block text-xs text-muted">Bila dimatikan, butir ini tetap tampil tetapi boleh dilewati.</span>
@@ -27,7 +27,7 @@
                     </label>
 
                     <label class="flex items-start gap-3 text-sm text-ink">
-                        <input type="checkbox" name="is_active" value="1" @checked($isActive) class="mt-0.5 h-4 w-4 rounded border-line accent-gold">
+                        <input type="checkbox" name="is_active" value="1" @checked($isActive) class="mt-0.5 h-4 w-4 rounded border-control accent-gold">
                         <span>
                             <span class="font-semibold">Persyaratan aktif</span>
                             <span class="block text-xs text-muted">Yang nonaktif tidak ditampilkan kepada author.</span>

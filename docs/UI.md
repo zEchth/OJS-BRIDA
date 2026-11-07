@@ -19,13 +19,17 @@ Karakter: resmi, tenang, ramah pembaca jurnal. Latar krem hangat, struktur navy,
 |---|---|---|
 | `cream` | `#faf8f4` | Latar halaman |
 | `sand` | `#f3f0ea` | Latar bagian berseling, kolom filter, kotak info, ikon kosong |
-| `line` | `#e6e1d8` | Semua border/pemisah |
+| `line` | `#e6e1d8` | Pemisah halus di dalam panel: garis bawah header, `divide-y` tabel, tab |
+| `line-strong` | `#cbc3b3` | **Tepi** panel, kartu, tombol outline, dropdown, bilah sticky (±1,75:1 di atas putih) |
+| `control` | `#8c8472` | **Tepi kontrol form**: input, select, textarea, file, checkbox, radio (±3,7:1) |
 | `ink` | `#0f1b33` | Teks utama |
 | `muted` | `#6b7280` | Teks sekunder, meta |
 | `navy` / `navy-soft` | `#0f1d36` / `#1b2b4d` | Sidebar, footer, tombol utama, tab aktif |
 | `gold` / `gold-dark` / `gold-soft` | `#c7811a` / `#a96a10` / `#fbf1e0` | Tombol aksi (Kirim Naskah, Save and Continue), tautan, langkah aktif |
 | `brand` | `#e63b2e` | Hanya logo |
 | `ok`, `warn`, `bad` (+ `-soft`) | hijau, kuning, merah | Status |
+
+Aturan border: **tepi sebuah elemen memakai `line-strong` (atau `control` bila elemen itu kontrol form), pemisah di dalam elemen memakai `line`.** `line` murni hanya ±1,3:1 sehingga hampir hilang di atas panel putih dan krem; jangan dipakai sebagai tepi. Kontrol form wajib ≥3:1 terhadap latar (WCAG 1.4.11). Placeholder memakai `placeholder:text-muted` (jangan `muted/60` atau lebih transparan, kontrasnya di bawah 3:1). Hover input: `hover:border-ink/60`.
 
 Aturan: **navy untuk struktur dan aksi netral, emas untuk aksi utama yang menggerakkan alur.** Satu layar hanya punya satu tombol emas yang dominan.
 

@@ -83,7 +83,7 @@
                     @foreach ($statusOptions as $value => $opt)
                         <label class="group relative cursor-pointer">
                             <input type="radio" name="status" value="{{ $value }}" class="peer sr-only" @checked($currentStatus === (string) $value)>
-                            <span class="flex h-full flex-col gap-2 rounded-lg border border-line bg-white p-4 shadow-xs transition duration-200 hover:border-gold/50 peer-checked:border-gold peer-checked:bg-gold-soft peer-checked:ring-2 peer-checked:ring-gold/30 peer-focus-visible:ring-2 peer-focus-visible:ring-gold/60 peer-focus-visible:ring-offset-2">
+                            <span class="flex h-full flex-col gap-2 rounded-lg border border-line-strong bg-white p-4 shadow-xs transition duration-200 hover:border-gold/50 peer-checked:border-gold peer-checked:bg-gold-soft peer-checked:ring-2 peer-checked:ring-gold/30 peer-focus-visible:ring-2 peer-focus-visible:ring-gold/60 peer-focus-visible:ring-offset-2">
                                 <span class="flex items-center justify-between gap-2">
                                     <x-badge :tone="$opt['tone']" :dot="true">{{ $opt['label'] }}</x-badge>
                                     <svg class="h-5 w-5 text-gold opacity-0 transition duration-200 group-has-[:checked]:opacity-100" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
@@ -106,7 +106,7 @@
     </x-panel>
 
     {{-- Bilah simpan menempel di bawah layar supaya selalu terjangkau pada form panjang --}}
-    <div class="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white/90 px-4 py-3 shadow-pop backdrop-blur-md">
+    <div class="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-xl border border-line-strong bg-white/90 px-4 py-3 shadow-pop backdrop-blur-md">
         <p class="flex items-center gap-2 text-sm font-medium text-ink" aria-live="polite">
             <span x-show="dirty" x-cloak class="flex items-center gap-2">
                 <span class="h-2 w-2 rounded-full bg-gold" aria-hidden="true"></span>

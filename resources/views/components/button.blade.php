@@ -21,7 +21,7 @@
     $variants = [
         'primary' => 'bg-navy text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_1px_2px_rgb(15_27_51/0.25)] hover:bg-navy-soft hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_6px_16px_-6px_rgb(15_27_51/0.5)]',
         'gold'    => 'bg-gold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_1px_2px_rgb(169_106_16/0.35)] hover:bg-gold-dark hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_6px_16px_-4px_rgb(199_129_26/0.55)]',
-        'outline' => 'border border-line bg-white text-ink shadow-xs hover:border-navy/25 hover:bg-sand',
+        'outline' => 'border border-line-strong bg-white text-ink shadow-xs hover:border-navy/25 hover:bg-sand',
         'ghost'   => 'text-ink hover:bg-sand',
         'soft'    => 'bg-gold-soft text-gold-dark hover:bg-gold/20',
         'danger'  => 'bg-bad text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_1px_2px_rgb(192_57_43/0.35)] hover:bg-bad/90 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_6px_16px_-4px_rgb(192_57_43/0.5)]',

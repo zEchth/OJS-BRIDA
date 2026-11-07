@@ -24,7 +24,7 @@
                 <div class="mt-8 grid gap-5 md:grid-cols-3">
                     @foreach ($featured as $journal)
                         <a href="{{ route('journal.home', ['journal' => $journal]) }}"
-                           class="flex gap-4 rounded-xl border border-line bg-white p-4 transition hover:border-gold/60">
+                           class="flex gap-4 rounded-xl border border-line-strong bg-white p-4 transition hover:border-gold/60">
                             <x-journal-cover :journal="$journal" size="md" />
                             <div class="flex min-w-0 flex-col justify-between py-1">
                                 <div>
@@ -56,7 +56,7 @@
             @else
                 <div class="mt-8 grid gap-5 md:grid-cols-2">
                     @foreach ($journals as $journal)
-                        <article class="flex gap-5 rounded-xl border border-line bg-white p-5">
+                        <article class="flex gap-5 rounded-xl border border-line-strong bg-white p-5">
                             <x-journal-cover :journal="$journal" size="md" />
 
                             <div class="flex min-w-0 flex-1 flex-col">
@@ -94,7 +94,7 @@
 
             <div class="mt-6 space-y-4">
                 @forelse ($articles as $article)
-                    <article class="rounded-xl border border-line bg-white p-6">
+                    <article class="rounded-xl border border-line-strong bg-white p-6">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <a href="{{ route('journal.home', ['journal' => $article->journal_slug]) }}" class="text-xs font-semibold text-gold hover:text-gold-dark">
                                 {{ $article->journal_name }}
@@ -126,7 +126,7 @@
                         {{-- Tombol Unduh PDF dan Kutip ditambahkan di Fase 8 --}}
                     </article>
                 @empty
-                    <div class="rounded-xl border border-line bg-white px-6 py-10 text-center text-sm text-muted">
+                    <div class="rounded-xl border border-line-strong bg-white px-6 py-10 text-center text-sm text-muted">
                         Belum ada artikel yang diterbitkan.
                     </div>
                 @endforelse

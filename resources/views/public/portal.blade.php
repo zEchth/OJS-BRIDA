@@ -49,7 +49,7 @@
 
             <form method="GET" action="{{ route('portal') }}" class="mx-auto mt-8 max-w-2xl">
                 <input type="hidden" name="type" value="{{ $type }}">
-                <div class="flex items-center gap-2 rounded-lg border border-line bg-white p-1.5 shadow-sm">
+                <div class="flex items-center gap-2 rounded-lg border border-line-strong bg-white p-1.5 shadow-sm">
                     <x-icon name="search" class="ml-3 h-5 w-5 shrink-0 text-muted" />
                     <input
                         type="text"
@@ -66,7 +66,7 @@
                 @foreach ($tabs as $key => $label)
                     <a
                         href="{{ route('portal', array_filter(['type' => $key, 'q' => $q])) }}"
-                        class="rounded-md border px-5 py-2 text-sm font-medium transition {{ $type === $key ? 'border-navy bg-navy text-white' : 'border-line bg-white text-ink hover:bg-sand' }}"
+                        class="rounded-md border px-5 py-2 text-sm font-medium transition {{ $type === $key ? 'border-navy bg-navy text-white' : 'border-line-strong bg-white text-ink hover:bg-sand' }}"
                     >
                         {{ $label }}
                     </a>
@@ -84,7 +84,7 @@
                             <input type="hidden" name="type" value="jurnal">
                             <input type="hidden" name="q" value="{{ $q }}">
                             <label for="sort" class="mb-1 block text-xs font-semibold text-ink/80">Urutkan berdasarkan</label>
-                            <select id="sort" name="sort" onchange="this.form.submit()" class="w-full rounded-md border border-line bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
+                            <select id="sort" name="sort" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
                                 <option value="relevan" @selected($sort === 'relevan')>Paling relevan</option>
                                 <option value="terbaru" @selected($sort === 'terbaru')>Terbaru</option>
                             </select>
@@ -96,7 +96,7 @@
                     @if ($type === 'jurnal' && $journals && $journals->count())
                         <div class="space-y-4">
                             @foreach ($journals as $journal)
-                                <article class="flex flex-col gap-5 rounded-xl border border-line bg-white p-6 sm:flex-row">
+                                <article class="flex flex-col gap-5 rounded-xl border border-line-strong bg-white p-6 sm:flex-row">
                                     <x-journal-cover :journal="$journal" size="lg" />
 
                                     <div class="min-w-0 flex-1">

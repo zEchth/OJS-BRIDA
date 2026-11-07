@@ -13,14 +13,14 @@
             <label for="{{ $prefix }}-{{ $field }}" class="mb-1 block text-xs font-semibold text-ink">{{ $label }} @if ($required)<span class="text-bad">*</span>@endif</label>
             <input id="{{ $prefix }}-{{ $field }}" name="{{ $field }}" type="{{ $type }}" value="{{ $value($field) }}" @if ($required) required @endif
                    @if ($field === 'orcid') placeholder="0000-0000-0000-0000" @endif
-                   class="{{ $input }} {{ $err($field) ? 'border-bad' : 'border-line' }}">
+                   class="{{ $input }} {{ $err($field) ? 'border-bad' : 'border-control' }}">
             @if ($err($field)) <p class="mt-1 text-xs font-medium text-bad">{{ $err($field) }}</p> @endif
         </div>
     @endforeach
 
     <div>
         <label for="{{ $prefix }}-country" class="mb-1 block text-xs font-semibold text-ink">Negara</label>
-        <select id="{{ $prefix }}-country" name="country" class="{{ $input }} {{ $err('country') ? 'border-bad' : 'border-line' }}">
+        <select id="{{ $prefix }}-country" name="country" class="{{ $input }} {{ $err('country') ? 'border-bad' : 'border-control' }}">
             <option value="">Pilih negara</option>
             @foreach ($countries as $code => $name)
                 <option value="{{ $code }}" @selected($value('country') === $code)>{{ $name }}</option>

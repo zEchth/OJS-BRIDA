@@ -13,7 +13,7 @@
     $padding = ($icon ? 'pl-10' : 'pl-4').' '.($isPassword ? 'pr-11' : 'pr-4');
     $state   = $hasError
         ? 'border-bad focus:border-bad focus:ring-bad/15'
-        : 'border-line hover:border-ink/30 focus:border-gold focus:ring-gold/20';
+        : 'border-control hover:border-ink/60 focus:border-gold focus:ring-gold/20';
 @endphp
 
 <div class="group">
@@ -41,7 +41,7 @@
             @if ($type !== 'password') value="{{ old($name, $value) }}" @endif
             @if ($hasError) aria-invalid="true" @endif
             @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
-            {{ $attributes->merge(['class' => 'block w-full rounded-md border bg-white py-3 text-sm text-ink shadow-xs transition duration-200 placeholder:text-muted/60 focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$padding.' '.$state]) }}
+            {{ $attributes->merge(['class' => 'block w-full rounded-md border bg-white py-3 text-sm text-ink shadow-xs transition duration-200 placeholder:text-muted focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$padding.' '.$state]) }}
         >
 
         @if ($isPassword)

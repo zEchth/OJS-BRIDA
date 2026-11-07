@@ -9,7 +9,7 @@
 
     $state = $hasError
         ? 'border-bad focus:border-bad focus:ring-bad/15'
-        : 'border-line hover:border-ink/30 focus:border-gold focus:ring-gold/20';
+        : 'border-control hover:border-ink/60 focus:border-gold focus:ring-gold/20';
 @endphp
 
 <div class="group">

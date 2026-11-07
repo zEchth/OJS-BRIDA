@@ -28,7 +28,7 @@
                         <div class="flex items-center">
                             <div>
                                 <label class="flex items-start gap-3 text-sm text-ink">
-                                    <input type="checkbox" name="is_active" value="1" @checked($isActive) class="mt-0.5 h-4 w-4 rounded border-line accent-gold">
+                                    <input type="checkbox" name="is_active" value="1" @checked($isActive) class="mt-0.5 h-4 w-4 rounded border-control accent-gold">
                                     <span>
                                         <span class="font-semibold">Halaman aktif</span>
                                         <span class="block text-xs text-muted">Tampil di situs publik. Konten tidak boleh kosong.</span>
