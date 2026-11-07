@@ -41,7 +41,7 @@ class Navigation
             ],
             'section_editor' => [
                 ['Dasbor',          'home',            'dashboard'],
-                ['Naskah Saya',     'file-text',       null],
+                ['Naskah Saya',     'file-text',       'journal.editorial.assigned.index', 'journal.editorial.assigned.*'],
                 ['Evaluasi Review', 'clipboard-check', null],
                 ['Periksa Revisi',  'pen-line',        null],
             ],

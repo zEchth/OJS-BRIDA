@@ -13,6 +13,7 @@ use App\Http\Controllers\Author\SubmissionFileController;
 use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Editorial\AssignedSubmissionController;
 use App\Http\Controllers\Editorial\ScreeningController;
 use App\Http\Controllers\Editorial\SubmissionController as EditorialSubmissionController;
 use App\Http\Controllers\HomeController;
@@ -275,6 +276,13 @@ Route::prefix('j/{journal:slug}')
                     Route::post('submissions/{submission}/send-to-review', [EditorialSubmissionController::class, 'sendToReview'])->name('submissions.send-to-review');
                     Route::post('submissions/{submission}/desk-reject', [EditorialSubmissionController::class, 'deskReject'])->name('submissions.desk-reject');
                     Route::get('submissions/{submission}/files/{file}', [EditorialSubmissionController::class, 'downloadFile'])->name('submissions.files.download');
+                });
+
+                // Section Editor
+                Route::middleware('role:section_editor')->prefix('assigned')->name('assigned.')->group(function () {
+                    Route::get('/', [AssignedSubmissionController::class, 'index'])->name('index');
+                    Route::get('{submission}', [AssignedSubmissionController::class, 'show'])->name('show');
+                    Route::get('{submission}/files/{file}', [AssignedSubmissionController::class, 'downloadFile'])->name('files.download');
                 });
             });
 

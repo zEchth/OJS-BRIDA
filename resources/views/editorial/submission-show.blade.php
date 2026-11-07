@@ -6,9 +6,9 @@
     $snapshot = collect($submission->requirements_snapshot ?? []);
 @endphp
 
-<x-layouts.app :title="$submission->display_id" heading="Screening">
+<x-layouts.app :title="$submission->display_id" :heading="$heading ?? 'Screening'">
     <x-slot:actions>
-        <x-button variant="outline" size="sm" :href="route('journal.editorial.screening', $journal)">&larr; Screening</x-button>
+        <x-button variant="outline" size="sm" :href="$backUrl ?? route('journal.editorial.screening', $journal)">&larr; {{ $backLabel ?? 'Screening' }}</x-button>
     </x-slot:actions>
 
     <div class="mb-6 flex flex-wrap items-center gap-3">
@@ -98,7 +98,7 @@
                         @foreach ($files as $file)
                             <li class="flex items-center justify-between gap-4 px-5 py-3 text-sm">
                                 <span class="min-w-0">
-                                    <a href="{{ route('journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                    <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
                                     <span class="block text-xs text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }} · {{ $size($file->file_size ?? 0) }}</span>
                                 </span>
                                 @unless ($file->visible_to_reviewer)
