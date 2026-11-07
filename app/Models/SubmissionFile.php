@@ -42,6 +42,7 @@ class SubmissionFile extends Model
     {
         return [
             'visible_to_reviewer' => 'boolean',
+            'visible_to_author'   => 'boolean',
             'uploaded_at'         => 'datetime',
         ];
     }
@@ -49,6 +50,11 @@ class SubmissionFile extends Model
     public function submission(): BelongsTo
     {
         return $this->belongsTo(Submission::class);
+    }
+
+    public function review(): BelongsTo
+    {
+        return $this->belongsTo(Review::class);
     }
 
     public function uploader(): BelongsTo

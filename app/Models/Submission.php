@@ -107,6 +107,11 @@ class Submission extends Model
         return $this->belongsTo(User::class, 'author_id');
     }
 
+    public function reviewRounds(): HasMany
+    {
+        return $this->hasMany(ReviewRound::class)->orderBy('round_number');
+    }
+
     public function sectionEditor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'section_editor_id');
