@@ -43,6 +43,18 @@ class Review extends Model
         ];
     }
 
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            self::STATUS_INVITED   => 'Menunggu jawaban',
+            self::STATUS_ACCEPTED  => 'Diterima',
+            self::STATUS_DECLINED  => 'Ditolak',
+            self::STATUS_COMPLETED => 'Selesai',
+            self::STATUS_CANCELLED => 'Dibatalkan',
+            default                => $this->status,
+        };
+    }
+
     public function round(): BelongsTo
     {
         return $this->belongsTo(ReviewRound::class, 'review_round_id');

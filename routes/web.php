@@ -283,6 +283,8 @@ Route::prefix('j/{journal:slug}')
                     Route::get('/', [AssignedSubmissionController::class, 'index'])->name('index');
                     Route::get('{submission}', [AssignedSubmissionController::class, 'show'])->name('show');
                     Route::get('{submission}/files/{file}', [AssignedSubmissionController::class, 'downloadFile'])->name('files.download');
+                    Route::post('{submission}/reviewers', [AssignedSubmissionController::class, 'invite'])->name('reviewers.invite');
+                    Route::post('{submission}/reviews/{review}/cancel', [AssignedSubmissionController::class, 'cancelReview'])->name('reviews.cancel');
                 });
             });
 

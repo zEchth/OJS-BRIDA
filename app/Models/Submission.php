@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Submission extends Model
 {
@@ -110,6 +111,12 @@ class Submission extends Model
     public function reviewRounds(): HasMany
     {
         return $this->hasMany(ReviewRound::class)->orderBy('round_number');
+    }
+
+    /** Semua review naskah (lintas ronde). */
+    public function reviews(): HasManyThrough
+    {
+        return $this->hasManyThrough(Review::class, ReviewRound::class);
     }
 
     public function sectionEditor(): BelongsTo

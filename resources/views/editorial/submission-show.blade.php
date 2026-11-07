@@ -17,6 +17,9 @@
         <h2 class="w-full text-xl font-bold tracking-tight text-ink sm:w-auto sm:flex-1">{{ $submission->display_title }}</h2>
     </div>
 
+    @if ($errors->has('review') || $errors->has('reviewer_id'))
+        <x-alert type="error" class="mb-6">{{ $errors->first('review') ?: $errors->first('reviewer_id') }}</x-alert>
+    @endif
     @if ($errors->has('screening'))
         <x-alert type="error" class="mb-6">{{ $errors->first('screening') }}</x-alert>
     @endif
@@ -57,6 +60,10 @@
                 </div>
             </div>
         </x-panel>
+    @endif
+
+    @if ($reviewPanel ?? false)
+        @include('editorial.partials.reviewers-panel')
     @endif
 
     <div class="grid items-start gap-6 xl:grid-cols-3">

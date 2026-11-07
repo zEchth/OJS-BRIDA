@@ -92,6 +92,13 @@ class SubmissionPolicy
         return $this->viewAsSectionEditor($user, $submission);
     }
 
+    /** Mengelola reviewer (undang, batalkan): Section Editor yang bertugas, selama naskah dalam review. */
+    public function manageReviews(User $user, Submission $submission): bool
+    {
+        return $this->viewAsSectionEditor($user, $submission)
+            && $submission->status === SubmissionStatus::InReview;
+    }
+
     private function isOwner(User $user, Submission $submission): bool
     {
         return $submission->author_id === $user->id;

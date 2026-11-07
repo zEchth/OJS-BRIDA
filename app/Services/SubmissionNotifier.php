@@ -62,6 +62,18 @@ class SubmissionNotifier
         );
     }
 
+    /** Undangan review: ke reviewer. Hanya judul dan ID naskah; tidak ada data author (double-blind). */
+    public function reviewerInvited(Submission $submission, User $reviewer): void
+    {
+        $this->notify(
+            $reviewer,
+            $submission,
+            'reviewer_invited',
+            'Anda diundang menelaah sebuah naskah',
+            "{$submission->display_id}: {$submission->display_title}"
+        );
+    }
+
     /**
      * @return Collection<int, User>
      */

@@ -29,6 +29,12 @@ class SubmissionLog extends Model
         'withdrawn'         => 'Naskah ditarik',
     ];
 
+    /** Label riwayat di sisi editorial (EIC dan Section Editor): aksi author ditambah aksi internal. */
+    public const EDITORIAL_LABELS = self::AUTHOR_VISIBLE + [
+        'reviewer_invited'   => 'Reviewer diundang',
+        'reviewer_cancelled' => 'Undangan reviewer dibatalkan',
+    ];
+
     /** Aksi milik author sendiri; hanya untuk ini kolom description boleh ditampilkan ke author. */
     public const AUTHOR_OWN_ACTIONS = ['submitted', 'withdrawn', 'revision_uploaded'];
 

@@ -71,7 +71,7 @@ class SubmissionController extends Controller
             'history'    => $submission->logs()->with('user:id,name')->get(),
             'manuscript' => SubmissionFile::TYPE_MANUSCRIPT,
             'countries'  => Countries::all(),
-            'actions'    => SubmissionLog::AUTHOR_VISIBLE,
+            'actions'    => SubmissionLog::EDITORIAL_LABELS,
             'canScreen'  => $submission->status === SubmissionStatus::Submitted && request()->user()->can('screen', $submission),
             'conflict'   => $submission->status === SubmissionStatus::Submitted && $submission->isWrittenBy(request()->user()),
             'candidates' => $submission->section->assignableEditors()->get(['users.id', 'users.name']),

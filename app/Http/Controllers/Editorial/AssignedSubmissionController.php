@@ -5,10 +5,14 @@ namespace App\Http\Controllers\Editorial;
 use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Journal;
+use App\Models\Review;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
+use App\Services\ReviewBlockedException;
+use App\Services\ReviewInvitationManager;
 use App\Support\Countries;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -47,20 +51,34 @@ class AssignedSubmissionController extends Controller
         ]);
     }
 
-    public function show(Journal $journal, Submission $submission): View
+    public function show(Request $request, Journal $journal, Submission $submission, ReviewInvitationManager $invitations): View
     {
         Gate::authorize('viewAsSectionEditor', $submission);
 
         $submission->load(['section', 'manuscriptType', 'author', 'contributors']);
 
+        $canManage = $request->user()->can('manageReviews', $submission);
+        $search    = trim((string) $request->query('cari_reviewer'));
+        $reviews   = $submission->reviews()->with('reviewer:id,name,email')->orderBy('reviews.id')->get();
+
         return view('editorial.submission-show', [
+            'reviewPanel'   => true,
+            'reviews'       => $reviews,
+            'canManage'     => $canManage,
+            'reviewerQuery' => $search,
+            'reviewerHits'  => $canManage && $search !== ''
+                ? $invitations->candidates($submission)
+                    ->where(fn ($query) => $query->where('users.name', 'like', '%'.addcslashes($search, '%_\\').'%')
+                        ->orWhere('users.email', 'like', '%'.addcslashes($search, '%_\\').'%'))
+                    ->limit(10)->get(['users.id', 'users.name', 'users.email'])
+                : collect(),
             'journal'       => $journal,
             'submission'    => $submission,
             'files'         => $submission->files()->whereIn('file_stage', self::FILE_STAGES)->orderBy('file_type')->orderBy('id')->get(),
             'history'       => $submission->logs()->with('user:id,name')->get(),
             'manuscript'    => SubmissionFile::TYPE_MANUSCRIPT,
             'countries'     => Countries::all(),
-            'actions'       => SubmissionLog::AUTHOR_VISIBLE,
+            'actions'       => SubmissionLog::EDITORIAL_LABELS,
             'canScreen'     => false,
             'conflict'      => false,
             'candidates'    => collect(),
@@ -69,6 +87,45 @@ class AssignedSubmissionController extends Controller
             'backLabel'     => 'Naskah Saya',
             'downloadRoute' => 'journal.editorial.assigned.files.download',
         ]);
+    }
+
+    /** Mengundang reviewer; undangan pertama membuat ronde 1. */
+    public function invite(Request $request, Journal $journal, Submission $submission, ReviewInvitationManager $invitations): RedirectResponse
+    {
+        Gate::authorize('manageReviews', $submission);
+
+        $data = $request->validate(
+            ['reviewer_id' => ['required', 'integer']],
+            ['reviewer_id.required' => 'Pilih reviewer.'],
+            ['reviewer_id' => 'reviewer']
+        );
+
+        try {
+            $review = $invitations->invite($submission, $request->user(), (int) $data['reviewer_id']);
+        } catch (ReviewBlockedException $e) {
+            return $this->backToShow($journal, $submission)->withErrors([$e->field ?? 'review' => $e->getMessage()]);
+        }
+
+        return $this->backToShow($journal, $submission)->with('status', "{$review->reviewer->name} diundang sebagai reviewer.");
+    }
+
+    /** Membatalkan undangan atau review yang berjalan. */
+    public function cancelReview(Request $request, Journal $journal, Submission $submission, Review $review, ReviewInvitationManager $invitations): RedirectResponse
+    {
+        Gate::authorize('manageReviews', $submission);
+
+        try {
+            $invitations->cancel($submission, $review, $request->user());
+        } catch (ReviewBlockedException $e) {
+            return $this->backToShow($journal, $submission)->withErrors(['review' => $e->getMessage()]);
+        }
+
+        return $this->backToShow($journal, $submission)->with('status', 'Undangan reviewer dibatalkan.');
+    }
+
+    private function backToShow(Journal $journal, Submission $submission): RedirectResponse
+    {
+        return redirect()->route('journal.editorial.assigned.show', [$journal, $submission]);
     }
 
     public function downloadFile(Journal $journal, Submission $submission, SubmissionFile $file): StreamedResponse
