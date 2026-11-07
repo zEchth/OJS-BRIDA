@@ -22,11 +22,15 @@ class Journal extends Model
 
     protected $guarded = [];
 
+    /** Kredensial Crossref tidak pernah ikut serialisasi (JSON, array, log). */
+    protected $hidden = ['crossref_username', 'crossref_password'];
+
     protected function casts(): array
     {
         return [
             'allow_author_self_register' => 'boolean',
             'is_featured'                => 'boolean',
+            'crossref_password'          => 'encrypted',
         ];
     }
 
@@ -70,6 +74,11 @@ class Journal extends Model
         return $running > 0
             ? "{$this->name} masih punya {$running} naskah berjalan dan belum dapat diarsipkan."
             : null;
+    }
+
+    public function issues(): HasMany
+    {
+        return $this->hasMany(Issue::class)->orderByDesc('year')->orderByDesc('id');
     }
 
     public function pages(): HasMany

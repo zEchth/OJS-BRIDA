@@ -248,6 +248,21 @@ class Submission extends Model
             ->first();
     }
 
+    public function productionFiles(): HasMany
+    {
+        return $this->hasMany(ProductionFile::class)->orderBy('id');
+    }
+
+    public function metadata(): HasOne
+    {
+        return $this->hasOne(ArticleMetadata::class);
+    }
+
+    public function issueArticle(): HasOne
+    {
+        return $this->hasOne(IssueArticle::class);
+    }
+
     /** Berkas hasil sunting terakhir (perbaikan bila ada); menjadi naskah final untuk production. */
     public function latestCopyeditedFile(): ?SubmissionFile
     {

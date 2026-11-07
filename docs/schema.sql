@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.5  (Fase 8A: persetujuan author pada copyediting)
+-- Versi   : 3.6  (Fase 8B: status DOI dan pengaturan Crossref)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,9 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.6  journals: tambah crossref_username, crossref_password (terenkripsi di aplikasi, cast encrypted), crossref_mode
+--       (test | production), doi_sequence (nomor urut terakhir untuk sufiks DOI). article_metadata: tambah doi_status
+--       (none | pending | registered | failed), doi_deposited_at, doi_last_error.
 -- v3.5  copyediting: tambah copyeditor_notes, sent_to_author_at, author_response (approved | changes_requested),
 --       author_response_notes, author_responded_at, revision_sent_at (satu putaran persetujuan author, lalu satu
 --       kiriman perbaikan ke Section Editor). user_notifications.type dan submission_logs.action: jenis copyedit_sent,
@@ -180,6 +183,10 @@ CREATE TABLE `journals` (
   `contact_email` VARCHAR(100) NOT NULL,
   `website` VARCHAR(255) NULL,
   `doi_prefix` VARCHAR(30) NULL COMMENT 'Mis. 10.12345',
+  `crossref_username` VARCHAR(100) NULL,
+  `crossref_password` TEXT NULL COMMENT 'Terenkripsi oleh aplikasi (cast encrypted); tidak pernah ditampilkan ulang',
+  `crossref_mode` VARCHAR(20) NOT NULL DEFAULT 'test' COMMENT 'test | production',
+  `doi_sequence` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Nomor urut terakhir untuk sufiks DOI per jurnal',
   `cover_image` VARCHAR(255) NULL,
   `access_policy` VARCHAR(50) NOT NULL DEFAULT 'open_access' COMMENT 'open_access | delayed_open_access | subscription',
   `review_type` VARCHAR(20) NOT NULL DEFAULT 'double_blind' COMMENT 'double_blind | single_blind | open',
@@ -651,6 +658,9 @@ CREATE TABLE `article_metadata` (
   `keywords` TEXT NULL COMMENT 'Pisah koma',
   `references_text` LONGTEXT NULL,
   `doi` VARCHAR(100) NULL,
+  `doi_status` VARCHAR(20) NOT NULL DEFAULT 'none' COMMENT 'none | pending | registered | failed',
+  `doi_deposited_at` TIMESTAMP NULL,
+  `doi_last_error` TEXT NULL,
   `language` VARCHAR(50) NULL COMMENT 'ISO, mis. id, en',
   `license_url` VARCHAR(255) NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

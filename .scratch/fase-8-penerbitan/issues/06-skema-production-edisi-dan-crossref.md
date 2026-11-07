@@ -4,10 +4,17 @@
 
 **Blocked by:** 05.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 
-- [ ] Migration baru + `docs/schema.sql` versi berikutnya.
-- [ ] Model, relasi, dan factory tersedia; kredensial memakai cast terenkripsi dan tidak tampil di serialisasi.
-- [ ] Tes skema lulus; suite hijau; Pint bersih.
+- [x] Migration baru + `docs/schema.sql` versi berikutnya.
+- [x] Model, relasi, dan factory tersedia; kredensial memakai cast terenkripsi dan tidak tampil di serialisasi.
+- [x] Tes skema lulus; suite hijau; Pint bersih.
+
+## Comments
+
+- Migration baru `2026_11_07_110000_add_crossref_and_doi_status_columns`: `journals.crossref_username`, `crossref_password` (text, cast `encrypted`), `crossref_mode` (`test | production`, bawaan `test`), `doi_sequence` (nomor urut terakhir untuk sufiks DOI, dipakai tiket 11); `article_metadata.doi_status` (`none | pending | registered | failed`, bawaan `none`), `doi_deposited_at`, `doi_last_error`. `docs/schema.sql` v3.6. Tabel `production_files`, `article_metadata`, `issues`, `issue_articles` sudah ada dari migration awal.
+- Model baru `ProductionFile`, `ArticleMetadata` (konstanta `DOI_*`, `isDoiLocked()`), `Issue` (konstanta status), `IssueArticle` + factory (`IssueFactory` punya state `scheduled`, `published`, `archived`; `ArticleMetadataFactory` punya `withDoi`, `registered`, `failed`; `JournalFactory::withCrossref()`). Relasi: `Submission::productionFiles/metadata/issueArticle`, `Journal::issues`.
+- `Journal::$hidden` menyembunyikan `crossref_username` dan `crossref_password` dari serialisasi; password terenkripsi di database (teruji).
+- Tes: `tests/Feature/Schema/PublishingSchemaTest.php`. Catatan: ke depan, form pengaturan Crossref (tiket 11) harus memakai kolom eksplisit, bukan mass assignment, karena `Journal` memakai `$guarded = []`.
