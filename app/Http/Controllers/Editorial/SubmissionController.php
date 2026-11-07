@@ -12,11 +12,13 @@ use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
 use App\Models\SubmissionRevision;
+use App\Services\CopyeditingAssigner;
 use App\Services\EditorialDecider;
 use App\Services\ReviewBlockedException;
 use App\Services\ScreeningBlockedException;
 use App\Services\ScreeningDecider;
 use App\Services\StageDueDate;
+use App\Support\CopyeditingPanel;
 use App\Support\Countries;
 use App\Support\ReviewTimeline;
 use Illuminate\Http\RedirectResponse;
@@ -99,6 +101,7 @@ class SubmissionController extends Controller
             'decisions'          => EditorialDecision::where('submission_id', $submission->id)->where('decision_stage', EditorialDecision::STAGE_REVIEW)->with(['editor:id,name', 'revision'])->latest('id')->get(),
             'revisionDueDefault' => StageDueDate::for($journal->id, DeadlineStage::Revision, now())?->toDateString(),
             'reviewPanel'        => $reviews->isNotEmpty(),
+            'copyeditingPanel'   => CopyeditingPanel::for($submission, request()->user(), app(CopyeditingAssigner::class)),
             'rounds'             => ReviewTimeline::build($submission, $reviews, true),
             'reviews'            => $reviews,
             'currentRoundId'     => $latest?->id,

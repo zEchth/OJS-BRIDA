@@ -34,7 +34,7 @@
                             <x-submission-id :id="$submission->id" />
                         </td>
                         <td class="max-w-sm px-5 py-4">
-                            <a href="{{ route('journal.editorial.copyediting.show', [$journal, $submission]) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $submission->display_title }}">{{ $submission->display_title }}</a>
+                            <a href="{{ auth()->user()->can('viewAsEditor', $submission) ? route('journal.editorial.submissions.show', [$journal, $submission]) : route('journal.editorial.assigned.show', [$journal, $submission]) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $submission->display_title }}">{{ $submission->display_title }}</a>
                             <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden">
                                 @if ($submission->copyediting)
                                     <x-badge tone="navy" :dot="true">{{ $submission->copyediting->copyeditor->name }}</x-badge>

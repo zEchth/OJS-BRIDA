@@ -14,3 +14,7 @@ Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 - [ ] Penutupan ganda dari dua tab hanya membuat satu transisi.
 - [ ] `SubmissionStatus` / progress naskah di Naskah Saya mengikuti.
 - [ ] Tes lulus.
+
+## Catatan desain (dari tiket 02)
+
+- Tombol tutup copyediting oleh SE berada di bagian Copyediting pada halaman detail naskah (tiket 02); hasil sunting, jawaban author, dan perbaikan tampil di Utas Copyediting.

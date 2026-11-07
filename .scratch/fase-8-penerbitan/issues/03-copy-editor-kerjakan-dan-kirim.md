@@ -14,3 +14,7 @@ Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 - [ ] Notifikasi ke author saat dikirim; log tercatat.
 - [ ] Kartu dasbor Copy Editor sama persis dengan daftar tugas.
 - [ ] Tes lulus termasuk kasus negatif otorisasi.
+
+## Catatan desain (dari tiket 02)
+
+- Sisi editorial (SE/EIC) melihat hasil sunting dan catatan di bagian Copyediting pada halaman detail naskah (panel dan utas dari tiket 02), bukan halaman terpisah.

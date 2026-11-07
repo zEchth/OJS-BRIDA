@@ -294,7 +294,6 @@ Route::prefix('j/{journal:slug}')
                 // Copyediting: EIC (seluruh jurnal) dan Section Editor (naskah yang ditugaskan)
                 Route::middleware('role:eic,section_editor')->prefix('copyediting')->name('copyediting.')->group(function () {
                     Route::get('/', [CopyeditingController::class, 'index'])->name('index');
-                    Route::get('{submission}', [CopyeditingController::class, 'show'])->name('show');
                     Route::post('{submission}/assign', [CopyeditingController::class, 'assign'])->name('assign');
                 });
 

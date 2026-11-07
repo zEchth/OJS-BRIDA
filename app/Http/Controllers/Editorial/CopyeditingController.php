@@ -7,7 +7,7 @@ use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Journal;
 use App\Models\Submission;
-use App\Models\SubmissionLog;
+use App\Models\User;
 use App\Services\CopyeditingAssigner;
 use App\Services\CopyeditingBlockedException;
 use Illuminate\Http\RedirectResponse;
@@ -44,29 +44,6 @@ class CopyeditingController extends Controller
         ]);
     }
 
-    public function show(Request $request, Journal $journal, Submission $submission, CopyeditingAssigner $assigner): View
-    {
-        Gate::authorize('viewCopyediting', $submission);
-
-        $submission->load(['author:id,name', 'section:id,name', 'manuscriptType:id,name', 'sectionEditor:id,name', 'copyediting.copyeditor:id,name,email', 'copyediting.assigner:id,name']);
-
-        $canAssign = $request->user()->can('assignCopyEditor', $submission);
-        $locked    = $assigner->isLocked($submission);
-
-        return view('editorial.copyediting-show', [
-            'journal'     => $journal,
-            'submission'  => $submission,
-            'copyediting' => $submission->copyediting,
-            'canAssign'   => $canAssign && ! $locked,
-            'locked'      => $locked,
-            'copyEditors' => $canAssign && ! $locked
-                ? $assigner->candidates($submission)->get(['users.id', 'users.name', 'users.email'])->mapWithKeys(fn ($user) => [$user->id => "{$user->name} ({$user->email})"])->all()
-                : [],
-            'history' => $submission->logs()->where('action', 'like', 'copyedit\_%')->with('user:id,name')->get(),
-            'actions' => SubmissionLog::EDITORIAL_LABELS,
-        ]);
-    }
-
     public function assign(Request $request, Journal $journal, Submission $submission, CopyeditingAssigner $assigner): RedirectResponse
     {
         Gate::authorize('assignCopyEditor', $submission);
@@ -95,14 +72,20 @@ class CopyeditingController extends Controller
                 $data['notes'] ?? null
             );
         } catch (CopyeditingBlockedException $e) {
-            return redirect()
-                ->route('journal.editorial.copyediting.show', [$journal, $submission])
+            return redirect($this->detailRoute($request->user(), $journal, $submission))
                 ->withInput()
                 ->withErrors([$e->field ?? 'general' => $e->getMessage()]);
         }
 
-        return redirect()
-            ->route('journal.editorial.copyediting.show', [$journal, $submission])
+        return redirect($this->detailRoute($request->user(), $journal, $submission))
             ->with('status', 'Copy Editor ditugaskan.');
+    }
+
+    /** Halaman detail naskah tempat bagian Copyediting tampil: EIC di Semua Naskah, Section Editor di Naskah Saya. */
+    private function detailRoute(User $user, Journal $journal, Submission $submission): string
+    {
+        return $user->can('viewAsEditor', $submission)
+            ? route('journal.editorial.submissions.show', [$journal, $submission])
+            : route('journal.editorial.assigned.show', [$journal, $submission]);
     }
 }

@@ -17,7 +17,8 @@ Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 
 ## Comments
 
-- Halaman editorial `Copyediting` (daftar) dan `Copyediting/{naskah}` (penugasan) di `journal.editorial.copyediting.*`, untuk EIC (seluruh jurnal) dan Section Editor (yang ditugaskan). Form ada di halaman detail penugasan, bukan di daftar, agar ID input tidak ganda. Menu sidebar "Copyediting" ditambahkan untuk EIC dan SE.
+- **Desain direvisi setelah masukan pengguna:** copyediting tidak punya halaman detail sendiri. Bagian "Copyediting" tampil di halaman detail naskah yang sudah ada (EIC: Semua Naskah; SE: Naskah Saya), di bawah progress tracker, menggantikan "Proses review" begitu status `in_copyediting`. "Riwayat review" tetap bisa dibuka sebagai tab kedua. Bagian ini berisi panel Copy Editor, form tugaskan/ganti, dan "Utas Copyediting" (utas terstruktur dari log `copyedit_*`; bukan chat bebas, keputusan pengguna). Data panel dari `App\Support\CopyeditingPanel`, tampilan di partial `editorial/partials/copyediting-panel`.
+- Halaman daftar `Copyediting` (`journal.editorial.copyediting.index`) tetap ada untuk EIC (seluruh jurnal) dan SE (yang ditugaskan), menaut ke halaman detail naskah. Aksi `copyediting.assign` kembali ke halaman detail. Menu sidebar "Copyediting" untuk EIC dan SE.
 - `Policy`: `viewCopyediting` dan `assignCopyEditor` (EIC bukan penulis, atau SE yang bertugas; penugasan hanya saat `in_copyediting`). Admin Jurnal tetap ditolak.
 - `CopyeditingAssigner` (service bertransaksi + `lockForUpdate`): kandidat = Copy Editor aktif di jurnal, bukan penulis/co-author. Terkunci bila status bukan `assigned`, sudah dikirim ke author, atau sudah ada berkas `copyedit`. Memilih Copy Editor yang sama hanya memperbarui tenggat dan catatan (tanpa notifikasi atau log ulang).
 - Tenggat kosong memakai `StageDueDate` tahap Copyediting. Notifikasi `copyedit_assigned` ditautkan ke area Copy Editor (halaman tugasnya dibuat di tiket 03).

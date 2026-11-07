@@ -4,6 +4,7 @@ use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
 use App\Models\Copyediting;
 use App\Models\Journal;
+use App\Models\ReviewRound;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
 use App\Models\SubmissionFile;
@@ -32,7 +33,7 @@ function assignUrl(object $test, ?Submission $submission = null): string
 it('menugaskan Copy Editor oleh Section Editor yang bertugas, dengan notifikasi dan log', function () {
     $this->actingAs($this->sectionEd)
         ->post(assignUrl($this), ['copyeditor_id' => $this->copyEditor->id, 'due_date' => now()->addDays(10)->toDateString(), 'notes' => 'Fokus pada abstrak.'])
-        ->assertRedirect(route('journal.editorial.copyediting.show', [$this->journal, $this->submission]))
+        ->assertRedirect(route('journal.editorial.assigned.show', [$this->journal, $this->submission]))
         ->assertSessionHasNoErrors();
 
     $copyediting = Copyediting::where('submission_id', $this->submission->id)->firstOrFail();
@@ -202,7 +203,7 @@ it('menampilkan daftar Copyediting: EIC melihat semua, Section Editor hanya yang
         ->and($seList->viewData('submissions')->pluck('id')->all())->not->toContain($inReview->id);
 });
 
-it('menolak halaman Copyediting bagi peran lain dan pengguna jurnal lain', function (string $actor) {
+it('menolak daftar Copyediting bagi peran lain dan pengguna jurnal lain', function (string $actor) {
     $user = match ($actor) {
         'copy-editor'   => $this->copyEditor,
         'journal-admin' => userWithRole(RoleSlug::JournalAdmin, $this->journal),
@@ -210,23 +211,57 @@ it('menolak halaman Copyediting bagi peran lain dan pengguna jurnal lain', funct
     };
 
     $this->actingAs($user)->get(route('journal.editorial.copyediting.index', $this->journal))->assertForbidden();
-    $this->actingAs($user)->get(route('journal.editorial.copyediting.show', [$this->journal, $this->submission]))->assertForbidden();
 })->with(['copy-editor', 'journal-admin', 'eic-other']);
 
-it('menampilkan halaman penugasan dengan formulir dan menyembunyikannya setelah terkunci', function () {
-    $this->actingAs($this->eic)
-        ->get(route('journal.editorial.copyediting.show', [$this->journal, $this->submission]))
-        ->assertOk()
-        ->assertSee('Tugaskan Copy Editor')
-        ->assertSee($this->copyEditor->email);
+it('menampilkan bagian Copyediting di detail naskah EIC dan SE menggantikan proses review', function () {
+    ReviewRound::factory()->closed()->create(['submission_id' => $this->submission->id]);
 
+    foreach ([
+        [$this->eic, route('journal.editorial.submissions.show', [$this->journal, $this->submission])],
+        [$this->sectionEd, route('journal.editorial.assigned.show', [$this->journal, $this->submission])],
+    ] as [$user, $url]) {
+        $this->actingAs($user)->get($url)
+            ->assertOk()
+            ->assertSee('Tugaskan Copy Editor')
+            ->assertSee('Utas Copyediting')
+            ->assertSee('Riwayat review')
+            ->assertSee($this->copyEditor->email);
+    }
+});
+
+it('tidak menampilkan bagian Copyediting selama naskah masih di review', function () {
+    $this->submission->update(['status' => SubmissionStatus::InReview]);
+
+    $this->actingAs($this->eic)
+        ->get(route('journal.editorial.submissions.show', [$this->journal, $this->submission]))
+        ->assertOk()
+        ->assertDontSee('Tugaskan Copy Editor');
+});
+
+it('menyembunyikan formulir penugasan setelah terkunci dan menampilkan alasannya', function () {
     Copyediting::factory()->inProgress()->create(['submission_id' => $this->submission->id, 'copyeditor_id' => $this->copyEditor->id]);
 
     $this->actingAs($this->eic)
-        ->get(route('journal.editorial.copyediting.show', [$this->journal, $this->submission]))
+        ->get(route('journal.editorial.submissions.show', [$this->journal, $this->submission]))
         ->assertOk()
         ->assertDontSee('Ganti Copy Editor')
         ->assertSee('tidak bisa diganti');
+});
+
+it('mengarahkan EIC kembali ke Semua Naskah setelah menugaskan', function () {
+    $this->actingAs($this->eic)
+        ->post(assignUrl($this), ['copyeditor_id' => $this->copyEditor->id])
+        ->assertRedirect(route('journal.editorial.submissions.show', [$this->journal, $this->submission]));
+});
+
+it('menautkan daftar Copyediting ke halaman detail naskah', function () {
+    $this->actingAs($this->sectionEd)
+        ->get(route('journal.editorial.copyediting.index', $this->journal))
+        ->assertSee(route('journal.editorial.assigned.show', [$this->journal, $this->submission]), false);
+
+    $this->actingAs($this->eic)
+        ->get(route('journal.editorial.copyediting.index', $this->journal))
+        ->assertSee(route('journal.editorial.submissions.show', [$this->journal, $this->submission]), false);
 });
 
 it('menautkan notifikasi penugasan ke area Copy Editor', function () {

@@ -10,11 +10,13 @@ use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
 use App\Models\SubmissionRevision;
+use App\Services\CopyeditingAssigner;
 use App\Services\RecommendationSender;
 use App\Services\ReviewBlockedException;
 use App\Services\ReviewInvitationManager;
 use App\Services\RevisionBlockedException;
 use App\Services\RevisionChecker;
+use App\Support\CopyeditingPanel;
 use App\Support\Countries;
 use App\Support\ReviewTimeline;
 use Illuminate\Http\RedirectResponse;
@@ -86,6 +88,7 @@ class AssignedSubmissionController extends Controller
 
         return view('editorial.submission-show', [
             'reviewPanel'      => true,
+            'copyeditingPanel' => CopyeditingPanel::for($submission, request()->user(), app(CopyeditingAssigner::class)),
             'rounds'           => ReviewTimeline::build($submission, $reviews, false),
             'reviewFileRoute'  => 'journal.editorial.assigned.reviews.files.download',
             'ready'            => $submission->isReadyForEvaluation(),

@@ -13,3 +13,7 @@ Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 - [ ] Jawaban final dan tidak bisa diubah; dua tab tidak membuat jawaban ganda.
 - [ ] Author tidak melihat berkas copyedit sebelum dikirim ke dia.
 - [ ] Notifikasi dan log tercatat; tes lulus.
+
+## Catatan desain (dari tiket 02)
+
+- Blok Copyediting di detail Naskah Saya author berada di bawah progress tracker, menggantikan blok review/keputusan sebagai fokus saat status `in_copyediting`.
