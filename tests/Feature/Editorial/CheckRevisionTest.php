@@ -52,7 +52,7 @@ function checkUrl(object $test): string
 function checkRevision(object $test, array $data = [], $as = null)
 {
     return test()->actingAs($as ?? $test->editor)->post(checkUrl($test), $data + [
-        'recommendation' => 'accept', 'check_notes' => 'Semua masukan sudah ditindaklanjuti.', 'comments_to_eic' => 'Layak diterima.',
+        'needs_re_review' => '0', 'recommendation' => 'accept', 'check_notes' => 'Semua masukan sudah ditindaklanjuti.', 'comments_to_eic' => 'Layak diterima.',
     ]);
 }
 
@@ -163,13 +163,6 @@ describe('memeriksa revisi tanpa review ulang', function () {
         expect(EditorRecommendation::count())->toBe(2);
     });
 
-    it('menolak review ulang selama fitur belum tersedia di service', function () {
-        expect(fn () => app(RevisionChecker::class)->check($this->submission, $this->editor, true, null, 'accept', null))
-            ->toThrow(RevisionBlockedException::class);
-
-        expect($this->revision->fresh()->status)->toBe('submitted');
-    });
-
     it('membuat ronde penjangkar bila naskah diputuskan EIC sebelum ada ronde', function () {
         EditorRecommendation::query()->delete();
         $this->round->delete();
@@ -244,6 +237,6 @@ describe('otorisasi dan status', function () {
     it('memberi 404 untuk naskah jurnal lain di URL jurnal ini', function () {
         $foreign = Submission::factory()->submitted()->create(['status' => SubmissionStatus::RevisionSubmitted, 'section_editor_id' => $this->editor->id]);
 
-        $this->actingAs($this->editor)->post(route('journal.editorial.assigned.revision-check', [$this->journal, $foreign]), ['recommendation' => 'accept'])->assertNotFound();
+        $this->actingAs($this->editor)->post(route('journal.editorial.assigned.revision-check', [$this->journal, $foreign]), ['needs_re_review' => '0', 'recommendation' => 'accept'])->assertNotFound();
     });
 });

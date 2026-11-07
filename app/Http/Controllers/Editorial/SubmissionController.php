@@ -76,10 +76,10 @@ class SubmissionController extends Controller
 
         $submission->load(['section', 'manuscriptType', 'author', 'contributors']);
 
-        $reviews = $submission->reviews()->with(['reviewer:id,name,email', 'revisions', 'files'])->orderBy('reviews.id')->get();
+        $reviews = $submission->reviews()->with(['reviewer:id,name,email', 'revisions', 'files', 'round'])->orderBy('reviews.id')->get();
 
         $user      = request()->user();
-        $latest    = $submission->reviewRounds()->latest('round_number')->first();
+        $latest    = $submission->reviewRounds()->reorder('round_number', 'desc')->first();
         $canDecide = $user->can('decide', $submission);
 
         return view('editorial.submission-show', [
@@ -99,6 +99,7 @@ class SubmissionController extends Controller
             'revisionDueDefault' => StageDueDate::for($journal->id, DeadlineStage::Revision, now())?->toDateString(),
             'reviewPanel'        => $reviews->isNotEmpty(),
             'reviews'            => $reviews,
+            'currentRoundId'     => $latest?->id,
             'canManage'          => false,
             'reviewerQuery'      => '',
             'reviewerHits'       => collect(),

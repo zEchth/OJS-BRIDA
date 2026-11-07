@@ -6,6 +6,7 @@ use App\Enums\DeadlineStage;
 use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
 use App\Models\EditorRecommendation;
+use App\Models\Review;
 use App\Models\ReviewRound;
 use App\Models\Submission;
 use App\Models\SubmissionLog;
@@ -20,7 +21,10 @@ use Illuminate\Support\Facades\DB;
  */
 class RevisionChecker
 {
-    public function __construct(private readonly SubmissionNotifier $notifier) {}
+    public function __construct(
+        private readonly SubmissionNotifier $notifier,
+        private readonly ReviewInvitationManager $invitations,
+    ) {}
 
     /**
      * @throws RevisionBlockedException
@@ -44,7 +48,7 @@ class RevisionChecker
             }
 
             if ($needsReReview) {
-                throw new RevisionBlockedException('Review ulang belum tersedia.', 'needs_re_review');
+                return $this->startReReview($locked, $editor, $revision, $checkNotes);
             }
 
             if (! in_array($recommendation, EditorRecommendation::RECOMMENDATIONS, true)) {
@@ -52,7 +56,7 @@ class RevisionChecker
             }
 
             $now   = now();
-            $round = $locked->reviewRounds()->latest('round_number')->lockForUpdate()->first()
+            $round = $locked->reviewRounds()->reorder('round_number', 'desc')->lockForUpdate()->first()
                 ?? ReviewRound::create([
                     'submission_id' => $locked->id,
                     'round_number'  => 1,
@@ -102,6 +106,87 @@ class RevisionChecker
 
             return $revision;
         });
+    }
+
+    /**
+     * Review ulang: ronde baru, tahap respons reviewer, dan reviewer ronde sebelumnya yang review-nya selesai
+     * diundang kembali secara otomatis (yang tidak lagi memenuhi syarat dilewati). SE bebas membatalkan
+     * undangan itu dan mengundang reviewer lain.
+     */
+    private function startReReview(Submission $locked, User $editor, SubmissionRevision $revision, ?string $checkNotes): SubmissionRevision
+    {
+        $now      = now();
+        $previous = $locked->reviewRounds()->reorder('round_number', 'desc')->lockForUpdate()->first();
+
+        $carryIds = $previous === null
+            ? collect()
+            : $previous->reviews()->where('status', Review::STATUS_COMPLETED)->pluck('reviewer_id');
+
+        $reviewers = $carryIds->isEmpty()
+            ? collect()
+            : $this->invitations->candidates($locked)->whereIn('users.id', $carryIds)->get();
+
+        $round = ReviewRound::create([
+            'submission_id' => $locked->id,
+            'round_number'  => ($previous?->round_number ?? 0) + 1,
+            'status'        => ReviewRound::STATUS_OPEN,
+            'started_at'    => $now,
+        ]);
+
+        $revision->update([
+            'status'          => SubmissionRevision::STATUS_CHECKED,
+            'needs_re_review' => true,
+            'check_notes'     => filled($checkNotes) ? trim($checkNotes) : null,
+            'checked_by'      => $editor->id,
+            'checked_at'      => $now,
+        ]);
+
+        $locked->update([
+            'status'           => SubmissionStatus::InReview,
+            'current_stage'    => DeadlineStage::ReviewerResponse->value,
+            'stage_entered_at' => $now,
+            'due_at'           => StageDueDate::for($locked->journal_id, DeadlineStage::ReviewerResponse, $now),
+        ]);
+
+        $responseDueAt = StageDueDate::for($locked->journal_id, DeadlineStage::ReviewerResponse, $now);
+
+        SubmissionLog::create([
+            'submission_id' => $locked->id,
+            'user_id'       => $editor->id,
+            'action'        => 'revision_checked',
+            'from_status'   => SubmissionStatus::RevisionSubmitted->value,
+            'to_status'     => SubmissionStatus::InReview->value,
+            'meta'          => [
+                'submission_revision_id' => $revision->id,
+                'revision_number'        => $revision->revision_number,
+                'needs_re_review'        => true,
+                'review_round_id'        => $round->id,
+                'carried_over_reviewers' => $reviewers->count(),
+            ],
+        ]);
+
+        foreach ($reviewers as $reviewer) {
+            Review::create([
+                'review_round_id' => $round->id,
+                'reviewer_id'     => $reviewer->id,
+                'invited_by'      => $editor->id,
+                'status'          => Review::STATUS_INVITED,
+                'invited_at'      => $now,
+                'response_due_at' => $responseDueAt,
+            ]);
+
+            SubmissionLog::create([
+                'submission_id' => $locked->id,
+                'user_id'       => $editor->id,
+                'action'        => 'reviewer_invited',
+                'description'   => $reviewer->name,
+                'meta'          => ['reviewer_id' => $reviewer->id, 'review_round_id' => $round->id, 'reinvited' => false, 'carried_over' => true],
+            ]);
+
+            $this->notifier->reviewerInvited($locked, $reviewer);
+        }
+
+        return $revision;
     }
 
     /** Penjaga yang diulang di dalam transaksi: SE masih berhak dan revisi sudah dikirim author. */

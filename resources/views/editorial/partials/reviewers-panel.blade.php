@@ -1,15 +1,22 @@
 {{-- editorial/partials/reviewers-panel.blade.php -- Reviewer naskah: daftar undangan dan form mengundang (Section Editor). --}}
 @php
     $tones      = ['invited' => 'gold', 'accepted' => 'info', 'completed' => 'ok', 'declined' => 'neutral', 'cancelled' => 'neutral'];
-    $takenIds   = $reviews->whereIn('status', ['invited', 'accepted', 'completed'])->pluck('reviewer_id')->all();
-    $reinvitable = $reviews->whereIn('status', ['declined', 'cancelled'])->pluck('reviewer_id')->all();
+    $currentRoundId = $currentRoundId ?? null;
+    $currentReviews = $currentRoundId === null ? $reviews : $reviews->where('review_round_id', $currentRoundId);
+    $takenIds       = $currentReviews->whereIn('status', ['invited', 'accepted', 'completed'])->pluck('reviewer_id')->all();
+    $reinvitable    = $currentReviews->whereIn('status', ['declined', 'cancelled'])->pluck('reviewer_id')->all();
+    $byRound        = $reviews->groupBy('review_round_id');
 @endphp
 <x-panel class="mb-6" title="Reviewer" :subtitle="$canManage ? 'Undang reviewer dari akun berperan Reviewer di jurnal ini. Undangan pertama memulai ronde review 1.' : 'Daftar reviewer dan review yang masuk (hanya baca).'">
     @if ($reviews->isEmpty())
         <p class="px-5 py-4 text-sm text-muted">Belum ada reviewer yang diundang.</p>
     @else
+        @foreach ($byRound as $roundId => $roundReviews)
+        @if ($byRound->count() > 1)
+            <h3 class="border-b border-line bg-surface px-5 py-2 text-xs font-bold uppercase tracking-wide text-ink/70">Ronde {{ $roundReviews->first()->round->round_number }}{{ $roundId === $currentRoundId ? ' (berjalan)' : '' }}</h3>
+        @endif
         <ul class="divide-y divide-line">
-            @foreach ($reviews as $review)
+            @foreach ($roundReviews as $review)
                 <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
                     <span class="min-w-0">
                         <span class="block font-semibold text-ink">{{ $review->reviewer->name }}</span>
@@ -45,7 +52,7 @@
                             @if ($review->status === 'accepted' && $review->deadline) Tenggat {{ $review->deadline->translatedFormat('j M Y') }} @endif
                         </span>
                         <x-badge :tone="$tones[$review->status] ?? 'neutral'">{{ $review->statusLabel() }}</x-badge>
-                        @if ($canManage && in_array($review->status, ['invited', 'accepted'], true))
+                        @if ($canManage && in_array($review->status, ['invited', 'accepted'], true) && ($currentRoundId === null || $review->review_round_id === $currentRoundId))
                             <form method="POST" action="{{ route('journal.editorial.assigned.reviews.cancel', [$journal, $submission, $review]) }}"
                                   data-confirm="Batalkan undangan reviewer ini?">
                                 @csrf
@@ -56,6 +63,7 @@
                 </li>
             @endforeach
         </ul>
+        @endforeach
     @endif
 
     @if ($canManage)

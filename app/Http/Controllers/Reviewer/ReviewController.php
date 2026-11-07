@@ -33,12 +33,16 @@ class ReviewController extends Controller
             ->with(['section:id,name', 'manuscriptType:id,name'])
             ->firstOrFail();
 
+        $revision = $review->round->triggeringRevision();
+
         return view('reviewer.show', [
-            'journal'    => $journal,
-            'review'     => $review,
-            'submission' => $submission,
-            'files'      => $submission->files()
-                ->where('file_stage', 'submission')
+            'journal'        => $journal,
+            'review'         => $review,
+            'submission'     => $submission,
+            'authorResponse' => $revision?->author_response,
+            'files'          => $submission->files()
+                ->when($revision === null, fn ($query) => $query->where('file_stage', SubmissionFile::STAGE_SUBMISSION))
+                ->when($revision !== null, fn ($query) => $query->where('file_stage', SubmissionFile::STAGE_REVISION)->where('revision_id', $revision->id))
                 ->where('visible_to_reviewer', true)
                 ->orderBy('file_type')->orderBy('id')
                 ->get(['id', 'submission_id', 'file_type', 'file_name', 'file_size']),

@@ -51,7 +51,7 @@ class EditorialDecider
 
             $this->guardEic($locked, $eic);
 
-            $round = $locked->reviewRounds()->latest('round_number')->lockForUpdate()->first();
+            $round = $locked->reviewRounds()->reorder('round_number', 'desc')->lockForUpdate()->first();
 
             $withoutRecommendation = $round === null || ! $round->recommendations()->exists();
             if ($withoutRecommendation && ! $confirmWithoutRecommendation) {

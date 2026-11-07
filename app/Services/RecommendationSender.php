@@ -31,7 +31,7 @@ class RecommendationSender
 
             $this->guardEditor($locked, $editor);
 
-            $round = $locked->reviewRounds()->latest('round_number')->lockForUpdate()->first();
+            $round = $locked->reviewRounds()->reorder('round_number', 'desc')->lockForUpdate()->first();
             if ($round === null || ! $round->isOpen()) {
                 throw new ReviewBlockedException('Tidak ada ronde review yang terbuka untuk naskah ini.');
             }

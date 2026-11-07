@@ -60,7 +60,7 @@ class ReviewInvitationManager
             }
 
             $now   = now();
-            $round = $locked->reviewRounds()->latest('round_number')->first();
+            $round = $locked->reviewRounds()->reorder('round_number', 'desc')->first();
 
             if ($round !== null && ! $round->isOpen()) {
                 throw new ReviewBlockedException('Ronde review naskah ini sudah ditutup.');

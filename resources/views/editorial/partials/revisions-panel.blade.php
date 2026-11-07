@@ -32,15 +32,25 @@
 
 @if ($canCheckRevision)
     @php $pending = $revisions->firstWhere('status', 'submitted'); @endphp
-    <x-panel class="mb-6" title="Periksa revisi" subtitle="Nilai revisi author, lalu kirim rekomendasi baru ke EIC. Review ulang oleh reviewer belum tersedia pada tahap ini.">
+    <x-panel class="mb-6" title="Periksa revisi" subtitle="Nilai revisi author. Jika perlu, mulai ronde review baru; jika tidak, kirim rekomendasi baru ke EIC.">
         <form method="POST" action="{{ route('journal.editorial.assigned.revision-check', [$journal, $submission]) }}"
-              data-confirm="Kirim hasil pemeriksaan dan rekomendasi ke EIC? Tindakan ini tidak dapat diubah."
+              data-confirm="Simpan hasil pemeriksaan? Tindakan ini tidak dapat diubah."
+              x-data="{ reReview: '{{ old('needs_re_review', $pending && $pending->decision->decision === 'major_revision' ? '1' : '0') }}' }"
               class="space-y-4 p-5">
             @csrf
             @if ($pending)
                 <p class="text-xs text-muted">Keputusan EIC sebelumnya: <strong>{{ $levelLabels[$pending->decision->decision] ?? '-' }}</strong>. {{ $pending->decision->decision === 'major_revision' ? 'Revisi major biasanya perlu review ulang.' : 'Revisi minor biasanya tidak perlu review ulang.' }}</p>
             @endif
+            <div>
+                <p class="mb-2 text-sm font-semibold text-ink">Apakah revisi perlu direview ulang?</p>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    <x-radio-card name="needs_re_review" value="1" label="Perlu review ulang" description="Ronde review baru; reviewer sebelumnya diundang kembali otomatis." x-model="reReview" :checked="old('needs_re_review', $pending && $pending->decision->decision === 'major_revision' ? '1' : '0') === '1'" />
+                    <x-radio-card name="needs_re_review" value="0" label="Tidak perlu review ulang" description="Kirim rekomendasi baru ke EIC." x-model="reReview" :checked="old('needs_re_review', $pending && $pending->decision->decision === 'major_revision' ? '1' : '0') === '0'" />
+                </div>
+                @error('needs_re_review') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
+            </div>
             <x-textarea name="check_notes" label="Catatan pemeriksaan (opsional)" rows="3" maxlength="5000" :value="old('check_notes')" />
+            <div x-show="reReview === '0'" class="space-y-4">
             <div>
                 <p class="mb-2 text-sm font-semibold text-ink">Rekomendasi untuk EIC</p>
                 <div class="grid gap-2 sm:grid-cols-2">
@@ -51,11 +61,12 @@
                 @error('recommendation') <p class="mt-1 text-xs text-danger">{{ $message }}</p> @enderror
             </div>
             <x-textarea name="comments_to_eic" label="Komentar untuk EIC (opsional)" rows="3" maxlength="5000" :value="old('comments_to_eic')" />
+            </div>
             @if ($errors->has('revision'))
                 <x-alert type="error">{{ $errors->first('revision') }}</x-alert>
             @endif
             <div class="flex justify-end">
-                <x-button type="submit" variant="gold">Kirim ke EIC</x-button>
+                <x-button type="submit" variant="gold"><span x-text="reReview === '1' ? 'Mulai ronde review baru' : 'Kirim ke EIC'"></span></x-button>
             </div>
         </form>
     </x-panel>

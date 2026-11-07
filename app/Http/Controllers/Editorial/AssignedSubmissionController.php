@@ -79,13 +79,14 @@ class AssignedSubmissionController extends Controller
 
         $canManage = $request->user()->can('manageReviews', $submission);
         $search    = trim((string) $request->query('cari_reviewer'));
-        $reviews   = $submission->reviews()->with(['reviewer:id,name,email', 'revisions', 'files'])->orderBy('reviews.id')->get();
+        $reviews   = $submission->reviews()->with(['reviewer:id,name,email', 'revisions', 'files', 'round'])->orderBy('reviews.id')->get();
 
         return view('editorial.submission-show', [
             'reviewPanel'      => true,
             'reviewFileRoute'  => 'journal.editorial.assigned.reviews.files.download',
             'ready'            => $submission->isReadyForEvaluation(),
             'reviews'          => $reviews,
+            'currentRoundId'   => $submission->reviewRounds()->reorder('round_number', 'desc')->value('id'),
             'canManage'        => $canManage,
             'recommendations'  => $submission->recommendations()->get(),
             'revisions'        => $submission->revisions()->whereIn('status', [SubmissionRevision::STATUS_SUBMITTED, SubmissionRevision::STATUS_CHECKED])->with(['files', 'decision', 'checker:id,name'])->get(),
@@ -182,21 +183,24 @@ class AssignedSubmissionController extends Controller
 
         $data = $request->validate(
             [
+                'needs_re_review' => ['required', 'boolean'],
                 'check_notes'     => ['nullable', 'string', 'max:5000'],
-                'recommendation'  => ['required', Rule::in(EditorRecommendation::RECOMMENDATIONS)],
+                'recommendation'  => [Rule::requiredIf(! $request->boolean('needs_re_review')), 'nullable', Rule::in(EditorRecommendation::RECOMMENDATIONS)],
                 'comments_to_eic' => ['nullable', 'string', 'max:5000'],
             ],
-            ['recommendation.required' => 'Pilih rekomendasi.', 'recommendation.in' => 'Rekomendasi tidak dikenal.'],
+            ['needs_re_review.required' => 'Pilih apakah revisi perlu review ulang.', 'recommendation.required' => 'Pilih rekomendasi.', 'recommendation.in' => 'Rekomendasi tidak dikenal.'],
             ['recommendation' => 'rekomendasi', 'check_notes' => 'catatan pemeriksaan', 'comments_to_eic' => 'komentar untuk EIC']
         );
 
         try {
-            $checker->check($submission, $request->user(), false, $data['check_notes'] ?? null, $data['recommendation'], $data['comments_to_eic'] ?? null);
+            $checker->check($submission, $request->user(), (bool) $data['needs_re_review'], $data['check_notes'] ?? null, $data['recommendation'] ?? null, $data['comments_to_eic'] ?? null);
         } catch (RevisionBlockedException $e) {
             return $this->backToShow($journal, $submission)->withInput()->withErrors([$e->field ?? 'revision' => $e->getMessage()]);
         }
 
-        return $this->backToShow($journal, $submission)->with('status', 'Revisi diperiksa dan rekomendasi dikirim ke EIC.');
+        return $this->backToShow($journal, $submission)->with('status', $data['needs_re_review']
+            ? 'Ronde review baru dimulai. Reviewer sebelumnya diundang kembali; batalkan atau tambah reviewer sesuai kebutuhan.'
+            : 'Revisi diperiksa dan rekomendasi dikirim ke EIC.');
     }
 
     /** Mengunduh lampiran review yang sudah pernah dikirim (draft reviewer tidak terlihat). */
