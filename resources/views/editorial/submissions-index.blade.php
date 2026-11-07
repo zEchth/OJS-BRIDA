@@ -17,7 +17,7 @@
             <div class="w-full sm:w-52">
                 <x-select name="seksi" label="Seksi" :options="$sections" :value="$section?->id" placeholder="Semua seksi" />
             </div>
-            <x-button type="submit" variant="outline" size="sm">Terapkan</x-button>
+            <x-button type="submit" variant="outline">Terapkan</x-button>
         </form>
 
         @if (count($chips) > 0)
@@ -38,11 +38,11 @@
                     <tr>
                         <th scope="col" class="px-5 py-3">ID</th>
                         <th scope="col" class="px-5 py-3">Judul</th>
-                        <th scope="col" class="px-5 py-3">Author</th>
-                        <th scope="col" class="px-5 py-3">Seksi</th>
-                        <th scope="col" class="px-5 py-3">Section Editor</th>
-                        <th scope="col" class="px-5 py-3">Status</th>
-                        <th scope="col" class="px-5 py-3">Tenggat</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Author</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Seksi</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Section Editor</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Status</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Tenggat</th>
                     </tr>
                 </x-slot:head>
 
@@ -54,12 +54,12 @@
                         </td>
                         <td class="max-w-sm px-5 py-4">
                             <a href="{{ route('journal.editorial.submissions.show', [$journal, $submission]) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $submission->display_title }}">{{ $submission->display_title }}</a>
-                        </td>
-                        <td class="px-5 py-4 text-ink/80">{{ $submission->author->name }}</td>
-                        <td class="px-5 py-4 text-ink/80">{{ $submission->section->name }}</td>
-                        <td class="px-5 py-4 text-ink/80">{{ $submission->sectionEditor?->name ?? '-' }}</td>
-                        <td class="px-5 py-4"><x-status-badge :status="$submission->status->value" /></td>
-                        <td class="whitespace-nowrap px-5 py-4"><x-due-badge :at="$submission->due_at" /></td>
+                        <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden"><x-status-badge :status="$submission->status->value" /><x-due-badge :at="$submission->due_at" /><span class="text-xs text-muted">{{ $submission->author->name }} · {{ $submission->section->name }}</span></div></td>
+                        <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->author->name }}</td>
+                        <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->section->name }}</td>
+                        <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->sectionEditor?->name ?? '-' }}</td>
+                        <td class="hidden md:table-cell px-5 py-4"><x-status-badge :status="$submission->status->value" /></td>
+                        <td class="hidden md:table-cell whitespace-nowrap px-5 py-4"><x-due-badge :at="$submission->due_at" /></td>
                     </tr>
                 @endforeach
             </x-table>

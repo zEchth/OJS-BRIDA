@@ -9,7 +9,7 @@
     <span class="sr-only">{{ $placeholder }}</span>
     <x-icon name="search" class="h-4 w-4 shrink-0 text-muted transition-colors group-focus-within:text-gold" />
     <input type="text" name="{{ $name }}" x-ref="q" x-model="q" autocomplete="off" placeholder="{{ $placeholder }}"
-           class="min-w-0 flex-1 border-0 bg-transparent py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0">
+           class="min-w-0 flex-1 border-0 bg-transparent py-3 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0">
     <button type="button" x-show="q" x-cloak @click="q = ''; $refs.q.focus()"
             class="rounded p-1 text-muted transition hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
             aria-label="Hapus kata kunci">

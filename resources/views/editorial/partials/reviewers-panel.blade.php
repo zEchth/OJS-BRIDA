@@ -64,7 +64,7 @@
                 <div class="flex-1 basis-64">
                     <x-input name="cari_reviewer" label="Cari reviewer (nama atau email)" :value="$reviewerQuery" />
                 </div>
-                <x-button type="submit" variant="outline" size="sm">Cari</x-button>
+                <x-button type="submit" variant="outline">Cari</x-button>
             </form>
 
             @if ($reviewerQuery !== '')

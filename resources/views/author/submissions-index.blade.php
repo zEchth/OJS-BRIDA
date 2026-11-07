@@ -9,7 +9,7 @@
             <div class="w-full sm:w-64">
                 <x-select name="status" label="Status" :options="$statusOptions" :value="$status?->value" placeholder="Semua status" />
             </div>
-            <x-button type="submit" variant="outline" size="sm">Terapkan</x-button>
+            <x-button type="submit" variant="outline">Terapkan</x-button>
             @if ($status)
                 <a href="{{ route('submissions.index') }}" class="pb-2 text-xs font-semibold text-gold-dark hover:underline">Hapus filter</a>
             @endif
@@ -36,9 +36,9 @@
                     <tr>
                         <th scope="col" class="px-5 py-3">ID</th>
                         <th scope="col" class="px-5 py-3">Judul</th>
-                        <th scope="col" class="px-5 py-3">Jurnal</th>
-                        <th scope="col" class="px-5 py-3">Status</th>
-                        <th scope="col" class="px-5 py-3">Diperbarui</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Jurnal</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Status</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Diperbarui</th>
                     </tr>
                 </x-slot:head>
 
@@ -47,10 +47,10 @@
                         <td class="whitespace-nowrap px-5 py-4"><x-submission-id :id="$submission->id" /></td>
                         <td class="max-w-sm px-5 py-4">
                             <a href="{{ route('submissions.show', $submission) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $submission->display_title }}">{{ $submission->display_title }}</a>
-                        </td>
-                        <td class="px-5 py-4 text-ink/80">{{ $submission->journal->name }}</td>
-                        <td class="px-5 py-4"><x-status-badge :status="$submission->status->value" /></td>
-                        <td class="whitespace-nowrap px-5 py-4">
+                        <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden"><x-status-badge :status="$submission->status->value" /><span class="text-xs text-muted">{{ $submission->journal->name }}</span></div></td>
+                        <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->journal->name }}</td>
+                        <td class="hidden md:table-cell px-5 py-4"><x-status-badge :status="$submission->status->value" /></td>
+                        <td class="hidden md:table-cell whitespace-nowrap px-5 py-4">
                             <p class="tabular-nums text-ink/80">{{ $submission->updated_at->translatedFormat('d M Y') }}</p>
                             <p class="text-xs text-muted">{{ $submission->updated_at->diffForHumans() }}</p>
                         </td>
