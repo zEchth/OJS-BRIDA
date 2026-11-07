@@ -35,10 +35,11 @@ class AssignedSubmissionController extends Controller
 
     /** Filter daftar; sama dengan definisi kartu di dasbor Section Editor. */
     public const FILTERS = [
-        'aktif'           => 'Masih berjalan',
-        'perlu_reviewer'  => 'Perlu reviewer',
-        'siap_dievaluasi' => 'Hanya yang siap dievaluasi',
-        'terlambat'       => 'Terlambat',
+        'aktif'            => 'Masih berjalan',
+        'perlu_reviewer'   => 'Perlu reviewer',
+        'siap_dievaluasi'  => 'Hanya yang siap dievaluasi',
+        'revisi_diperiksa' => 'Revisi menunggu diperiksa',
+        'terlambat'        => 'Terlambat',
     ];
 
     public function index(Request $request, Journal $journal): View
@@ -53,6 +54,7 @@ class AssignedSubmissionController extends Controller
             ->when($filter === 'aktif', fn ($query) => $query->active())
             ->when($filter === 'perlu_reviewer', fn ($query) => $query->needsReviewer())
             ->when($filter === 'siap_dievaluasi', fn ($query) => $query->readyForEvaluation())
+            ->when($filter === 'revisi_diperiksa', fn ($query) => $query->revisionAwaitingCheck())
             ->when($filter === 'terlambat', fn ($query) => $query->overdue())
             ->with(['author:id,name', 'section:id,name'])
             ->orderByRaw('due_at is null')

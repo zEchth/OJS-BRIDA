@@ -41,9 +41,9 @@ class Navigation
             ],
             'section_editor' => [
                 ['Dasbor',          'home',            'dashboard'],
-                ['Naskah Saya',     'file-text',       'journal.editorial.assigned.index', 'journal.editorial.assigned.*'],
-                ['Evaluasi Review', 'clipboard-check', null],
-                ['Periksa Revisi',  'pen-line',        null],
+                ['Naskah Saya',     'file-text',       'journal.editorial.assigned.index', 'journal.editorial.assigned.*', null],
+                ['Evaluasi Review', 'clipboard-check', 'journal.editorial.assigned.index', 'journal.editorial.assigned.index', 'siap_dievaluasi'],
+                ['Periksa Revisi',  'pen-line',        'journal.editorial.assigned.index', 'journal.editorial.assigned.index', 'revisi_diperiksa'],
             ],
             'reviewer' => [
                 ['Dasbor',          'home',     'dashboard'],
@@ -71,7 +71,7 @@ class Navigation
         $items[] = ['Pengaturan', 'sliders', 'settings.profile',    'settings.*'];
 
         return array_map(function (array $item) use ($unread, $assignment) {
-            [$label, $icon, $routeName, $pattern] = array_pad($item, 4, null);
+            [$label, $icon, $routeName, $pattern, $filter] = array_pad($item, 5, null);
 
             $enabled = $routeName !== null && Route::has($routeName);
             $params  = [];
@@ -84,11 +84,22 @@ class Navigation
                 }
             }
 
+            $filterNames = ['siap_dievaluasi', 'revisi_diperiksa'];
+            $current     = (string) request()->query('filter');
+
+            // Item berfilter hanya aktif untuk filternya; "Naskah Saya" tidak aktif saat salah satu filter itu dipakai
+            $active = $enabled && request()->routeIs(...(array) ($pattern ?? $routeName));
+            if ($active && $routeName === 'journal.editorial.assigned.index') {
+                $active = $filter !== null
+                    ? $current === $filter
+                    : ! (request()->routeIs('journal.editorial.assigned.index') && in_array($current, $filterNames, true));
+            }
+
             return [
                 'label'  => $label,
                 'icon'   => $icon,
-                'href'   => $enabled ? route($routeName, $params) : null,
-                'active' => $enabled && request()->routeIs(...(array) ($pattern ?? $routeName)),
+                'href'   => $enabled ? route($routeName, $params + ($filter !== null ? ['filter' => $filter] : [])) : null,
+                'active' => $active,
                 'badge'  => ($routeName === 'notifications.index' && $unread > 0) ? $unread : null,
             ];
         }, $items);

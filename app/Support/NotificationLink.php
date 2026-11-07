@@ -27,10 +27,13 @@ class NotificationLink
             'submission_received' => $user->can('viewAsEditor', $submission)
                 ? route('journal.editorial.submissions.show', [$journal, $submission])
                 : null,
-            'editor_assigned', 'review_accepted', 'review_declined', 'review_submitted', 'review_updated' => $user->can('viewAsSectionEditor', $submission)
+            'recommendation_sent' => $user->can('viewAsEditor', $submission)
+                ? route('journal.editorial.submissions.show', [$journal, $submission])
+                : null,
+            'editor_assigned', 'review_accepted', 'review_declined', 'review_submitted', 'review_updated', 'revision_submitted' => $user->can('viewAsSectionEditor', $submission)
                 ? route('journal.editorial.assigned.show', [$journal, $submission])
                 : null,
-            'submission_in_review', 'desk_rejected' => $user->can('view', $submission)
+            'submission_in_review', 'desk_rejected', 'decision_made', 'revision_requested' => $user->can('view', $submission)
                 ? route('submissions.show', $submission)
                 : null,
             'reviewer_invited' => $user->hasRole(RoleSlug::Reviewer, $journal)

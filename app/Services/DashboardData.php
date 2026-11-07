@@ -171,12 +171,14 @@ class DashboardData
 
         $needReviewer   = $mine()->needsReviewer()->count();
         $needEvaluation = $mine()->readyForEvaluation()->count();
+        $revisionCheck  = $mine()->revisionAwaitingCheck()->count();
         $late           = $mine()->overdue()->count();
 
         $stats = [
             ['label' => 'Naskah Saya',    'value' => $mine()->active()->count(), 'href' => $list('aktif')],
             ['label' => 'Perlu Reviewer', 'value' => $needReviewer, 'tone' => $this->tone($needReviewer, 'warn'), 'href' => $list('perlu_reviewer')],
             ['label' => 'Perlu Evaluasi', 'value' => $needEvaluation, 'tone' => $this->tone($needEvaluation, 'warn'), 'href' => $list('siap_dievaluasi')],
+            ['label' => 'Revisi Menunggu Diperiksa', 'value' => $revisionCheck, 'tone' => $this->tone($revisionCheck, 'warn'), 'href' => $list('revisi_diperiksa')],
             ['label' => 'Terlambat',      'value' => $late, 'tone' => $this->tone($late, 'bad'), 'href' => $list('terlambat')],
         ];
 

@@ -119,6 +119,18 @@ class Submission extends Model
         return $query->where('status', SubmissionStatus::AwaitingDecision->value);
     }
 
+    /**
+     * Naskah dengan revisi author yang menunggu diperiksa Section Editor. Definisi bersama kartu dasbor
+     * Section Editor dan filter Naskah Saya.
+     *
+     * @param  Builder<Submission>  $query
+     * @return Builder<Submission>
+     */
+    public function scopeRevisionAwaitingCheck(Builder $query): Builder
+    {
+        return $query->where('status', SubmissionStatus::RevisionSubmitted->value);
+    }
+
     public function isReadyForEvaluation(): bool
     {
         return static::query()->whereKey($this->id)->readyForEvaluation()->exists();
