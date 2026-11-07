@@ -45,6 +45,16 @@
             </div>
         @endif
 
+        @if ($copyediting?->author_response)
+            <div class="border-t border-line px-3 py-2.5 text-xs">
+                <p class="{{ $label }}">Jawaban author · {{ \App\Support\Wita::format($copyediting->author_responded_at) }}</p>
+                <p class="mt-0.5 text-sm font-semibold {{ $copyediting->author_response === 'approved' ? 'text-ok' : 'text-warn' }}">{{ $copyediting->author_response === 'approved' ? 'Menyetujui hasil sunting' : 'Meminta perbaikan' }}</p>
+                @if ($copyediting->author_response_notes)
+                    <div class="mt-1.5 rounded-md bg-sand/70 px-2.5 py-1.5"><p class="whitespace-pre-line text-ink/80">{{ $copyediting->author_response_notes }}</p></div>
+                @endif
+            </div>
+        @endif
+
         @if ($canAssign)
             <form method="POST" action="{{ route('journal.editorial.copyediting.assign', [$journal, $submission]) }}" class="space-y-2 border-t border-line bg-sand/40 px-3 py-2.5">
                 @csrf

@@ -24,6 +24,10 @@
         </x-panel>
     @endif
 
+    @if ($copyedit)
+        @include('author.partials.copyediting')
+    @endif
+
     @include('author.partials.decision-letters')
 
     @if ($canRevise && $activeRevision)

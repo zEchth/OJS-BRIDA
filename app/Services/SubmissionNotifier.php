@@ -203,6 +203,27 @@ class SubmissionNotifier
         );
     }
 
+    /** Author menjawab hasil sunting: ke Copy Editor dan Section Editor. Catatan dibaca di halaman tugas. */
+    public function copyeditAuthorResponded(Submission $submission, User $copyeditor, string $response): void
+    {
+        $text = $response === 'approved' ? 'menyetujui hasil sunting' : 'meminta perbaikan hasil sunting';
+
+        $this->notify(
+            $copyeditor,
+            $submission,
+            'copyedit_author_responded',
+            'Author menjawab hasil sunting',
+            "Author {$text} {$submission->display_id}: {$submission->display_title}."
+        );
+
+        $this->notifyEditor(
+            $submission,
+            'copyedit_author_responded',
+            'Author menjawab hasil sunting',
+            "Author {$text} {$submission->display_id}: {$submission->display_title}."
+        );
+    }
+
     private function notifyEditor(Submission $submission, string $type, string $title, string $message): void
     {
         if ($submission->sectionEditor !== null) {

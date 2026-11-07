@@ -106,8 +106,15 @@ class MySubmissionController extends Controller
             'canRevise'      => $canRevise,
             'activeRevision' => $canRevise ? $submission->revisions()->where('status', SubmissionRevision::STATUS_AWAITING_AUTHOR)->latest('revision_number')->first() : null,
             'revisions'      => $submission->revisions()->whereIn('status', [SubmissionRevision::STATUS_SUBMITTED, SubmissionRevision::STATUS_CHECKED])->with('files')->get(),
-            'historyLabels'  => SubmissionLog::AUTHOR_VISIBLE,
-            'ownActions'     => SubmissionLog::AUTHOR_OWN_ACTIONS,
+            'copyedit'       => request()->user()->can('viewCopyedit', $submission)
+                ? [
+                    'copyediting' => $submission->copyediting,
+                    'files'       => $submission->files()->where('file_stage', SubmissionFile::STAGE_COPYEDIT)->where('visible_to_author', true)->orderBy('id')->get(),
+                    'canAnswer'   => request()->user()->can('answerCopyedit', $submission),
+                ]
+                : null,
+            'historyLabels' => SubmissionLog::AUTHOR_VISIBLE,
+            'ownActions'    => SubmissionLog::AUTHOR_OWN_ACTIONS,
         ]);
     }
 

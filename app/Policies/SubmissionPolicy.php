@@ -198,6 +198,24 @@ class SubmissionPolicy
             && $copyediting->status !== Copyediting::STATUS_COMPLETED;
     }
 
+    /** Melihat dan mengunduh hasil sunting sebagai author: pemilik naskah, setelah Copy Editor mengirimnya. */
+    public function viewCopyedit(User $user, Submission $submission): bool
+    {
+        return $this->isOwner($user, $submission)
+            && $submission->copyediting?->sent_to_author_at !== null;
+    }
+
+    /**
+     * Menjawab hasil sunting (setuju atau minta perbaikan, sekali): pemilik naskah, selama naskah di
+     * copyediting, hasil sunting sudah dikirim, dan belum dijawab.
+     */
+    public function answerCopyedit(User $user, Submission $submission): bool
+    {
+        return $this->viewCopyedit($user, $submission)
+            && $submission->status === SubmissionStatus::InCopyediting
+            && $submission->copyediting->author_response === null;
+    }
+
     private function isOwner(User $user, Submission $submission): bool
     {
         return $submission->author_id === $user->id;
