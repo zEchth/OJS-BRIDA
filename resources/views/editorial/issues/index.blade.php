@@ -47,7 +47,7 @@
 
                 @foreach ($issues as $issue)
                     <tr>
-                        <td class="whitespace-nowrap px-5 py-3 font-semibold text-ink">{{ $issue->label() }}</td>
+                        <td class="whitespace-nowrap px-5 py-3 font-semibold text-ink"><a href="{{ route('journal.editorial.issues.show', [$journal, $issue]) }}" class="hover:underline">{{ $issue->label() }}</a></td>
                         <td class="hidden md:table-cell max-w-xs truncate px-5 py-3 text-ink/80" title="{{ $issue->title }}">{{ $issue->title ?: '-' }}</td>
                         <td class="px-5 py-3 tabular-nums text-ink/80">{{ $issue->articles_count }}</td>
                         <td class="px-5 py-3"><x-badge :tone="$issue->statusTone()" :dot="true">{{ $issue->statusLabel() }}</x-badge></td>

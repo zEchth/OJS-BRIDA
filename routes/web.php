@@ -297,7 +297,12 @@ Route::prefix('j/{journal:slug}')
                     Route::get('issues', [IssueController::class, 'index'])->name('issues.index');
                     Route::get('issues/create', [IssueController::class, 'create'])->name('issues.create');
                     Route::post('issues', [IssueController::class, 'store'])->name('issues.store');
+                    Route::get('issues/{issue}', [IssueController::class, 'show'])->name('issues.show');
                     Route::get('issues/{issue}/edit', [IssueController::class, 'edit'])->name('issues.edit');
+                    Route::post('issues/{issue}/articles', [IssueController::class, 'addArticle'])->name('issues.articles.store');
+                    Route::put('issues/{issue}/pages', [IssueController::class, 'updatePages'])->name('issues.pages.update');
+                    Route::delete('issues/{issue}/articles/{article}', [IssueController::class, 'removeArticle'])->scopeBindings()->name('issues.articles.destroy');
+                    Route::post('issues/{issue}/articles/{article}/move', [IssueController::class, 'moveArticle'])->scopeBindings()->name('issues.articles.move');
                     Route::put('issues/{issue}', [IssueController::class, 'update'])->name('issues.update');
                     Route::post('issues/{issue}/archive', [IssueController::class, 'archive'])->name('issues.archive');
                     Route::post('issues/{issue}/restore', [IssueController::class, 'restore'])->name('issues.restore');

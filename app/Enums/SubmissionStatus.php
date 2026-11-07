@@ -68,7 +68,7 @@ enum SubmissionStatus: string
             self::RevisionSubmitted => [self::InReview, self::AwaitingDecision, self::Withdrawn],
             self::InCopyediting     => [self::InProduction],
             self::InProduction      => [self::Scheduled],
-            self::Scheduled         => [self::Published],
+            self::Scheduled         => [self::Published, self::InProduction],
             default                 => [],
         };
     }

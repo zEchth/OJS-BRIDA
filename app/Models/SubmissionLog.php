@@ -48,6 +48,8 @@ class SubmissionLog extends Model
         'production_galley_added'   => 'Galley diunggah',
         'production_galley_removed' => 'Galley dihapus',
         'production_metadata_saved' => 'Metadata artikel disimpan',
+        'issue_article_added'       => 'Dimasukkan ke edisi',
+        'issue_article_removed'     => 'Dikeluarkan dari edisi',
     ];
 
     /** Aksi milik author sendiri; hanya untuk ini kolom description boleh ditampilkan ke author. */

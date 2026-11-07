@@ -39,4 +39,16 @@ class IssuePolicy
     {
         return $user->hasRole(RoleSlug::Eic, $issue->journal) && $issue->status === Issue::STATUS_ARCHIVED;
     }
+
+    /** Melihat susunan edisi (termasuk edisi terbit dan arsip). */
+    public function view(User $user, Issue $issue): bool
+    {
+        return $user->hasRole(RoleSlug::Eic, $issue->journal);
+    }
+
+    /** Menyusun isi edisi (masuk, keluar, urutan, halaman): hanya sebelum terbit. */
+    public function compose(User $user, Issue $issue): bool
+    {
+        return $user->hasRole(RoleSlug::Eic, $issue->journal) && $issue->isEditable();
+    }
 }

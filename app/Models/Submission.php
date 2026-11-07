@@ -70,6 +70,20 @@ class Submission extends Model
         return $query->whereIn('status', SubmissionStatus::active());
     }
 
+    /**
+     * Artikel siap dijadwalkan: sedang di production, belum masuk edisi mana pun, punya galley PDF, serta
+     * bahasa dan lisensi terisi. Definisi yang sama dengan App\Support\ProductionPanel::readiness().
+     */
+    public function scopeReadyToSchedule(Builder $query): Builder
+    {
+        return $query->where('status', SubmissionStatus::InProduction->value)
+            ->whereDoesntHave('issueArticle')
+            ->whereHas('productionFiles', fn (Builder $files) => $files->where('file_type', 'pdf'))
+            ->whereHas('metadata', fn (Builder $metadata) => $metadata
+                ->whereNotNull('language')->where('language', '!=', '')
+                ->whereNotNull('license_url')->where('license_url', '!=', ''));
+    }
+
     /** Naskah berjalan yang tenggat tahapnya sudah lewat. */
     public function scopeOverdue(Builder $query): Builder
     {

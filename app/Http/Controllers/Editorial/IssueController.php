@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Editorial;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Editorial\IssueRequest;
 use App\Models\Issue;
+use App\Models\IssueArticle;
 use App\Models\Journal;
+use App\Services\IssueBlockedException;
+use App\Services\IssueComposer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -50,6 +53,106 @@ class IssueController extends Controller
             'status'   => $status,
             'statuses' => self::STATUSES,
         ]);
+    }
+
+    /** Susunan edisi: artikel di dalamnya (urutan, halaman) dan artikel siap dijadwalkan yang bisa dimasukkan. */
+    public function show(Request $request, Journal $journal, Issue $issue): View
+    {
+        Gate::authorize('view', $issue);
+
+        $user     = $request->user();
+        $articles = $issue->articles()->with(['submission.author:id,name', 'submission.section:id,name'])->get();
+
+        return view('editorial.issues.show', [
+            'journal'    => $journal,
+            'issue'      => $issue,
+            'articles'   => $articles,
+            'canCompose' => $user->can('compose', $issue),
+            'conflicts'  => $articles->filter(fn ($article) => $article->submission->isWrittenBy($user))->pluck('id')->all(),
+            'candidates' => $user->can('compose', $issue)
+                ? $journal->submissions()->reorder()->readyToSchedule()
+                    ->where('author_id', '!=', $user->id)
+                    ->whereDoesntHave('contributors', fn ($contributors) => $contributors->where('user_id', $user->id))
+                    ->with(['author:id,name', 'section:id,name'])
+                    ->orderBy('id')
+                    ->get()
+                : collect(),
+        ]);
+    }
+
+    public function addArticle(Request $request, Journal $journal, Issue $issue, IssueComposer $composer): RedirectResponse
+    {
+        Gate::authorize('compose', $issue);
+
+        $data = $request->validate(['submission_id' => ['required', 'integer']], ['submission_id.required' => 'Pilih artikel yang akan dimasukkan.']);
+
+        try {
+            $composer->add($issue, $request->user(), (int) $data['submission_id']);
+        } catch (IssueBlockedException $e) {
+            return $this->backToShow($journal, $issue)->withErrors([$e->field ?? 'issue' => $e->getMessage()]);
+        }
+
+        return $this->backToShow($journal, $issue)->with('status', 'Artikel dimasukkan ke edisi.');
+    }
+
+    public function removeArticle(Request $request, Journal $journal, Issue $issue, IssueArticle $article, IssueComposer $composer): RedirectResponse
+    {
+        Gate::authorize('compose', $issue);
+
+        try {
+            $composer->remove($issue, $request->user(), $article);
+        } catch (IssueBlockedException $e) {
+            return $this->backToShow($journal, $issue)->withErrors([$e->field ?? 'issue' => $e->getMessage()]);
+        }
+
+        return $this->backToShow($journal, $issue)->with('status', 'Artikel dikeluarkan dari edisi.');
+    }
+
+    public function moveArticle(Request $request, Journal $journal, Issue $issue, IssueArticle $article, IssueComposer $composer): RedirectResponse
+    {
+        Gate::authorize('compose', $issue);
+
+        $data = $request->validate(['direction' => ['required', 'in:up,down']]);
+
+        try {
+            $composer->move($issue, $request->user(), $article, $data['direction']);
+        } catch (IssueBlockedException $e) {
+            return $this->backToShow($journal, $issue)->withErrors([$e->field ?? 'issue' => $e->getMessage()]);
+        }
+
+        return $this->backToShow($journal, $issue);
+    }
+
+    public function updatePages(Request $request, Journal $journal, Issue $issue, IssueComposer $composer): RedirectResponse
+    {
+        Gate::authorize('compose', $issue);
+
+        $data = $request->validate(
+            [
+                'pages'         => ['nullable', 'array'],
+                'pages.*.start' => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9]+$/'],
+                'pages.*.end'   => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9]+$/'],
+            ],
+            [
+                'pages.*.start.regex' => 'Halaman awal hanya boleh berisi huruf dan angka.',
+                'pages.*.end.regex'   => 'Halaman akhir hanya boleh berisi huruf dan angka.',
+                'pages.*.start.max'   => 'Halaman awal maksimal 20 karakter.',
+                'pages.*.end.max'     => 'Halaman akhir maksimal 20 karakter.',
+            ]
+        );
+
+        try {
+            $composer->updatePages($issue, $request->user(), $data['pages'] ?? []);
+        } catch (IssueBlockedException $e) {
+            return $this->backToShow($journal, $issue)->withInput()->withErrors([$e->field ?? 'issue' => $e->getMessage()]);
+        }
+
+        return $this->backToShow($journal, $issue)->with('status', 'Halaman disimpan.');
+    }
+
+    private function backToShow(Journal $journal, Issue $issue): RedirectResponse
+    {
+        return redirect()->route('journal.editorial.issues.show', [$journal, $issue]);
     }
 
     public function create(Journal $journal): View
