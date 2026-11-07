@@ -11,7 +11,7 @@
         </x-alert>
     @endif
 
-    <form method="POST" action="{{ route('journal.manage.settings.update', $journal) }}" class="max-w-4xl space-y-6"
+    <form method="POST" action="{{ route('journal.manage.settings.update', $journal) }}" class="space-y-6"
           x-data="{ dirty: false }" @input="dirty = true" @change="dirty = true">
         @csrf
         @method('PUT')

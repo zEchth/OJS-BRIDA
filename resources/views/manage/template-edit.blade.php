@@ -8,7 +8,7 @@
         $isActive = $hasOld ? (bool) old('is_active') : (bool) $template->is_active;
     @endphp
 
-    <div class="max-w-3xl space-y-6">
+    <div class="space-y-6">
         <form method="POST" action="{{ route('journal.manage.templates.update', [$journal, $template]) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')

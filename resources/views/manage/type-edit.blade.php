@@ -9,7 +9,7 @@
 
     @php $isActive = session()->hasOldInput() ? (bool) old('is_active') : (bool) $type->is_active; @endphp
 
-    <div class="max-w-3xl space-y-6">
+    <div class="space-y-6">
         <form method="POST" action="{{ route('journal.manage.types.update', [$journal, $type]) }}">
             @csrf
             @method('PUT')

@@ -17,7 +17,7 @@
     ])
 
     {{-- Staf jurnal --}}
-    <x-panel class="mt-8 max-w-4xl" title="Staf jurnal"
+    <x-panel class="mt-8" title="Staf jurnal"
              :subtitle="'Reviewer aktif: '.($memberCounts['reviewer'] ?? 0).'  ·  Author aktif: '.($memberCounts['author'] ?? 0)">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">

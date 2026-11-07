@@ -3,7 +3,7 @@
 <x-layouts.app title="Pengaturan" heading="Pengaturan">
     <x-settings-tabs active="profile" />
 
-    <form method="POST" action="{{ route('settings.profile.update') }}" class="max-w-2xl"
+    <form method="POST" action="{{ route('settings.profile.update') }}"
           x-data="{
               name: @js((string) old('name', $user->name)),
               interests: @js((string) old('interests', $user->interests)),
@@ -27,7 +27,7 @@
                 </div>
             </div>
 
-            <div class="space-y-5 p-5">
+            <div class="grid gap-5 p-5 md:grid-cols-2">
                 <x-input name="name" label="Nama lengkap" :value="$user->name" required autocomplete="name" x-model="name" />
 
                 <x-input name="email" type="email" label="Email" :value="$user->email" disabled
@@ -40,7 +40,7 @@
                 <x-input name="orcid" label="ORCID iD" :value="$user->orcid" placeholder="0000-0002-1825-0097" maxlength="19"
                          hint="Opsional. Format 0000-0000-0000-0000." />
 
-                <div>
+                <div class="md:col-span-2">
                     <x-textarea name="interests" label="Bidang keahlian / minat riset" rows="3" :value="$user->interests" x-model="interests"
                                 hint="Pisahkan dengan koma. Dipakai editor untuk memilih reviewer." />
 
@@ -52,7 +52,7 @@
                     </div>
                 </div>
 
-                <x-textarea name="bio" label="Biografi singkat" rows="4" :value="$user->bio" />
+                <div class="md:col-span-2"><x-textarea name="bio" label="Biografi singkat" rows="4" :value="$user->bio" /></div>
             </div>
 
             <x-slot:footer>

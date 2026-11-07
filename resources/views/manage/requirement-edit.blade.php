@@ -9,7 +9,7 @@
         $isActive   = $hasOld ? (bool) old('is_active') : (bool) $requirement->is_active;
     @endphp
 
-    <div class="max-w-3xl space-y-6">
+    <div class="space-y-6">
         <form method="POST" action="{{ route('journal.manage.requirements.update', [$journal, $requirement]) }}">
             @csrf
             @method('PUT')

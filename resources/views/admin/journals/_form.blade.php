@@ -12,7 +12,7 @@
     ];
 @endphp
 
-<form method="POST" action="{{ $action }}" class="max-w-4xl space-y-6"
+<form method="POST" action="{{ $action }}" class="space-y-6"
       x-data="{ dirty: false }" @input="dirty = true" @change="dirty = true">
     @csrf
     @if ($method !== 'POST')

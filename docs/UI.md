@@ -21,7 +21,7 @@ Karakter: resmi, tenang, ramah pembaca jurnal. Latar krem hangat, struktur navy,
 | `sand` | `#f3f0ea` | Latar bagian berseling, kolom filter, kotak info, ikon kosong |
 | `line` | `#e6e1d8` | Pemisah halus di dalam panel: garis bawah header, `divide-y` tabel, tab |
 | `line-strong` | `#cbc3b3` | **Tepi** panel, kartu, tombol outline, dropdown, bilah sticky (±1,75:1 di atas putih) |
-| `control` | `#8c8472` | **Tepi kontrol form**: input, select, textarea, file, checkbox, radio (±3,7:1) |
+| `control` | `#9b9380` | **Tepi kontrol form**: input, select, textarea, file, checkbox, radio (±3,05:1 di atas putih, batas bawah WCAG; jangan dibuat lebih terang) |
 | `ink` | `#0f1b33` | Teks utama |
 | `muted` | `#6b7280` | Teks sekunder, meta |
 | `navy` / `navy-soft` | `#0f1d36` / `#1b2b4d` | Sidebar, footer, tombol utama, tab aktif |

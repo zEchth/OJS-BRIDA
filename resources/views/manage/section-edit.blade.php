@@ -9,7 +9,7 @@
 
     @php $isActive = session()->hasOldInput() ? (bool) old('is_active') : (bool) $section->is_active; @endphp
 
-    <div class="max-w-3xl space-y-6">
+    <div class="space-y-6">
         <form method="POST" action="{{ route('journal.manage.sections.update', [$journal, $section]) }}">
             @csrf
             @method('PUT')
