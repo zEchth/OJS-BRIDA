@@ -2,15 +2,15 @@
 
 namespace App\Policies;
 
+use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
 use App\Models\Submission;
 use App\Models\User;
 
 /**
  * Aturan akses naskah. Fase 4: hanya pemilik (pengirim, kolom author_id).
- *
- * Fase 5+ menambah aturan EIC dan Section Editor lewat method baru atau `before()`/`||` pada
- * ability yang relevan, tanpa mengubah aturan pemilik di `isOwner()`.
+ * Fase 5: EIC aktif di jurnal naskah lewat ability `*AsEditor` terpisah; aturan pemilik tidak berubah.
+ * Section Editor menyusul di Fase 6. Admin Jurnal dan Admin Sistem sengaja tanpa akses (keputusan 11).
  * Otorisasi tidak membaca peran aktif di sesi (keputusan desain 9). Kelayakan mengirim ke sebuah
  * jurnal (jurnal aktif + peran Author aktif) diperiksa oleh alur wizard, bukan oleh Policy ini.
  */
@@ -49,6 +49,13 @@ class SubmissionPolicy
         return $this->isOwner($user, $submission)
             && ! $submission->isDraft()
             && $submission->status->canTransitionTo(SubmissionStatus::Withdrawn);
+    }
+
+    /** Melihat naskah terkirim di sisi editorial: EIC aktif di jurnal naskah ini. Draft tidak pernah terlihat. */
+    public function viewAsEditor(User $user, Submission $submission): bool
+    {
+        return ! $submission->isDraft()
+            && $user->hasRole(RoleSlug::Eic, $submission->journal);
     }
 
     private function isOwner(User $user, Submission $submission): bool

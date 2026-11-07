@@ -13,6 +13,7 @@ use App\Http\Controllers\Author\SubmissionFileController;
 use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Editorial\ScreeningController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Manage\CoverController;
 use App\Http\Controllers\Manage\DeadlineController;
@@ -264,6 +265,11 @@ Route::prefix('j/{journal:slug}')
             ->middleware(['journal', 'auth', 'active', 'context', 'role:eic,section_editor,journal_admin'])
             ->group(function () {
                 Route::get('/', fn (Journal $journal) => 'Area Editorial: '.$journal->name)->name('index');
+
+                // EIC
+                Route::middleware('role:eic')->group(function () {
+                    Route::get('screening', [ScreeningController::class, 'index'])->name('screening');
+                });
             });
 
         // Reviewer

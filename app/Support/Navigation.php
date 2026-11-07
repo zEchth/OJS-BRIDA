@@ -35,8 +35,7 @@ class Navigation
             ],
             'eic' => [
                 ['Dasbor',             'home',            'dashboard'],
-                ['Screening',          'clipboard-check', null],
-                ['Penugasan Editor',   'user',            null],
+                ['Screening',          'clipboard-check', 'journal.editorial.screening', 'journal.editorial.screening*'],
                 ['Menunggu Keputusan', 'check-circle',    null],
                 ['Semua Naskah',       'file-text',       null],
             ],
