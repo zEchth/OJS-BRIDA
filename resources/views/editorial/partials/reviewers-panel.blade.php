@@ -4,7 +4,7 @@
     $takenIds   = $reviews->whereIn('status', ['invited', 'accepted', 'completed'])->pluck('reviewer_id')->all();
     $reinvitable = $reviews->whereIn('status', ['declined', 'cancelled'])->pluck('reviewer_id')->all();
 @endphp
-<x-panel class="mb-6" title="Reviewer" subtitle="Undang reviewer dari akun berperan Reviewer di jurnal ini. Undangan pertama memulai ronde review 1.">
+<x-panel class="mb-6" title="Reviewer" :subtitle="$canManage ? 'Undang reviewer dari akun berperan Reviewer di jurnal ini. Undangan pertama memulai ronde review 1.' : 'Daftar reviewer dan review yang masuk (hanya baca).'">
     @if ($reviews->isEmpty())
         <p class="px-5 py-4 text-sm text-muted">Belum ada reviewer yang diundang.</p>
     @else
@@ -29,7 +29,7 @@
                                     <p class="mt-2 font-semibold">Lampiran</p>
                                     <ul class="list-disc pl-4">
                                         @foreach ($review->currentFiles() as $attachment)
-                                            <li><a href="{{ route('journal.editorial.assigned.reviews.files.download', [$journal, $submission, $review, $attachment]) }}" class="underline decoration-gold underline-offset-2">{{ $attachment->file_name }}</a></li>
+                                            <li><a href="{{ route($reviewFileRoute, [$journal, $submission, $review, $attachment]) }}" class="underline decoration-gold underline-offset-2">{{ $attachment->file_name }}</a></li>
                                         @endforeach
                                     </ul>
                                 @endif

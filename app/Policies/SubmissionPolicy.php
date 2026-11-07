@@ -92,6 +92,12 @@ class SubmissionPolicy
         return $this->viewAsSectionEditor($user, $submission);
     }
 
+    /** Mengunduh lampiran review sebagai EIC: hak melihat naskah di sisi editorial; pemeriksaan berkas ada di controller. */
+    public function downloadReviewFileAsEditor(User $user, Submission $submission): bool
+    {
+        return $this->viewAsEditor($user, $submission);
+    }
+
     /** Mengunduh lampiran review sebagai Section Editor: hak melihat naskah; pemeriksaan berkas ada di controller. */
     public function downloadReviewFileAsSectionEditor(User $user, Submission $submission): bool
     {

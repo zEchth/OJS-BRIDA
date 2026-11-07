@@ -48,6 +48,28 @@ class Submission extends Model
     }
 
     /** Pencarian editor: judul mengandung teks, atau ID (angka atau BR-{id}) sama persis. */
+    /**
+     * Naskah dalam review yang siap dievaluasi Section Editor: di ronde yang terbuka ada minimal satu
+     * review selesai dan tidak ada undangan yang masih berjalan (menunggu jawaban atau belum dikirim).
+     * Undangan yang ditolak atau dibatalkan tidak dihitung. Hanya penanda; status tidak berubah.
+     *
+     * @param  Builder<Submission>  $query
+     * @return Builder<Submission>
+     */
+    public function scopeReadyForEvaluation(Builder $query): Builder
+    {
+        return $query->where('status', SubmissionStatus::InReview->value)
+            ->whereHas('reviewRounds', fn (Builder $round) => $round
+                ->where('status', ReviewRound::STATUS_OPEN)
+                ->whereHas('reviews', fn (Builder $review) => $review->where('status', Review::STATUS_COMPLETED))
+                ->whereDoesntHave('reviews', fn (Builder $review) => $review->whereIn('status', [Review::STATUS_INVITED, Review::STATUS_ACCEPTED])));
+    }
+
+    public function isReadyForEvaluation(): bool
+    {
+        return static::query()->whereKey($this->id)->readyForEvaluation()->exists();
+    }
+
     public function scopeMatchingSearch(Builder $query, string $search): Builder
     {
         $idMatch = preg_match('/^(?:BR-)?(\d+)$/i', $search, $matches) ? (int) $matches[1] : null;

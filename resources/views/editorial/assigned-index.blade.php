@@ -47,7 +47,12 @@
                         </td>
                         <td class="px-5 py-4 text-ink/80">{{ $submission->author->name }}</td>
                         <td class="px-5 py-4 text-ink/80">{{ $submission->section->name }}</td>
-                        <td class="px-5 py-4"><x-status-badge :status="$submission->status->value" /></td>
+                        <td class="px-5 py-4">
+                            <x-status-badge :status="$submission->status->value" />
+                            @if (in_array($submission->id, $readyIds, true))
+                                <x-badge tone="ok" :dot="true" class="mt-1">Siap dievaluasi</x-badge>
+                            @endif
+                        </td>
                         <td class="whitespace-nowrap px-5 py-4"><x-due-badge :at="$submission->due_at" /></td>
                     </tr>
                 @endforeach

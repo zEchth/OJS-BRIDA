@@ -14,6 +14,9 @@
     <div class="mb-6 flex flex-wrap items-center gap-3">
         <x-submission-id :id="$submission->id" />
         <x-status-badge :status="$submission->status->value" />
+        @if ($ready ?? false)
+            <x-badge tone="ok" :dot="true">Siap dievaluasi</x-badge>
+        @endif
         <h2 class="w-full text-xl font-bold tracking-tight text-ink sm:w-auto sm:flex-1">{{ $submission->display_title }}</h2>
     </div>
 

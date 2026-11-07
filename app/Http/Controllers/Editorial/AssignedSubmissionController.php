@@ -45,6 +45,7 @@ class AssignedSubmissionController extends Controller
             ->withQueryString();
 
         return view('editorial.assigned-index', [
+            'readyIds'    => Submission::whereIn('id', $submissions->pluck('id'))->readyForEvaluation()->pluck('id')->all(),
             'journal'     => $journal,
             'submissions' => $submissions,
             'search'      => $search,
@@ -62,11 +63,13 @@ class AssignedSubmissionController extends Controller
         $reviews   = $submission->reviews()->with(['reviewer:id,name,email', 'revisions', 'files'])->orderBy('reviews.id')->get();
 
         return view('editorial.submission-show', [
-            'reviewPanel'   => true,
-            'reviews'       => $reviews,
-            'canManage'     => $canManage,
-            'reviewerQuery' => $search,
-            'reviewerHits'  => $canManage && $search !== ''
+            'reviewPanel'     => true,
+            'reviewFileRoute' => 'journal.editorial.assigned.reviews.files.download',
+            'ready'           => $submission->isReadyForEvaluation(),
+            'reviews'         => $reviews,
+            'canManage'       => $canManage,
+            'reviewerQuery'   => $search,
+            'reviewerHits'    => $canManage && $search !== ''
                 ? $invitations->candidates($submission)
                     ->where(fn ($query) => $query->where('users.name', 'like', '%'.addcslashes($search, '%_\\').'%')
                         ->orWhere('users.email', 'like', '%'.addcslashes($search, '%_\\').'%'))

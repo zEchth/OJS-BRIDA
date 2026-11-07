@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Editorial;
 use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Journal;
+use App\Models\Review;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
@@ -64,17 +65,26 @@ class SubmissionController extends Controller
 
         $submission->load(['section', 'manuscriptType', 'author', 'contributors']);
 
+        $reviews = $submission->reviews()->with(['reviewer:id,name,email', 'revisions', 'files'])->orderBy('reviews.id')->get();
+
         return view('editorial.submission-show', [
-            'journal'    => $journal,
-            'submission' => $submission,
-            'files'      => $submission->files()->whereIn('file_stage', self::FILE_STAGES)->orderBy('file_type')->orderBy('id')->get(),
-            'history'    => $submission->logs()->with('user:id,name')->get(),
-            'manuscript' => SubmissionFile::TYPE_MANUSCRIPT,
-            'countries'  => Countries::all(),
-            'actions'    => SubmissionLog::EDITORIAL_LABELS,
-            'canScreen'  => $submission->status === SubmissionStatus::Submitted && request()->user()->can('screen', $submission),
-            'conflict'   => $submission->status === SubmissionStatus::Submitted && $submission->isWrittenBy(request()->user()),
-            'candidates' => $submission->section->assignableEditors()->get(['users.id', 'users.name']),
+            'reviewPanel'     => $reviews->isNotEmpty(),
+            'reviews'         => $reviews,
+            'canManage'       => false,
+            'reviewerQuery'   => '',
+            'reviewerHits'    => collect(),
+            'reviewFileRoute' => 'journal.editorial.submissions.reviews.files.download',
+            'ready'           => $submission->isReadyForEvaluation(),
+            'journal'         => $journal,
+            'submission'      => $submission,
+            'files'           => $submission->files()->whereIn('file_stage', self::FILE_STAGES)->orderBy('file_type')->orderBy('id')->get(),
+            'history'         => $submission->logs()->with('user:id,name')->get(),
+            'manuscript'      => SubmissionFile::TYPE_MANUSCRIPT,
+            'countries'       => Countries::all(),
+            'actions'         => SubmissionLog::EDITORIAL_LABELS,
+            'canScreen'       => $submission->status === SubmissionStatus::Submitted && request()->user()->can('screen', $submission),
+            'conflict'        => $submission->status === SubmissionStatus::Submitted && $submission->isWrittenBy(request()->user()),
+            'candidates'      => $submission->section->assignableEditors()->get(['users.id', 'users.name']),
         ]);
     }
 
@@ -139,6 +149,17 @@ class SubmissionController extends Controller
         return $decided
             ? $back->with('status', $message)
             : $back->withErrors(['screening' => 'Naskah ini sudah diputuskan oleh EIC lain.']);
+    }
+
+    /** Mengunduh lampiran review yang sudah pernah dikirim (draft reviewer tidak terlihat). */
+    public function downloadReviewFile(Journal $journal, Submission $submission, Review $review, SubmissionFile $file): StreamedResponse
+    {
+        Gate::authorize('downloadReviewFileAsEditor', $submission);
+
+        abort_unless($file->file_stage === SubmissionFile::STAGE_REVIEW && $review->wasSubmittedWith($file), 404);
+        abort_unless(Storage::disk($file->disk)->exists($file->storage_path), 404);
+
+        return Storage::disk($file->disk)->download($file->storage_path, $file->file_name);
     }
 
     public function downloadFile(Journal $journal, Submission $submission, SubmissionFile $file): StreamedResponse
