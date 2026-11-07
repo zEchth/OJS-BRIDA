@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\DB;
  */
 class IssueComposer
 {
+    public function __construct(private readonly DoiGenerator $dois) {}
+
     /**
      * Memasukkan artikel ke edisi di urutan terakhir. Bila edisi sudah terjadwal, artikel ikut terjadwal.
      *
@@ -55,6 +57,9 @@ class IssueComposer
                 $from = $submission->status;
                 $submission->update(['status' => SubmissionStatus::Scheduled]);
             }
+
+            // Jurnal dengan prefix DOI memberi DOI otomatis begitu artikel masuk edisi (tidak menimpa DOI yang sudah ada)
+            $this->dois->ensure($submission);
 
             $this->log($submission, $eic, 'issue_article_added', $locked, $from);
 

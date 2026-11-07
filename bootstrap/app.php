@@ -23,5 +23,6 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Kata sandi Crossref tidak boleh ikut tersimpan di sesi saat validasi gagal
+        $exceptions->dontFlash(['crossref_password']);
     })->create();
