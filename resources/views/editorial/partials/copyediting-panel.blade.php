@@ -4,22 +4,22 @@
 @php
     ['copyediting' => $copyediting, 'canAssign' => $canAssign, 'locked' => $locked, 'copyEditors' => $copyEditors, 'history' => $copyHistory, 'actions' => $copyActions] = $copyeditingPanel;
     $statusLabel = ['assigned' => 'Ditugaskan', 'in_progress' => 'Dikerjakan', 'completed' => 'Selesai'];
-    $label       = 'text-[11px] font-semibold uppercase tracking-wide text-muted';
+    $label       = 'text-[10px] font-semibold uppercase tracking-wide text-muted';
 @endphp
-<div class="grid items-start gap-4 xl:grid-cols-3">
+<div class="grid items-start gap-3 xl:grid-cols-3">
     <x-panel class="xl:col-span-2" title="Copy Editor" icon="file-pen">
-        <div class="space-y-3 p-4 text-xs">
+        <div class="space-y-2 px-3 py-2.5 text-xs">
             @if ($copyediting)
-                <dl class="grid gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
-                    <div><dt class="{{ $label }}">Copy Editor</dt><dd class="mt-0.5 truncate text-sm font-semibold text-ink" title="{{ $copyediting->copyeditor->email }}">{{ $copyediting->copyeditor->name }}</dd></div>
-                    <div><dt class="{{ $label }}">Ditugaskan oleh</dt><dd class="mt-0.5 truncate text-sm text-ink/80">{{ $copyediting->assigner->name }}</dd></div>
-                    <div><dt class="{{ $label }}">Tenggat</dt><dd class="mt-0.5"><x-due-badge :at="$copyediting->due_date" /></dd></div>
-                    <div><dt class="{{ $label }}">Status</dt><dd class="mt-0.5 text-sm text-ink/80">{{ $statusLabel[$copyediting->status] ?? $copyediting->status }}</dd></div>
+                <dl class="grid gap-x-3 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-4">
+                    <div><dt class="{{ $label }}">Copy Editor</dt><dd class="truncate text-xs font-semibold text-ink" title="{{ $copyediting->copyeditor->email }}">{{ $copyediting->copyeditor->name }}</dd></div>
+                    <div><dt class="{{ $label }}">Ditugaskan oleh</dt><dd class="truncate text-xs text-ink/80">{{ $copyediting->assigner->name }}</dd></div>
+                    <div><dt class="{{ $label }}">Tenggat</dt><dd><x-due-badge :at="$copyediting->due_date" /></dd></div>
+                    <div><dt class="{{ $label }}">Status</dt><dd class="text-xs text-ink/80">{{ $statusLabel[$copyediting->status] ?? $copyediting->status }}</dd></div>
                 </dl>
                 @if ($copyediting->notes)
-                    <div class="rounded-md bg-sand/70 px-3 py-2">
+                    <div class="rounded-md bg-sand/70 px-2.5 py-1.5">
                         <p class="{{ $label }}">Catatan penugasan</p>
-                        <p class="mt-0.5 whitespace-pre-line text-ink/80">{{ $copyediting->notes }}</p>
+                        <p class="whitespace-pre-line text-ink/80">{{ $copyediting->notes }}</p>
                     </div>
                 @endif
             @else
@@ -32,17 +32,17 @@
         </div>
 
         @if ($canAssign)
-            <form method="POST" action="{{ route('journal.editorial.copyediting.assign', [$journal, $submission]) }}" class="space-y-3 border-t border-line bg-sand/40 p-4">
+            <form method="POST" action="{{ route('journal.editorial.copyediting.assign', [$journal, $submission]) }}" class="space-y-2 border-t border-line bg-sand/40 px-3 py-2.5">
                 @csrf
-                <h3 class="text-sm font-bold text-ink">{{ $copyediting ? 'Ganti Copy Editor' : 'Tugaskan Copy Editor' }}</h3>
+                <h3 class="text-xs font-bold text-ink">{{ $copyediting ? 'Ganti Copy Editor' : 'Tugaskan Copy Editor' }}</h3>
                 @if (count($copyEditors) === 0)
                     <x-alert type="warning">Belum ada Copy Editor aktif di jurnal ini. Admin Jurnal dapat menambahkannya di Pengguna &amp; Peran.</x-alert>
                 @endif
-                <div class="grid gap-3 sm:grid-cols-2">
+                <div class="grid gap-2 sm:grid-cols-2">
                     <x-select name="copyeditor_id" label="Copy Editor" required :options="$copyEditors" :value="old('copyeditor_id', $copyediting?->copyeditor_id)" placeholder="Pilih Copy Editor" />
                     <x-input type="date" name="due_date" label="Tenggat" :value="old('due_date', $copyediting?->due_date?->format('Y-m-d'))" hint="Kosong = tenggat bawaan tahap." />
                 </div>
-                <x-textarea name="notes" label="Catatan untuk Copy Editor" rows="2" maxlength="2000" :value="old('notes', $copyediting?->notes)" />
+                <x-textarea name="notes" label="Catatan untuk Copy Editor" rows="1" maxlength="2000" :value="old('notes', $copyediting?->notes)" />
                 <x-button type="submit" variant="gold" size="sm" :disabled="count($copyEditors) === 0">{{ $copyediting ? 'Simpan penugasan' : 'Tugaskan' }}</x-button>
             </form>
         @endif
@@ -50,14 +50,13 @@
 
     <x-panel title="Utas Copyediting" icon="messages-square">
         @if ($copyHistory->isEmpty())
-            <p class="p-4 text-xs text-muted">Belum ada aktivitas.</p>
+            <p class="px-3 py-2.5 text-xs text-muted">Belum ada aktivitas.</p>
         @else
-            <ol class="divide-y divide-line">
+            <ol class="max-h-64 divide-y divide-line overflow-y-auto">
                 @foreach ($copyHistory as $log)
-                    <li class="px-4 py-2.5 text-xs">
-                        <p class="text-sm font-semibold text-ink">{{ $copyActions[$log->action] ?? $log->action }}</p>
-                        @if ($log->description)<p class="text-ink/80">{{ $log->description }}</p>@endif
-                        <p class="mt-0.5 text-muted">{{ $log->user?->name }} · {{ \App\Support\Wita::format($log->created_at) }}</p>
+                    <li class="px-3 py-1.5 text-[11px] leading-snug">
+                        <p class="font-semibold text-ink">{{ $copyActions[$log->action] ?? $log->action }}@if ($log->description) <span class="font-normal text-ink/80">· {{ $log->description }}</span>@endif</p>
+                        <p class="text-muted">{{ $log->user?->name }} · {{ \App\Support\Wita::format($log->created_at) }}</p>
                     </li>
                 @endforeach
             </ol>
