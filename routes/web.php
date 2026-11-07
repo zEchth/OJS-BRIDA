@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Author\ContributorController;
 use App\Http\Controllers\Author\MySubmissionController;
+use App\Http\Controllers\Author\RevisionController;
 use App\Http\Controllers\Author\SubmissionFileController;
 use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
@@ -114,6 +115,9 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
     Route::get('/submissions/{submission}', [MySubmissionController::class, 'show'])->name('submissions.show');
     Route::delete('/submissions/{submission}', [MySubmissionController::class, 'destroy'])->name('submissions.destroy');
     Route::post('/submissions/{submission}/withdraw', [MySubmissionController::class, 'withdraw'])->name('submissions.withdraw');
+    Route::post('/submissions/{submission}/revision/files/{kind}', [RevisionController::class, 'storeFile'])->whereIn('kind', ['manuscript', 'supplementary'])->name('revision.files.store');
+    Route::delete('/submissions/{submission}/revision/files/{file}', [RevisionController::class, 'destroyFile'])->scopeBindings()->name('revision.files.destroy');
+    Route::post('/submissions/{submission}/revision/submit', [RevisionController::class, 'submit'])->name('revision.submit');
     Route::get('/submissions/{submission}/decision-files/{file}', [MySubmissionController::class, 'downloadDecisionFile'])->withoutScopedBindings()->name('submissions.decision-files.download');
 
     // Unduh berkas naskah milik sendiri (juga dipakai Naskah Saya)

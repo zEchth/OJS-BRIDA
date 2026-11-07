@@ -35,7 +35,11 @@ class SubmissionFile extends Model
 
     public const REVIEW_ATTACHMENT_MAX_COUNT = 5;
 
+    public const STAGE_SUBMISSION = 'submission';
+
     public const STAGE_REVIEW = 'review';
+
+    public const STAGE_REVISION = 'revision';
 
     public const TYPE_REVIEW_ATTACHMENT = 'review_attachment';
 
@@ -56,6 +60,11 @@ class SubmissionFile extends Model
     public function submission(): BelongsTo
     {
         return $this->belongsTo(Submission::class);
+    }
+
+    public function revision(): BelongsTo
+    {
+        return $this->belongsTo(SubmissionRevision::class, 'revision_id');
     }
 
     public function review(): BelongsTo

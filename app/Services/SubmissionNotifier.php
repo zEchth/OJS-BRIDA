@@ -137,6 +137,17 @@ class SubmissionNotifier
         );
     }
 
+    /** Author mengirim revisi: ke Section Editor naskah. Isi revisi dibaca di detail naskah. */
+    public function revisionSubmitted(Submission $submission): void
+    {
+        $this->notifyEditor(
+            $submission,
+            'revision_submitted',
+            'Revisi masuk',
+            "Author mengirim revisi {$submission->display_id}: {$submission->display_title}. Periksa revisi tersebut."
+        );
+    }
+
     /** Keputusan revisi dari EIC: ke author, dengan tenggat bila ada. */
     public function revisionRequested(Submission $submission, string $decision, ?Carbon $dueDate): void
     {

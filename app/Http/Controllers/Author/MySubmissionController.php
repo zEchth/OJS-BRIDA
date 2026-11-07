@@ -8,6 +8,7 @@ use App\Models\EditorialDecision;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
+use App\Models\SubmissionRevision;
 use App\Services\SubmissionWithdrawer;
 use App\Support\AuthorDecisionLetters;
 use App\Support\Countries;
@@ -90,6 +91,8 @@ class MySubmissionController extends Controller
 
         $submission->load(['journal', 'section', 'manuscriptType', 'contributors']);
 
+        $canRevise = request()->user()->can('revise', $submission);
+
         return view('author.submission-show', [
             'submission'         => $submission,
             'files'              => $submission->files()->whereIn('file_stage', self::FILE_STAGES_VISIBLE_TO_AUTHOR)->get(),
@@ -99,9 +102,12 @@ class MySubmissionController extends Controller
             'screeningRejection' => $submission->status === SubmissionStatus::DeskRejected
                 ? EditorialDecision::where('submission_id', $submission->id)->where('decision', EditorialDecision::DESK_REJECT)->latest('id')->value('comments_to_author')
                 : null,
-            'decisions'     => AuthorDecisionLetters::for($submission),
-            'historyLabels' => SubmissionLog::AUTHOR_VISIBLE,
-            'ownActions'    => SubmissionLog::AUTHOR_OWN_ACTIONS,
+            'decisions'      => AuthorDecisionLetters::for($submission),
+            'canRevise'      => $canRevise,
+            'activeRevision' => $canRevise ? $submission->revisions()->where('status', SubmissionRevision::STATUS_AWAITING_AUTHOR)->latest('revision_number')->first() : null,
+            'revisions'      => $submission->revisions()->whereIn('status', [SubmissionRevision::STATUS_SUBMITTED, SubmissionRevision::STATUS_CHECKED])->with('files')->get(),
+            'historyLabels'  => SubmissionLog::AUTHOR_VISIBLE,
+            'ownActions'     => SubmissionLog::AUTHOR_OWN_ACTIONS,
         ]);
     }
 
