@@ -12,11 +12,11 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-5 py-3">Seksi</th>
-                        <th class="px-5 py-3">Section Editor</th>
-                        <th class="px-5 py-3 text-right">Naskah</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3 text-right">Aksi</th>
+                        <th scope="col" class="px-5 py-3">Seksi</th>
+                        <th scope="col" class="px-5 py-3">Section Editor</th>
+                        <th scope="col" class="px-5 py-3 text-right">Naskah</th>
+                        <th scope="col" class="px-5 py-3">Status</th>
+                        <th scope="col" class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </x-slot:head>
 
@@ -77,10 +77,10 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-5 py-3">Jenis naskah</th>
-                        <th class="px-5 py-3 text-right">Naskah</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3 text-right">Aksi</th>
+                        <th scope="col" class="px-5 py-3">Jenis naskah</th>
+                        <th scope="col" class="px-5 py-3 text-right">Naskah</th>
+                        <th scope="col" class="px-5 py-3">Status</th>
+                        <th scope="col" class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </x-slot:head>
 

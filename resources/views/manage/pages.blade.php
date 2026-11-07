@@ -19,11 +19,11 @@
             <table class="w-full text-left text-sm">
                 <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
                     <tr>
-                        <th class="px-5 py-3">Halaman</th>
-                        <th class="px-5 py-3">Konten</th>
-                        <th class="px-5 py-3 text-right">Urutan</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3 text-right">Aksi</th>
+                        <th scope="col" class="px-5 py-3">Halaman</th>
+                        <th scope="col" class="px-5 py-3">Konten</th>
+                        <th scope="col" class="px-5 py-3 text-right">Urutan</th>
+                        <th scope="col" class="px-5 py-3">Status</th>
+                        <th scope="col" class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">

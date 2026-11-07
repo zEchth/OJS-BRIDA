@@ -1,7 +1,7 @@
 {{-- components/table.blade.php
      Pemakaian:
        <x-table>
-           <x-slot:head><tr><th class="px-5 py-3">Kolom</th></tr></x-slot:head>
+           <x-slot:head><tr><th scope="col" class="px-5 py-3">Kolom</th></tr></x-slot:head>
            <tr><td class="px-5 py-4">Isi</td></tr>
        </x-table>
      Kepala tabel sand, pemisah baris halus, baris menyala emas lembut saat disorot. --}}

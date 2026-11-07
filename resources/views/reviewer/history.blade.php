@@ -10,11 +10,11 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-5 py-3">ID</th>
-                        <th class="px-5 py-3">Judul</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3">Rekomendasi</th>
-                        <th class="px-5 py-3">Tanggal</th>
+                        <th scope="col" class="px-5 py-3">ID</th>
+                        <th scope="col" class="px-5 py-3">Judul</th>
+                        <th scope="col" class="px-5 py-3">Status</th>
+                        <th scope="col" class="px-5 py-3">Rekomendasi</th>
+                        <th scope="col" class="px-5 py-3">Tanggal</th>
                     </tr>
                 </x-slot:head>
 

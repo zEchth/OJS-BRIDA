@@ -41,12 +41,12 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-5 py-3">ID</th>
-                        <th class="px-5 py-3">Judul</th>
-                        <th class="px-5 py-3">Author</th>
-                        <th class="px-5 py-3">Seksi</th>
-                        <th class="px-5 py-3">Dikirim</th>
-                        <th class="px-5 py-3">Tenggat</th>
+                        <th scope="col" class="px-5 py-3">ID</th>
+                        <th scope="col" class="px-5 py-3">Judul</th>
+                        <th scope="col" class="px-5 py-3">Author</th>
+                        <th scope="col" class="px-5 py-3">Seksi</th>
+                        <th scope="col" class="px-5 py-3">Dikirim</th>
+                        <th scope="col" class="px-5 py-3">Tenggat</th>
                     </tr>
                 </x-slot:head>
 

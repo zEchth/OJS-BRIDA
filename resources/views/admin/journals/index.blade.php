@@ -167,13 +167,13 @@
                 <x-table>
                     <x-slot:head>
                         <tr>
-                            <th class="w-12 py-3 pl-5 pr-0"><span class="sr-only">Pilih</span></th>
-                            <th class="px-5 py-3">Nama jurnal / ISSN</th>
-                            <th class="px-5 py-3">Editor in Chief</th>
-                            <th class="px-5 py-3">Journal Manager</th>
-                            <th class="px-5 py-3">Status</th>
-                            <th class="px-5 py-3 text-right">Artikel</th>
-                            <th class="px-5 py-3 text-right">Aksi</th>
+                            <th scope="col" class="w-12 py-3 pl-5 pr-0"><span class="sr-only">Pilih</span></th>
+                            <th scope="col" class="px-5 py-3">Nama jurnal / ISSN</th>
+                            <th scope="col" class="px-5 py-3">Editor in Chief</th>
+                            <th scope="col" class="px-5 py-3">Journal Manager</th>
+                            <th scope="col" class="px-5 py-3">Status</th>
+                            <th scope="col" class="px-5 py-3 text-right">Artikel</th>
+                            <th scope="col" class="px-5 py-3 text-right">Aksi</th>
                         </tr>
                     </x-slot:head>
 

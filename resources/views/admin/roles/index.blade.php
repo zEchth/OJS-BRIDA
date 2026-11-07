@@ -4,12 +4,12 @@
             <table class="w-full text-left text-sm">
                 <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
                     <tr>
-                        <th class="px-5 py-3">Peran</th>
-                        <th class="px-5 py-3">Cakupan</th>
-                        <th class="px-5 py-3">Tanggung jawab</th>
-                        <th class="px-5 py-3 text-right">Aktif</th>
-                        <th class="px-5 py-3 text-right">Menunggu</th>
-                        <th class="px-5 py-3 text-right">Nonaktif</th>
+                        <th scope="col" class="px-5 py-3">Peran</th>
+                        <th scope="col" class="px-5 py-3">Cakupan</th>
+                        <th scope="col" class="px-5 py-3">Tanggung jawab</th>
+                        <th scope="col" class="px-5 py-3 text-right">Aktif</th>
+                        <th scope="col" class="px-5 py-3 text-right">Menunggu</th>
+                        <th scope="col" class="px-5 py-3 text-right">Nonaktif</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">

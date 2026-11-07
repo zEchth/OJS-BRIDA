@@ -52,12 +52,12 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-5 py-3">Tahap</th>
-                        <th class="px-3 py-3 text-right">Durasi<br><span class="font-medium normal-case tracking-normal text-ink/70">hari</span></th>
-                        <th class="px-3 py-3 text-right">Ingatkan sebelum<br><span class="font-medium normal-case tracking-normal text-ink/70">hari, 0 = tidak</span></th>
-                        <th class="px-3 py-3 text-right">Ulangi bila terlambat<br><span class="font-medium normal-case tracking-normal text-ink/70">tiap hari, 0 = tidak</span></th>
-                        <th class="px-3 py-3 text-right">Batas perpanjangan<br><span class="font-medium normal-case tracking-normal text-ink/70">hari, kosong = bebas</span></th>
-                        <th class="px-5 py-3 text-center">Aktif</th>
+                        <th scope="col" class="px-5 py-3">Tahap</th>
+                        <th scope="col" class="px-3 py-3 text-right">Durasi<br><span class="font-medium normal-case tracking-normal text-ink/70">hari</span></th>
+                        <th scope="col" class="px-3 py-3 text-right">Ingatkan sebelum<br><span class="font-medium normal-case tracking-normal text-ink/70">hari, 0 = tidak</span></th>
+                        <th scope="col" class="px-3 py-3 text-right">Ulangi bila terlambat<br><span class="font-medium normal-case tracking-normal text-ink/70">tiap hari, 0 = tidak</span></th>
+                        <th scope="col" class="px-3 py-3 text-right">Batas perpanjangan<br><span class="font-medium normal-case tracking-normal text-ink/70">hari, kosong = bebas</span></th>
+                        <th scope="col" class="px-5 py-3 text-center">Aktif</th>
                     </tr>
                 </x-slot:head>
 
