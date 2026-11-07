@@ -38,12 +38,14 @@ class Navigation
                 ['Screening',          'clipboard-check', 'journal.editorial.screening', 'journal.editorial.screening*'],
                 ['Menunggu Keputusan', 'check-circle',    'journal.editorial.decisions', 'journal.editorial.decisions*'],
                 ['Semua Naskah',       'file-text',       'journal.editorial.submissions.index', 'journal.editorial.submissions.index'],
+                ['Copyediting',        'file-pen',        'journal.editorial.copyediting.index', 'journal.editorial.copyediting.*'],
             ],
             'section_editor' => [
                 ['Dasbor',          'home',            'dashboard'],
                 ['Naskah Saya',     'file-text',       'journal.editorial.assigned.index', 'journal.editorial.assigned.*', null],
                 ['Evaluasi Review', 'clipboard-check', 'journal.editorial.assigned.index', 'journal.editorial.assigned.index', 'siap_dievaluasi'],
                 ['Periksa Revisi',  'pen-line',        'journal.editorial.assigned.index', 'journal.editorial.assigned.index', 'revisi_diperiksa'],
+                ['Copyediting',     'file-pen',        'journal.editorial.copyediting.index', 'journal.editorial.copyediting.*'],
             ],
             'reviewer' => [
                 ['Dasbor',          'home',     'dashboard'],

@@ -146,6 +146,23 @@ class SubmissionPolicy
         return $this->manageReviews($user, $submission);
     }
 
+    /**
+     * Melihat halaman copyediting sebagai editor: EIC aktif di jurnal naskah atau Section Editor yang
+     * bertugas (keduanya bukan penulis naskah), selama naskah di copyediting atau production.
+     */
+    public function viewCopyediting(User $user, Submission $submission): bool
+    {
+        return ($this->screen($user, $submission) || $this->viewAsSectionEditor($user, $submission))
+            && in_array($submission->status, [SubmissionStatus::InCopyediting, SubmissionStatus::InProduction], true);
+    }
+
+    /** Menugaskan atau mengganti Copy Editor: sama dengan hak melihat, tetapi hanya selama naskah di copyediting. */
+    public function assignCopyEditor(User $user, Submission $submission): bool
+    {
+        return $this->viewCopyediting($user, $submission)
+            && $submission->status === SubmissionStatus::InCopyediting;
+    }
+
     private function isOwner(User $user, Submission $submission): bool
     {
         return $submission->author_id === $user->id;

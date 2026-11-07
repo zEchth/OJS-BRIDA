@@ -39,6 +39,9 @@ class NotificationLink
             'reviewer_invited' => $user->hasRole(RoleSlug::Reviewer, $journal)
                 ? route('journal.review.invitations', $journal)
                 : null,
+            'copyedit_assigned' => $user->hasRole(RoleSlug::CopyEditor, $journal)
+                ? route('journal.copyediting.index', $journal)
+                : null,
             default => null,
         };
     }

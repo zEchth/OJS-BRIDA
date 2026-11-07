@@ -177,6 +177,20 @@ class SubmissionNotifier
         }
     }
 
+    /** Copy Editor ditugaskan: ke Copy Editor. Catatan dan berkas dibaca di halaman tugasnya. */
+    public function copyEditorAssigned(Submission $submission, User $copyeditor, ?Carbon $dueDate): void
+    {
+        $due = $dueDate !== null ? ' Tenggat '.$dueDate->translatedFormat('j M Y').'.' : '';
+
+        $this->notify(
+            $copyeditor,
+            $submission,
+            'copyedit_assigned',
+            'Anda ditugaskan sebagai Copy Editor',
+            "{$submission->display_id}: {$submission->display_title}.{$due}"
+        );
+    }
+
     private function notifyEditor(Submission $submission, string $type, string $title, string $message): void
     {
         if ($submission->sectionEditor !== null) {

@@ -15,6 +15,7 @@ use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Editorial\AssignedSubmissionController;
+use App\Http\Controllers\Editorial\CopyeditingController;
 use App\Http\Controllers\Editorial\DecisionController;
 use App\Http\Controllers\Editorial\ScreeningController;
 use App\Http\Controllers\Editorial\SubmissionController as EditorialSubmissionController;
@@ -288,6 +289,13 @@ Route::prefix('j/{journal:slug}')
                     Route::post('submissions/{submission}/decision', [EditorialSubmissionController::class, 'decide'])->name('submissions.decide');
                     Route::post('submissions/{submission}/desk-reject', [EditorialSubmissionController::class, 'deskReject'])->name('submissions.desk-reject');
                     Route::get('submissions/{submission}/files/{file}', [EditorialSubmissionController::class, 'downloadFile'])->name('submissions.files.download');
+                });
+
+                // Copyediting: EIC (seluruh jurnal) dan Section Editor (naskah yang ditugaskan)
+                Route::middleware('role:eic,section_editor')->prefix('copyediting')->name('copyediting.')->group(function () {
+                    Route::get('/', [CopyeditingController::class, 'index'])->name('index');
+                    Route::get('{submission}', [CopyeditingController::class, 'show'])->name('show');
+                    Route::post('{submission}/assign', [CopyeditingController::class, 'assign'])->name('assign');
                 });
 
                 // Section Editor
