@@ -205,3 +205,32 @@ it('menampilkan galat DOI dan tombol coba lagi untuk EIC pada artikel terbit', f
         ->assertOk()->assertSee('Crossref menolak deposit (HTTP 401).')->assertSee('Coba lagi')
         ->assertDontSee('rahasia-banget');
 });
+
+it('menampilkan dan mengunduh XML Crossref untuk EIC tanpa mengirim apa pun', function () {
+    Http::fake();
+    $submission = depositArticle($this);
+    $url        = route('journal.editorial.production.crossref-xml', [$this->journal, $submission]);
+
+    $this->actingAs($this->eic)->get($url)->assertOk()
+        ->assertSee('&lt;doi&gt;10.12345/jti.2026.0001&lt;/doi&gt;', false)
+        ->assertDontSee('rahasia-banget');
+
+    $this->actingAs($this->eic)->get($url.'?unduh=1')->assertOk()
+        ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+        ->assertSee('<doi>10.12345/jti.2026.0001</doi>', false);
+
+    Http::assertNothingSent();
+    expect($submission->metadata()->first()->doi_status)->toBe(ArticleMetadata::DOI_NONE);
+});
+
+it('menolak pratinjau XML untuk selain EIC dan memberi galat bila belum ada DOI', function () {
+    $submission = depositArticle($this);
+    $url        = route('journal.editorial.production.crossref-xml', [$this->journal, $submission]);
+    $sectionEd  = userWithRole(RoleSlug::SectionEditor, $this->journal);
+    $submission->update(['section_editor_id' => $sectionEd->id]);
+
+    $this->actingAs($sectionEd)->get($url)->assertForbidden();
+
+    $submission->metadata()->update(['doi' => null]);
+    $this->actingAs($this->eic)->get($url)->assertSessionHasErrors('production');
+});

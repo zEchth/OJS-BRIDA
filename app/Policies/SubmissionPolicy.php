@@ -174,6 +174,13 @@ class SubmissionPolicy
             && in_array($submission->status, [SubmissionStatus::InProduction, SubmissionStatus::Scheduled], true);
     }
 
+    /** Melihat XML deposit Crossref (tanpa mengirimnya): EIC jurnal, untuk artikel yang sudah di tahap production atau sesudahnya. */
+    public function previewCrossrefXml(User $user, Submission $submission): bool
+    {
+        return in_array($submission->status, [SubmissionStatus::InProduction, SubmissionStatus::Scheduled, SubmissionStatus::Published], true)
+            && $user->hasRole(RoleSlug::Eic, $submission->journal);
+    }
+
     /** Mencoba ulang pendaftaran DOI ke Crossref yang gagal: EIC jurnal, untuk artikel yang sudah terbit. */
     public function retryDoi(User $user, Submission $submission): bool
     {

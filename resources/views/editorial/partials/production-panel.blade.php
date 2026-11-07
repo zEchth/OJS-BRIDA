@@ -102,6 +102,14 @@
                     @endif
                 @endcan
             @endif
+            @can('previewCrossrefXml', $submission)
+                @if (filled($meta?->doi) && $submission->issueArticle)
+                    <div class="border-t border-line bg-sand/40 px-3 py-2">
+                        <a href="{{ route('journal.editorial.production.crossref-xml', [$journal, $submission]) }}" class="text-xs font-semibold text-gold-dark hover:underline">Lihat XML Crossref</a>
+                        <span class="ml-2 text-[11px] text-muted">Pratinjau data yang dikirim ke Crossref; tidak mengirim apa pun.</span>
+                    </div>
+                @endif
+            @endcan
         </x-panel>
     </div>
 

@@ -8,6 +8,7 @@ use App\Models\Journal;
 use App\Models\ProductionFile;
 use App\Models\Submission;
 use App\Services\CrossrefDepositor;
+use App\Services\CrossrefXml;
 use App\Services\DoiGenerationException;
 use App\Services\DoiGenerator;
 use App\Services\ProductionBlockedException;
@@ -15,9 +16,11 @@ use App\Services\ProductionManager;
 use App\Support\ArticleOptions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Tab Produksi di detail naskah: galley PDF dan metadata artikel (SE yang bertugas dan EIC). */
@@ -82,6 +85,30 @@ class ProductionController extends Controller
         }
 
         return $this->back($request, $journal, $submission)->with('status', 'DOI dibuat.');
+    }
+
+    /** Menampilkan atau mengunduh XML deposit Crossref artikel ini; tidak mengirim apa pun ke Crossref. */
+    public function crossrefXml(Request $request, Journal $journal, Submission $submission, CrossrefXml $xml): View|Response|RedirectResponse
+    {
+        Gate::authorize('previewCrossrefXml', $submission);
+
+        $submission->loadMissing('metadata');
+        $issue = $submission->issueArticle?->issue;
+
+        if ($issue === null || blank($submission->metadata?->doi)) {
+            return $this->back($request, $journal, $submission)->withErrors(['production' => 'XML Crossref hanya bisa dilihat untuk artikel yang sudah masuk edisi dan punya DOI.']);
+        }
+
+        $content = $xml->build($submission, $submission->metadata, $issue, $journal);
+
+        if ($request->boolean('unduh')) {
+            return response($content, 200, [
+                'Content-Type'        => 'application/xml; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="crossref-'.$submission->display_id.'.xml"',
+            ]);
+        }
+
+        return view('editorial.crossref-xml', ['journal' => $journal, 'submission' => $submission, 'xml' => $content]);
     }
 
     /** Mengulang pendaftaran DOI ke Crossref yang gagal (EIC). */

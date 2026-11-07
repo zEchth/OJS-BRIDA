@@ -23,3 +23,4 @@ Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 - Coba lagi: `POST production/{submission}/doi/retry` (`SubmissionPolicy::retryDoi`, hanya EIC, artikel terbit); tombol dan pesan galat di tab Produksi.
 - URL resource: `ArticleUrl::for()` = `/j/{slug}/artikel/{id}`. **Tiket 15 harus memakai pola ini** untuk rute halaman artikel.
 - Endpoint di `config/services.php` (`crossref.test_url`/`production_url`). Tes: `tests/Feature/Crossref/CrossrefDepositTest.php`.
+- Pemeriksaan XML tanpa akun: perintah `php artisan crossref:xml {id} [--output=] [--xsd=]` dan tautan "Lihat XML Crossref" di tab Produksi (EIC; `SubmissionPolicy::previewCrossrefXml`, rute `production.crossref-xml`, `?unduh=1` untuk berkas). Keduanya memakai `CrossrefXml` dan tidak mengirim apa pun. Tampilan baru belum dilihat di browser (`docker compose restart node` bila CSS tidak terbentuk).
