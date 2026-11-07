@@ -1,0 +1,106 @@
+{{-- editorial/partials/production-panel.blade.php
+     Isi tab Produksi di halaman detail naskah: galley PDF, metadata artikel, dan kesiapan dijadwalkan.
+     Butuh: $productionPanel (App\Support\ProductionPanel::for), $journal, $submission. --}}
+@php
+    ['files' => $galleys, 'metadata' => $meta, 'canEdit' => $canEditProduction, 'readiness' => $readiness, 'defaultKeywords' => $defaultKeywords, 'languages' => $languages, 'licenses' => $licenses] = $productionPanel;
+    $psize  = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
+    $plabel = 'text-[10px] font-semibold uppercase tracking-wide text-muted';
+    $doiLocked = $meta?->isDoiLocked() ?? false;
+    $doiStatus = ['none' => 'Belum didaftarkan', 'pending' => 'Menunggu', 'registered' => 'Terdaftar', 'failed' => 'Gagal'];
+@endphp
+<div class="grid items-start gap-3 xl:grid-cols-3">
+    <div class="space-y-3 xl:col-span-2">
+        @if ($errors->has('production') || $errors->has('replace_id'))
+            <x-alert type="error">{{ $errors->first('production') ?: $errors->first('replace_id') }}</x-alert>
+        @endif
+
+        <x-panel title="Galley" icon="file-text">
+            @if ($galleys->isEmpty())
+                <p class="px-3 py-2.5 text-xs text-muted">Belum ada galley. Unggah PDF artikel yang akan diterbitkan.</p>
+            @else
+                <ul class="divide-y divide-line border-b border-line">
+                    @foreach ($galleys as $galley)
+                        <li class="flex items-center justify-between gap-3 px-3 py-1.5 text-xs">
+                            <span class="min-w-0">
+                                <a href="{{ route('journal.editorial.production.galleys.download', [$journal, $submission, $galley]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $galley->file_name }}</a>
+                                <span class="text-[11px] text-muted">{{ $galley->label }} · {{ $psize($galley->file_size ?? 0) }}</span>
+                            </span>
+                            @if ($canEditProduction)
+                                <form method="POST" action="{{ route('journal.editorial.production.galleys.destroy', [$journal, $submission, $galley]) }}" data-confirm="Hapus galley ini?">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="shrink-0 font-semibold text-bad hover:underline">Hapus</button>
+                                </form>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @if ($canEditProduction)
+                <form method="POST" action="{{ route('journal.editorial.production.galleys.store', [$journal, $submission]) }}" enctype="multipart/form-data" class="space-y-2 bg-sand/40 px-3 py-2.5">
+                    @csrf
+                    <div class="grid gap-2 sm:grid-cols-3">
+                        <div class="sm:col-span-2"><x-file-field name="file" label="Unggah galley PDF" accept=".pdf" /></div>
+                        <x-input size="sm" name="label" label="Label" placeholder="PDF" :value="old('label')" />
+                    </div>
+                    @if ($galleys->isNotEmpty())
+                        <x-select size="sm" name="replace_id" label="Ganti galley yang ada (opsional)" :options="$galleys->mapWithKeys(fn ($galley) => [$galley->id => $galley->label.' · '.$galley->file_name])->all()" :value="old('replace_id')" placeholder="Tambah sebagai galley baru" />
+                    @endif
+                    <div class="flex flex-wrap items-center gap-3">
+                        <x-button type="submit" variant="outline" size="sm">Unggah</x-button>
+                        <span class="text-[11px] text-muted">PDF, maksimal 20 MB, hingga {{ \App\Models\SubmissionFile::GALLEY_MAX_COUNT }} galley.</span>
+                    </div>
+                </form>
+            @endif
+        </x-panel>
+
+        <x-panel title="Metadata artikel" icon="info">
+            @if ($canEditProduction)
+                <form method="POST" action="{{ route('journal.editorial.production.metadata.update', [$journal, $submission]) }}" class="space-y-2 px-3 py-2.5">
+                    @csrf
+                    @method('PUT')
+                    <x-input size="sm" name="keywords" label="Kata kunci" :value="old('keywords', $meta?->keywords ?? $defaultKeywords)" hint="Pisahkan dengan koma." />
+                    <div class="grid gap-2 sm:grid-cols-2">
+                        <x-select size="sm" name="language" label="Bahasa artikel" required :options="$languages" :value="old('language', $meta?->language)" placeholder="Pilih bahasa" />
+                        <x-select size="sm" name="license_url" label="Lisensi" required :options="$licenses" :value="old('license_url', $meta?->license_url)" placeholder="Pilih lisensi" />
+                    </div>
+                    <x-textarea size="sm" name="references_text" label="Daftar pustaka" rows="3" :value="old('references_text', $meta?->references_text)" />
+                    <div class="grid gap-2 sm:grid-cols-2">
+                        <x-input size="sm" name="doi" label="DOI" placeholder="10.12345/jti.2026.0001" :value="old('doi', $meta?->doi)" :disabled="$doiLocked" :hint="$doiLocked ? 'DOI sudah terdaftar di Crossref dan tidak dapat diubah.' : 'Opsional. Kosongkan bila jurnal tidak memakai DOI.'" />
+                        <div>
+                            <p class="{{ $plabel }} mb-1">Status DOI</p>
+                            <p class="text-xs text-ink/80">{{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}</p>
+                        </div>
+                    </div>
+                    <x-button type="submit" variant="gold" size="sm">Simpan metadata</x-button>
+                </form>
+            @else
+                <dl class="grid gap-x-3 gap-y-1.5 px-3 py-2.5 text-xs sm:grid-cols-2">
+                    <div><dt class="{{ $plabel }}">Kata kunci</dt><dd class="text-ink/80">{{ $meta?->keywords ?: '-' }}</dd></div>
+                    <div><dt class="{{ $plabel }}">Bahasa</dt><dd class="text-ink/80">{{ $languages[$meta?->language] ?? '-' }}</dd></div>
+                    <div><dt class="{{ $plabel }}">Lisensi</dt><dd class="text-ink/80">{{ $licenses[$meta?->license_url] ?? '-' }}</dd></div>
+                    <div><dt class="{{ $plabel }}">DOI</dt><dd class="text-ink/80">{{ $meta?->doi ?: '-' }} · {{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}</dd></div>
+                </dl>
+            @endif
+        </x-panel>
+    </div>
+
+    <x-panel title="Kesiapan terbit" icon="check-circle">
+        <ul class="divide-y divide-line">
+            @foreach ($readiness['checks'] as $check)
+                <li class="flex items-center gap-2 px-3 py-1.5 text-xs">
+                    <x-icon :name="$check['ok'] ? 'check-circle' : 'alert-triangle'" class="h-3.5 w-3.5 shrink-0 {{ $check['ok'] ? 'text-ok' : 'text-warn' }}" />
+                    <span class="{{ $check['ok'] ? 'text-ink' : 'text-ink/70' }}">{{ $check['label'] }}</span>
+                </li>
+            @endforeach
+        </ul>
+        <div class="border-t border-line bg-sand/40 px-3 py-2 text-xs">
+            @if ($readiness['ready'])
+                <x-badge tone="ok" :dot="true">Siap dijadwalkan</x-badge>
+            @else
+                <x-badge tone="warn" :dot="true">Belum siap dijadwalkan</x-badge>
+            @endif
+        </div>
+    </x-panel>
+</div>

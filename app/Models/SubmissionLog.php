@@ -45,6 +45,9 @@ class SubmissionLog extends Model
         'copyedit_author_responded' => 'Author menjawab hasil sunting',
         'copyedit_revision_sent'    => 'Perbaikan sunting dikirim ke Section Editor',
         'copyedit_completed'        => 'Copyediting selesai',
+        'production_galley_added'   => 'Galley diunggah',
+        'production_galley_removed' => 'Galley dihapus',
+        'production_metadata_saved' => 'Metadata artikel disimpan',
     ];
 
     /** Aksi milik author sendiri; hanya untuk ini kolom description boleh ditampilkan ke author. */

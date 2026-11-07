@@ -154,7 +154,24 @@ class SubmissionPolicy
     public function viewCopyediting(User $user, Submission $submission): bool
     {
         return ($this->screen($user, $submission) || $this->viewAsSectionEditor($user, $submission))
-            && in_array($submission->status, [SubmissionStatus::InCopyediting, SubmissionStatus::InProduction], true);
+            && in_array($submission->status, [SubmissionStatus::InCopyediting, SubmissionStatus::InProduction, SubmissionStatus::Scheduled, SubmissionStatus::Published], true);
+    }
+
+    /**
+     * Melihat tab Produksi: EIC aktif di jurnal naskah atau Section Editor yang bertugas (bukan penulis
+     * naskah), sejak naskah masuk production.
+     */
+    public function viewProduction(User $user, Submission $submission): bool
+    {
+        return ($this->screen($user, $submission) || $this->viewAsSectionEditor($user, $submission))
+            && in_array($submission->status, [SubmissionStatus::InProduction, SubmissionStatus::Scheduled, SubmissionStatus::Published], true);
+    }
+
+    /** Mengubah galley dan metadata: sama dengan hak melihat, tetapi hanya sebelum artikel terbit. */
+    public function editProduction(User $user, Submission $submission): bool
+    {
+        return $this->viewProduction($user, $submission)
+            && in_array($submission->status, [SubmissionStatus::InProduction, SubmissionStatus::Scheduled], true);
     }
 
     /** Menugaskan atau mengganti Copy Editor: sama dengan hak melihat, tetapi hanya selama naskah di copyediting. */

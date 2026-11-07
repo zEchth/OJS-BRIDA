@@ -20,6 +20,7 @@ use App\Services\ScreeningDecider;
 use App\Services\StageDueDate;
 use App\Support\CopyeditingPanel;
 use App\Support\Countries;
+use App\Support\ProductionPanel;
 use App\Support\ReviewTimeline;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -102,6 +103,7 @@ class SubmissionController extends Controller
             'revisionDueDefault' => StageDueDate::for($journal->id, DeadlineStage::Revision, now())?->toDateString(),
             'reviewPanel'        => $reviews->isNotEmpty(),
             'copyeditingPanel'   => CopyeditingPanel::for($submission, request()->user(), app(CopyeditingAssigner::class)),
+            'productionPanel'    => ProductionPanel::for($submission, request()->user()),
             'rounds'             => ReviewTimeline::build($submission, $reviews, true),
             'reviews'            => $reviews,
             'currentRoundId'     => $latest?->id,

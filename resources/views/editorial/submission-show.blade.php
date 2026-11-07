@@ -85,20 +85,35 @@
         @if ($wantsDecide) @include('editorial.partials.decision-form') @endif
     @endif
 
-    @if ($copyeditingPanel ?? null)
-        <section class="mb-6" aria-label="Proses naskah" x-data="{ tab: 'copyediting' }">
-            <div role="tablist" aria-label="Bagian proses" class="mb-3 flex gap-1 border-b border-line-strong">
-                @foreach (array_filter(['copyediting' => 'Copyediting', 'review' => $showReview ? 'Riwayat review' : null]) as $key => $label)
-                    <button type="button" role="tab" x-on:click="tab = '{{ $key }}'" x-bind:aria-selected="tab === '{{ $key }}'"
+    @php
+        $tabs = array_filter([
+            'produksi'    => ($productionPanel ?? null) ? ['label' => 'Produksi', 'icon' => 'layers'] : null,
+            'copyediting' => ($copyeditingPanel ?? null) ? ['label' => 'Copyediting', 'icon' => 'file-pen'] : null,
+            'review'      => (($productionPanel ?? null) || ($copyeditingPanel ?? null)) && $showReview ? ['label' => 'Riwayat review', 'icon' => 'messages-square'] : null,
+        ]);
+    @endphp
+    @if (count($tabs) > 0)
+        <section class="mb-6" aria-label="Proses naskah"
+                 x-data="{ tab: '{{ array_key_first($tabs) }}', keys: @js(array_keys($tabs)),
+                           init() { const hit = location.hash.replace('#', ''); if (this.keys.includes(hit)) { this.tab = hit; } },
+                           pick(key) { this.tab = key; history.replaceState(null, '', '#' + key); } }">
+            <div role="tablist" aria-label="Bagian proses" class="mb-3 flex gap-1 overflow-x-auto border-b border-line-strong">
+                @foreach ($tabs as $key => $tab)
+                    <button type="button" role="tab" x-on:click="pick('{{ $key }}')" x-bind:aria-selected="tab === '{{ $key }}'"
                             x-bind:class="tab === '{{ $key }}' ? 'border-gold bg-white text-ink' : 'border-transparent text-muted hover:text-ink'"
                             class="-mb-px flex items-center gap-1.5 whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-xs font-semibold transition">
-                        <x-icon :name="$key === 'copyediting' ? 'file-pen' : 'messages-square'" class="h-3.5 w-3.5" /> {{ $label }}
+                        <x-icon :name="$tab['icon']" class="h-3.5 w-3.5" /> {{ $tab['label'] }}
                     </button>
                 @endforeach
             </div>
 
-            <div x-show="tab === 'copyediting'">@include('editorial.partials.copyediting-panel')</div>
-            @if ($showReview)
+            @if (isset($tabs['produksi']))
+                <div x-show="tab === 'produksi'" @if (array_key_first($tabs) !== 'produksi') x-cloak @endif>@include('editorial.partials.production-panel')</div>
+            @endif
+            @if (isset($tabs['copyediting']))
+                <div x-show="tab === 'copyediting'" @if (array_key_first($tabs) !== 'copyediting') x-cloak @endif>@include('editorial.partials.copyediting-panel')</div>
+            @endif
+            @if (isset($tabs['review']))
                 <div x-show="tab === 'review'" x-cloak>@include('editorial.partials.round-tabs')</div>
             @endif
         </section>

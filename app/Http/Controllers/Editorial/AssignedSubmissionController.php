@@ -18,6 +18,7 @@ use App\Services\RevisionBlockedException;
 use App\Services\RevisionChecker;
 use App\Support\CopyeditingPanel;
 use App\Support\Countries;
+use App\Support\ProductionPanel;
 use App\Support\ReviewTimeline;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -89,6 +90,7 @@ class AssignedSubmissionController extends Controller
         return view('editorial.submission-show', [
             'reviewPanel'      => true,
             'copyeditingPanel' => CopyeditingPanel::for($submission, request()->user(), app(CopyeditingAssigner::class)),
+            'productionPanel'  => ProductionPanel::for($submission, request()->user()),
             'rounds'           => ReviewTimeline::build($submission, $reviews, false),
             'reviewFileRoute'  => 'journal.editorial.assigned.reviews.files.download',
             'ready'            => $submission->isReadyForEvaluation(),

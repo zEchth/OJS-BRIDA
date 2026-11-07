@@ -19,6 +19,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Editorial\AssignedSubmissionController;
 use App\Http\Controllers\Editorial\CopyeditingController;
 use App\Http\Controllers\Editorial\DecisionController;
+use App\Http\Controllers\Editorial\ProductionController;
 use App\Http\Controllers\Editorial\ScreeningController;
 use App\Http\Controllers\Editorial\SubmissionController as EditorialSubmissionController;
 use App\Http\Controllers\HomeController;
@@ -303,6 +304,14 @@ Route::prefix('j/{journal:slug}')
                     Route::post('{submission}/assign', [CopyeditingController::class, 'assign'])->name('assign');
                     Route::post('{submission}/close', [CopyeditingController::class, 'close'])->name('close');
                     Route::get('{submission}/files/{file}', [CopyeditingController::class, 'downloadFile'])->name('files.download');
+                });
+
+                // Produksi: galley PDF dan metadata artikel (EIC dan Section Editor yang bertugas)
+                Route::middleware('role:eic,section_editor')->prefix('production')->name('production.')->group(function () {
+                    Route::post('{submission}/galleys', [ProductionController::class, 'storeGalley'])->name('galleys.store');
+                    Route::delete('{submission}/galleys/{productionFile}', [ProductionController::class, 'destroyGalley'])->scopeBindings()->name('galleys.destroy');
+                    Route::get('{submission}/galleys/{productionFile}', [ProductionController::class, 'downloadGalley'])->scopeBindings()->name('galleys.download');
+                    Route::put('{submission}/metadata', [ProductionController::class, 'updateMetadata'])->name('metadata.update');
                 });
 
                 // Section Editor
