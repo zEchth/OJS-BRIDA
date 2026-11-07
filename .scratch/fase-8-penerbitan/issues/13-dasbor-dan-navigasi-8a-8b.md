@@ -2,7 +2,7 @@
 
 **What to build:** Kartu dan menu baru untuk SE, EIC, Copy Editor, dan Author (Siap Dijadwalkan, Terjadwal, Terbit, Copyediting, dst.) dengan jumlah yang sama persis dengan daftarnya, serta tautan notifikasi baru.
 
-**Blocked by:** 10.
+**Blocked by:** 10, 12.
 
 **Status:** ready-for-agent
 

@@ -26,6 +26,17 @@ class JournalFactory extends Factory
         ];
     }
 
+    /** Prefix DOI dan kredensial Crossref terisi (mode uji). */
+    public function withCrossref(string $mode = 'test'): static
+    {
+        return $this->state([
+            'doi_prefix'        => '10.12345',
+            'crossref_username' => 'depositor',
+            'crossref_password' => 'rahasia-crossref',
+            'crossref_mode'     => $mode,
+        ]);
+    }
+
     public function pending(): static
     {
         return $this->state(['status' => Journal::STATUS_PENDING]);

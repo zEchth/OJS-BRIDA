@@ -3,9 +3,11 @@
 use App\Models\ArticleMetadata;
 use App\Models\Issue;
 use App\Models\IssueArticle;
+use App\Models\Journal;
 use App\Models\ProductionFile;
 use App\Models\Submission;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 
 it('membuat galley, metadata, edisi, dan artikel edisi lewat factory dengan relasinya', function () {
     $submission = Submission::factory()->submitted()->create();
@@ -67,6 +69,39 @@ it('menolak DOI ganda tetapi mengizinkan banyak artikel tanpa DOI', function () 
 
     ArticleMetadata::factory()->withDoi('10.12345/jti.2026.0001')->create();
 })->throws(QueryException::class);
+
+it('menyimpan status DOI dengan nilai awal none dan state factory', function () {
+    expect(ArticleMetadata::factory()->create()->fresh()->doi_status)->toBe(ArticleMetadata::DOI_NONE);
+
+    $registered = ArticleMetadata::factory()->registered()->create();
+    expect($registered->doi_status)->toBe(ArticleMetadata::DOI_REGISTERED)
+        ->and($registered->doi_deposited_at)->not->toBeNull()
+        ->and($registered->isDoiLocked())->toBeTrue();
+
+    $failed = ArticleMetadata::factory()->failed('10.12345/jti.2026.0002')->create();
+    expect($failed->doi_last_error)->not->toBeNull()->and($failed->isDoiLocked())->toBeFalse();
+});
+
+it('memberi nilai awal pengaturan Crossref jurnal', function () {
+    $journal = Journal::factory()->create()->fresh();
+
+    expect($journal->crossref_mode)->toBe('test')
+        ->and($journal->doi_sequence)->toBe(0)
+        ->and($journal->crossref_username)->toBeNull()
+        ->and($journal->crossref_password)->toBeNull();
+});
+
+it('menyimpan kata sandi Crossref terenkripsi dan menyembunyikan kredensial dari serialisasi', function () {
+    $journal = Journal::factory()->withCrossref('production')->create();
+
+    $raw = DB::table('journals')->where('id', $journal->id)->value('crossref_password');
+
+    expect($raw)->not->toBe('rahasia-crossref')->and($raw)->not->toContain('rahasia')
+        ->and($journal->fresh()->crossref_password)->toBe('rahasia-crossref')
+        ->and($journal->fresh()->crossref_mode)->toBe('production')
+        ->and($journal->toArray())->not->toHaveKeys(['crossref_password', 'crossref_username'])
+        ->and($journal->toJson())->not->toContain('rahasia-crossref')->not->toContain('depositor');
+});
 
 it('menghapus galley dan metadata saat naskah dihapus tetapi menolak bila sudah masuk edisi', function () {
     $submission = Submission::factory()->submitted()->create();

@@ -17,10 +17,14 @@ use Illuminate\Support\Facades\DB;
  * Penjadwalan dan penerbitan edisi oleh EIC. Edisi dan semua artikelnya berubah status dalam satu
  * transaksi dengan baris edisi dan artikel terkunci, sehingga dua klik atau dua tab tidak menerbitkan dua kali.
  * Penerbitan otomatis pada tanggal terjadwal menunggu scheduler (Fase 9); sampai itu ada, EIC menerbitkan manual.
+ * Pendaftaran DOI ke Crossref diantrekan setelah transaksi berhasil dan tidak pernah menggagalkan penerbitan.
  */
 class IssuePublisher
 {
-    public function __construct(private readonly SubmissionNotifier $notifier) {}
+    public function __construct(
+        private readonly SubmissionNotifier $notifier,
+        private readonly CrossrefDepositor $crossref,
+    ) {}
 
     /**
      * Menjadwalkan edisi draf pada tanggal tertentu; artikel di dalamnya ikut terjadwal.
@@ -63,6 +67,7 @@ class IssuePublisher
                     'due_at'        => null,
                 ]);
                 $this->notifier->articlePublished($submission, $locked);
+                $this->crossref->queue($submission);
             }
 
             return $locked;

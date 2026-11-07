@@ -10,4 +10,4 @@ Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 
 - [ ] Seluruh suite hijau; Pint bersih.
 - [ ] Progress.md dan schema.sql sinkron dengan kode.
-- [ ] Backlog Fase 8 tercatat (Layout Editor, akses non-open-access, scheduler).
+- [ ] Backlog Fase 8 tercatat (Layout Editor, polling hasil Crossref, akses non-open-access, scheduler).

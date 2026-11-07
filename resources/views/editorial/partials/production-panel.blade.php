@@ -5,6 +5,8 @@
     ['files' => $galleys, 'metadata' => $meta, 'canEdit' => $canEditProduction, 'readiness' => $readiness, 'defaultKeywords' => $defaultKeywords, 'languages' => $languages, 'licenses' => $licenses] = $productionPanel;
     $psize  = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
     $plabel = 'text-[10px] font-semibold uppercase tracking-wide text-muted';
+    $doiLocked = $meta?->isDoiLocked() ?? false;
+    $doiStatus = ['none' => 'Belum didaftarkan', 'pending' => 'Menunggu', 'registered' => 'Terdaftar', 'failed' => 'Gagal'];
 @endphp
 <div class="grid items-start gap-3 xl:grid-cols-3">
     <div class="space-y-3 xl:col-span-2">
@@ -64,16 +66,41 @@
                         <x-select size="sm" name="license_url" label="Lisensi" required :options="$licenses" :value="old('license_url', $meta?->license_url)" placeholder="Pilih lisensi" />
                     </div>
                     <x-textarea size="sm" name="references_text" label="Daftar pustaka" rows="3" :value="old('references_text', $meta?->references_text)" />
-                    <x-input size="sm" name="doi" label="DOI" placeholder="10.12345/jti.2026.0001" :value="old('doi', $meta?->doi)" hint="Opsional. Isi bila DOI sudah Anda dapatkan dari penerbit atau agen DOI; aplikasi tidak mendaftarkannya." />
+                    <div class="grid gap-2 sm:grid-cols-2">
+                        <x-input size="sm" name="doi" label="DOI" placeholder="10.12345/jti.2026.0001" :value="old('doi', $meta?->doi)" :disabled="$doiLocked" :hint="$doiLocked ? 'DOI sudah terdaftar di Crossref dan tidak dapat diubah.' : 'Opsional. Kosongkan bila jurnal tidak memakai DOI.'" />
+                        <div>
+                            <p class="{{ $plabel }} mb-1">Status DOI</p>
+                            <p class="text-xs text-ink/80">{{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}</p>
+                        </div>
+                    </div>
                     <x-button type="submit" variant="gold" size="sm">Simpan metadata</x-button>
                 </form>
+                @if (blank($meta?->doi) && filled($journal->doi_prefix))
+                    <form method="POST" action="{{ route('journal.editorial.production.doi.generate', [$journal, $submission]) }}" class="border-t border-line bg-sand/40 px-3 py-2">
+                        @csrf
+                        <x-button type="submit" variant="outline" size="xs">Buat DOI otomatis</x-button>
+                        <span class="ml-2 text-[11px] text-muted">Pola {{ $journal->doi_prefix }}/singkatan.tahun.nomor urut. DOI juga dibuat otomatis saat artikel dimasukkan ke edisi.</span>
+                    </form>
+                @endif
             @else
                 <dl class="grid gap-x-3 gap-y-1.5 px-3 py-2.5 text-xs sm:grid-cols-2">
                     <div><dt class="{{ $plabel }}">Kata kunci</dt><dd class="text-ink/80">{{ $meta?->keywords ?: '-' }}</dd></div>
                     <div><dt class="{{ $plabel }}">Bahasa</dt><dd class="text-ink/80">{{ $languages[$meta?->language] ?? '-' }}</dd></div>
                     <div><dt class="{{ $plabel }}">Lisensi</dt><dd class="text-ink/80">{{ $licenses[$meta?->license_url] ?? '-' }}</dd></div>
-                    <div><dt class="{{ $plabel }}">DOI</dt><dd class="text-ink/80">{{ $meta?->doi ?: '-' }}</dd></div>
+                    <div><dt class="{{ $plabel }}">DOI</dt><dd class="text-ink/80">{{ $meta?->doi ?: '-' }} · {{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}@if ($meta?->doi_deposited_at) · {{ \App\Support\Wita::format($meta->doi_deposited_at) }}@endif</dd></div>
+                    @if ($meta?->doi_last_error && $meta->doi_status === 'failed')
+                        <div class="sm:col-span-2"><dt class="{{ $plabel }}">Galat pendaftaran DOI</dt><dd class="text-bad">{{ $meta->doi_last_error }}</dd></div>
+                    @endif
                 </dl>
+                @can('retryDoi', $submission)
+                    @if ($meta?->doi_status === 'failed')
+                        <form method="POST" action="{{ route('journal.editorial.production.doi.retry', [$journal, $submission]) }}" class="border-t border-line bg-sand/40 px-3 py-2">
+                            @csrf
+                            <x-button type="submit" variant="outline" size="xs">Coba lagi</x-button>
+                            <span class="ml-2 text-[11px] text-muted">Mengirim ulang deposit DOI ke Crossref lewat antrean.</span>
+                        </form>
+                    @endif
+                @endcan
             @endif
         </x-panel>
     </div>

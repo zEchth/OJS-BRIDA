@@ -113,7 +113,7 @@ class ProductionManager
     }
 
     /**
-     * Menyimpan metadata artikel.
+     * Menyimpan metadata artikel. DOI yang sudah terdaftar di Crossref tidak diubah.
      *
      * @param  array{keywords?: ?string, language?: ?string, license_url?: ?string, references_text?: ?string, doi?: ?string}  $data
      *
@@ -126,12 +126,15 @@ class ProductionManager
             $metadata = ArticleMetadata::where('submission_id', $locked->id)->lockForUpdate()->first() ?? new ArticleMetadata(['submission_id' => $locked->id]);
 
             $attributes = [
-                'doi'             => filled($data['doi'] ?? null) ? trim($data['doi']) : null,
                 'keywords'        => filled($data['keywords'] ?? null) ? trim($data['keywords']) : null,
                 'language'        => filled($data['language'] ?? null) ? $data['language'] : null,
                 'license_url'     => filled($data['license_url'] ?? null) ? $data['license_url'] : null,
                 'references_text' => filled($data['references_text'] ?? null) ? trim($data['references_text']) : null,
             ];
+
+            if (! $metadata->isDoiLocked()) {
+                $attributes['doi'] = filled($data['doi'] ?? null) ? trim($data['doi']) : null;
+            }
 
             $metadata->fill($attributes)->save();
 

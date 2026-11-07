@@ -32,6 +32,7 @@ class Navigation
                 ['Tenggat Tahap',        'clock',     'journal.manage.deadlines.edit', 'journal.manage.deadlines.*'],
                 ['Pengguna & Peran',     'users',     'journal.manage.members.index',  'journal.manage.members.*'],
                 ['Halaman Jurnal',       'file-text', 'journal.manage.pages.index',    ['journal.manage.pages.*', 'journal.manage.requirements.*', 'journal.manage.templates.*', 'journal.manage.cover.*']],
+                ['Crossref & DOI',       'lock',      'journal.crossref.edit',         'journal.crossref.*'],
             ],
             'eic' => [
                 ['Dasbor',             'home',            'dashboard'],
@@ -40,6 +41,7 @@ class Navigation
                 ['Semua Naskah',       'file-text',       'journal.editorial.submissions.index', 'journal.editorial.submissions.index'],
                 ['Copyediting',        'file-pen',        'journal.editorial.copyediting.index', 'journal.editorial.copyediting.*'],
                 ['Edisi',              'book-open',       'journal.editorial.issues.index', 'journal.editorial.issues.*'],
+                ['Crossref & DOI',     'lock',            'journal.crossref.edit', 'journal.crossref.*'],
             ],
             'section_editor' => [
                 ['Dasbor',          'home',            'dashboard'],
