@@ -14,9 +14,9 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-5 py-3">Naskah</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3">Tenggat</th>
+                        <th scope="col" class="px-5 py-3">Naskah</th>
+                        <th scope="col" class="px-5 py-3">Status</th>
+                        <th scope="col" class="px-5 py-3">Tenggat</th>
                     </tr>
                 </x-slot:head>
 

@@ -76,7 +76,7 @@
                         <li class="flex items-center justify-between gap-4 px-5 py-3 text-sm">
                             <a href="{{ route('journal.review.attachments.download', [$journal, $review, $attachment]) }}" class="min-w-0 truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $attachment->file_name }}</a>
                             @if ($canAttach)
-                                <form method="POST" action="{{ route('journal.review.attachments.destroy', [$journal, $review, $attachment]) }}" onsubmit="return confirm('Hapus lampiran ini?')">
+                                <form method="POST" action="{{ route('journal.review.attachments.destroy', [$journal, $review, $attachment]) }}" data-confirm="Hapus lampiran ini?">
                                     @csrf
                                     @method('DELETE')
                                     <x-button type="submit" variant="outline" size="sm">Hapus</x-button>

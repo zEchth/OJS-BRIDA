@@ -26,10 +26,10 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-5 py-3">Pengguna</th>
-                        <th class="px-5 py-3">Peran diminta</th>
-                        <th class="px-5 py-3">Diajukan</th>
-                        <th class="px-5 py-3 text-right">Aksi</th>
+                        <th scope="col" class="px-5 py-3">Pengguna</th>
+                        <th scope="col" class="px-5 py-3">Peran diminta</th>
+                        <th scope="col" class="px-5 py-3">Diajukan</th>
+                        <th scope="col" class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </x-slot:head>
 

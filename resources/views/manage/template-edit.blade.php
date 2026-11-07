@@ -8,7 +8,7 @@
         $isActive = $hasOld ? (bool) old('is_active') : (bool) $template->is_active;
     @endphp
 
-    <div class="max-w-3xl space-y-6">
+    <div class="space-y-6">
         <form method="POST" action="{{ route('journal.manage.templates.update', [$journal, $template]) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
@@ -31,7 +31,7 @@
                                   hint="Kosongkan bila berkas tidak diganti. Berkas lama dihapus saat berkas baru disimpan." />
 
                     <label class="flex items-start gap-3 text-sm text-ink">
-                        <input type="checkbox" name="is_active" value="1" @checked($isActive) class="mt-0.5 h-4 w-4 rounded border-line accent-gold">
+                        <input type="checkbox" name="is_active" value="1" @checked($isActive) class="mt-0.5 h-4 w-4 rounded border-control accent-gold">
                         <span>
                             <span class="font-semibold">Template aktif</span>
                             <span class="block text-xs text-muted">Yang nonaktif tidak bisa diunduh publik.</span>
@@ -47,7 +47,7 @@
 
         <x-panel title="Hapus template">
             <form method="POST" action="{{ route('journal.manage.templates.destroy', [$journal, $template]) }}"
-                  onsubmit="return confirm('Hapus template ini beserta berkasnya secara permanen?')"
+                  data-confirm="Hapus template ini beserta berkasnya secara permanen?"
                   class="flex flex-wrap items-center justify-between gap-4 p-5">
                 @csrf
                 @method('DELETE')

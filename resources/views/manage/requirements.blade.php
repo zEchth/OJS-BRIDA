@@ -1,6 +1,6 @@
 <x-layouts.app title="Persyaratan Pengiriman" heading="Halaman Jurnal">
     @php
-        $iconBtn = 'inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-white text-ink/70 transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
+        $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
     @endphp
 
     <x-content-tabs :journal="$journal" active="requirements" />
@@ -11,11 +11,11 @@
             <table class="w-full text-left text-sm">
                 <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
                     <tr>
-                        <th class="px-5 py-3">Urutan</th>
-                        <th class="px-5 py-3">Persyaratan</th>
-                        <th class="px-5 py-3">Sifat</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3 text-right">Aksi</th>
+                        <th scope="col" class="px-5 py-3">Urutan</th>
+                        <th scope="col" class="px-5 py-3">Persyaratan</th>
+                        <th scope="col" class="px-5 py-3">Sifat</th>
+                        <th scope="col" class="px-5 py-3">Status</th>
+                        <th scope="col" class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
@@ -64,7 +64,7 @@
 
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <label class="flex items-center gap-2 text-sm text-ink">
-                    <input type="checkbox" name="is_required" value="1" checked class="h-4 w-4 rounded border-line accent-gold">
+                    <input type="checkbox" name="is_required" value="1" checked class="h-4 w-4 rounded border-control accent-gold">
                     Wajib dicentang author
                 </label>
                 <x-button type="submit" variant="gold">Tambah persyaratan</x-button>

@@ -26,7 +26,7 @@
 <{{ $tag }}
     @if ($href) href="{{ $href }}" @endif
     style="animation-delay: {{ (int) $delay }}ms"
-    {{ $attributes->merge(['class' => 'group relative block overflow-hidden rounded-xl border border-line bg-white px-5 py-4 shadow-card transition duration-300 ease-out animate-fade-up motion-reduce:animate-none '.$interactive]) }}
+    {{ $attributes->merge(['class' => 'group relative block overflow-hidden rounded-xl border border-line-strong bg-white px-5 py-4 shadow-card transition duration-300 ease-out animate-fade-up motion-reduce:animate-none '.$interactive]) }}
 >
     <span class="absolute inset-x-0 top-0 h-0.5 origin-left transition-transform duration-300 {{ $t['bar'] }} {{ $barState }}" aria-hidden="true"></span>
 

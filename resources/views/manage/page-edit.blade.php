@@ -5,7 +5,7 @@
 
     @php $isActive = session()->hasOldInput() ? (bool) old('is_active') : (bool) $page->is_active; @endphp
 
-    <div class="max-w-4xl space-y-6">
+    <div class="space-y-6">
         <form method="POST" action="{{ route('journal.manage.pages.update', [$journal, $page]) }}">
             @csrf
             @method('PUT')
@@ -28,7 +28,7 @@
                         <div class="flex items-center">
                             <div>
                                 <label class="flex items-start gap-3 text-sm text-ink">
-                                    <input type="checkbox" name="is_active" value="1" @checked($isActive) class="mt-0.5 h-4 w-4 rounded border-line accent-gold">
+                                    <input type="checkbox" name="is_active" value="1" @checked($isActive) class="mt-0.5 h-4 w-4 rounded border-control accent-gold">
                                     <span>
                                         <span class="font-semibold">Halaman aktif</span>
                                         <span class="block text-xs text-muted">Tampil di situs publik. Konten tidak boleh kosong.</span>
@@ -55,7 +55,7 @@
 
         <x-panel title="Hapus halaman">
             <form method="POST" action="{{ route('journal.manage.pages.destroy', [$journal, $page]) }}"
-                  onsubmit="return confirm('Hapus halaman ini secara permanen?')"
+                  data-confirm="Hapus halaman ini secara permanen?"
                   class="flex flex-wrap items-center justify-between gap-4 p-5">
                 @csrf
                 @method('DELETE')

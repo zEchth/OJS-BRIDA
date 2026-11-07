@@ -12,7 +12,7 @@
 
             <div class="flex items-center justify-between text-sm">
                 <label class="inline-flex items-center gap-2 text-ink/80">
-                    <input type="checkbox" name="remember" value="1" class="h-4 w-4 rounded border-line accent-gold">
+                    <input type="checkbox" name="remember" value="1" class="h-4 w-4 rounded border-control accent-gold">
                     Remember me
                 </label>
                 <a href="{{ Route::has('password.request') ? route('password.request') : '#' }}" class="font-medium text-gold hover:text-gold-dark">

@@ -3,7 +3,7 @@
     <summary class="cursor-pointer font-semibold text-ink">Riwayat versi ({{ $revisions->count() }})</summary>
     <ol class="mt-2 space-y-3">
         @foreach ($revisions->sortByDesc('version_number') as $revision)
-            <li class="rounded-lg border border-line p-3">
+            <li class="rounded-lg border border-line-strong p-3">
                 <p class="font-semibold text-ink">
                     Versi {{ $revision->version_number }}
                     @if ($loop->first) <x-badge tone="gold">Terbaru</x-badge> @endif

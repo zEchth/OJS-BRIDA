@@ -3,13 +3,13 @@
      Props: name (bawaan q), placeholder, value (bawaan request(name)). --}}
 @props(['name' => 'q', 'placeholder' => 'Cari...', 'value' => null])
 
-<label {{ $attributes->merge(['class' => 'group flex min-w-0 items-center gap-2 rounded-md border border-line bg-white px-3 transition duration-200 hover:border-ink/30 focus-within:border-gold focus-within:ring-4 focus-within:ring-gold/20 focus-within:hover:border-gold']) }}
+<label {{ $attributes->merge(['class' => 'group flex min-w-0 items-center gap-2 rounded-md border border-control bg-white px-3 transition duration-200 hover:border-ink/30 focus-within:border-gold focus-within:ring-4 focus-within:ring-gold/20 focus-within:hover:border-gold']) }}
        x-data="{ q: @js((string) ($value ?? request($name, ''))) }"
        @keydown.slash.window="if (! ['INPUT', 'TEXTAREA', 'SELECT'].includes($event.target.tagName)) { $event.preventDefault(); $refs.q.focus() }">
     <span class="sr-only">{{ $placeholder }}</span>
     <x-icon name="search" class="h-4 w-4 shrink-0 text-muted transition-colors group-focus-within:text-gold" />
     <input type="text" name="{{ $name }}" x-ref="q" x-model="q" autocomplete="off" placeholder="{{ $placeholder }}"
-           class="min-w-0 flex-1 border-0 bg-transparent py-2.5 text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-0">
+           class="min-w-0 flex-1 border-0 bg-transparent py-3 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0">
     <button type="button" x-show="q" x-cloak @click="q = ''; $refs.q.focus()"
             class="rounded p-1 text-muted transition hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
             aria-label="Hapus kata kunci">

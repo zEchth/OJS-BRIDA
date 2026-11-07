@@ -51,7 +51,7 @@
                 <div class="p-5">
                     <h3 class="mb-3 text-sm font-bold text-ink">Tolak (desk reject)</h3>
                     <form method="POST" action="{{ route('journal.editorial.submissions.desk-reject', [$journal, $submission]) }}"
-                          onsubmit="return confirm('Tolak naskah ini? Keputusan desk reject bersifat final dan tidak dapat dibatalkan.')"
+                          data-confirm="Tolak naskah ini? Keputusan desk reject bersifat final dan tidak dapat dibatalkan."
                           class="space-y-4">
                         @csrf
                         <x-textarea name="comments_to_author" label="Alasan untuk author" required rows="4" maxlength="5000" :value="old('comments_to_author')" hint="Alasan ini ditampilkan kepada author." />

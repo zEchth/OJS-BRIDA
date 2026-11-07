@@ -33,11 +33,11 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-5 py-3">Nama jurnal / ISSN</th>
-                        <th class="px-5 py-3">Editor in Chief</th>
-                        <th class="px-5 py-3">Journal Manager</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3 text-right">Artikel</th>
+                        <th scope="col" class="px-5 py-3">Nama jurnal / ISSN</th>
+                        <th scope="col" class="px-5 py-3">Editor in Chief</th>
+                        <th scope="col" class="px-5 py-3">Journal Manager</th>
+                        <th scope="col" class="px-5 py-3">Status</th>
+                        <th scope="col" class="px-5 py-3 text-right">Artikel</th>
                     </tr>
                 </x-slot:head>
 

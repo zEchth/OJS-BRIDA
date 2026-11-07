@@ -10,11 +10,11 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-5 py-3">ID</th>
-                        <th class="px-5 py-3">Judul</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3">Rekomendasi</th>
-                        <th class="px-5 py-3">Tanggal</th>
+                        <th scope="col" class="px-5 py-3">ID</th>
+                        <th scope="col" class="px-5 py-3">Judul</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Status</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Rekomendasi</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Tanggal</th>
                     </tr>
                 </x-slot:head>
 
@@ -28,10 +28,10 @@
                             @else
                                 <span class="line-clamp-2 font-medium text-ink" title="{{ $submission->display_title }}">{{ $submission->display_title }}</span>
                             @endif
-                        </td>
-                        <td class="px-5 py-4"><x-badge :tone="$tones[$review->status] ?? 'neutral'">{{ $review->statusLabel() }}</x-badge></td>
-                        <td class="px-5 py-4 text-ink/80">{{ $review->recommendationLabel() ?? '-' }}</td>
-                        <td class="whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ ($review->submitted_at ?? $review->responded_at ?? $review->updated_at)->translatedFormat('d M Y') }}</td>
+                        <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden"><x-badge :tone="$tones[$review->status] ?? 'neutral'">{{ $review->statusLabel() }}</x-badge><span class="text-xs text-muted">{{ $review->recommendationLabel() ?? '-' }}</span></div></td>
+                        <td class="hidden md:table-cell px-5 py-4"><x-badge :tone="$tones[$review->status] ?? 'neutral'">{{ $review->statusLabel() }}</x-badge></td>
+                        <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $review->recommendationLabel() ?? '-' }}</td>
+                        <td class="hidden md:table-cell whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ ($review->submitted_at ?? $review->responded_at ?? $review->updated_at)->translatedFormat('d M Y') }}</td>
                     </tr>
                 @endforeach
             </x-table>

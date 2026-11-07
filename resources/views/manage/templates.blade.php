@@ -1,6 +1,6 @@
 <x-layouts.app title="Template Manuskrip" heading="Halaman Jurnal">
     @php
-        $iconBtn = 'inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
+        $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
     @endphp
 
     <x-content-tabs :journal="$journal" active="templates" />
@@ -11,12 +11,12 @@
             <table class="w-full text-left text-sm">
                 <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
                     <tr>
-                        <th class="px-5 py-3">Label</th>
-                        <th class="px-5 py-3">Jenis naskah</th>
-                        <th class="px-5 py-3">Bahasa</th>
-                        <th class="px-5 py-3">Berkas</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3 text-right">Aksi</th>
+                        <th scope="col" class="px-5 py-3">Label</th>
+                        <th scope="col" class="px-5 py-3">Jenis naskah</th>
+                        <th scope="col" class="px-5 py-3">Bahasa</th>
+                        <th scope="col" class="px-5 py-3">Berkas</th>
+                        <th scope="col" class="px-5 py-3">Status</th>
+                        <th scope="col" class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">

@@ -3,7 +3,7 @@
      Slot  : default (penjelasan + langkah berikutnya), actions (tombol, opsional) --}}
 @props(['title', 'icon' => 'search-x'])
 
-<div {{ $attributes->merge(['class' => 'group rounded-xl border border-dashed border-line bg-white bg-[radial-gradient(ellipse_at_top,var(--color-gold-soft)_0%,transparent_65%)] px-6 py-14 text-center transition-colors duration-300 hover:border-gold/40']) }}>
+<div {{ $attributes->merge(['class' => 'group rounded-xl border border-dashed border-line-strong bg-white bg-[radial-gradient(ellipse_at_top,var(--color-gold-soft)_0%,transparent_65%)] px-6 py-14 text-center transition-colors duration-300 hover:border-gold/40']) }}>
     <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-sand text-gold ring-8 ring-sand/60 transition duration-300 motion-safe:group-hover:scale-105">
         <x-icon :name="$icon" class="h-7 w-7" />
     </div>

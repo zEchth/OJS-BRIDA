@@ -1,7 +1,7 @@
 <x-layouts.app title="Sampul Jurnal" heading="Halaman Jurnal">
     <x-content-tabs :journal="$journal" active="cover" />
 
-    <div class="max-w-3xl space-y-6">
+    <div class="space-y-6">
         <x-panel title="Sampul jurnal" subtitle="Tampil di beranda, hasil pencarian, dan halaman jurnal. Tanpa sampul, dipakai gambar bawaan berwarna.">
             <div class="flex flex-col gap-6 p-5 sm:flex-row">
                 <x-journal-cover :journal="$journal" size="lg" />
@@ -18,7 +18,7 @@
         @if ($journal->cover_image)
             <x-panel title="Hapus sampul">
                 <form method="POST" action="{{ route('journal.manage.cover.destroy', $journal) }}"
-                      onsubmit="return confirm('Hapus sampul dan kembali ke gambar bawaan?')"
+                      data-confirm="Hapus sampul dan kembali ke gambar bawaan?"
                       class="flex flex-wrap items-center justify-between gap-4 p-5">
                     @csrf
                     @method('DELETE')

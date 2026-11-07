@@ -36,7 +36,7 @@
                             <a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
                             <span class="block text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
                         </span>
-                        <form method="POST" action="{{ route('wizard.files.destroy', [$submission, $file]) }}" onsubmit="return confirm('Hapus berkas ini?')">
+                        <form method="POST" action="{{ route('wizard.files.destroy', [$submission, $file]) }}" data-confirm="Hapus berkas ini?">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="text-xs font-semibold text-bad hover:underline">Hapus</button>

@@ -1,6 +1,6 @@
 {{-- components/text-action.blade.php
      Aksi teks kecil di baris tabel/panel. tone: ok (Setujui) | bad (Tolak, Hapus, Lepas) | gold (Aktifkan) | neutral.
-     Untuk aksi yang merusak, tetap pasang onsubmit="return confirm('...')" pada <form>-nya. --}}
+     Untuk aksi yang merusak, tetap pasang data-confirm="..." pada <form>-nya. --}}
 @props(['tone' => 'gold', 'type' => 'submit'])
 
 @php

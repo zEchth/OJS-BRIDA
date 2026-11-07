@@ -26,7 +26,7 @@
         @if ($accept) accept="{{ $accept }}" @endif
         @if ($hasError) aria-invalid="true" @endif
         @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
-        {{ $attributes->merge(['class' => 'block w-full cursor-pointer rounded-md border bg-white text-sm text-ink shadow-xs file:mr-4 file:cursor-pointer file:border-0 file:bg-sand file:px-4 file:py-3 file:text-sm file:font-semibold file:text-ink hover:file:bg-line '.($hasError ? 'border-bad' : 'border-line')]) }}
+        {{ $attributes->merge(['class' => 'block w-full cursor-pointer rounded-md border bg-white text-sm text-ink shadow-xs file:mr-4 file:cursor-pointer file:border-0 file:bg-sand file:px-4 file:py-3 file:text-sm file:font-semibold file:text-ink hover:file:bg-line '.($hasError ? 'border-bad' : 'border-control')]) }}
     >
 
     @if ($hint && ! $hasError)

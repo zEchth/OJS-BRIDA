@@ -74,7 +74,7 @@
                     <span class="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-white/40" title="Segera tersedia" aria-disabled="true">
                         <x-icon :name="$item['icon']" class="h-[18px] w-[18px] shrink-0" />
                         <span class="flex-1">{{ $item['label'] }}</span>
-                        <span class="rounded-full border border-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide">segera</span>
+                        <span class="rounded-full border border-white/15 px-2 py-0.5 text-[11px] font-semibold">Segera</span>
                     </span>
                 @endif
             @endforeach
@@ -89,7 +89,7 @@
                  x-transition:leave="transition duration-100 ease-in"
                  x-transition:leave-start="translate-y-0 scale-100 opacity-100"
                  x-transition:leave-end="translate-y-1 scale-95 opacity-0"
-                 class="absolute bottom-full left-3 right-3 mb-2 max-h-80 origin-bottom overflow-y-auto rounded-xl border border-line bg-white p-2 text-ink shadow-pop">
+                 class="absolute bottom-full left-3 right-3 mb-2 max-h-80 origin-bottom overflow-y-auto rounded-xl border border-line-strong bg-white p-2 text-ink shadow-pop">
 
                 @if ($myAssignments->count() > 1)
                     <p class="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wide text-muted">Ganti peran</p>
@@ -175,5 +175,7 @@
             {{ $slot }}
         </main>
     </div>
+
+    <x-confirm-dialog />
 </body>
 </html>

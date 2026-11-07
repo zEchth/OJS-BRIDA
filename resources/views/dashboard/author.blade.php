@@ -18,11 +18,11 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-5 py-3">ID</th>
-                        <th class="px-5 py-3">Judul</th>
-                        <th class="px-5 py-3">Jurnal</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3">Diperbarui</th>
+                        <th scope="col" class="px-5 py-3">ID</th>
+                        <th scope="col" class="px-5 py-3">Judul</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Jurnal</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Status</th>
+                        <th scope="col" class="hidden md:table-cell px-5 py-3">Diperbarui</th>
                     </tr>
                 </x-slot:head>
 
@@ -30,10 +30,10 @@
                     @php $updated = \Illuminate\Support\Carbon::parse($row->updated_at); @endphp
                     <tr>
                         <td class="whitespace-nowrap px-5 py-4"><x-submission-id :id="$row->id" /></td>
-                        <td class="max-w-sm px-5 py-4"><a href="{{ route('submissions.show', $row->id) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $row->title }}">{{ $row->title !== '' ? $row->title : '(Draft tanpa judul)' }}</a></td>
-                        <td class="px-5 py-4 text-ink/80">{{ $row->journal_name }}</td>
-                        <td class="px-5 py-4"><x-status-badge :status="$row->status" /></td>
-                        <td class="whitespace-nowrap px-5 py-4">
+                        <td class="max-w-sm px-5 py-4"><a href="{{ route('submissions.show', $row->id) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $row->title }}">{{ $row->title !== '' ? $row->title : '(Draft tanpa judul)' }}</a><div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden"><x-status-badge :status="$row->status" /><span class="text-xs text-muted">{{ $row->journal_name }}</span></div></td>
+                        <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $row->journal_name }}</td>
+                        <td class="hidden md:table-cell px-5 py-4"><x-status-badge :status="$row->status" /></td>
+                        <td class="hidden md:table-cell whitespace-nowrap px-5 py-4">
                             <p class="tabular-nums text-ink/80">{{ $updated->translatedFormat('d M Y') }}</p>
                             <p class="text-xs text-muted">{{ $updated->diffForHumans() }}</p>
                         </td>

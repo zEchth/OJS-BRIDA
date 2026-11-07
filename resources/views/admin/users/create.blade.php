@@ -1,6 +1,6 @@
 {{-- admin/users/create.blade.php --}}
 <x-layouts.app title="Tambah Pengguna" heading="Tambah Pengguna">
-    <form method="POST" action="{{ route('admin.users.store') }}" class="max-w-2xl space-y-6"
+    <form method="POST" action="{{ route('admin.users.store') }}" class="space-y-6"
           x-data="{ dirty: false }" @input="dirty = true" @change="dirty = true">
         @csrf
 
@@ -15,10 +15,10 @@
         @endif
 
         <x-panel title="Data pengguna" subtitle="Pengguna akan menerima email berisi tautan untuk membuat password sendiri.">
-            <div class="space-y-5 p-5">
+            <div class="grid gap-5 p-5 md:grid-cols-2">
                 <x-input name="name" label="Nama lengkap" required autofocus />
                 <x-input name="email" type="email" label="Email" icon="mail" required />
-                <x-input name="affiliation" label="Afiliasi / instansi" />
+                <div class="md:col-span-2"><x-input name="affiliation" label="Afiliasi / instansi" /></div>
             </div>
         </x-panel>
 

@@ -49,7 +49,7 @@
         <div class="mt-8 grid gap-8 lg:grid-cols-3">
             <div class="space-y-8 lg:col-span-2">
                 @if ($topics->isNotEmpty())
-                    <section class="rounded-xl border border-line bg-white p-6">
+                    <section class="rounded-xl border border-line-strong bg-white p-6">
                         <h2 class="text-lg font-bold text-ink">Fokus dan ruang lingkup</h2>
                         <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-ink/90">
                             @foreach ($topics as $topic)
@@ -59,13 +59,13 @@
                     </section>
                 @endif
 
-                <section id="terbitan-terbaru" class="rounded-xl border border-line bg-white p-6">
+                <section id="terbitan-terbaru" class="rounded-xl border border-line-strong bg-white p-6">
                     <h2 class="text-lg font-bold text-ink">Rilisan terbaru</h2>
                     <p class="mt-2 text-sm text-muted">Daftar edisi dan artikel terbit tampil di sini mulai Fase 8.</p>
                 </section>
             </div>
 
-            <aside class="h-fit rounded-xl border border-line bg-white p-5">
+            <aside class="h-fit rounded-xl border border-line-strong bg-white p-5">
                 <h2 class="text-base font-bold text-ink">Quick Menu</h2>
 
                 @if ($menu->isEmpty())

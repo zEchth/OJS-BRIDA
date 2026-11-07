@@ -9,7 +9,7 @@
 
     @php $hasFilter = request()->filled('q') || request()->filled('role') || request()->filled('status'); @endphp
 
-    <form method="GET" action="{{ route('journal.manage.members.index', $journal) }}" class="rounded-xl border border-line bg-white p-4 shadow-card">
+    <form method="GET" action="{{ route('journal.manage.members.index', $journal) }}" class="rounded-xl border border-line-strong bg-white p-4 shadow-card">
         <div class="grid gap-4 sm:grid-cols-3">
             <div class="sm:col-span-3">
                 <x-search-field placeholder="Cari berdasarkan nama, email, atau afiliasi..." />
@@ -46,11 +46,11 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-5 py-3">Pengguna</th>
-                        <th class="px-5 py-3">Peran</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3">Sejak</th>
-                        <th class="px-5 py-3 text-right">Aksi</th>
+                        <th scope="col" class="px-5 py-3">Pengguna</th>
+                        <th scope="col" class="px-5 py-3">Peran</th>
+                        <th scope="col" class="px-5 py-3">Status</th>
+                        <th scope="col" class="px-5 py-3">Sejak</th>
+                        <th scope="col" class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </x-slot:head>
 
@@ -96,7 +96,7 @@
                                             <x-text-action tone="ok">Setujui</x-text-action>
                                         </form>
                                         <form method="POST" action="{{ route('journal.manage.members.reject', [$journal, $member]) }}"
-                                              onsubmit="return confirm('Tolak permintaan peran ini?')">
+                                              data-confirm="Tolak permintaan peran ini?">
                                             @csrf
                                             <x-text-action tone="bad">Tolak</x-text-action>
                                         </form>
@@ -107,7 +107,7 @@
                                             <x-text-action tone="gold">{{ $member->status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</x-text-action>
                                         </form>
                                         <form method="POST" action="{{ route('journal.manage.members.destroy', [$journal, $member]) }}"
-                                              onsubmit="return confirm('Hapus peran ini?')">
+                                              data-confirm="Hapus peran ini?">
                                             @csrf
                                             @method('DELETE')
                                             <x-text-action tone="bad">Hapus</x-text-action>

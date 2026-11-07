@@ -21,7 +21,7 @@
     ];
 
     $inputBase = 'w-20 rounded-md border bg-white px-2 py-1.5 text-right text-sm tabular-nums text-ink shadow-xs transition duration-200 focus:outline-none focus:ring-4';
-    $inputOk   = 'border-line hover:border-ink/30 focus:border-gold focus:ring-gold/20';
+    $inputOk   = 'border-control hover:border-ink/60 focus:border-gold focus:ring-gold/20';
     $inputBad  = 'border-bad focus:border-bad focus:ring-bad/15';
 @endphp
 
@@ -52,12 +52,12 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-5 py-3">Tahap</th>
-                        <th class="px-3 py-3 text-right">Durasi<br><span class="font-medium normal-case tracking-normal text-ink/70">hari</span></th>
-                        <th class="px-3 py-3 text-right">Ingatkan sebelum<br><span class="font-medium normal-case tracking-normal text-ink/70">hari, 0 = tidak</span></th>
-                        <th class="px-3 py-3 text-right">Ulangi bila terlambat<br><span class="font-medium normal-case tracking-normal text-ink/70">tiap hari, 0 = tidak</span></th>
-                        <th class="px-3 py-3 text-right">Batas perpanjangan<br><span class="font-medium normal-case tracking-normal text-ink/70">hari, kosong = bebas</span></th>
-                        <th class="px-5 py-3 text-center">Aktif</th>
+                        <th scope="col" class="px-5 py-3">Tahap</th>
+                        <th scope="col" class="px-3 py-3 text-right">Durasi<br><span class="font-medium normal-case tracking-normal text-ink/70">hari</span></th>
+                        <th scope="col" class="px-3 py-3 text-right">Ingatkan sebelum<br><span class="font-medium normal-case tracking-normal text-ink/70">hari, 0 = tidak</span></th>
+                        <th scope="col" class="px-3 py-3 text-right">Ulangi bila terlambat<br><span class="font-medium normal-case tracking-normal text-ink/70">tiap hari, 0 = tidak</span></th>
+                        <th scope="col" class="px-3 py-3 text-right">Batas perpanjangan<br><span class="font-medium normal-case tracking-normal text-ink/70">hari, kosong = bebas</span></th>
+                        <th scope="col" class="px-5 py-3 text-center">Aktif</th>
                     </tr>
                 </x-slot:head>
 

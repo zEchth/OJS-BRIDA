@@ -48,7 +48,7 @@
                     <div>
                         <label for="section_id" class="mb-1.5 block text-sm font-semibold text-ink">Seksi <span class="text-bad">*</span></label>
                         <select id="section_id" name="section_id" x-model="sectionId" required
-                                class="block w-full rounded-md border border-line bg-white px-4 py-3 text-sm text-ink shadow-xs focus:border-gold focus:outline-none focus:ring-4 focus:ring-gold/20">
+                                class="block w-full rounded-md border border-control bg-white px-4 py-3 text-sm text-ink shadow-xs focus:border-gold focus:outline-none focus:ring-4 focus:ring-gold/20">
                             <option value="">Pilih seksi</option>
                             <template x-for="section in (journal?.sections ?? [])" :key="section.id">
                                 <option :value="section.id" x-text="section.name" :selected="String(section.id) === String(sectionId)"></option>
@@ -60,7 +60,7 @@
                     <div>
                         <label for="manuscript_type_id" class="mb-1.5 block text-sm font-semibold text-ink">Jenis naskah <span class="text-bad">*</span></label>
                         <select id="manuscript_type_id" name="manuscript_type_id" x-model="typeId" required
-                                class="block w-full rounded-md border border-line bg-white px-4 py-3 text-sm text-ink shadow-xs focus:border-gold focus:outline-none focus:ring-4 focus:ring-gold/20">
+                                class="block w-full rounded-md border border-control bg-white px-4 py-3 text-sm text-ink shadow-xs focus:border-gold focus:outline-none focus:ring-4 focus:ring-gold/20">
                             <option value="">Pilih jenis naskah</option>
                             <template x-for="type in (journal?.types ?? [])" :key="type.id">
                                 <option :value="type.id" x-text="type.name" :selected="String(type.id) === String(typeId)"></option>

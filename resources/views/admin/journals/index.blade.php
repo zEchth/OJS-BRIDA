@@ -37,14 +37,14 @@
          @keydown.slash.window="if (! ['INPUT', 'TEXTAREA', 'SELECT'].includes($event.target.tagName)) { $event.preventDefault(); $refs.q.focus() }">
 
         {{-- Pencarian dan filter --}}
-        <form method="GET" action="{{ route('admin.journals.index') }}" class="rounded-xl border border-line bg-white p-3 shadow-card">
+        <form method="GET" action="{{ route('admin.journals.index') }}" class="rounded-xl border border-line-strong bg-white p-3 shadow-card">
             <div class="flex flex-wrap items-center gap-3">
-                <label class="group flex min-w-0 flex-1 basis-64 items-center gap-2 rounded-md border border-line bg-white px-3 transition duration-200 focus-within:border-gold focus-within:ring-4 focus-within:ring-gold/20 hover:border-ink/30 focus-within:hover:border-gold">
+                <label class="group flex min-w-0 flex-1 basis-64 items-center gap-2 rounded-md border border-control bg-white px-3 transition duration-200 focus-within:border-gold focus-within:ring-4 focus-within:ring-gold/20 hover:border-ink/30 focus-within:hover:border-gold">
                     <span class="sr-only">Cari jurnal</span>
                     <x-icon name="search" class="h-4 w-4 shrink-0 text-muted transition-colors group-focus-within:text-gold" />
                     <input type="text" name="q" x-ref="q" x-model="q" autocomplete="off"
                            placeholder="Cari berdasarkan nama jurnal, editor, atau nomor ISSN..."
-                           class="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-0">
+                           class="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0">
                     <button type="button" x-show="q" x-cloak @click="q = ''; $refs.q.focus()"
                             class="rounded p-1 text-muted transition hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
                             aria-label="Hapus kata kunci">
@@ -145,11 +145,11 @@
                              x-transition:enter="transition duration-150 ease-out"
                              x-transition:enter-start="-translate-y-1 scale-95 opacity-0"
                              x-transition:enter-end="translate-y-0 scale-100 opacity-100"
-                             class="absolute right-0 z-20 mt-2 w-60 origin-top-right rounded-xl border border-line bg-white p-1 shadow-pop">
+                             class="absolute right-0 z-20 mt-2 w-60 origin-top-right rounded-xl border border-line-strong bg-white p-1 shadow-pop">
                             <button type="submit" form="bulk-form" name="action" value="activate"
                                     class="block w-full rounded-md px-3 py-2 text-left text-sm transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">Aktifkan jurnal terpilih</button>
                             <button type="submit" form="bulk-form" name="action" value="archive"
-                                    @click="if (! confirm('Arsipkan jurnal terpilih? Jurnal tidak akan tampil di situs publik.')) $event.preventDefault()"
+                                    data-confirm="Arsipkan jurnal terpilih? Jurnal tidak akan tampil di situs publik."
                                     class="block w-full rounded-md px-3 py-2 text-left text-sm text-bad transition hover:bg-bad-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-bad/40">Arsipkan jurnal terpilih</button>
                         </div>
                     </div>
@@ -167,13 +167,13 @@
                 <x-table>
                     <x-slot:head>
                         <tr>
-                            <th class="w-12 py-3 pl-5 pr-0"><span class="sr-only">Pilih</span></th>
-                            <th class="px-5 py-3">Nama jurnal / ISSN</th>
-                            <th class="px-5 py-3">Editor in Chief</th>
-                            <th class="px-5 py-3">Journal Manager</th>
-                            <th class="px-5 py-3">Status</th>
-                            <th class="px-5 py-3 text-right">Artikel</th>
-                            <th class="px-5 py-3 text-right">Aksi</th>
+                            <th scope="col" class="w-12 py-3 pl-5 pr-0"><span class="sr-only">Pilih</span></th>
+                            <th scope="col" class="px-5 py-3">Nama jurnal / ISSN</th>
+                            <th scope="col" class="px-5 py-3">Editor in Chief</th>
+                            <th scope="col" class="px-5 py-3">Journal Manager</th>
+                            <th scope="col" class="px-5 py-3">Status</th>
+                            <th scope="col" class="px-5 py-3 text-right">Artikel</th>
+                            <th scope="col" class="px-5 py-3 text-right">Aksi</th>
                         </tr>
                     </x-slot:head>
 

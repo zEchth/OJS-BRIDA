@@ -47,7 +47,7 @@
                         <x-badge :tone="$tones[$review->status] ?? 'neutral'">{{ $review->statusLabel() }}</x-badge>
                         @if ($canManage && in_array($review->status, ['invited', 'accepted'], true))
                             <form method="POST" action="{{ route('journal.editorial.assigned.reviews.cancel', [$journal, $submission, $review]) }}"
-                                  onsubmit="return confirm('Batalkan undangan reviewer ini?')">
+                                  data-confirm="Batalkan undangan reviewer ini?">
                                 @csrf
                                 <x-button type="submit" variant="outline" size="sm">Batalkan</x-button>
                             </form>
@@ -64,7 +64,7 @@
                 <div class="flex-1 basis-64">
                     <x-input name="cari_reviewer" label="Cari reviewer (nama atau email)" :value="$reviewerQuery" />
                 </div>
-                <x-button type="submit" variant="outline" size="sm">Cari</x-button>
+                <x-button type="submit" variant="outline">Cari</x-button>
             </form>
 
             @if ($reviewerQuery !== '')

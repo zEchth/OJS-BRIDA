@@ -28,7 +28,7 @@
         $hasQuery    = $filterCount > 0 || request()->filled('q');
     @endphp
 
-    <form method="GET" action="{{ route('admin.users.index') }}" class="rounded-xl border border-line bg-white p-3 shadow-card" x-data="{ filters: false }">
+    <form method="GET" action="{{ route('admin.users.index') }}" class="rounded-xl border border-line-strong bg-white p-3 shadow-card" x-data="{ filters: false }">
         <div class="flex flex-wrap items-center gap-3">
             <x-search-field class="flex-1 basis-64" placeholder="Cari berdasarkan nama, email, atau afiliasi..." />
 
@@ -93,11 +93,11 @@
             <x-table>
                 <x-slot:head>
                     <tr>
-                        <th class="px-5 py-3">Pengguna</th>
-                        <th class="px-5 py-3">Peran</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3">Terakhir masuk</th>
-                        <th class="px-5 py-3 text-right">Aksi</th>
+                        <th scope="col" class="px-5 py-3">Pengguna</th>
+                        <th scope="col" class="px-5 py-3">Peran</th>
+                        <th scope="col" class="px-5 py-3">Status</th>
+                        <th scope="col" class="px-5 py-3">Terakhir masuk</th>
+                        <th scope="col" class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </x-slot:head>
 
