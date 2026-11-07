@@ -4,8 +4,14 @@
 
 **Blocked by:** 07, 08
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Seeder idempoten dan tes seeder (bila ada) hijau; naskah demo mencakup beberapa tahap alur.
-- [ ] `docs/Progress.md` diperbarui sesuai di atas; backlog Fase 5/6 yang selesai dicoret, pergantian SE dipindah ke Fase 9, catatan "undangan otomatis langsung notifikasi" masuk backlog.
-- [ ] Seluruh suite dan Pint hijau.
+- [x] Seeder idempoten dan tes seeder (bila ada) hijau; naskah demo mencakup beberapa tahap alur.
+- [x] `docs/Progress.md` diperbarui sesuai di atas; backlog Fase 5/6 yang selesai dicoret, pergantian SE dipindah ke Fase 9, catatan "undangan otomatis langsung notifikasi" masuk backlog.
+- [x] Seluruh suite dan Pint hijau.
+
+## Comments
+
+- `DemoDataSeeder` menambah closure `$history` (ronde tertutup, review selesai + versi, rekomendasi SE, keputusan EIC) dan `$revisionFor` (putaran revisi; yang sudah dikirim memuat balasan dan satu berkas teks di S3, dibungkus try/catch). Dipasang pada naskah demo: menunggu keputusan (rekomendasi saja), perlu revisi (minor, tenggat +10 hari, review diteruskan), revisi dikirim (major, menunggu SE), dua naskah copyediting (accept), satu ditolak (reject). Semua bagian dilewati bila sudah ada sehingga aman dijalankan ulang.
+- Tes: `tests/Feature/Schema/DemoDataSeederTest.php` (3: isi data, idempoten, halaman EIC/SE/author tanpa galat). Total 980 tes lulus; Pint bersih.
+- `docs/Progress.md`: skema v3.4, Fase 7 selesai (ringkasan), keputusan desain 39–46, backlog diperbarui (yang selesai dicoret, pergantian SE dipindah ke Fase 9, catatan undangan otomatis ditambah).
