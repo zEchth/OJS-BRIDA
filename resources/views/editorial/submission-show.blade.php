@@ -69,6 +69,10 @@
         @include('editorial.partials.reviewers-panel')
     @endif
 
+    @if (($canRecommend ?? false) || ! empty($recommendations ?? null) && $recommendations->isNotEmpty())
+        @include('editorial.partials.recommendation-panel')
+    @endif
+
     <div class="grid items-start gap-6 xl:grid-cols-3">
         <div class="space-y-6 xl:col-span-2">
             <x-panel title="Metadata">

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Editorial;
 
 use App\Http\Controllers\Controller;
+use App\Models\EditorRecommendation;
 use App\Models\Journal;
 use App\Models\Review;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
+use App\Services\RecommendationSender;
 use App\Services\ReviewBlockedException;
 use App\Services\ReviewInvitationManager;
 use App\Support\Countries;
@@ -15,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -78,6 +81,10 @@ class AssignedSubmissionController extends Controller
             'ready'           => $submission->isReadyForEvaluation(),
             'reviews'         => $reviews,
             'canManage'       => $canManage,
+            'recommendations' => $submission->recommendations()->get(),
+            'canRecommend'    => $request->user()->can('sendRecommendation', $submission),
+            'completedCount'  => $reviews->filter(fn (Review $review) => $review->status === Review::STATUS_COMPLETED && $review->round->isOpen())->count(),
+            'activeCount'     => $reviews->filter(fn (Review $review) => in_array($review->status, [Review::STATUS_INVITED, Review::STATUS_ACCEPTED], true) && $review->round->isOpen())->count(),
             'reviewerQuery'   => $search,
             'reviewerHits'    => $canManage && $search !== ''
                 ? $invitations->candidates($submission)
@@ -134,6 +141,30 @@ class AssignedSubmissionController extends Controller
         }
 
         return $this->backToShow($journal, $submission)->with('status', 'Undangan reviewer dibatalkan.');
+    }
+
+    /** Mengirim rekomendasi ke EIC; menutup ronde dan memindahkan naskah ke menunggu keputusan. */
+    public function recommend(Request $request, Journal $journal, Submission $submission, RecommendationSender $sender): RedirectResponse
+    {
+        Gate::authorize('sendRecommendation', $submission);
+
+        $data = $request->validate(
+            [
+                'recommendation'  => ['required', Rule::in(EditorRecommendation::RECOMMENDATIONS)],
+                'comments_to_eic' => ['nullable', 'string', 'max:5000'],
+                'confirm_active'  => ['nullable', 'boolean'],
+            ],
+            ['recommendation.required' => 'Pilih rekomendasi.', 'recommendation.in' => 'Rekomendasi tidak dikenal.'],
+            ['recommendation' => 'rekomendasi', 'comments_to_eic' => 'komentar untuk EIC']
+        );
+
+        try {
+            $sender->send($submission, $request->user(), $data['recommendation'], $data['comments_to_eic'] ?? null, (bool) ($data['confirm_active'] ?? false));
+        } catch (ReviewBlockedException $e) {
+            return $this->backToShow($journal, $submission)->withInput()->withErrors([$e->field ?? 'recommendation' => $e->getMessage()]);
+        }
+
+        return $this->backToShow($journal, $submission)->with('status', 'Rekomendasi dikirim ke EIC. Ronde review ditutup.');
     }
 
     /** Mengunduh lampiran review yang sudah pernah dikirim (draft reviewer tidak terlihat). */

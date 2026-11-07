@@ -111,6 +111,12 @@ class SubmissionPolicy
             && $submission->status === SubmissionStatus::InReview;
     }
 
+    /** Mengirim rekomendasi ke EIC: Section Editor yang bertugas, selama naskah dalam review. */
+    public function sendRecommendation(User $user, Submission $submission): bool
+    {
+        return $this->manageReviews($user, $submission);
+    }
+
     private function isOwner(User $user, Submission $submission): bool
     {
         return $submission->author_id === $user->id;

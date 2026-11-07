@@ -118,6 +118,20 @@ class SubmissionNotifier
         );
     }
 
+    /** SE mengirim rekomendasi: ke semua EIC aktif jurnal. Isi rekomendasi dibaca di detail naskah. */
+    public function recommendationSent(Submission $submission, User $sectionEditor): void
+    {
+        foreach ($this->activeEics($submission) as $eic) {
+            $this->notify(
+                $eic,
+                $submission,
+                'recommendation_sent',
+                'Rekomendasi masuk',
+                "{$sectionEditor->name} mengirim rekomendasi {$submission->display_id}: {$submission->display_title}. Naskah menunggu keputusan Anda."
+            );
+        }
+    }
+
     private function notifyEditor(Submission $submission, string $type, string $title, string $message): void
     {
         if ($submission->sectionEditor !== null) {
