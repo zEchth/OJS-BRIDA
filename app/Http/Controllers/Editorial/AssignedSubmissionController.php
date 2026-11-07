@@ -3,18 +3,24 @@
 namespace App\Http\Controllers\Editorial;
 
 use App\Http\Controllers\Controller;
+use App\Models\EditorRecommendation;
 use App\Models\Journal;
 use App\Models\Review;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
+use App\Models\SubmissionRevision;
+use App\Services\RecommendationSender;
 use App\Services\ReviewBlockedException;
 use App\Services\ReviewInvitationManager;
+use App\Services\RevisionBlockedException;
+use App\Services\RevisionChecker;
 use App\Support\Countries;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -24,12 +30,16 @@ class AssignedSubmissionController extends Controller
     /** Tahap berkas yang bisa diunduh Section Editor pada fase ini. */
     private const FILE_STAGES = ['submission'];
 
+    /** Tahap berkas yang boleh diunduh: naskah awal dan berkas revisi. */
+    private const DOWNLOAD_STAGES = ['submission', 'revision'];
+
     /** Filter daftar; sama dengan definisi kartu di dasbor Section Editor. */
     public const FILTERS = [
-        'aktif'           => 'Masih berjalan',
-        'perlu_reviewer'  => 'Perlu reviewer',
-        'siap_dievaluasi' => 'Hanya yang siap dievaluasi',
-        'terlambat'       => 'Terlambat',
+        'aktif'            => 'Masih berjalan',
+        'perlu_reviewer'   => 'Perlu reviewer',
+        'siap_dievaluasi'  => 'Hanya yang siap dievaluasi',
+        'revisi_diperiksa' => 'Revisi menunggu diperiksa',
+        'terlambat'        => 'Terlambat',
     ];
 
     public function index(Request $request, Journal $journal): View
@@ -44,6 +54,7 @@ class AssignedSubmissionController extends Controller
             ->when($filter === 'aktif', fn ($query) => $query->active())
             ->when($filter === 'perlu_reviewer', fn ($query) => $query->needsReviewer())
             ->when($filter === 'siap_dievaluasi', fn ($query) => $query->readyForEvaluation())
+            ->when($filter === 'revisi_diperiksa', fn ($query) => $query->revisionAwaitingCheck())
             ->when($filter === 'terlambat', fn ($query) => $query->overdue())
             ->with(['author:id,name', 'section:id,name'])
             ->orderByRaw('due_at is null')
@@ -70,16 +81,23 @@ class AssignedSubmissionController extends Controller
 
         $canManage = $request->user()->can('manageReviews', $submission);
         $search    = trim((string) $request->query('cari_reviewer'));
-        $reviews   = $submission->reviews()->with(['reviewer:id,name,email', 'revisions', 'files'])->orderBy('reviews.id')->get();
+        $reviews   = $submission->reviews()->with(['reviewer:id,name,email', 'revisions', 'files', 'round'])->orderBy('reviews.id')->get();
 
         return view('editorial.submission-show', [
-            'reviewPanel'     => true,
-            'reviewFileRoute' => 'journal.editorial.assigned.reviews.files.download',
-            'ready'           => $submission->isReadyForEvaluation(),
-            'reviews'         => $reviews,
-            'canManage'       => $canManage,
-            'reviewerQuery'   => $search,
-            'reviewerHits'    => $canManage && $search !== ''
+            'reviewPanel'      => true,
+            'reviewFileRoute'  => 'journal.editorial.assigned.reviews.files.download',
+            'ready'            => $submission->isReadyForEvaluation(),
+            'reviews'          => $reviews,
+            'currentRoundId'   => $submission->reviewRounds()->reorder('round_number', 'desc')->value('id'),
+            'canManage'        => $canManage,
+            'recommendations'  => $submission->recommendations()->get(),
+            'revisions'        => $submission->revisions()->whereIn('status', [SubmissionRevision::STATUS_SUBMITTED, SubmissionRevision::STATUS_CHECKED])->with(['files', 'decision', 'checker:id,name'])->get(),
+            'canCheckRevision' => $request->user()->can('checkRevision', $submission),
+            'canRecommend'     => $request->user()->can('sendRecommendation', $submission),
+            'completedCount'   => $reviews->filter(fn (Review $review) => $review->status === Review::STATUS_COMPLETED && $review->round->isOpen())->count(),
+            'activeCount'      => $reviews->filter(fn (Review $review) => in_array($review->status, [Review::STATUS_INVITED, Review::STATUS_ACCEPTED], true) && $review->round->isOpen())->count(),
+            'reviewerQuery'    => $search,
+            'reviewerHits'     => $canManage && $search !== ''
                 ? $invitations->candidates($submission)
                     ->where(fn ($query) => $query->where('users.name', 'like', '%'.addcslashes($search, '%_\\').'%')
                         ->orWhere('users.email', 'like', '%'.addcslashes($search, '%_\\').'%'))
@@ -136,6 +154,57 @@ class AssignedSubmissionController extends Controller
         return $this->backToShow($journal, $submission)->with('status', 'Undangan reviewer dibatalkan.');
     }
 
+    /** Mengirim rekomendasi ke EIC; menutup ronde dan memindahkan naskah ke menunggu keputusan. */
+    public function recommend(Request $request, Journal $journal, Submission $submission, RecommendationSender $sender): RedirectResponse
+    {
+        Gate::authorize('sendRecommendation', $submission);
+
+        $data = $request->validate(
+            [
+                'recommendation'  => ['required', Rule::in(EditorRecommendation::RECOMMENDATIONS)],
+                'comments_to_eic' => ['nullable', 'string', 'max:5000'],
+                'confirm_active'  => ['nullable', 'boolean'],
+            ],
+            ['recommendation.required' => 'Pilih rekomendasi.', 'recommendation.in' => 'Rekomendasi tidak dikenal.'],
+            ['recommendation' => 'rekomendasi', 'comments_to_eic' => 'komentar untuk EIC']
+        );
+
+        try {
+            $sender->send($submission, $request->user(), $data['recommendation'], $data['comments_to_eic'] ?? null, (bool) ($data['confirm_active'] ?? false));
+        } catch (ReviewBlockedException $e) {
+            return $this->backToShow($journal, $submission)->withInput()->withErrors([$e->field ?? 'recommendation' => $e->getMessage()]);
+        }
+
+        return $this->backToShow($journal, $submission)->with('status', 'Rekomendasi dikirim ke EIC. Ronde review ditutup.');
+    }
+
+    /** Memeriksa revisi author; cabang tanpa review ulang mengirim rekomendasi baru ke EIC. */
+    public function checkRevision(Request $request, Journal $journal, Submission $submission, RevisionChecker $checker): RedirectResponse
+    {
+        Gate::authorize('checkRevision', $submission);
+
+        $data = $request->validate(
+            [
+                'needs_re_review' => ['required', 'boolean'],
+                'check_notes'     => ['nullable', 'string', 'max:5000'],
+                'recommendation'  => [Rule::requiredIf(! $request->boolean('needs_re_review')), 'nullable', Rule::in(EditorRecommendation::RECOMMENDATIONS)],
+                'comments_to_eic' => ['nullable', 'string', 'max:5000'],
+            ],
+            ['needs_re_review.required' => 'Pilih apakah revisi perlu review ulang.', 'recommendation.required' => 'Pilih rekomendasi.', 'recommendation.in' => 'Rekomendasi tidak dikenal.'],
+            ['recommendation' => 'rekomendasi', 'check_notes' => 'catatan pemeriksaan', 'comments_to_eic' => 'komentar untuk EIC']
+        );
+
+        try {
+            $checker->check($submission, $request->user(), (bool) $data['needs_re_review'], $data['check_notes'] ?? null, $data['recommendation'] ?? null, $data['comments_to_eic'] ?? null);
+        } catch (RevisionBlockedException $e) {
+            return $this->backToShow($journal, $submission)->withInput()->withErrors([$e->field ?? 'revision' => $e->getMessage()]);
+        }
+
+        return $this->backToShow($journal, $submission)->with('status', $data['needs_re_review']
+            ? 'Ronde review baru dimulai. Reviewer sebelumnya diundang kembali; batalkan atau tambah reviewer sesuai kebutuhan.'
+            : 'Revisi diperiksa dan rekomendasi dikirim ke EIC.');
+    }
+
     /** Mengunduh lampiran review yang sudah pernah dikirim (draft reviewer tidak terlihat). */
     public function downloadReviewFile(Journal $journal, Submission $submission, Review $review, SubmissionFile $file): StreamedResponse
     {
@@ -156,7 +225,7 @@ class AssignedSubmissionController extends Controller
     {
         Gate::authorize('downloadFileAsSectionEditor', $submission);
 
-        abort_unless(in_array($file->file_stage, self::FILE_STAGES, true), 404);
+        abort_unless(in_array($file->file_stage, self::DOWNLOAD_STAGES, true), 404);
         abort_unless(Storage::disk($file->disk)->exists($file->storage_path), 404);
 
         return Storage::disk($file->disk)->download($file->storage_path, $file->file_name);

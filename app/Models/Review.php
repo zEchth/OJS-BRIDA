@@ -38,11 +38,12 @@ class Review extends Model
     protected function casts(): array
     {
         return [
-            'invited_at'      => 'datetime',
-            'response_due_at' => 'datetime',
-            'responded_at'    => 'datetime',
-            'deadline'        => 'datetime',
-            'submitted_at'    => 'datetime',
+            'invited_at'        => 'datetime',
+            'response_due_at'   => 'datetime',
+            'responded_at'      => 'datetime',
+            'deadline'          => 'datetime',
+            'submitted_at'      => 'datetime',
+            'forward_to_author' => 'boolean',
         ];
     }
 

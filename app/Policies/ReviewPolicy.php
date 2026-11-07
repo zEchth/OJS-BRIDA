@@ -70,9 +70,17 @@ class ReviewPolicy
     /** Mengunduh berkas: hak membaca ditambah berkas milik naskah ini, tahap submission, dan terlihat reviewer. */
     public function downloadFile(User $user, Review $review, SubmissionFile $file): bool
     {
-        return $this->view($user, $review)
-            && $file->submission_id === $review->round->submission_id
-            && $file->file_stage === 'submission'
-            && $file->visible_to_reviewer;
+        if (! $this->view($user, $review)
+            || $file->submission_id !== $review->round->submission_id
+            || ! $file->visible_to_reviewer) {
+            return false;
+        }
+
+        // Ronde ulang hanya melihat berkas revisi pemicunya; ronde pertama hanya berkas naskah awal
+        $revision = $review->round->triggeringRevision();
+
+        return $revision === null
+            ? $file->file_stage === SubmissionFile::STAGE_SUBMISSION
+            : $file->file_stage === SubmissionFile::STAGE_REVISION && $file->revision_id === $revision->id;
     }
 }

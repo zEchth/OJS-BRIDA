@@ -1,10 +1,13 @@
 <?php
 
+use App\Models\EditorialDecision;
+use App\Models\EditorRecommendation;
 use App\Models\Review;
 use App\Models\ReviewRevision;
 use App\Models\ReviewRound;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
+use App\Models\SubmissionRevision;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
@@ -75,4 +78,66 @@ it('mengaitkan lampiran ke review, tidak terlihat author secara bawaan, dan mele
     $review->delete();
 
     expect($file->fresh()->review_id)->toBeNull();
+});
+
+it('menyimpan rekomendasi Section Editor dengan nilai minor atau major revision', function (string $recommendation) {
+    $recommendationRow = EditorRecommendation::factory()->create(['recommendation' => $recommendation]);
+
+    expect($recommendationRow->fresh()->recommendation)->toBe($recommendation)
+        ->and($recommendationRow->round->submission_id)->toBe($recommendationRow->submission_id)
+        ->and($recommendationRow->submission->recommendations)->toHaveCount(1)
+        ->and($recommendationRow->round->recommendations)->toHaveCount(1);
+})->with(EditorRecommendation::RECOMMENDATIONS);
+
+it('menyimpan keputusan EIC sesudah review dan merelasikannya ke ronde dan revisi', function (string $decision) {
+    $submission = Submission::factory()->submitted()->create();
+    $round      = ReviewRound::factory()->closed()->create(['submission_id' => $submission->id]);
+
+    $stored = EditorialDecision::factory()->create([
+        'submission_id'   => $submission->id,
+        'review_round_id' => $round->id,
+        'decision_stage'  => EditorialDecision::STAGE_REVIEW,
+        'decision'        => $decision,
+    ]);
+
+    expect($stored->fresh()->decision)->toBe($decision)
+        ->and($stored->round->is($round))->toBeTrue()
+        ->and($submission->editorialDecisions)->toHaveCount(1);
+})->with(EditorialDecision::REVIEW_DECISIONS);
+
+it('membuat revisi naskah satu per keputusan dengan nomor revisi unik per naskah', function () {
+    $revision = SubmissionRevision::factory()->create();
+
+    expect($revision->status)->toBe(SubmissionRevision::STATUS_AWAITING_AUTHOR)
+        ->and($revision->needs_re_review)->toBeNull()
+        ->and($revision->decision->revision->is($revision))->toBeTrue()
+        ->and($revision->submission->revisions)->toHaveCount(1);
+
+    expect(fn () => SubmissionRevision::factory()->create([
+        'submission_id'         => $revision->submission_id,
+        'editorial_decision_id' => $revision->editorial_decision_id,
+        'revision_number'       => 2,
+    ]))->toThrow(QueryException::class);
+
+    expect(fn () => SubmissionRevision::factory()->create([
+        'submission_id'   => $revision->submission_id,
+        'revision_number' => 1,
+    ]))->toThrow(QueryException::class);
+});
+
+it('menautkan berkas revisi ke revisi naskah', function () {
+    $revision = SubmissionRevision::factory()->submitted()->create();
+    SubmissionFile::factory()->create(['submission_id' => $revision->submission_id, 'revision_id' => $revision->id, 'file_stage' => 'revision']);
+
+    expect($revision->files)->toHaveCount(1);
+});
+
+it('menandai review yang komentarnya diteruskan ke author, bawaannya tidak diteruskan', function () {
+    $review = Review::factory()->completed()->create();
+
+    expect($review->fresh()->forward_to_author)->toBeFalse();
+
+    $review->update(['forward_to_author' => true]);
+
+    expect($review->fresh()->forward_to_author)->toBeTrue();
 });

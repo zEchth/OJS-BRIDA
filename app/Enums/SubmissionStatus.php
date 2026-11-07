@@ -62,7 +62,7 @@ enum SubmissionStatus: string
         return match ($this) {
             self::Draft             => [self::Submitted, self::Withdrawn],
             self::Submitted         => [self::InReview, self::DeskRejected, self::Withdrawn],
-            self::InReview          => [self::AwaitingDecision, self::Withdrawn],
+            self::InReview          => [self::AwaitingDecision, self::Rejected, self::RevisionRequired, self::InCopyediting, self::Withdrawn],
             self::AwaitingDecision  => [self::Rejected, self::RevisionRequired, self::InCopyediting, self::Withdrawn],
             self::RevisionRequired  => [self::RevisionSubmitted, self::Withdrawn],
             self::RevisionSubmitted => [self::InReview, self::AwaitingDecision, self::Withdrawn],

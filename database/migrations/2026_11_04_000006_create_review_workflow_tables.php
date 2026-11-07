@@ -50,7 +50,7 @@ return new class extends Migration
             $table->foreignId('submission_id')->constrained('submissions')->cascadeOnDelete();
             $table->foreignId('review_round_id')->constrained('review_rounds')->cascadeOnDelete();
             $table->foreignId('section_editor_id')->constrained('users')->restrictOnDelete();
-            $table->string('recommendation', 30); // accept | request_revision | reject
+            $table->string('recommendation', 30); // accept | minor_revision | major_revision | reject
             $table->text('comments_to_eic')->nullable();
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
@@ -62,7 +62,7 @@ return new class extends Migration
             $table->foreignId('review_round_id')->nullable()->constrained('review_rounds')->nullOnDelete();
             $table->foreignId('editor_id')->constrained('users')->restrictOnDelete();
             $table->string('decision_stage', 20); // screening | review
-            // send_to_review | desk_reject | request_revision | accept | reject
+            // send_to_review | desk_reject | minor_revision | major_revision | accept | reject
             $table->string('decision', 50);
             $table->text('comments_to_author')->nullable();
             $table->text('internal_notes')->nullable();

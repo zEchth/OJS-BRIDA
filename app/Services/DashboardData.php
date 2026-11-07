@@ -140,13 +140,13 @@ class DashboardData
         $screening     = $waiting()->count();
         $lateScreening = $waiting()->where('due_at', '<', now())->count();
         $inReview      = $this->journalSubmissions()->where('status', SubmissionStatus::InReview->value)->count();
-        $decision      = $this->journalSubmissions()->where('status', 'awaiting_decision')->count();
+        $decision      = Submission::query()->where('journal_id', $this->jid())->awaitingDecision()->count();
 
         $stats = [
             ['label' => 'Menunggu Screening',   'value' => $screening, 'href' => route('journal.editorial.screening', $journal)],
             ['label' => 'Screening Terlambat',  'value' => $lateScreening, 'tone' => $this->tone($lateScreening, 'bad'), 'href' => route('journal.editorial.screening', [$journal, 'terlambat' => 1])],
             ['label' => 'Dalam Review',         'value' => $inReview, 'href' => route('journal.editorial.submissions.index', [$journal, 'status' => SubmissionStatus::InReview->value])],
-            ['label' => 'Menunggu Keputusan',   'value' => $decision],
+            ['label' => 'Menunggu Keputusan',   'value' => $decision, 'tone' => $this->tone($decision, 'warn'), 'href' => route('journal.editorial.decisions', $journal)],
         ];
 
         $queue = DB::table('submissions as s')
@@ -171,12 +171,14 @@ class DashboardData
 
         $needReviewer   = $mine()->needsReviewer()->count();
         $needEvaluation = $mine()->readyForEvaluation()->count();
+        $revisionCheck  = $mine()->revisionAwaitingCheck()->count();
         $late           = $mine()->overdue()->count();
 
         $stats = [
             ['label' => 'Naskah Saya',    'value' => $mine()->active()->count(), 'href' => $list('aktif')],
             ['label' => 'Perlu Reviewer', 'value' => $needReviewer, 'tone' => $this->tone($needReviewer, 'warn'), 'href' => $list('perlu_reviewer')],
             ['label' => 'Perlu Evaluasi', 'value' => $needEvaluation, 'tone' => $this->tone($needEvaluation, 'warn'), 'href' => $list('siap_dievaluasi')],
+            ['label' => 'Revisi Menunggu Diperiksa', 'value' => $revisionCheck, 'tone' => $this->tone($revisionCheck, 'warn'), 'href' => $list('revisi_diperiksa')],
             ['label' => 'Terlambat',      'value' => $late, 'tone' => $this->tone($late, 'bad'), 'href' => $list('terlambat')],
         ];
 
@@ -266,7 +268,8 @@ class DashboardData
             ['label' => 'Total Naskah',  'value' => $mine()->count()],
             ['label' => 'Dalam Review',  'value' => $mine()->whereIn('status', ['in_review', 'awaiting_decision'])->count()],
             ['label'   => 'Perlu Revisi',  'value' => $mine()->where('status', 'revision_required')->count(),
-                'tone' => $this->tone($mine()->where('status', 'revision_required')->count(), 'warn')],
+                'tone' => $this->tone($mine()->where('status', 'revision_required')->count(), 'warn'),
+                'href' => route('submissions.index', ['status' => SubmissionStatus::RevisionRequired->value])],
             ['label' => 'Terbit',        'value' => $mine()->where('status', 'published')->count()],
         ];
 

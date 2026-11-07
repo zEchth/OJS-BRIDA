@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
 use App\Models\Submission;
+use App\Models\SubmissionRevision;
 use App\Models\User;
 
 /**
@@ -109,6 +110,40 @@ class SubmissionPolicy
     {
         return $this->viewAsSectionEditor($user, $submission)
             && $submission->status === SubmissionStatus::InReview;
+    }
+
+    /**
+     * Mengunggah dan mengirim revisi: pemilik naskah, selama naskah `revision_required` dan ada putaran
+     * revisi yang menunggu author.
+     */
+    public function revise(User $user, Submission $submission): bool
+    {
+        return $this->isOwner($user, $submission)
+            && $submission->status === SubmissionStatus::RevisionRequired
+            && $submission->revisions()->where('status', SubmissionRevision::STATUS_AWAITING_AUTHOR)->exists();
+    }
+
+    /**
+     * Memutuskan naskah sesudah review: EIC aktif di jurnal naskah, bukan penulis naskah itu, selama
+     * naskah dalam review atau menunggu keputusan.
+     */
+    public function decide(User $user, Submission $submission): bool
+    {
+        return $this->screen($user, $submission)
+            && in_array($submission->status, [SubmissionStatus::InReview, SubmissionStatus::AwaitingDecision], true);
+    }
+
+    /** Memeriksa revisi: Section Editor yang bertugas, selama naskah `revision_submitted`. */
+    public function checkRevision(User $user, Submission $submission): bool
+    {
+        return $this->viewAsSectionEditor($user, $submission)
+            && $submission->status === SubmissionStatus::RevisionSubmitted;
+    }
+
+    /** Mengirim rekomendasi ke EIC: Section Editor yang bertugas, selama naskah dalam review. */
+    public function sendRecommendation(User $user, Submission $submission): bool
+    {
+        return $this->manageReviews($user, $submission);
     }
 
     private function isOwner(User $user, Submission $submission): bool

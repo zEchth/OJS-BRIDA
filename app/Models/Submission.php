@@ -107,6 +107,30 @@ class Submission extends Model
                 ->whereDoesntHave('reviews', fn (Builder $review) => $review->whereIn('status', [Review::STATUS_INVITED, Review::STATUS_ACCEPTED])));
     }
 
+    /**
+     * Naskah yang menunggu keputusan EIC (rekomendasi SE sudah masuk atau revisi sudah diperiksa).
+     * Definisi bersama halaman "Menunggu Keputusan" dan kartu dasbor EIC.
+     *
+     * @param  Builder<Submission>  $query
+     * @return Builder<Submission>
+     */
+    public function scopeAwaitingDecision(Builder $query): Builder
+    {
+        return $query->where('status', SubmissionStatus::AwaitingDecision->value);
+    }
+
+    /**
+     * Naskah dengan revisi author yang menunggu diperiksa Section Editor. Definisi bersama kartu dasbor
+     * Section Editor dan filter Naskah Saya.
+     *
+     * @param  Builder<Submission>  $query
+     * @return Builder<Submission>
+     */
+    public function scopeRevisionAwaitingCheck(Builder $query): Builder
+    {
+        return $query->where('status', SubmissionStatus::RevisionSubmitted->value);
+    }
+
     public function isReadyForEvaluation(): bool
     {
         return static::query()->whereKey($this->id)->readyForEvaluation()->exists();
@@ -175,6 +199,21 @@ class Submission extends Model
     public function reviewRounds(): HasMany
     {
         return $this->hasMany(ReviewRound::class)->orderBy('round_number');
+    }
+
+    public function recommendations(): HasMany
+    {
+        return $this->hasMany(EditorRecommendation::class)->orderBy('id');
+    }
+
+    public function editorialDecisions(): HasMany
+    {
+        return $this->hasMany(EditorialDecision::class)->orderBy('id');
+    }
+
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(SubmissionRevision::class)->orderBy('revision_number');
     }
 
     /** Semua review naskah (lintas ronde). */

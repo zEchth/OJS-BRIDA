@@ -1,6 +1,6 @@
 # PROGRESS: OJS BRIDA (Multi-Jurnal)
 
-Terakhir diperbarui: 7 November 2026 · Skema database: v3.3 (`docs/schema.sql`)
+Terakhir diperbarui: 7 November 2026 · Skema database: v3.4 (`docs/schema.sql`)
 
 Aturan kerja:
 - Setiap perubahan migration wajib diikuti pembaruan `docs/schema.sql`.
@@ -68,7 +68,7 @@ Tambahan yang belum ada di diagram dan akan diimplementasikan: author menarik na
 | 4 | Author: wizard Kirim Naskah 6 langkah, unggah berkas ke S3, co-author, Naskah Saya, hapus draft, tarik naskah | ✅ Selesai |
 | 5 | EIC: screening, desk reject, penugasan Section Editor | ✅ Selesai |
 | 6 | Section Editor mengundang reviewer. Reviewer menerima/menolak, mengirim dan mengedit review (riwayat versi, lampiran). EIC dan SE membaca review | ✅ Selesai |
-| 7 | Rekomendasi editor, keputusan EIC, revisi, pemeriksaan revisi, ronde ulang | ⏳ Berikutnya |
+| 7 | SE mengirim rekomendasi. EIC memutuskan (terima, tolak, revisi minor/major) dan meneruskan komentar reviewer ke author. Author mengunggah dan mengirim revisi. SE memeriksa revisi: review ulang (ronde baru, reviewer lama diundang otomatis) atau rekomendasi baru ke EIC | ✅ Selesai |
 | 8 | Copyediting, production (galley), edisi, halaman jurnal publik, pencarian artikel dan penulis, tombol Unduh PDF dan Kutip | ⏳ |
 | 9 | Scheduler tenggat, pengingat, perpanjangan, notifikasi in-app dan email | ⏳ |
 | 10 | Deploy AWS: S3, EC2/ECS, RDS, ElastiCache, SES, HTTPS, backup | ⏳ |
@@ -228,6 +228,17 @@ Spec dan 11 tiket: `.scratch/fase-6-review/`. 747 tes. Skema v3.3 (migration bar
 - **Dasbor**: SE (Naskah Saya, Perlu Reviewer, Perlu Evaluasi, Terlambat) dan Reviewer (Undangan Menunggu, Review Berjalan, Selesai, Mendekati Tenggat) memakai scope yang sama dengan daftar yang ditaut (`Submission::assignedToEditor/active/overdue/needsReviewer/readyForEvaluation`, `Review::liveFor`).
 - Model baru: `ReviewRound`, `Review`, `ReviewRevision` (+ factory). Log baru: `reviewer_invited`, `reviewer_accepted`, `reviewer_declined`, `reviewer_cancelled`, `review_submitted`, `review_updated` (tidak masuk daftar putih author; `SubmissionLog::EDITORIAL_LABELS` untuk riwayat editorial).
 
+### Fase 7 (Rekomendasi, keputusan EIC, revisi, ronde ulang)
+Spec dan 9 tiket: `.scratch/fase-7-keputusan/`. 980 tes. Skema v3.4 (migration baru `add_forward_to_author_to_reviews_table`: kolom `reviews.forward_to_author`; `request_revision` diganti `minor_revision` dan `major_revision` di `editor_recommendations` dan `editorial_decisions` hanya sebagai komentar, kolom VARCHAR). Database dev: `php artisan migrate`, lalu `php artisan db:seed --class=DemoDataSeeder` (idempoten) untuk data demo Fase 5-7.
+- **Rekomendasi SE** (`App\Services\RecommendationSender`): form di detail naskah SE bila ronde terbuka punya >=1 review selesai; undangan aktif memicu peringatan + konfirmasi. Final: ronde ditutup, naskah `awaiting_decision` tahap `eic_decision`, EIC diberi tahu.
+- **Keputusan EIC** (`App\Services\EditorialDecider`, halaman `/j/{slug}/editorial/decisions` "Menunggu Keputusan", form di detail naskah EIC): `accept` (-> `in_copyediting`), `reject` (-> `rejected`), `minor_revision`/`major_revision` (-> `revision_required`, tahap `revision`, tenggat opsional). Boleh dari `in_review` maupun `awaiting_decision`; tanpa rekomendasi SE perlu konfirmasi. EIC memilih review mana yang komentarnya diteruskan (`reviews.forward_to_author`) dan lampiran mana yang terlihat author (`submission_files.visible_to_author`).
+- **Author**: blok "Keputusan" di Naskah Saya (`App\Support\AuthorDecisionLetters`: surat EIC, komentar reviewer yang diteruskan sebagai "Reviewer N", lampiran dengan nama unduhan netral, tenggat revisi + label terlambat). Revisi (`App\Services\RevisionManager`): satu naskah revisi (wajib, bisa diganti), berkas pendukung maks 10, balasan untuk reviewer 10-5000 karakter, kirim final; naskah `revision_submitted` tahap `revision_check`. Kartu dasbor "Perlu Revisi" menaut ke daftar terfilter.
+- **Pemeriksaan revisi** (`App\Services\RevisionChecker`): SE memilih perlu/tidak review ulang (saran awal: major = ya). Tidak perlu: revisi `checked`, rekomendasi baru ke EIC, `awaiting_decision`. Perlu: **ronde baru** (`round_number` + 1), naskah `in_review` tahap `reviewer_response`, reviewer ronde sebelumnya yang review-nya selesai diundang otomatis (SE dapat membatalkan dan mengundang yang lain). Reviewer ronde ulang hanya melihat berkas revisi dan balasan author (`ReviewRound::triggeringRevision()`).
+- **SE/EIC**: panel revisi (balasan, berkas, hasil pemeriksaan); unduh berkas tahap `revision`. Kartu SE "Revisi Menunggu Diperiksa", menu sidebar "Evaluasi Review" dan "Periksa Revisi" aktif dengan filter. `NotificationLink` untuk `recommendation_sent`, `decision_made`, `revision_requested`, `revision_submitted`.
+- Model baru: `EditorRecommendation`, `SubmissionRevision` (+ factory). Log baru: `recommendation_sent`, `decision_made`, `revision_uploaded`, `revision_checked` (hanya `decision_made` dan `revision_uploaded` terlihat author).
+- `DemoDataSeeder` kini membuat ronde, review, rekomendasi, keputusan, dan revisi contoh untuk naskah demo yang sudah melewati review.
+- **Perbaikan di tengah jalan:** (1) rute unduh berkas author tidak memeriksa tahap berkas sehingga lampiran review bisa diunduh lewat tebakan id; kini hanya tahap `submission` dan `revision`. (2) `reviewRounds()` berurutan naik sehingga `->latest('round_number')` mengembalikan ronde pertama bila ada dua ronde; semua pemakaian diganti `reorder('round_number', 'desc')`.
+
 ### Perbaikan setelah uji pengguna
 - Tombol X dipindah ke dalam kartu login/register (komponen baru `auth-card`).
 - Bug ukuran ikon: kelas `h-4 w-4` yang dikirim ke `<x-icon>` kalah oleh bawaan `h-5 w-5`. Diperbaiki, kelas dari pemanggil sekarang menggantikan bawaan.
@@ -272,9 +283,17 @@ Spec dan 11 tiket: `.scratch/fase-6-review/`. 747 tes. Skema v3.3 (migration bar
 33. **Rekomendasi reviewer dan SE hanya masukan.** Revisi atau tidaknya naskah diputuskan EIC (Fase 7). "Siap dievaluasi" hanya penanda turunan dari data review, tidak mengubah status.
 34. Double-blind ditegakkan lewat whitelist: view reviewer dibangun dari kolom yang dipilih eksplisit, bukan model naskah mentah. `single_blind` dan `open` sementara diperlakukan seperti `double_blind`.
 35. Review yang sudah dikirim boleh diedit sampai ronde ditutup atau naskah keluar dari `in_review`. Setiap perubahan = satu baris `review_revisions` (snapshot rekomendasi, kedua komentar, daftar lampiran); tabel `reviews` menyimpan versi terbaru. Riwayat terlihat oleh reviewer pemilik, SE naskah, dan EIC; tidak pernah oleh author atau reviewer lain.
-36. Lampiran yang berlaku = semua draft (sebelum kirim) atau daftar di versi terbaru (sesudah kirim). Lampiran yang dihapus tidak pernah dihapus dari S3 setelah review dikirim. `submission_files.visible_to_author` default 0 dan baru dipakai Fase 7.
+36. Lampiran yang berlaku = semua draft (sebelum kirim) atau daftar di versi terbaru (sesudah kirim). Lampiran yang dihapus tidak pernah dihapus dari S3 setelah review dikirim. `submission_files.visible_to_author` default 0; diisi EIC saat memutuskan (Fase 7, keputusan 39).
 37. Route bersarang `{review}` di grup reviewer memakai `withoutScopedBindings()` (tidak ada naskah di URL); kepemilikan dan jurnal diperiksa manual (404). Di grup SE/EIC, scoped binding memakai `Submission::reviews()` (hasManyThrough) dan `Review::files()`.
 38. Definisi kartu dasbor dan filter daftar dipakai bersama lewat scope Eloquent; jangan menulis ulang kueri mentah per halaman.
+39. **EIC yang menandai apa yang dibaca author.** Komentar reviewer (`reviews.forward_to_author`) dan lampiran (`submission_files.visible_to_author`) hanya sampai ke author bila EIC mencentangnya saat memutuskan; bukan SE. View author dibangun dari kolom whitelist, reviewer hanya muncul sebagai "Reviewer N", lampiran diunduh dengan nama netral lewat rute khusus.
+40. EIC boleh memutuskan tanpa rekomendasi SE (SE tidak responsif) dengan peringatan dan konfirmasi; keputusan dari `in_review` menutup ronde yang masih terbuka. Rekomendasi SE final dan tidak bisa diubah (tidak ada "kembalikan ke SE").
+41. Revisi dibedakan `minor_revision` dan `major_revision` pada rekomendasi dan keputusan (sama dengan nilai di `reviews`). Tingkat revisi hanya saran awal untuk "perlu review ulang"; SE yang memutuskan. Tidak ada batas jumlah putaran revisi.
+42. Tenggat revisi hanya ditampilkan (label terlambat); author tetap bisa mengirim sesudahnya. Penegakan dan perpanjangan: Fase 9. Revisi yang sudah dikirim final; berkas naskah lama tidak pernah diubah.
+43. Tarik naskah saat `revision_required`/`revision_submitted` memakai aturan withdraw yang ada; baris `submission_revisions` tetap sebagai riwayat dan semua aksi revisi terblokir lewat status `withdrawn`.
+44. Ronde ulang dimulai oleh pemeriksaan revisi SE. Reviewer ronde sebelumnya yang review-nya selesai dan masih memenuhi syarat diundang otomatis (undangan `invited` + notifikasi langsung); yang menolak/dibatalkan tidak ikut. Ronde pertama tidak punya revisi pemicu; ronde ulang hanya memperlihatkan berkas revisi pemicu dan balasan author (`ReviewRound::triggeringRevision()`).
+45. Bila naskah diputuskan EIC sebelum ada ronde lalu direvisi, pemeriksaan revisi membuat ronde penjangkar (tertutup) agar rekomendasi (`review_round_id` NOT NULL) bisa disimpan; untuk review ulang dibuat ronde terbuka bernomor berikutnya.
+46. Urutan ronde selalu lewat `reorder('round_number', 'desc')`; `Submission::reviewRounds()` bawaannya naik. Rute unduh berkas naskah author hanya melayani tahap `submission` dan `revision`.
 
 ---
 
@@ -347,19 +366,13 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 - `DemoDataSeeder` belum mengisi penulis, berkas, kata kunci, dan log untuk naskah demo (detail naskah demo tampil "Belum ada penulis/berkas").
 - `JournalTemplate::storeUpload` (3C-2) masih memakai ekstensi dari klien untuk nama berkas S3, sedangkan berkas naskah memakai ekstensi hasil deteksi isi; seragamkan.
 - Mengubah daftar penulis memuat ulang halaman Metadata sehingga isian yang belum disimpan hilang; pertimbangkan simpan otomatis.
-- Fase 7: isi keputusan/surat keputusan perlu tampilan sendiri untuk author (bukan lewat `description` riwayat).
 - Uji konkurensi sungguhan untuk kirim dan tarik naskah (saat ini dilindungi `lockForUpdate`, diuji berurutan).
 - Refaktor `DatabaseSeeder` agar memakai `JournalProvisioner` (logika bawaan jurnal masih duplikat).
-- Mengganti atau mengubah Section Editor sesudah ditugaskan (oleh EIC atau Admin Jurnal) belum ada; bahas di Fase 7. Bila SE diganti, review dan undangan yang berjalan tetap atas nama undangan SE lama (`invited_by`).
-- Halaman "Menunggu Keputusan" EIC (menu masih "segera") dan kartu dasbor "Menunggu Keputusan" tanpa tautan: Fase 7.
-- Kartu dasbor EIC "Terlambat" kini hanya untuk tahap Screening; perluas ke tahap lain (mis. keputusan EIC) di Fase 7/9.
+- Mengganti atau mengubah Section Editor sesudah ditugaskan (oleh EIC atau Admin Jurnal) belum ada; dikerjakan di Fase 9 bersama perpanjangan tenggat. Bila SE diganti, review dan undangan yang berjalan tetap atas nama undangan SE lama (`invited_by`).
+- Kartu dasbor EIC "Terlambat" kini hanya untuk tahap Screening; perluas ke tahap lain (mis. keputusan EIC dan pemeriksaan revisi) di Fase 9.
 - Tidak ada jalur untuk EIC tunggal yang menulis naskah di jurnalnya sendiri (naskah menunggu EIC lain). Perlu kebijakan darurat (mis. Admin Jurnal menambah EIC)?
-- `DemoDataSeeder` belum membuat catatan `editorial_decisions` untuk naskah demo yang sudah melewati screening.
 - Uji konkurensi sungguhan untuk keputusan screening (saat ini dilindungi `lockForUpdate`, diuji berurutan).
-- Tampilan halaman Fase 5 dan 6 (antrean, detail, panel Reviewer, Undangan, Review Berjalan, form kirim/ubah review, lampiran, riwayat versi, dasbor SE dan Reviewer) belum dilihat di browser; `docker compose restart node` bila CSS tidak terbentuk.
-- Fase 7: apakah EIC boleh memutuskan tanpa rekomendasi SE (SE tidak responsif)? Aturan belum ditetapkan.
-- Fase 7: ronde ditutup saat SE mengirim rekomendasi ke EIC atau saat EIC memutuskan; saat itu edit review dan lampiran terkunci (`ReviewRound::isOpen()`). Ronde baru untuk revisi yang perlu review ulang dibuat dengan `round_number` berikutnya; scope `needsReviewer`/`readyForEvaluation` sudah hanya membaca ronde terbuka.
-- Fase 7: author melihat versi terbaru `comments_to_author` dan lampiran yang SE tandai `visible_to_author`; nama reviewer tidak pernah dikirim ke view author.
+- Tampilan halaman Fase 5, 6, dan 7 (antrean, detail, panel Reviewer, Menunggu Keputusan, form keputusan, blok Keputusan author, form kirim revisi, pemeriksaan revisi, ronde per Reviewer, Undangan, Review Berjalan, form kirim/ubah review, lampiran, riwayat versi, dasbor SE dan Reviewer) belum dilihat di browser; `docker compose restart node` bila CSS tidak terbentuk.
 - `single_blind` dan `open` belum diimplementasikan penuh (kini sama dengan `double_blind`, ada tes yang menyatakannya).
 - Anonimitas berkas: nama berkas, judul, atau abstrak bisa menyingkap author; metadata dokumen (properti file) tidak dibersihkan. Pertimbangkan penamaan berkas netral untuk reviewer dan pembersihan metadata.
 - Reviewer hanya dipilih dari akun yang sudah berperan Reviewer di jurnal; belum ada undangan lewat email untuk akun baru dan pencocokan keahlian.
@@ -367,4 +380,11 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 - Lampiran review diunggah satu berkas per permintaan (batas unggah 55 MB); unggah banyak berkas sekaligus belum ada.
 - Objek S3 lampiran review yang dihapus setelah review dikirim tidak pernah dibersihkan (sengaja, untuk riwayat); pertimbangkan kebijakan retensi.
 - Uji konkurensi sungguhan untuk undangan, jawaban, dan kirim/ubah review (saat ini dilindungi `lockForUpdate`, diuji berurutan).
-- `DemoDataSeeder` belum membuat ronde, undangan, atau review demo.
+- Undangan otomatis ronde ulang langsung berstatus `invited` dan langsung dinotifikasi; SE belum bisa menyusun ulang reviewer sebelum mereka diberi tahu (perlu status "draf undangan").
+- Rekomendasi SE final; belum ada jalan bagi EIC untuk mengembalikan naskah ke SE bila rekomendasinya perlu diganti.
+- Fase 7: tenggat revisi hanya ditampilkan; penegakan, pengingat, dan perpanjangan di Fase 9. Kartu "Terlambat" belum mencakup tahap revisi dan keputusan.
+- Revisi hanya satu naskah utama per putaran; belum ada perbandingan otomatis antar versi (SE membandingkan sendiri).
+- Nama berkas revisi dari author terlihat reviewer ronde ulang; sama dengan catatan anonimitas berkas di atas.
+- Pergantian EIC/Admin Jurnal untuk keputusan yang salah (pembatalan keputusan, banding author) belum ada.
+- Uji konkurensi sungguhan untuk rekomendasi, keputusan, kirim revisi, dan pemeriksaan revisi (dilindungi `lockForUpdate`, diuji berurutan).
+- Berkas revisi pada data demo hanya berkas teks kecil; unduhan 404 bila S3 belum siap saat seeder dijalankan.

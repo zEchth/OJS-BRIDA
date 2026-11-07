@@ -22,6 +22,14 @@
         </x-panel>
     @endif
 
+    @include('author.partials.decision-letters')
+
+    @if ($canRevise && $activeRevision)
+        @include('author.partials.revision-form')
+    @endif
+
+    @include('author.partials.revisions')
+
     @if ($submission->isDraft())
         <x-panel class="mb-6" title="Draft belum dikirim" subtitle="Lanjutkan pengisian di langkah yang belum lengkap, lalu kirim naskah.">
             <div class="flex justify-end p-5">

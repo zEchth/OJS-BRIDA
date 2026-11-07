@@ -109,6 +109,12 @@
                 </dl>
             </x-panel>
 
+            @if ($authorResponse)
+                <x-panel title="Balasan author" subtitle="Tanggapan author atas ronde review sebelumnya. Naskah di bawah adalah versi revisi.">
+                    <p class="whitespace-pre-line px-5 py-4 text-sm text-ink">{{ $authorResponse }}</p>
+                </x-panel>
+            @endif
+
             <x-panel title="Berkas" subtitle="Hanya berkas yang disediakan untuk reviewer.">
                 @if ($files->isEmpty())
                     <p class="px-5 py-4 text-sm text-muted">Belum ada berkas yang disediakan.</p>

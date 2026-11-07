@@ -6,6 +6,7 @@ use App\Models\Submission;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
 
 /**
  * Notifikasi in-app untuk kejadian pada naskah. Dipanggil dari dalam transaksi service yang
@@ -116,6 +117,64 @@ class SubmissionNotifier
             'Review diperbarui',
             "{$reviewer->name} memperbarui review {$submission->display_id}: {$submission->display_title}"
         );
+    }
+
+    /** Keputusan EIC sesudah review: ke author. Isi keputusan dibaca di detail naskah. */
+    public function decisionMade(Submission $submission, string $decision): void
+    {
+        $title = match ($decision) {
+            'accept' => 'Naskah Anda diterima',
+            'reject' => 'Naskah Anda ditolak',
+            default  => 'Keputusan editor untuk naskah Anda',
+        };
+
+        $this->notify(
+            $submission->author,
+            $submission,
+            'decision_made',
+            $title,
+            "{$submission->display_id}: {$submission->display_title}. Buka detail naskah untuk membaca keputusan editor."
+        );
+    }
+
+    /** Author mengirim revisi: ke Section Editor naskah. Isi revisi dibaca di detail naskah. */
+    public function revisionSubmitted(Submission $submission): void
+    {
+        $this->notifyEditor(
+            $submission,
+            'revision_submitted',
+            'Revisi masuk',
+            "Author mengirim revisi {$submission->display_id}: {$submission->display_title}. Periksa revisi tersebut."
+        );
+    }
+
+    /** Keputusan revisi dari EIC: ke author, dengan tenggat bila ada. */
+    public function revisionRequested(Submission $submission, string $decision, ?Carbon $dueDate): void
+    {
+        $level = $decision === 'major_revision' ? 'revisi major' : 'revisi minor';
+        $due   = $dueDate !== null ? ' Tenggat '.$dueDate->translatedFormat('j M Y').'.' : '';
+
+        $this->notify(
+            $submission->author,
+            $submission,
+            'revision_requested',
+            "Naskah Anda memerlukan {$level}",
+            "{$submission->display_id}: {$submission->display_title}.{$due} Buka detail naskah untuk membaca keputusan editor."
+        );
+    }
+
+    /** SE mengirim rekomendasi: ke semua EIC aktif jurnal. Isi rekomendasi dibaca di detail naskah. */
+    public function recommendationSent(Submission $submission, User $sectionEditor): void
+    {
+        foreach ($this->activeEics($submission) as $eic) {
+            $this->notify(
+                $eic,
+                $submission,
+                'recommendation_sent',
+                'Rekomendasi masuk',
+                "{$sectionEditor->name} mengirim rekomendasi {$submission->display_id}: {$submission->display_title}. Naskah menunggu keputusan Anda."
+            );
+        }
     }
 
     private function notifyEditor(Submission $submission, string $type, string $title, string $message): void

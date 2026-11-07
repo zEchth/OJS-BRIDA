@@ -70,6 +70,8 @@ class SubmissionFileController extends Controller
     {
         Gate::authorize('downloadFile', $submission);
 
+        // Lampiran review tidak boleh lewat rute ini; yang diteruskan EIC memakai rute lampiran keputusan
+        abort_unless(in_array($file->file_stage, [SubmissionFile::STAGE_SUBMISSION, SubmissionFile::STAGE_REVISION], true), 404);
         abort_unless(Storage::disk($file->disk)->exists($file->storage_path), 404);
 
         return Storage::disk($file->disk)->download($file->storage_path, $file->file_name);

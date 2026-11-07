@@ -9,11 +9,13 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Author\ContributorController;
 use App\Http\Controllers\Author\MySubmissionController;
+use App\Http\Controllers\Author\RevisionController;
 use App\Http\Controllers\Author\SubmissionFileController;
 use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Editorial\AssignedSubmissionController;
+use App\Http\Controllers\Editorial\DecisionController;
 use App\Http\Controllers\Editorial\ScreeningController;
 use App\Http\Controllers\Editorial\SubmissionController as EditorialSubmissionController;
 use App\Http\Controllers\HomeController;
@@ -113,6 +115,10 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
     Route::get('/submissions/{submission}', [MySubmissionController::class, 'show'])->name('submissions.show');
     Route::delete('/submissions/{submission}', [MySubmissionController::class, 'destroy'])->name('submissions.destroy');
     Route::post('/submissions/{submission}/withdraw', [MySubmissionController::class, 'withdraw'])->name('submissions.withdraw');
+    Route::post('/submissions/{submission}/revision/files/{kind}', [RevisionController::class, 'storeFile'])->whereIn('kind', ['manuscript', 'supplementary'])->name('revision.files.store');
+    Route::delete('/submissions/{submission}/revision/files/{file}', [RevisionController::class, 'destroyFile'])->scopeBindings()->name('revision.files.destroy');
+    Route::post('/submissions/{submission}/revision/submit', [RevisionController::class, 'submit'])->name('revision.submit');
+    Route::get('/submissions/{submission}/decision-files/{file}', [MySubmissionController::class, 'downloadDecisionFile'])->withoutScopedBindings()->name('submissions.decision-files.download');
 
     // Unduh berkas naskah milik sendiri (juga dipakai Naskah Saya)
     Route::get('/submissions/{submission}/files/{file}', [SubmissionFileController::class, 'download'])
@@ -278,6 +284,8 @@ Route::prefix('j/{journal:slug}')
                     Route::get('submissions/{submission}', [EditorialSubmissionController::class, 'show'])->name('submissions.show');
                     Route::get('submissions/{submission}/reviews/{review}/files/{file}', [EditorialSubmissionController::class, 'downloadReviewFile'])->name('submissions.reviews.files.download');
                     Route::post('submissions/{submission}/send-to-review', [EditorialSubmissionController::class, 'sendToReview'])->name('submissions.send-to-review');
+                    Route::get('decisions', [DecisionController::class, 'index'])->name('decisions');
+                    Route::post('submissions/{submission}/decision', [EditorialSubmissionController::class, 'decide'])->name('submissions.decide');
                     Route::post('submissions/{submission}/desk-reject', [EditorialSubmissionController::class, 'deskReject'])->name('submissions.desk-reject');
                     Route::get('submissions/{submission}/files/{file}', [EditorialSubmissionController::class, 'downloadFile'])->name('submissions.files.download');
                 });
@@ -290,6 +298,8 @@ Route::prefix('j/{journal:slug}')
                     Route::post('{submission}/reviewers', [AssignedSubmissionController::class, 'invite'])->name('reviewers.invite');
                     Route::get('{submission}/reviews/{review}/files/{file}', [AssignedSubmissionController::class, 'downloadReviewFile'])->name('reviews.files.download');
                     Route::post('{submission}/reviews/{review}/cancel', [AssignedSubmissionController::class, 'cancelReview'])->name('reviews.cancel');
+                    Route::post('{submission}/revision-check', [AssignedSubmissionController::class, 'checkRevision'])->name('revision-check');
+                    Route::post('{submission}/recommendation', [AssignedSubmissionController::class, 'recommend'])->name('recommendation.store');
                 });
             });
 

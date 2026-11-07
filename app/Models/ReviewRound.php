@@ -31,6 +31,25 @@ class ReviewRound extends Model
         return $this->status === self::STATUS_OPEN;
     }
 
+    /**
+     * Revisi author yang memicu ronde ini (ronde ulang): revisi terakhir yang diperiksa dengan hasil
+     * "perlu review ulang" pada atau sebelum ronde dimulai. Ronde pertama tidak punya revisi pemicu.
+     */
+    public function triggeringRevision(): ?SubmissionRevision
+    {
+        if ($this->started_at === null) {
+            return null;
+        }
+
+        return SubmissionRevision::query()
+            ->where('submission_id', $this->submission_id)
+            ->where('status', SubmissionRevision::STATUS_CHECKED)
+            ->where('needs_re_review', true)
+            ->where('checked_at', '<=', $this->started_at)
+            ->latest('revision_number')
+            ->first();
+    }
+
     public function submission(): BelongsTo
     {
         return $this->belongsTo(Submission::class);
@@ -39,5 +58,10 @@ class ReviewRound extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
+    }
+
+    public function recommendations(): HasMany
+    {
+        return $this->hasMany(EditorRecommendation::class);
     }
 }

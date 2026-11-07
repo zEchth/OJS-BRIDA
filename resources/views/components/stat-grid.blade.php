@@ -8,6 +8,7 @@
     $cols = match (true) {
         $count <= 2  => 'sm:grid-cols-2',
         $count === 3 => 'sm:grid-cols-2 lg:grid-cols-3',
+        $count >= 5  => 'grid-cols-2 lg:grid-cols-3 xl:grid-cols-5',
         default      => 'grid-cols-2 xl:grid-cols-4',
     };
 @endphp

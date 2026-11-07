@@ -2,20 +2,28 @@
 
 namespace App\Http\Controllers\Editorial;
 
+use App\Enums\DeadlineStage;
 use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
+use App\Models\EditorialDecision;
 use App\Models\Journal;
 use App\Models\Review;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
+use App\Models\SubmissionRevision;
+use App\Services\EditorialDecider;
+use App\Services\ReviewBlockedException;
 use App\Services\ScreeningBlockedException;
 use App\Services\ScreeningDecider;
+use App\Services\StageDueDate;
 use App\Support\Countries;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -24,6 +32,9 @@ class SubmissionController extends Controller
 {
     /** Tahap berkas yang bisa diunduh EIC pada fase ini. */
     private const FILE_STAGES = ['submission'];
+
+    /** Tahap berkas yang boleh diunduh: naskah awal dan berkas revisi. */
+    private const DOWNLOAD_STAGES = ['submission', 'revision'];
 
     /** Semua Naskah: daftar baca-saja seluruh naskah jurnal selain draft. */
     public function index(Request $request, Journal $journal): View
@@ -65,26 +76,45 @@ class SubmissionController extends Controller
 
         $submission->load(['section', 'manuscriptType', 'author', 'contributors']);
 
-        $reviews = $submission->reviews()->with(['reviewer:id,name,email', 'revisions', 'files'])->orderBy('reviews.id')->get();
+        $reviews = $submission->reviews()->with(['reviewer:id,name,email', 'revisions', 'files', 'round'])->orderBy('reviews.id')->get();
+
+        $user      = request()->user();
+        $latest    = $submission->reviewRounds()->reorder('round_number', 'desc')->first();
+        $canDecide = $user->can('decide', $submission);
 
         return view('editorial.submission-show', [
-            'reviewPanel'     => $reviews->isNotEmpty(),
-            'reviews'         => $reviews,
-            'canManage'       => false,
-            'reviewerQuery'   => '',
-            'reviewerHits'    => collect(),
-            'reviewFileRoute' => 'journal.editorial.submissions.reviews.files.download',
-            'ready'           => $submission->isReadyForEvaluation(),
-            'journal'         => $journal,
-            'submission'      => $submission,
-            'files'           => $submission->files()->whereIn('file_stage', self::FILE_STAGES)->orderBy('file_type')->orderBy('id')->get(),
-            'history'         => $submission->logs()->with('user:id,name')->get(),
-            'manuscript'      => SubmissionFile::TYPE_MANUSCRIPT,
-            'countries'       => Countries::all(),
-            'actions'         => SubmissionLog::EDITORIAL_LABELS,
-            'canScreen'       => $submission->status === SubmissionStatus::Submitted && request()->user()->can('screen', $submission),
-            'conflict'        => $submission->status === SubmissionStatus::Submitted && $submission->isWrittenBy(request()->user()),
-            'candidates'      => $submission->section->assignableEditors()->get(['users.id', 'users.name']),
+            'backUrl'          => $submission->status === SubmissionStatus::AwaitingDecision ? route('journal.editorial.decisions', $journal) : null,
+            'backLabel'        => $submission->status === SubmissionStatus::AwaitingDecision ? 'Menunggu Keputusan' : null,
+            'heading'          => $submission->status === SubmissionStatus::AwaitingDecision ? 'Menunggu Keputusan' : null,
+            'recommendations'  => $submission->recommendations()->with('sectionEditor:id,name')->get(),
+            'canRecommend'     => false,
+            'revisions'        => $submission->revisions()->whereIn('status', [SubmissionRevision::STATUS_SUBMITTED, SubmissionRevision::STATUS_CHECKED])->with(['files', 'decision', 'checker:id,name'])->get(),
+            'canCheckRevision' => false,
+            'canDecide'        => $canDecide,
+            'decisionReviews'  => $canDecide && $latest !== null
+                ? $reviews->filter(fn (Review $review) => $review->review_round_id === $latest->id && $review->status === Review::STATUS_COMPLETED)->values()
+                : collect(),
+            'hasRecommendation'  => $latest !== null && $latest->recommendations()->exists(),
+            'decisions'          => EditorialDecision::where('submission_id', $submission->id)->where('decision_stage', EditorialDecision::STAGE_REVIEW)->with(['editor:id,name', 'revision'])->latest('id')->get(),
+            'revisionDueDefault' => StageDueDate::for($journal->id, DeadlineStage::Revision, now())?->toDateString(),
+            'reviewPanel'        => $reviews->isNotEmpty(),
+            'reviews'            => $reviews,
+            'currentRoundId'     => $latest?->id,
+            'canManage'          => false,
+            'reviewerQuery'      => '',
+            'reviewerHits'       => collect(),
+            'reviewFileRoute'    => 'journal.editorial.submissions.reviews.files.download',
+            'ready'              => $submission->isReadyForEvaluation(),
+            'journal'            => $journal,
+            'submission'         => $submission,
+            'files'              => $submission->files()->whereIn('file_stage', self::FILE_STAGES)->orderBy('file_type')->orderBy('id')->get(),
+            'history'            => $submission->logs()->with('user:id,name')->get(),
+            'manuscript'         => SubmissionFile::TYPE_MANUSCRIPT,
+            'countries'          => Countries::all(),
+            'actions'            => SubmissionLog::EDITORIAL_LABELS,
+            'canScreen'          => $submission->status === SubmissionStatus::Submitted && request()->user()->can('screen', $submission),
+            'conflict'           => $submission->status === SubmissionStatus::Submitted && $submission->isWrittenBy(request()->user()),
+            'candidates'         => $submission->section->assignableEditors()->get(['users.id', 'users.name']),
         ]);
     }
 
@@ -112,6 +142,65 @@ class SubmissionController extends Controller
         }
 
         return $this->afterDecision($journal, $submission, $decided, 'Naskah diteruskan ke review dan Section Editor ditugaskan.');
+    }
+
+    /** Keputusan EIC sesudah review (accept atau reject); revisi menyusul. */
+    public function decide(Request $request, Journal $journal, Submission $submission, EditorialDecider $decider): RedirectResponse
+    {
+        Gate::authorize('decide', $submission);
+
+        $data = $request->validate(
+            [
+                'decision'                       => ['required', Rule::in(EditorialDecision::REVIEW_DECISIONS)],
+                'revision_due_date'              => ['nullable', 'date', 'after:today'],
+                'comments_to_author'             => ['required', 'string', 'min:10', 'max:5000'],
+                'internal_notes'                 => ['nullable', 'string', 'max:2000'],
+                'forward_review_ids'             => ['nullable', 'array'],
+                'forward_review_ids.*'           => ['integer'],
+                'forward_file_ids'               => ['nullable', 'array'],
+                'forward_file_ids.*'             => ['integer'],
+                'confirm_without_recommendation' => ['nullable', 'boolean'],
+            ],
+            [
+                'decision.required'           => 'Pilih keputusan.',
+                'decision.in'                 => 'Keputusan tidak dikenal.',
+                'comments_to_author.required' => 'Surat untuk author wajib diisi.',
+                'comments_to_author.min'      => 'Surat untuk author minimal 10 karakter.',
+                'comments_to_author.max'      => 'Surat untuk author maksimal 5000 karakter.',
+                'internal_notes.max'          => 'Catatan internal maksimal 2000 karakter.',
+                'revision_due_date.date'      => 'Tenggat revisi bukan tanggal yang valid.',
+                'revision_due_date.after'     => 'Tenggat revisi harus setelah hari ini.',
+            ],
+            ['decision' => 'keputusan', 'comments_to_author' => 'surat untuk author', 'internal_notes' => 'catatan internal']
+        );
+
+        try {
+            $decided = $decider->decide(
+                $submission,
+                $request->user(),
+                $data['decision'],
+                $data['comments_to_author'],
+                $data['internal_notes'] ?? null,
+                array_map('intval', $data['forward_review_ids'] ?? []),
+                array_map('intval', $data['forward_file_ids'] ?? []),
+                (bool) ($data['confirm_without_recommendation'] ?? false),
+                in_array($data['decision'], [EditorialDecision::MINOR_REVISION, EditorialDecision::MAJOR_REVISION], true) && filled($data['revision_due_date'] ?? null)
+                    ? Carbon::parse($data['revision_due_date'])->endOfDay()
+                    : null,
+            );
+        } catch (ReviewBlockedException $e) {
+            return back()->withInput()->withErrors([$e->field ?? 'decision' => $e->getMessage()]);
+        }
+
+        $back = redirect()->route('journal.editorial.submissions.show', [$journal, $submission]);
+
+        return $decided
+            ? $back->with('status', match ($data['decision']) {
+                EditorialDecision::ACCEPT => 'Naskah diterima. Keputusan dikirim ke author.',
+                EditorialDecision::REJECT => 'Naskah ditolak. Keputusan dikirim ke author.',
+                default                   => 'Revisi diminta. Keputusan dikirim ke author.',
+            })
+            : $back->withErrors(['decision' => 'Naskah ini sudah diputuskan oleh EIC lain.']);
     }
 
     /** Desk reject: alasan untuk author wajib, keputusan final. */
@@ -166,7 +255,7 @@ class SubmissionController extends Controller
     {
         Gate::authorize('downloadFileAsEditor', $submission);
 
-        abort_unless(in_array($file->file_stage, self::FILE_STAGES, true), 404);
+        abort_unless(in_array($file->file_stage, self::DOWNLOAD_STAGES, true), 404);
         abort_unless(Storage::disk($file->disk)->exists($file->storage_path), 404);
 
         return Storage::disk($file->disk)->download($file->storage_path, $file->file_name);

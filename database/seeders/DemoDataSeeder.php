@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Models\UserJournalRole;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class DemoDataSeeder extends Seeder
 {
@@ -86,6 +88,116 @@ class DemoDataSeeder extends Seeder
             );
         };
 
+        // Ronde review tertutup dengan satu review selesai, rekomendasi SE (opsional), dan keputusan EIC (opsional).
+        // Aman dijalankan ulang: setiap bagian dilewati bila sudah ada.
+        $history = function (int $submissionId, string $reviewRecommendation, ?string $editorRecommendation, ?string $decision, ?string $letter = null, bool $forward = false) use ($reviewer, $editor, $eic): array {
+            $roundId = DB::table('review_rounds')->where('submission_id', $submissionId)->value('id')
+                ?: DB::table('review_rounds')->insertGetId([
+                    'submission_id' => $submissionId,
+                    'round_number'  => 1,
+                    'status'        => 'closed',
+                    'started_at'    => now()->subDays(20),
+                    'closed_at'     => now()->subDays(6),
+                ]);
+
+            DB::table('reviews')->updateOrInsert(
+                ['review_round_id' => $roundId, 'reviewer_id' => $reviewer->id],
+                [
+                    'invited_by'         => $editor->id,
+                    'status'             => 'completed',
+                    'invited_at'         => now()->subDays(20),
+                    'responded_at'       => now()->subDays(18),
+                    'deadline'           => now()->subDays(8),
+                    'recommendation'     => $reviewRecommendation,
+                    'comments_to_author' => 'Perjelas metode pengujian dan tambahkan pembahasan keterbatasan penelitian.',
+                    'comments_to_editor' => 'Naskah layak dipertimbangkan; catatan rahasia untuk editor.',
+                    'forward_to_author'  => $forward,
+                    'submitted_at'       => now()->subDays(9),
+                ]
+            );
+            $reviewId = (int) DB::table('reviews')->where('review_round_id', $roundId)->where('reviewer_id', $reviewer->id)->value('id');
+
+            DB::table('review_revisions')->updateOrInsert(
+                ['review_id' => $reviewId, 'version_number' => 1],
+                [
+                    'recommendation'     => $reviewRecommendation,
+                    'comments_to_author' => 'Perjelas metode pengujian dan tambahkan pembahasan keterbatasan penelitian.',
+                    'comments_to_editor' => 'Naskah layak dipertimbangkan; catatan rahasia untuk editor.',
+                    'files'              => json_encode([]),
+                    'created_at'         => now()->subDays(9),
+                ]
+            );
+
+            if ($editorRecommendation !== null && ! DB::table('editor_recommendations')->where('submission_id', $submissionId)->exists()) {
+                DB::table('editor_recommendations')->insert([
+                    'submission_id'     => $submissionId,
+                    'review_round_id'   => $roundId,
+                    'section_editor_id' => $editor->id,
+                    'recommendation'    => $editorRecommendation,
+                    'comments_to_eic'   => 'Rekomendasi berdasarkan review yang masuk. (Data contoh)',
+                    'created_at'        => now()->subDays(7),
+                ]);
+            }
+
+            $decisionId = DB::table('editorial_decisions')->where('submission_id', $submissionId)->where('decision_stage', 'review')->value('id');
+            if ($decision !== null && ! $decisionId) {
+                $decisionId = DB::table('editorial_decisions')->insertGetId([
+                    'submission_id'      => $submissionId,
+                    'review_round_id'    => $roundId,
+                    'editor_id'          => $eic->id,
+                    'decision_stage'     => 'review',
+                    'decision'           => $decision,
+                    'comments_to_author' => $letter,
+                    'internal_notes'     => 'Catatan internal EIC. (Data contoh)',
+                    'decided_at'         => now()->subDays(6),
+                ]);
+            }
+
+            return ['round' => $roundId, 'review' => $reviewId, 'decision' => $decisionId ? (int) $decisionId : null];
+        };
+
+        // Putaran revisi dari sebuah keputusan revisi; yang sudah dikirim memuat balasan dan satu berkas revisi
+        $revisionFor = function (int $submissionId, ?int $decisionId, string $status, $due, ?string $response = null) use ($author): void {
+            if ($decisionId === null || DB::table('submission_revisions')->where('editorial_decision_id', $decisionId)->exists()) {
+                return;
+            }
+
+            $revisionId = DB::table('submission_revisions')->insertGetId([
+                'submission_id'         => $submissionId,
+                'editorial_decision_id' => $decisionId,
+                'revision_number'       => 1,
+                'status'                => $status,
+                'due_date'              => $due,
+                'author_response'       => $response,
+                'submitted_at'          => $response ? now()->subDays(2) : null,
+            ]);
+
+            if ($response === null) {
+                return;
+            }
+
+            $path = "journals/demo/submissions/{$submissionId}/revisi-demo.txt";
+            try {
+                Storage::disk('s3')->put($path, 'Naskah revisi contoh. (Data contoh)');
+            } catch (Throwable) {
+                // Penyimpanan belum siap: baris tetap dibuat, unduhan akan 404 sampai berkas diunggah ulang
+            }
+
+            DB::table('submission_files')->insert([
+                'submission_id'       => $submissionId,
+                'uploaded_by'         => $author->id,
+                'revision_id'         => $revisionId,
+                'file_stage'          => 'revision',
+                'file_type'           => 'manuscript',
+                'visible_to_reviewer' => true,
+                'file_name'           => 'naskah-revisi-contoh.txt',
+                'disk'                => 's3',
+                'storage_path'        => $path,
+                'mime_type'           => 'text/plain',
+                'file_size'           => 36,
+            ]);
+        };
+
         // --- Naskah ---------------------------------------------------
         $make('Sistem Peringatan Dini Banjir Berbasis Sensor di Kota Makassar', 'draft', null, null);
         $make('Pemanfaatan Sensor IoT untuk Pemantauan Kualitas Air Drainase di Kota Makassar', 'submitted', 'screening', now()->addDays(2));
@@ -107,9 +219,9 @@ class DemoDataSeeder extends Seeder
             'submitted_at'       => now()->subDays(3),
         ]);
 
-        $make('Evaluasi Jaringan Sensor Lingkungan Kota Pesisir', 'awaiting_decision', 'eic_decision', now()->addDays(5), true);
-        $make('Rancang Bangun Sistem Informasi Aset Daerah', 'revision_required', 'revision', now()->addDays(10), true);
-        $make('Kajian Teknologi Pengolahan Air Limbah Rumah Tangga', 'revision_submitted', 'revision_check', now()->addDays(4), true);
+        $awaiting = $make('Evaluasi Jaringan Sensor Lingkungan Kota Pesisir', 'awaiting_decision', 'eic_decision', now()->addDays(5), true);
+        $revising = $make('Rancang Bangun Sistem Informasi Aset Daerah', 'revision_required', 'revision', now()->addDays(10), true);
+        $revised  = $make('Kajian Teknologi Pengolahan Air Limbah Rumah Tangga', 'revision_submitted', 'revision_check', now()->addDays(4), true);
 
         $c1 = $make('Penerapan Drone untuk Pemetaan Kawasan Kumuh', 'in_copyediting', 'copyediting', now()->addDays(6), true);
         $copyedit($c1, 'in_progress', now()->addDays(6));
@@ -117,7 +229,20 @@ class DemoDataSeeder extends Seeder
         $c2 = $make('Sistem Monitoring Pasang Surut Berbasis IoT', 'in_copyediting', 'copyediting', now()->subDay(), true);
         $copyedit($c2, 'assigned', now()->subDay());
 
-        $make('Studi Kelayakan Aplikasi Pengaduan Warga Berbasis Seluler', 'rejected', null, null, true);
+        $rejected = $make('Studi Kelayakan Aplikasi Pengaduan Warga Berbasis Seluler', 'rejected', null, null, true);
+
+        // --- Riwayat review, rekomendasi, keputusan, dan revisi (Fase 5-7) ---
+        $history($awaiting, 'minor_revision', 'accept', null);
+
+        $revisingFlow = $history($revising, 'minor_revision', 'minor_revision', 'minor_revision', 'Terima kasih atas naskah Anda. Mohon perbaiki bagian metode dan daftar pustaka sesuai masukan reviewer.', true);
+        $revisionFor($revising, $revisingFlow['decision'], 'awaiting_author', now()->addDays(10));
+
+        $revisedFlow = $history($revised, 'major_revision', 'major_revision', 'major_revision', 'Naskah memerlukan perbaikan besar pada analisis data. Mohon ajukan revisi beserta tanggapan atas setiap masukan.', true);
+        $revisionFor($revised, $revisedFlow['decision'], 'submitted', now()->subDays(1), 'Bagian analisis data telah ditulis ulang dan seluruh masukan reviewer sudah kami tindaklanjuti.');
+
+        $history($c1, 'accept', 'accept', 'accept', 'Naskah diterima untuk diterbitkan. Proses copyediting akan segera dimulai.');
+        $history($c2, 'accept', 'accept', 'accept', 'Naskah diterima untuk diterbitkan. Proses copyediting akan segera dimulai.');
+        $history($rejected, 'reject', 'reject', 'reject', 'Mohon maaf, naskah belum memenuhi standar kebaruan dan metodologi jurnal ini.');
 
         // --- Permintaan peran menunggu persetujuan --------------------
         $candidate = User::updateOrCreate(
