@@ -107,6 +107,18 @@ class Submission extends Model
                 ->whereDoesntHave('reviews', fn (Builder $review) => $review->whereIn('status', [Review::STATUS_INVITED, Review::STATUS_ACCEPTED])));
     }
 
+    /**
+     * Naskah yang menunggu keputusan EIC (rekomendasi SE sudah masuk atau revisi sudah diperiksa).
+     * Definisi bersama halaman "Menunggu Keputusan" dan kartu dasbor EIC.
+     *
+     * @param  Builder<Submission>  $query
+     * @return Builder<Submission>
+     */
+    public function scopeAwaitingDecision(Builder $query): Builder
+    {
+        return $query->where('status', SubmissionStatus::AwaitingDecision->value);
+    }
+
     public function isReadyForEvaluation(): bool
     {
         return static::query()->whereKey($this->id)->readyForEvaluation()->exists();

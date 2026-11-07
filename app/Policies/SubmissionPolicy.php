@@ -111,6 +111,16 @@ class SubmissionPolicy
             && $submission->status === SubmissionStatus::InReview;
     }
 
+    /**
+     * Memutuskan naskah sesudah review: EIC aktif di jurnal naskah, bukan penulis naskah itu, selama
+     * naskah dalam review atau menunggu keputusan.
+     */
+    public function decide(User $user, Submission $submission): bool
+    {
+        return $this->screen($user, $submission)
+            && in_array($submission->status, [SubmissionStatus::InReview, SubmissionStatus::AwaitingDecision], true);
+    }
+
     /** Mengirim rekomendasi ke EIC: Section Editor yang bertugas, selama naskah dalam review. */
     public function sendRecommendation(User $user, Submission $submission): bool
     {

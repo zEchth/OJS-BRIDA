@@ -140,13 +140,13 @@ class DashboardData
         $screening     = $waiting()->count();
         $lateScreening = $waiting()->where('due_at', '<', now())->count();
         $inReview      = $this->journalSubmissions()->where('status', SubmissionStatus::InReview->value)->count();
-        $decision      = $this->journalSubmissions()->where('status', 'awaiting_decision')->count();
+        $decision      = Submission::query()->where('journal_id', $this->jid())->awaitingDecision()->count();
 
         $stats = [
             ['label' => 'Menunggu Screening',   'value' => $screening, 'href' => route('journal.editorial.screening', $journal)],
             ['label' => 'Screening Terlambat',  'value' => $lateScreening, 'tone' => $this->tone($lateScreening, 'bad'), 'href' => route('journal.editorial.screening', [$journal, 'terlambat' => 1])],
             ['label' => 'Dalam Review',         'value' => $inReview, 'href' => route('journal.editorial.submissions.index', [$journal, 'status' => SubmissionStatus::InReview->value])],
-            ['label' => 'Menunggu Keputusan',   'value' => $decision],
+            ['label' => 'Menunggu Keputusan',   'value' => $decision, 'tone' => $this->tone($decision, 'warn'), 'href' => route('journal.editorial.decisions', $journal)],
         ];
 
         $queue = DB::table('submissions as s')

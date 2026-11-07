@@ -14,6 +14,7 @@ use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Editorial\AssignedSubmissionController;
+use App\Http\Controllers\Editorial\DecisionController;
 use App\Http\Controllers\Editorial\ScreeningController;
 use App\Http\Controllers\Editorial\SubmissionController as EditorialSubmissionController;
 use App\Http\Controllers\HomeController;
@@ -113,6 +114,7 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
     Route::get('/submissions/{submission}', [MySubmissionController::class, 'show'])->name('submissions.show');
     Route::delete('/submissions/{submission}', [MySubmissionController::class, 'destroy'])->name('submissions.destroy');
     Route::post('/submissions/{submission}/withdraw', [MySubmissionController::class, 'withdraw'])->name('submissions.withdraw');
+    Route::get('/submissions/{submission}/decision-files/{file}', [MySubmissionController::class, 'downloadDecisionFile'])->withoutScopedBindings()->name('submissions.decision-files.download');
 
     // Unduh berkas naskah milik sendiri (juga dipakai Naskah Saya)
     Route::get('/submissions/{submission}/files/{file}', [SubmissionFileController::class, 'download'])
@@ -278,6 +280,8 @@ Route::prefix('j/{journal:slug}')
                     Route::get('submissions/{submission}', [EditorialSubmissionController::class, 'show'])->name('submissions.show');
                     Route::get('submissions/{submission}/reviews/{review}/files/{file}', [EditorialSubmissionController::class, 'downloadReviewFile'])->name('submissions.reviews.files.download');
                     Route::post('submissions/{submission}/send-to-review', [EditorialSubmissionController::class, 'sendToReview'])->name('submissions.send-to-review');
+                    Route::get('decisions', [DecisionController::class, 'index'])->name('decisions');
+                    Route::post('submissions/{submission}/decision', [EditorialSubmissionController::class, 'decide'])->name('submissions.decide');
                     Route::post('submissions/{submission}/desk-reject', [EditorialSubmissionController::class, 'deskReject'])->name('submissions.desk-reject');
                     Route::get('submissions/{submission}/files/{file}', [EditorialSubmissionController::class, 'downloadFile'])->name('submissions.files.download');
                 });

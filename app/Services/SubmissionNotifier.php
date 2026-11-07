@@ -118,6 +118,24 @@ class SubmissionNotifier
         );
     }
 
+    /** Keputusan EIC sesudah review: ke author. Isi keputusan dibaca di detail naskah. */
+    public function decisionMade(Submission $submission, string $decision): void
+    {
+        $title = match ($decision) {
+            'accept' => 'Naskah Anda diterima',
+            'reject' => 'Naskah Anda ditolak',
+            default  => 'Keputusan editor untuk naskah Anda',
+        };
+
+        $this->notify(
+            $submission->author,
+            $submission,
+            'decision_made',
+            $title,
+            "{$submission->display_id}: {$submission->display_title}. Buka detail naskah untuk membaca keputusan editor."
+        );
+    }
+
     /** SE mengirim rekomendasi: ke semua EIC aktif jurnal. Isi rekomendasi dibaca di detail naskah. */
     public function recommendationSent(Submission $submission, User $sectionEditor): void
     {

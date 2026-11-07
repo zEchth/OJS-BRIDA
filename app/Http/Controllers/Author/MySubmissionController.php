@@ -9,12 +9,14 @@ use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
 use App\Services\SubmissionWithdrawer;
+use App\Support\AuthorDecisionLetters;
 use App\Support\Countries;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Naskah Saya: daftar dan detail naskah milik author yang login. */
 class MySubmissionController extends Controller
@@ -97,8 +99,22 @@ class MySubmissionController extends Controller
             'screeningRejection' => $submission->status === SubmissionStatus::DeskRejected
                 ? EditorialDecision::where('submission_id', $submission->id)->where('decision', EditorialDecision::DESK_REJECT)->latest('id')->value('comments_to_author')
                 : null,
+            'decisions'     => AuthorDecisionLetters::for($submission),
             'historyLabels' => SubmissionLog::AUTHOR_VISIBLE,
             'ownActions'    => SubmissionLog::AUTHOR_OWN_ACTIONS,
         ]);
+    }
+
+    /** Mengunduh lampiran review yang diteruskan EIC kepada author, dengan nama netral (tanpa identitas reviewer). */
+    public function downloadDecisionFile(Submission $submission, SubmissionFile $file): StreamedResponse
+    {
+        Gate::authorize('view', $submission);
+
+        $name = AuthorDecisionLetters::downloadName($submission, $file);
+
+        abort_if($name === null || $file->file_stage !== SubmissionFile::STAGE_REVIEW || ! $file->visible_to_author, 404);
+        abort_unless(Storage::disk($file->disk)->exists($file->storage_path), 404);
+
+        return Storage::disk($file->disk)->download($file->storage_path, $name);
     }
 }
