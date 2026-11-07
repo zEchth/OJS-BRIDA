@@ -74,6 +74,35 @@ class SubmissionNotifier
         );
     }
 
+    /** Reviewer menerima undangan: ke Section Editor naskah. */
+    public function reviewAccepted(Submission $submission, User $reviewer): void
+    {
+        $this->notifyEditor(
+            $submission,
+            'review_accepted',
+            'Reviewer menerima undangan',
+            "{$reviewer->name} menerima undangan review {$submission->display_id}: {$submission->display_title}"
+        );
+    }
+
+    /** Reviewer menolak undangan: ke Section Editor naskah. Alasan dibaca di detail naskah. */
+    public function reviewDeclined(Submission $submission, User $reviewer): void
+    {
+        $this->notifyEditor(
+            $submission,
+            'review_declined',
+            'Reviewer menolak undangan',
+            "{$reviewer->name} menolak undangan review {$submission->display_id}: {$submission->display_title}. Pilih reviewer lain."
+        );
+    }
+
+    private function notifyEditor(Submission $submission, string $type, string $title, string $message): void
+    {
+        if ($submission->sectionEditor !== null) {
+            $this->notify($submission->sectionEditor, $submission, $type, $title, $message);
+        }
+    }
+
     /**
      * @return Collection<int, User>
      */

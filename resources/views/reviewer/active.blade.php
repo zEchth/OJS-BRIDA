@@ -1,0 +1,41 @@
+{{-- reviewer/active.blade.php -- Review Berjalan: undangan yang sudah diterima dan belum dikirim. --}}
+<x-layouts.app title="Review Berjalan" heading="Review Berjalan">
+    <x-panel>
+        @if ($reviews->isEmpty())
+            <div class="p-5">
+                <x-empty-state title="Belum ada review berjalan" icon="pen-line">Undangan yang Anda terima akan muncul di sini sampai review dikirim.</x-empty-state>
+            </div>
+        @else
+            <x-table>
+                <x-slot:head>
+                    <tr>
+                        <th class="px-5 py-3">ID</th>
+                        <th class="px-5 py-3">Judul</th>
+                        <th class="px-5 py-3">Seksi</th>
+                        <th class="px-5 py-3">Diterima</th>
+                        <th class="px-5 py-3">Tenggat review</th>
+                    </tr>
+                </x-slot:head>
+
+                @foreach ($reviews as $review)
+                    @php $submission = $review->round->submission; @endphp
+                    <tr>
+                        <td class="relative whitespace-nowrap px-5 py-4">
+                            <x-due-flag :at="$review->deadline" />
+                            <x-submission-id :id="$submission->id" />
+                        </td>
+                        <td class="max-w-sm px-5 py-4"><span class="line-clamp-2 font-medium text-ink" title="{{ $submission->display_title }}">{{ $submission->display_title }}</span></td>
+                        <td class="px-5 py-4 text-ink/80">{{ $submission->section?->name }}</td>
+                        <td class="whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ $review->responded_at?->translatedFormat('d M Y') }}</td>
+                        <td class="whitespace-nowrap px-5 py-4"><x-due-badge :at="$review->deadline" /></td>
+                    </tr>
+                @endforeach
+            </x-table>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-sm text-muted">
+                <span>Menampilkan {{ $reviews->firstItem() }}–{{ $reviews->lastItem() }} dari {{ $reviews->total() }}</span>
+                {{ $reviews->links() }}
+            </div>
+        @endif
+    </x-panel>
+</x-layouts.app>

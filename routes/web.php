@@ -29,6 +29,7 @@ use App\Http\Controllers\Manage\StructureController;
 use App\Http\Controllers\Manage\TemplateController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PortalController;
+use App\Http\Controllers\Reviewer\InvitationController;
 use App\Http\Controllers\RoleRegistrationController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\Site\FileController;
@@ -294,6 +295,10 @@ Route::prefix('j/{journal:slug}')
             ->middleware(['journal', 'auth', 'active', 'context', 'role:reviewer'])
             ->group(function () {
                 Route::get('/', fn (Journal $journal) => 'Area Reviewer: '.$journal->name)->name('index');
+                Route::get('invitations', [InvitationController::class, 'index'])->name('invitations');
+                Route::post('invitations/{review}/accept', [InvitationController::class, 'accept'])->withoutScopedBindings()->name('invitations.accept');
+                Route::post('invitations/{review}/decline', [InvitationController::class, 'decline'])->withoutScopedBindings()->name('invitations.decline');
+                Route::get('active', [InvitationController::class, 'active'])->name('active');
             });
 
         // Copy Editor

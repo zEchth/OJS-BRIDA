@@ -47,8 +47,8 @@ class Navigation
             ],
             'reviewer' => [
                 ['Dasbor',          'home',     'dashboard'],
-                ['Undangan',        'inbox',    null],
-                ['Review Berjalan', 'pen-line', null],
+                ['Undangan',        'inbox',    'journal.review.invitations', 'journal.review.invitations*'],
+                ['Review Berjalan', 'pen-line', 'journal.review.active', 'journal.review.active*'],
                 ['Riwayat',         'clock',    null],
             ],
             'copy_editor' => [

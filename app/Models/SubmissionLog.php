@@ -32,6 +32,8 @@ class SubmissionLog extends Model
     /** Label riwayat di sisi editorial (EIC dan Section Editor): aksi author ditambah aksi internal. */
     public const EDITORIAL_LABELS = self::AUTHOR_VISIBLE + [
         'reviewer_invited'   => 'Reviewer diundang',
+        'reviewer_accepted'  => 'Reviewer menerima undangan',
+        'reviewer_declined'  => 'Reviewer menolak undangan',
         'reviewer_cancelled' => 'Undangan reviewer dibatalkan',
     ];
 
