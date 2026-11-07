@@ -4,17 +4,26 @@
 
 **Blocked by:** 04.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 
-- [ ] Kiriman perbaikan hanya satu kali dan hanya bila author meminta perbaikan.
-- [ ] SE yang ditugaskan tidak bisa menutup sebelum author menjawab.
-- [ ] Penutupan mengisi `completed_at`, status naskah `in_production`, tahap production, log, dan notifikasi.
-- [ ] Penutupan ganda dari dua tab hanya membuat satu transisi.
-- [ ] `SubmissionStatus` / progress naskah di Naskah Saya mengikuti.
-- [ ] Tes lulus.
+- [x] Kiriman perbaikan hanya satu kali dan hanya bila author meminta perbaikan.
+- [x] SE yang ditugaskan tidak bisa menutup sebelum author menjawab.
+- [x] Penutupan mengisi `completed_at`, status naskah `in_production`, tahap production, log, dan notifikasi.
+- [x] Penutupan ganda dari dua tab hanya membuat satu transisi.
+- [x] `SubmissionStatus` / progress naskah di Naskah Saya mengikuti.
+- [x] Tes lulus.
 
 ## Catatan desain (dari tiket 02)
 
 - Tombol tutup copyediting oleh SE berada di bagian Copyediting pada halaman detail naskah (tiket 02); hasil sunting, jawaban author, dan perbaikan tampil di Utas Copyediting.
+
+## Comments
+
+- `Copyediting::phase()` menurunkan fase tugas dari kolom yang ada (tanpa migration): `drafting → awaiting_author → correcting (bila author minta perbaikan) → awaiting_close → completed`. Policy `editCopyedit` (fase drafting/correcting) dan `closeCopyediting` (fase awaiting_close) memakainya.
+- Perbaikan: pada fase `correcting`, Copy Editor mengunggah berkas baru (`visible_to_author = false`; berkas yang sudah dikirim ke author terkunci) lalu `CopyeditManager::sendRevision` sekali ke SE (butuh minimal satu berkas perbaikan; notifikasi `copyedit_revision_sent`, log). Berkas perbaikan tidak otomatis terlihat author.
+- Penutupan: `CopyeditCloser` (transaksi + `lockForUpdate`) oleh SE yang bertugas atau EIC (cadangan bila SE tidak responsif; keduanya bukan penulis). Tugas `completed` + `completed_at`, naskah `in_production`, tahap `production` dengan tenggat dari `StageDueDate`, log `copyedit_completed` dengan `from_status`/`to_status` (progress tracker ikut), notifikasi `copyedit_completed` ke author dan Copy Editor. Tenggat terlewat tidak memblokir.
+- `Submission::latestCopyeditedFile()` (berkas sunting terakhir, perbaikan bila ada) disiapkan sebagai naskah final untuk production (tiket 07). Bug yang ditemukan tes: `files()` sudah berurutan naik sehingga perlu `reorder`.
+- Tampilan: tombol "Tutup copyediting" dan keterangan fase di tab Copyediting; berkas dikelompokkan (dikirim ke author, perbaikan, draf). Tampilan hasil sunting di sisi author dan Copy Editor diperkecil.
+- Tes: `tests/Feature/Editorial/CloseCopyeditingTest.php`.

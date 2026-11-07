@@ -74,9 +74,12 @@ class CopyeditManager
     public function removeFile(Submission $submission, User $copyeditor, SubmissionFile $file): void
     {
         DB::transaction(function () use ($submission, $copyeditor, $file): void {
-            [$locked] = $this->lockOpenTask($submission, $copyeditor);
+            [$locked, $copyediting] = $this->lockOpenTask($submission, $copyeditor);
 
-            $current = $locked->files()->whereKey($file->id)->where('file_stage', SubmissionFile::STAGE_COPYEDIT)->first();
+            // Pada fase perbaikan, berkas yang sudah dikirim ke author terkunci; hanya berkas perbaikan yang boleh dihapus
+            $current = $locked->files()->whereKey($file->id)->where('file_stage', SubmissionFile::STAGE_COPYEDIT)
+                ->when($copyediting->phase() === Copyediting::PHASE_CORRECTING, fn ($query) => $query->where('visible_to_author', false))
+                ->first();
             if ($current === null) {
                 throw new CopyeditingBlockedException('Berkas ini tidak ditemukan pada tugas Anda.', 'file');
             }
@@ -95,6 +98,10 @@ class CopyeditManager
     {
         return DB::transaction(function () use ($submission, $copyeditor, $notes): Copyediting {
             [$locked, $copyediting] = $this->lockOpenTask($submission, $copyeditor);
+
+            if ($copyediting->phase() !== Copyediting::PHASE_DRAFTING) {
+                throw new CopyeditingBlockedException('Hasil sunting sudah dikirim ke author.');
+            }
 
             $files = $locked->files()->where('file_stage', SubmissionFile::STAGE_COPYEDIT)->get();
             if ($files->isEmpty()) {
@@ -124,8 +131,44 @@ class CopyeditManager
     }
 
     /**
+     * Mengirim perbaikan ke Section Editor (sekali), hanya bila author meminta perbaikan. Butuh minimal
+     * satu berkas perbaikan baru.
+     *
+     * @throws CopyeditingBlockedException
+     */
+    public function sendRevision(Submission $submission, User $copyeditor): Copyediting
+    {
+        return DB::transaction(function () use ($submission, $copyeditor): Copyediting {
+            [$locked, $copyediting] = $this->lockOpenTask($submission, $copyeditor);
+
+            if ($copyediting->phase() !== Copyediting::PHASE_CORRECTING) {
+                throw new CopyeditingBlockedException('Perbaikan hanya dapat dikirim setelah author meminta perbaikan.');
+            }
+
+            $files = $locked->files()->where('file_stage', SubmissionFile::STAGE_COPYEDIT)->where('visible_to_author', false)->get();
+            if ($files->isEmpty()) {
+                throw new CopyeditingBlockedException('Unggah minimal satu berkas perbaikan sebelum mengirim.', 'file');
+            }
+
+            $copyediting->update(['revision_sent_at' => now()]);
+
+            SubmissionLog::create([
+                'submission_id' => $locked->id,
+                'user_id'       => $copyeditor->id,
+                'action'        => 'copyedit_revision_sent',
+                'description'   => $files->count().' berkas',
+                'meta'          => ['copyediting_id' => $copyediting->id, 'file_count' => $files->count()],
+            ]);
+
+            $this->notifier->copyeditRevisionSent($locked);
+
+            return $copyediting;
+        });
+    }
+
+    /**
      * Mengunci naskah dan tugasnya. Penjaga diulang di dalam transaksi: Copy Editor yang bertugas,
-     * naskah masih di copyediting, dan hasil sunting belum dikirim ke author.
+     * naskah masih di copyediting, dan tugas masih menyusun hasil sunting atau memperbaiki.
      *
      * @return array{0: Submission, 1: Copyediting}
      *
@@ -147,8 +190,8 @@ class CopyeditManager
             throw new CopyeditingBlockedException('Naskah ini tidak sedang dalam tahap copyediting.');
         }
 
-        if ($copyediting->sent_to_author_at !== null || $copyediting->status === Copyediting::STATUS_COMPLETED) {
-            throw new CopyeditingBlockedException('Hasil sunting sudah dikirim ke author sehingga tidak dapat diubah.');
+        if (! in_array($copyediting->phase(), [Copyediting::PHASE_DRAFTING, Copyediting::PHASE_CORRECTING], true)) {
+            throw new CopyeditingBlockedException('Hasil sunting sudah dikirim sehingga tidak dapat diubah.');
         }
 
         return [$locked, $copyediting];

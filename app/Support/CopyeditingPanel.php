@@ -35,6 +35,8 @@ class CopyeditingPanel
         return [
             'copyediting' => $submission->copyediting,
             'canAssign'   => $canAssign,
+            'canClose'    => $user->can('closeCopyediting', $submission),
+            'phase'       => $submission->copyediting?->phase(),
             'locked'      => $locked,
             'copyEditors' => $canAssign
                 ? $assigner->candidates($submission)->get(['users.id', 'users.name', 'users.email'])

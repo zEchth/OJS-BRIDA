@@ -2,7 +2,7 @@
      Isi tab Copyediting di halaman detail naskah (menggantikan "Proses review" saat naskah di copyediting).
      Butuh: $copyeditingPanel (App\Support\CopyeditingPanel::for), $journal, $submission. --}}
 @php
-    ['copyediting' => $copyediting, 'canAssign' => $canAssign, 'locked' => $locked, 'copyEditors' => $copyEditors, 'history' => $copyHistory, 'actions' => $copyActions, 'files' => $copyFiles] = $copyeditingPanel;
+    ['copyediting' => $copyediting, 'canAssign' => $canAssign, 'locked' => $locked, 'copyEditors' => $copyEditors, 'history' => $copyHistory, 'actions' => $copyActions, 'files' => $copyFiles, 'canClose' => $canClose, 'phase' => $copyPhase] = $copyeditingPanel;
     $statusLabel = ['assigned' => 'Ditugaskan', 'in_progress' => 'Dikerjakan', 'completed' => 'Selesai'];
     $label       = 'text-[10px] font-semibold uppercase tracking-wide text-muted';
 @endphp
@@ -32,25 +32,58 @@
         </div>
 
         @if ($copyFiles->isNotEmpty() || $copyediting?->copyeditor_notes)
-            <div class="border-t border-line px-3 py-2.5 text-xs">
-                <p class="{{ $label }}">Hasil sunting{{ $copyediting?->sent_to_author_at ? ' · dikirim ke author '.\App\Support\Wita::format($copyediting->sent_to_author_at) : ' · belum dikirim ke author' }}</p>
-                <ul class="mt-1 divide-y divide-line">
-                    @foreach ($copyFiles as $file)
-                        <li class="py-1"><a href="{{ route('journal.editorial.copyediting.files.download', [$journal, $submission, $file]) }}" class="font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a></li>
-                    @endforeach
-                </ul>
+            @php
+                $sentFiles       = $copyFiles->where('visible_to_author', true);
+                $correctionFiles = $copyFiles->where('visible_to_author', false)->filter(fn ($file) => $copyediting?->sent_to_author_at !== null);
+                $draftFiles      = $copyFiles->where('visible_to_author', false)->reject(fn ($file) => $copyediting?->sent_to_author_at !== null);
+                $fileLink        = fn ($file) => '<a href="'.e(route('journal.editorial.copyediting.files.download', [$journal, $submission, $file])).'" class="font-semibold text-ink underline decoration-gold underline-offset-2">'.e($file->file_name).'</a>';
+            @endphp
+            <div class="space-y-1.5 border-t border-line px-3 py-2 text-xs">
+                @foreach ([
+                    ['Hasil sunting · dikirim ke author '.($copyediting?->sent_to_author_at ? \App\Support\Wita::format($copyediting->sent_to_author_at) : ''), $sentFiles],
+                    ['Berkas perbaikan'.($copyediting?->revision_sent_at ? ' · dikirim '.\App\Support\Wita::format($copyediting->revision_sent_at) : ' · belum dikirim'), $correctionFiles],
+                    ['Draf Copy Editor · belum dikirim ke author', $draftFiles],
+                ] as [$heading, $group])
+                    @if ($group->isNotEmpty())
+                        <div>
+                            <p class="{{ $label }}">{{ $heading }}</p>
+                            <ul class="divide-y divide-line">
+                                @foreach ($group as $file)<li class="py-0.5">{!! $fileLink($file) !!}</li>@endforeach
+                            </ul>
+                        </div>
+                    @endif
+                @endforeach
                 @if ($copyediting?->copyeditor_notes)
-                    <div class="mt-1.5 rounded-md bg-sand/70 px-2.5 py-1.5"><p class="{{ $label }}">Catatan Copy Editor untuk author</p><p class="whitespace-pre-line text-ink/80">{{ $copyediting->copyeditor_notes }}</p></div>
+                    <div class="rounded-md bg-sand/70 px-2.5 py-1.5"><p class="{{ $label }}">Catatan Copy Editor untuk author</p><p class="whitespace-pre-line text-ink/80">{{ $copyediting->copyeditor_notes }}</p></div>
                 @endif
             </div>
         @endif
 
         @if ($copyediting?->author_response)
-            <div class="border-t border-line px-3 py-2.5 text-xs">
+            <div class="border-t border-line px-3 py-2 text-xs">
                 <p class="{{ $label }}">Jawaban author · {{ \App\Support\Wita::format($copyediting->author_responded_at) }}</p>
                 <p class="mt-0.5 text-sm font-semibold {{ $copyediting->author_response === 'approved' ? 'text-ok' : 'text-warn' }}">{{ $copyediting->author_response === 'approved' ? 'Menyetujui hasil sunting' : 'Meminta perbaikan' }}</p>
                 @if ($copyediting->author_response_notes)
                     <div class="mt-1.5 rounded-md bg-sand/70 px-2.5 py-1.5"><p class="whitespace-pre-line text-ink/80">{{ $copyediting->author_response_notes }}</p></div>
+                @endif
+            </div>
+        @endif
+
+        @if ($copyediting && $copyPhase !== \App\Models\Copyediting::PHASE_COMPLETED)
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-sand/40 px-3 py-2 text-xs">
+                <p class="text-muted">
+                    @switch ($copyPhase)
+                        @case (\App\Models\Copyediting::PHASE_DRAFTING) Copy Editor belum mengirim hasil sunting ke author. @break
+                        @case (\App\Models\Copyediting::PHASE_AWAITING_AUTHOR) Menunggu jawaban author. @break
+                        @case (\App\Models\Copyediting::PHASE_CORRECTING) Menunggu Copy Editor mengirim perbaikan yang diminta author. @break
+                        @default Siap ditutup. Naskah akan masuk tahap produksi.
+                    @endswitch
+                </p>
+                @if ($canClose)
+                    <form method="POST" action="{{ route('journal.editorial.copyediting.close', [$journal, $submission]) }}" data-confirm="Tutup copyediting? Naskah akan masuk tahap produksi.">
+                        @csrf
+                        <x-button type="submit" variant="gold" size="sm">Tutup copyediting</x-button>
+                    </form>
                 @endif
             </div>
         @endif

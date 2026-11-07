@@ -67,6 +67,7 @@ class TaskController extends Controller
             'submission'  => $submission,
             'copyediting' => $submission->copyediting,
             'manuscript'  => $submission->finalManuscript(),
+            'phase'       => $submission->copyediting->phase(),
             'files'       => $submission->files()->where('file_stage', SubmissionFile::STAGE_COPYEDIT)->orderBy('id')->get(),
             'canEdit'     => request()->user()->can('editCopyedit', $submission),
             'maxFiles'    => SubmissionFile::COPYEDIT_MAX_COUNT,
@@ -114,6 +115,20 @@ class TaskController extends Controller
         }
 
         return $this->back($journal, $submission)->with('status', 'Hasil sunting dikirim ke author.');
+    }
+
+    /** Mengirim perbaikan ke Section Editor (sekali), setelah author meminta perbaikan. */
+    public function sendRevision(Request $request, Journal $journal, Submission $submission, CopyeditManager $manager): RedirectResponse
+    {
+        Gate::authorize('editCopyedit', $submission);
+
+        try {
+            $manager->sendRevision($submission, $request->user());
+        } catch (CopyeditingBlockedException $e) {
+            return $this->back($journal, $submission)->withErrors([$e->field ?? 'copyedit' => $e->getMessage()]);
+        }
+
+        return $this->back($journal, $submission)->with('status', 'Perbaikan dikirim ke Section Editor.');
     }
 
     /** Naskah final yang disunting atau hasil sunting milik naskah ini; berkas lain tidak pernah disajikan. */

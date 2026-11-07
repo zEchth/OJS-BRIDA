@@ -301,6 +301,7 @@ Route::prefix('j/{journal:slug}')
                 Route::middleware('role:eic,section_editor')->prefix('copyediting')->name('copyediting.')->group(function () {
                     Route::get('/', [CopyeditingController::class, 'index'])->name('index');
                     Route::post('{submission}/assign', [CopyeditingController::class, 'assign'])->name('assign');
+                    Route::post('{submission}/close', [CopyeditingController::class, 'close'])->name('close');
                     Route::get('{submission}/files/{file}', [CopyeditingController::class, 'downloadFile'])->name('files.download');
                 });
 
@@ -348,5 +349,6 @@ Route::prefix('j/{journal:slug}')
                 Route::delete('{submission}/files/{file}', [CopyEditorTaskController::class, 'destroyFile'])->name('files.destroy');
                 Route::get('{submission}/files/{file}', [CopyEditorTaskController::class, 'download'])->name('files.download');
                 Route::post('{submission}/send', [CopyEditorTaskController::class, 'send'])->name('send');
+                Route::post('{submission}/send-revision', [CopyEditorTaskController::class, 'sendRevision'])->name('send-revision');
             });
     });

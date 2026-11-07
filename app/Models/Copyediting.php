@@ -23,6 +23,17 @@ class Copyediting extends Model
 
     public const RESPONSES = [self::RESPONSE_APPROVED, self::RESPONSE_CHANGES_REQUESTED];
 
+    /** Fase tugas: menyusun hasil sunting, menunggu author, memperbaiki, menunggu ditutup, selesai. */
+    public const PHASE_DRAFTING = 'drafting';
+
+    public const PHASE_AWAITING_AUTHOR = 'awaiting_author';
+
+    public const PHASE_CORRECTING = 'correcting';
+
+    public const PHASE_AWAITING_CLOSE = 'awaiting_close';
+
+    public const PHASE_COMPLETED = 'completed';
+
     protected $table = 'copyediting';
 
     protected $guarded = [];
@@ -55,6 +66,18 @@ class Copyediting extends Model
     public function assigner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_by');
+    }
+
+    /** Fase tugas turunan dari kolom yang ada; satu putaran author lalu satu kiriman perbaikan. */
+    public function phase(): string
+    {
+        return match (true) {
+            $this->status === self::STATUS_COMPLETED                                                        => self::PHASE_COMPLETED,
+            $this->sent_to_author_at === null                                                               => self::PHASE_DRAFTING,
+            $this->author_response === null                                                                 => self::PHASE_AWAITING_AUTHOR,
+            $this->author_response === self::RESPONSE_CHANGES_REQUESTED && $this->revision_sent_at === null => self::PHASE_CORRECTING,
+            default                                                                                         => self::PHASE_AWAITING_CLOSE,
+        };
     }
 
     public function isCompleted(): bool

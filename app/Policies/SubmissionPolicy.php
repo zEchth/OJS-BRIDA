@@ -185,17 +185,24 @@ class SubmissionPolicy
 
     /**
      * Mengunggah, menghapus, dan mengirim hasil sunting: Copy Editor yang bertugas, selama naskah di
-     * copyediting dan hasil sunting belum dikirim ke author.
+     * copyediting dan tugas dalam fase menyusun (sebelum dikirim ke author) atau memperbaiki (author
+     * meminta perbaikan dan perbaikan belum dikirim).
      */
     public function editCopyedit(User $user, Submission $submission): bool
     {
-        $copyediting = $submission->copyediting;
-
         return $this->viewAsCopyEditor($user, $submission)
             && $submission->status === SubmissionStatus::InCopyediting
-            && $copyediting !== null
-            && $copyediting->sent_to_author_at === null
-            && $copyediting->status !== Copyediting::STATUS_COMPLETED;
+            && in_array($submission->copyediting?->phase(), [Copyediting::PHASE_DRAFTING, Copyediting::PHASE_CORRECTING], true);
+    }
+
+    /**
+     * Menutup copyediting: Section Editor yang bertugas atau EIC (bukan penulis naskah), hanya setelah
+     * author menjawab dan, bila author meminta perbaikan, setelah perbaikan dikirim.
+     */
+    public function closeCopyediting(User $user, Submission $submission): bool
+    {
+        return $this->assignCopyEditor($user, $submission)
+            && $submission->copyediting?->phase() === Copyediting::PHASE_AWAITING_CLOSE;
     }
 
     /** Melihat dan mengunduh hasil sunting sebagai author: pemilik naskah, setelah Copy Editor mengirimnya. */

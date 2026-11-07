@@ -224,6 +224,37 @@ class SubmissionNotifier
         );
     }
 
+    /** Copy Editor mengirim perbaikan: ke Section Editor naskah. Berkas dibaca di tab Copyediting. */
+    public function copyeditRevisionSent(Submission $submission): void
+    {
+        $this->notifyEditor(
+            $submission,
+            'copyedit_revision_sent',
+            'Perbaikan hasil sunting masuk',
+            "Copy Editor mengirim perbaikan {$submission->display_id}: {$submission->display_title}. Periksa lalu tutup copyediting."
+        );
+    }
+
+    /** Copyediting selesai: naskah masuk production. Ke author dan Copy Editor. */
+    public function copyeditCompleted(Submission $submission, User $copyeditor): void
+    {
+        $this->notify(
+            $submission->author,
+            $submission,
+            'copyedit_completed',
+            'Copyediting naskah Anda selesai',
+            "{$submission->display_id}: {$submission->display_title} masuk tahap produksi."
+        );
+
+        $this->notify(
+            $copyeditor,
+            $submission,
+            'copyedit_completed',
+            'Copyediting ditutup',
+            "Section Editor menutup copyediting {$submission->display_id}: {$submission->display_title}. Terima kasih."
+        );
+    }
+
     private function notifyEditor(Submission $submission, string $type, string $title, string $message): void
     {
         if ($submission->sectionEditor !== null) {

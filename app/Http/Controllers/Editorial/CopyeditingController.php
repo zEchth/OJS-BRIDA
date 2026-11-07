@@ -9,6 +9,7 @@ use App\Models\Journal;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\User;
+use App\Services\CopyeditCloser;
 use App\Services\CopyeditingAssigner;
 use App\Services\CopyeditingBlockedException;
 use Illuminate\Http\RedirectResponse;
@@ -82,6 +83,20 @@ class CopyeditingController extends Controller
 
         return redirect($this->detailRoute($request->user(), $journal, $submission))
             ->with('status', 'Copy Editor ditugaskan.');
+    }
+
+    /** Menutup copyediting: tugas selesai dan naskah masuk production. */
+    public function close(Request $request, Journal $journal, Submission $submission, CopyeditCloser $closer): RedirectResponse
+    {
+        Gate::authorize('closeCopyediting', $submission);
+
+        try {
+            $closer->close($submission, $request->user());
+        } catch (CopyeditingBlockedException $e) {
+            return redirect($this->detailRoute($request->user(), $journal, $submission))->withErrors([$e->field ?? 'general' => $e->getMessage()]);
+        }
+
+        return redirect($this->detailRoute($request->user(), $journal, $submission))->with('status', 'Copyediting ditutup. Naskah masuk tahap produksi.');
     }
 
     /** Mengunduh hasil sunting untuk EIC dan Section Editor; hanya berkas tahap copyedit milik naskah ini. */

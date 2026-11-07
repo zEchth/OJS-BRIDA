@@ -248,6 +248,12 @@ class Submission extends Model
             ->first();
     }
 
+    /** Berkas hasil sunting terakhir (perbaikan bila ada); menjadi naskah final untuk production. */
+    public function latestCopyeditedFile(): ?SubmissionFile
+    {
+        return $this->files()->where('file_stage', SubmissionFile::STAGE_COPYEDIT)->reorder('id', 'desc')->first();
+    }
+
     public function copyediting(): HasOne
     {
         return $this->hasOne(Copyediting::class);

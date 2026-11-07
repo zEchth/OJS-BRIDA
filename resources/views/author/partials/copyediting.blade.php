@@ -5,14 +5,12 @@
     $approved    = $copyediting->author_response === 'approved';
     $label       = 'text-[10px] font-semibold uppercase tracking-wide text-muted';
 @endphp
-<x-panel class="mb-4 {{ $copyedit['canAnswer'] ? 'border-gold/50' : '' }}" icon="file-pen" title="Copyediting" subtitle="Periksa hasil sunting Copy Editor, lalu setujui atau minta perbaikan. Jawaban hanya bisa diberikan satu kali.">
-    <div class="space-y-2 px-4 py-3 text-xs">
-        <p class="text-muted">Dikirim {{ \App\Support\Wita::format($copyediting->sent_to_author_at) }}</p>
-
+<x-panel class="mb-4 {{ $copyedit['canAnswer'] ? 'border-gold/50' : '' }}" icon="file-pen" title="Copyediting" subtitle="Dikirim {{ \App\Support\Wita::format($copyediting->sent_to_author_at) }}. Jawaban hanya bisa diberikan sekali.">
+    <div class="space-y-1.5 px-3 py-2 text-xs">
         @if ($copyedit['files']->isNotEmpty())
             <ul class="divide-y divide-line rounded-md border border-line">
                 @foreach ($copyedit['files'] as $file)
-                    <li class="flex items-center justify-between gap-3 px-3 py-1.5">
+                    <li class="flex items-center justify-between gap-3 px-2.5 py-1">
                         <a href="{{ route('submissions.copyedit-files.download', [$submission, $file]) }}" class="min-w-0 truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
                         <span class="shrink-0 text-muted">{{ $size($file->file_size ?? 0) }}</span>
                     </li>
@@ -33,7 +31,7 @@
     </div>
 
     @if ($copyedit['canAnswer'])
-        <form method="POST" action="{{ route('submissions.copyedit.respond', $submission) }}" class="space-y-2 border-t border-line bg-sand/40 px-4 py-3"
+        <form method="POST" action="{{ route('submissions.copyedit.respond', $submission) }}" class="space-y-1.5 border-t border-line bg-sand/40 px-3 py-2"
               x-data="{ response: '{{ old('author_response') }}' }">
             @csrf
             <fieldset>
@@ -45,16 +43,25 @@
                 @error('author_response')<p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p>@enderror
             </fieldset>
             <x-textarea size="sm" name="author_response_notes" label="Catatan" rows="2" maxlength="5000" :value="old('author_response_notes')"
-                        hint="Wajib diisi bila meminta perbaikan; jelaskan bagian yang perlu diperbaiki." />
+                        hint="Wajib diisi bila meminta perbaikan." />
             <x-button type="submit" variant="gold" size="sm" x-bind:disabled="response === ''" data-confirm="Kirim jawaban? Jawaban tidak dapat diubah setelah dikirim.">Kirim jawaban</x-button>
         </form>
     @elseif ($answered)
-        <div class="border-t border-line px-4 py-3 text-xs">
+        <div class="border-t border-line px-3 py-2 text-xs">
             <p class="{{ $label }}">Jawaban Anda · {{ \App\Support\Wita::format($copyediting->author_responded_at) }}</p>
-            <p class="mt-0.5 text-sm font-semibold {{ $approved ? 'text-ok' : 'text-warn' }}">{{ $approved ? 'Anda menyetujui hasil sunting' : 'Anda meminta perbaikan' }}</p>
+            <p class="font-semibold {{ $approved ? 'text-ok' : 'text-warn' }}">{{ $approved ? 'Anda menyetujui hasil sunting' : 'Anda meminta perbaikan' }}</p>
             @if ($copyediting->author_response_notes)
-                <p class="mt-1 whitespace-pre-line text-ink/80">{{ $copyediting->author_response_notes }}</p>
+                <p class="whitespace-pre-line text-ink/80">{{ $copyediting->author_response_notes }}</p>
             @endif
+            <p class="mt-1 text-muted">
+                @if ($copyediting->isCompleted())
+                    Copyediting selesai. Naskah Anda masuk tahap produksi.
+                @elseif (! $approved && $copyediting->revision_sent_at === null)
+                    Copy Editor sedang memperbaiki hasil sunting sesuai permintaan Anda.
+                @else
+                    Menunggu Section Editor menutup copyediting.
+                @endif
+            </p>
         </div>
     @endif
 </x-panel>
