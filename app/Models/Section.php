@@ -30,4 +30,21 @@ class Section extends Model
     {
         return $this->belongsToMany(User::class, 'section_editors', 'section_id', 'user_id');
     }
+
+    /**
+     * Section Editor yang boleh ditugaskan pada naskah seksi ini: terdaftar di seksi, akunnya aktif,
+     * dan perannya sebagai Section Editor aktif di jurnal seksi.
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function assignableEditors(): BelongsToMany
+    {
+        return $this->editors()
+            ->where('users.is_active', true)
+            ->whereHas('journalRoles', fn ($query) => $query
+                ->where('journal_id', $this->journal_id)
+                ->where('status', 'active')
+                ->whereHas('role', fn ($role) => $role->where('slug', 'section_editor')))
+            ->orderBy('users.name');
+    }
 }

@@ -1,0 +1,73 @@
+{{-- editorial/submissions-index.blade.php -- Semua Naskah: daftar baca-saja untuk EIC. --}}
+@php
+    $url   = fn (array $except = []) => route('journal.editorial.submissions.index', [$journal] + array_diff_key(array_filter(['q' => $search, 'status' => $status?->value, 'seksi' => $section?->id]), array_flip($except)));
+    $chips = array_values(array_filter([
+        $search !== '' ? ['label' => 'Cari: '.$search, 'url' => $url(['q'])] : null,
+        $status        ? ['label' => 'Status: '.$status->label(), 'url' => $url(['status'])] : null,
+        $section       ? ['label' => 'Seksi: '.$section->name, 'url' => $url(['seksi'])] : null,
+    ]));
+@endphp
+<x-layouts.app title="Semua Naskah" heading="Semua Naskah">
+    <x-panel>
+        <form method="GET" action="{{ route('journal.editorial.submissions.index', $journal) }}" class="flex flex-wrap items-end gap-3 border-b border-line p-5">
+            <x-search-field class="flex-1 basis-64" placeholder="Cari judul atau ID (mis. BR-12)..." />
+            <div class="w-full sm:w-52">
+                <x-select name="status" label="Status" :options="$statusOptions" :value="$status?->value" placeholder="Semua status" />
+            </div>
+            <div class="w-full sm:w-52">
+                <x-select name="seksi" label="Seksi" :options="$sections" :value="$section?->id" placeholder="Semua seksi" />
+            </div>
+            <x-button type="submit" variant="outline" size="sm">Terapkan</x-button>
+        </form>
+
+        @if (count($chips) > 0)
+            <x-filter-chips :chips="$chips" :clear-url="route('journal.editorial.submissions.index', $journal)" class="border-b border-line px-5 py-3" />
+        @endif
+
+        @if ($submissions->isEmpty())
+            <div class="p-5">
+                @if (count($chips) > 0)
+                    <x-empty-state title="Tidak ada naskah yang cocok" icon="search-x">Coba ubah atau hapus filter.</x-empty-state>
+                @else
+                    <x-empty-state title="Belum ada naskah" icon="file-text">Naskah yang dikirim author akan tampil di sini.</x-empty-state>
+                @endif
+            </div>
+        @else
+            <x-table>
+                <x-slot:head>
+                    <tr>
+                        <th class="px-5 py-3">ID</th>
+                        <th class="px-5 py-3">Judul</th>
+                        <th class="px-5 py-3">Author</th>
+                        <th class="px-5 py-3">Seksi</th>
+                        <th class="px-5 py-3">Section Editor</th>
+                        <th class="px-5 py-3">Status</th>
+                        <th class="px-5 py-3">Tenggat</th>
+                    </tr>
+                </x-slot:head>
+
+                @foreach ($submissions as $submission)
+                    <tr>
+                        <td class="relative whitespace-nowrap px-5 py-4">
+                            <x-due-flag :at="$submission->due_at" />
+                            <x-submission-id :id="$submission->id" />
+                        </td>
+                        <td class="max-w-sm px-5 py-4">
+                            <a href="{{ route('journal.editorial.submissions.show', [$journal, $submission]) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $submission->display_title }}">{{ $submission->display_title }}</a>
+                        </td>
+                        <td class="px-5 py-4 text-ink/80">{{ $submission->author->name }}</td>
+                        <td class="px-5 py-4 text-ink/80">{{ $submission->section->name }}</td>
+                        <td class="px-5 py-4 text-ink/80">{{ $submission->sectionEditor?->name ?? '-' }}</td>
+                        <td class="px-5 py-4"><x-status-badge :status="$submission->status->value" /></td>
+                        <td class="whitespace-nowrap px-5 py-4"><x-due-badge :at="$submission->due_at" /></td>
+                    </tr>
+                @endforeach
+            </x-table>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-sm text-muted">
+                <span>Menampilkan {{ $submissions->firstItem() }}–{{ $submissions->lastItem() }} dari {{ $submissions->total() }}</span>
+                {{ $submissions->links() }}
+            </div>
+        @endif
+    </x-panel>
+</x-layouts.app>

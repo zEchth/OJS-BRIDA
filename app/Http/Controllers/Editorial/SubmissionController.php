@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Http\Controllers\Editorial;
+
+use App\Enums\SubmissionStatus;
+use App\Http\Controllers\Controller;
+use App\Models\Journal;
+use App\Models\Submission;
+use App\Models\SubmissionFile;
+use App\Models\SubmissionLog;
+use App\Services\ScreeningBlockedException;
+use App\Services\ScreeningDecider;
+use App\Support\Countries;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/** Detail naskah di sisi editorial (EIC): data lengkap, berkas tahap submission, dan riwayat. */
+class SubmissionController extends Controller
+{
+    /** Tahap berkas yang bisa diunduh EIC pada fase ini. */
+    private const FILE_STAGES = ['submission'];
+
+    /** Semua Naskah: daftar baca-saja seluruh naskah jurnal selain draft. */
+    public function index(Request $request, Journal $journal): View
+    {
+        $search  = trim((string) $request->query('q'));
+        $status  = SubmissionStatus::tryFrom((string) $request->query('status'));
+        $status  = $status === SubmissionStatus::Draft ? null : $status;
+        $section = $journal->sections()->whereKey((int) $request->query('seksi'))->first();
+
+        $submissions = $journal->submissions()
+            ->reorder()
+            ->where('status', '!=', SubmissionStatus::Draft->value)
+            ->when($search !== '', fn ($query) => $query->matchingSearch($search))
+            ->when($status, fn ($query) => $query->where('status', $status->value))
+            ->when($section, fn ($query) => $query->where('section_id', $section->id))
+            ->with(['author:id,name', 'section:id,name', 'sectionEditor:id,name'])
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('editorial.submissions-index', [
+            'journal'       => $journal,
+            'submissions'   => $submissions,
+            'search'        => $search,
+            'status'        => $status,
+            'section'       => $section,
+            'sections'      => $journal->sections()->pluck('name', 'id')->all(),
+            'statusOptions' => collect(SubmissionStatus::cases())
+                ->reject(fn (SubmissionStatus $case) => $case === SubmissionStatus::Draft)
+                ->mapWithKeys(fn (SubmissionStatus $case) => [$case->value => $case->label()])
+                ->all(),
+        ]);
+    }
+
+    public function show(Journal $journal, Submission $submission): View
+    {
+        Gate::authorize('viewAsEditor', $submission);
+
+        $submission->load(['section', 'manuscriptType', 'author', 'contributors']);
+
+        return view('editorial.submission-show', [
+            'journal'    => $journal,
+            'submission' => $submission,
+            'files'      => $submission->files()->whereIn('file_stage', self::FILE_STAGES)->orderBy('file_type')->orderBy('id')->get(),
+            'history'    => $submission->logs()->with('user:id,name')->get(),
+            'manuscript' => SubmissionFile::TYPE_MANUSCRIPT,
+            'countries'  => Countries::all(),
+            'actions'    => SubmissionLog::AUTHOR_VISIBLE,
+            'canScreen'  => $submission->status === SubmissionStatus::Submitted && request()->user()->can('screen', $submission),
+            'conflict'   => $submission->status === SubmissionStatus::Submitted && $submission->isWrittenBy(request()->user()),
+            'candidates' => $submission->section->assignableEditors()->get(['users.id', 'users.name']),
+        ]);
+    }
+
+    /** Meloloskan naskah ke review sekaligus menugaskan Section Editor. */
+    public function sendToReview(Request $request, Journal $journal, Submission $submission, ScreeningDecider $decider): RedirectResponse
+    {
+        Gate::authorize('screen', $submission);
+
+        $data = $request->validate(
+            [
+                'section_editor_id' => ['required', 'integer'],
+                'internal_notes'    => ['nullable', 'string', 'max:2000'],
+            ],
+            [
+                'section_editor_id.required' => 'Pilih Section Editor.',
+                'internal_notes.max'         => 'Catatan internal maksimal 2000 karakter.',
+            ],
+            ['section_editor_id' => 'Section Editor', 'internal_notes' => 'catatan internal']
+        );
+
+        try {
+            $decided = $decider->sendToReview($submission, $request->user(), (int) $data['section_editor_id'], $data['internal_notes'] ?? null);
+        } catch (ScreeningBlockedException $e) {
+            return back()->withInput()->withErrors([$e->field ?? 'screening' => $e->getMessage()]);
+        }
+
+        return $this->afterDecision($journal, $submission, $decided, 'Naskah diteruskan ke review dan Section Editor ditugaskan.');
+    }
+
+    /** Desk reject: alasan untuk author wajib, keputusan final. */
+    public function deskReject(Request $request, Journal $journal, Submission $submission, ScreeningDecider $decider): RedirectResponse
+    {
+        Gate::authorize('screen', $submission);
+
+        $data = $request->validate(
+            [
+                'comments_to_author' => ['required', 'string', 'min:10', 'max:5000'],
+                'reject_notes'       => ['nullable', 'string', 'max:2000'],
+            ],
+            [
+                'comments_to_author.required' => 'Alasan untuk author wajib diisi.',
+                'comments_to_author.min'      => 'Alasan untuk author minimal 10 karakter.',
+                'comments_to_author.max'      => 'Alasan untuk author maksimal 5000 karakter.',
+                'reject_notes.max'            => 'Catatan internal maksimal 2000 karakter.',
+            ],
+            ['comments_to_author' => 'alasan untuk author', 'reject_notes' => 'catatan internal']
+        );
+
+        try {
+            $decided = $decider->deskReject($submission, $request->user(), $data['comments_to_author'], $data['reject_notes'] ?? null);
+        } catch (ScreeningBlockedException $e) {
+            return back()->withInput()->withErrors(['screening' => $e->getMessage()]);
+        }
+
+        return $this->afterDecision($journal, $submission, $decided, 'Naskah ditolak (desk reject). Alasan dikirim ke author.');
+    }
+
+    private function afterDecision(Journal $journal, Submission $submission, bool $decided, string $message): RedirectResponse
+    {
+        $back = redirect()->route('journal.editorial.submissions.show', [$journal, $submission]);
+
+        return $decided
+            ? $back->with('status', $message)
+            : $back->withErrors(['screening' => 'Naskah ini sudah diputuskan oleh EIC lain.']);
+    }
+
+    public function downloadFile(Journal $journal, Submission $submission, SubmissionFile $file): StreamedResponse
+    {
+        Gate::authorize('downloadFileAsEditor', $submission);
+
+        abort_unless(in_array($file->file_stage, self::FILE_STAGES, true), 404);
+        abort_unless(Storage::disk($file->disk)->exists($file->storage_path), 404);
+
+        return Storage::disk($file->disk)->download($file->storage_path, $file->file_name);
+    }
+}

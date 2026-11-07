@@ -13,6 +13,8 @@ use App\Http\Controllers\Author\SubmissionFileController;
 use App\Http\Controllers\Author\SubmissionWizardController;
 use App\Http\Controllers\ContextController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Editorial\ScreeningController;
+use App\Http\Controllers\Editorial\SubmissionController as EditorialSubmissionController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Manage\CoverController;
 use App\Http\Controllers\Manage\DeadlineController;
@@ -264,6 +266,16 @@ Route::prefix('j/{journal:slug}')
             ->middleware(['journal', 'auth', 'active', 'context', 'role:eic,section_editor,journal_admin'])
             ->group(function () {
                 Route::get('/', fn (Journal $journal) => 'Area Editorial: '.$journal->name)->name('index');
+
+                // EIC
+                Route::middleware('role:eic')->group(function () {
+                    Route::get('screening', [ScreeningController::class, 'index'])->name('screening');
+                    Route::get('submissions', [EditorialSubmissionController::class, 'index'])->name('submissions.index');
+                    Route::get('submissions/{submission}', [EditorialSubmissionController::class, 'show'])->name('submissions.show');
+                    Route::post('submissions/{submission}/send-to-review', [EditorialSubmissionController::class, 'sendToReview'])->name('submissions.send-to-review');
+                    Route::post('submissions/{submission}/desk-reject', [EditorialSubmissionController::class, 'deskReject'])->name('submissions.desk-reject');
+                    Route::get('submissions/{submission}/files/{file}', [EditorialSubmissionController::class, 'downloadFile'])->name('submissions.files.download');
+                });
             });
 
         // Reviewer
