@@ -34,9 +34,9 @@
                     x-on:click="pick({{ $n }})" x-bind:aria-selected="tab === {{ $n }}"
                     x-bind:class="tab === {{ $n }} ? 'border-gold text-ink bg-white' : 'border-transparent text-muted hover:text-ink'"
                     class="-mb-px flex items-center gap-2 whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-xs font-semibold transition">
-                <x-icon :name="$item['isCurrent'] ? 'refresh-cw' : 'check-circle'" class="h-3 w-3" />
+                <x-icon :name="$item['round']->isOpen() ? 'refresh-cw' : 'check-circle'" class="h-3 w-3" />
                 Ronde {{ $n }}
-                @if ($item['isCurrent'])
+                @if ($item['round']->isOpen())
                     <span class="rounded-full bg-gold-soft px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gold-dark">Berjalan</span>
                 @endif
                 <span class="rounded-full bg-sand px-1.5 py-0.5 text-[10px] font-bold text-ink/70" title="Review masuk dari reviewer yang diundang">{{ $done }}/{{ $item['reviews']->count() }}</span>
@@ -53,7 +53,7 @@
         <div role="tabpanel" id="ronde-panel-{{ $n }}" aria-labelledby="ronde-tab-{{ $n }}" x-show="tab === {{ $n }}" x-cloak class="space-y-6">
 
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line-strong bg-sand/60 px-4 py-3 text-xs text-ink/80">
-                <h3 class="text-sm font-bold text-ink">Ronde {{ $n }}{{ $item['isCurrent'] ? ' (berjalan)' : '' }}</h3>
+                <h3 class="text-sm font-bold text-ink">Ronde {{ $n }}{{ $item['round']->isOpen() ? ' (berjalan)' : '' }}</h3>
                 <span class="flex items-center gap-1"><x-icon name="calendar" class="h-3.5 w-3.5" /> Dimulai {{ \App\Support\Wita::format($round->started_at) ?? '-' }}</span>
                 @if ($round->closed_at)
                     <span class="flex items-center gap-1"><x-icon name="check" class="h-3.5 w-3.5" /> Ditutup {{ \App\Support\Wita::format($round->closed_at) }}</span>
