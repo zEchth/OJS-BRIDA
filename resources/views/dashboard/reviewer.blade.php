@@ -34,9 +34,9 @@
                         </td>
                         <td class="px-5 py-4">
                             @if ($row->status === 'invited')
-                                <x-badge tone="warn" :dot="true">Menunggu jawaban</x-badge>
+                                <x-badge tone="warn">Menunggu jawaban</x-badge>
                             @else
-                                <x-badge tone="gold" :dot="true">Sedang direview</x-badge>
+                                <x-badge tone="gold">Sedang direview</x-badge>
                             @endif
                         </td>
                         <td class="px-5 py-4"><x-due-badge :at="$dueAt" /></td>

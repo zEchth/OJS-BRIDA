@@ -17,7 +17,7 @@
         <div class="w-full sm:w-52">
             <x-select size="compact" name="seksi" aria-label="Seksi" class="border-line-strong!" :options="$sections" :value="$section?->id" placeholder="Semua seksi" />
         </div>
-        <x-filter-toggle name="terlambat" label="Hanya yang terlambat" :checked="$overdue" />
+        <x-filter-toggle name="terlambat" label="Terlambat" :checked="$overdue" />
         <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
     </form>
 

@@ -85,7 +85,7 @@
                             <input type="radio" name="status" value="{{ $value }}" class="peer sr-only" @checked($currentStatus === (string) $value)>
                             <span class="flex h-full flex-col gap-2 rounded-lg border border-line-strong bg-white p-4 shadow-xs transition duration-200 hover:border-gold/50 peer-checked:border-gold peer-checked:bg-gold-soft peer-checked:ring-2 peer-checked:ring-gold/30 peer-focus-visible:ring-2 peer-focus-visible:ring-gold/60 peer-focus-visible:ring-offset-2">
                                 <span class="flex items-center justify-between gap-2">
-                                    <x-badge :tone="$opt['tone']" :dot="true">{{ $opt['label'] }}</x-badge>
+                                    <x-badge :tone="$opt['tone']">{{ $opt['label'] }}</x-badge>
                                     <svg class="h-5 w-5 text-gold opacity-0 transition duration-200 group-has-[:checked]:opacity-100" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
                                 </span>
                                 <span class="text-xs text-ink/70">{{ $opt['desc'] }}</span>

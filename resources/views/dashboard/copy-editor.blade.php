@@ -29,9 +29,9 @@
                         </td>
                         <td class="px-5 py-4">
                             @if ($row->status === 'assigned')
-                                <x-badge tone="warn" :dot="true">Baru ditugaskan</x-badge>
+                                <x-badge tone="warn">Baru ditugaskan</x-badge>
                             @else
-                                <x-badge tone="gold" :dot="true">Dikerjakan</x-badge>
+                                <x-badge tone="gold">Dikerjakan</x-badge>
                             @endif
                         </td>
                         <td class="px-5 py-4"><x-due-badge :at="$row->due_date" /></td>

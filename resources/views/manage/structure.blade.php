@@ -56,7 +56,7 @@
                         </td>
                         <td class="px-5 py-4 text-right font-semibold tabular-nums">{{ $sectionUsage->get($section->id, 0) }}</td>
                         <td class="px-5 py-4">
-                            @if ($section->is_active) <x-badge tone="ok" :dot="true">Aktif</x-badge> @else <x-badge tone="neutral" :dot="true">Nonaktif</x-badge> @endif
+                            @if ($section->is_active) <x-badge tone="ok">Aktif</x-badge> @else <x-badge tone="neutral">Nonaktif</x-badge> @endif
                         </td>
                         <td class="px-5 py-4">
                             <div class="flex justify-end gap-2">
@@ -179,7 +179,7 @@
                         </td>
                         <td class="px-5 py-4 text-right font-semibold tabular-nums">{{ $typeUsage->get($type->id, 0) }}</td>
                         <td class="px-5 py-4">
-                            @if ($type->is_active) <x-badge tone="ok" :dot="true">Aktif</x-badge> @else <x-badge tone="neutral" :dot="true">Nonaktif</x-badge> @endif
+                            @if ($type->is_active) <x-badge tone="ok">Aktif</x-badge> @else <x-badge tone="neutral">Nonaktif</x-badge> @endif
                         </td>
                         <td class="px-5 py-4">
                             <div class="flex justify-end gap-2">

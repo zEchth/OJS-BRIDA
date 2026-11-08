@@ -3,4 +3,4 @@
 
 @php $enum = \App\Enums\SubmissionStatus::tryFrom((string) $status); @endphp
 
-<x-badge :tone="$enum?->tone() ?? 'neutral'" :dot="true" {{ $attributes }}>{{ $enum?->label() ?? $status }}</x-badge>
+<x-badge :tone="$enum?->tone() ?? 'neutral'" {{ $attributes }}>{{ $enum?->label() ?? $status }}</x-badge>

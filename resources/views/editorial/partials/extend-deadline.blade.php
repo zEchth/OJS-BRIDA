@@ -6,7 +6,7 @@
         $min  = \Illuminate\Support\Carbon::parse($current)->addDay()->format('Y-m-d');
     @endphp
     <span x-data="{ open: {{ $mine && $errors->any() ? 'true' : 'false' }} }" x-on:keydown.escape.window="open = false">
-        <x-button type="button" variant="outline" size="sm" x-on:click="open = true">Perpanjang</x-button>
+        <x-button type="button" variant="outline" size="xs" x-on:click="open = true">Perpanjang</x-button>
 
         <x-form-modal model="open" title="Perpanjang tenggat {{ $label }}"
                       :action="route('journal.editorial.deadlines.extend', [$journal, $submission])" submit="Perpanjang">

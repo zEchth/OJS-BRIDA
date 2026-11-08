@@ -52,12 +52,12 @@
                         <td class="max-w-sm px-5 py-4">
                             <a href="{{ route('journal.copyediting.show', [$journal, $submission]) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $submission->display_title }}">{{ $submission->display_title }}</a>
                             <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden">
-                                <x-badge :tone="$statusTone[$task->status]" :dot="true">{{ $statusLabel[$task->status] }}</x-badge>
+                                <x-badge :tone="$statusTone[$task->status]">{{ $statusLabel[$task->status] }}</x-badge>
                                 <x-due-badge :at="$task->isCompleted() ? null : $task->due_date" />
                             </div>
                         </td>
                         <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->author->name }}</td>
-                        <td class="hidden md:table-cell px-5 py-4"><x-badge :tone="$statusTone[$task->status]" :dot="true">{{ $statusLabel[$task->status] }}</x-badge></td>
+                        <td class="hidden md:table-cell px-5 py-4"><x-badge :tone="$statusTone[$task->status]">{{ $statusLabel[$task->status] }}</x-badge></td>
                         <td class="hidden md:table-cell whitespace-nowrap px-5 py-4"><x-due-badge :at="$task->isCompleted() ? null : $task->due_date" /></td>
                     </tr>
                 @endforeach

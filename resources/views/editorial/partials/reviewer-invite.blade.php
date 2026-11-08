@@ -5,10 +5,11 @@
     $reinvitable    = $currentReviews->whereIn('status', ['declined', 'cancelled'])->pluck('reviewer_id')->all();
 @endphp
 <div class="border-t border-line bg-cream/60 p-5">
-    <h4 class="mb-3 flex items-center gap-2 text-sm font-bold text-ink"><x-icon name="plus" class="h-4 w-4" /> Undang reviewer</h4>
-    <p class="mb-3 text-xs text-muted">Pilih dari akun berperan Reviewer di jurnal ini. @if (! $item) Undangan pertama memulai ronde review 1. @endif</p>
+    @if (! $item)
+        <p class="mb-3 text-xs text-muted">Undangan pertama memulai ronde review 1.</p>
+    @endif
     <form method="GET" action="{{ route('journal.editorial.assigned.show', [$journal, $submission]) }}" class="flex flex-wrap items-end gap-3">
-        <x-search-field size="compact" name="cari_reviewer" class="flex-1 basis-64 border-line-strong!" placeholder="Cari reviewer (nama atau email)..." :value="$reviewerQuery" />
+        <x-search-field size="compact" name="cari_reviewer" class="flex-1 basis-64 border-line-strong!" placeholder="Cari reviewer (nama atau email) di jurnal ini..." :value="$reviewerQuery" />
         <x-button type="submit" variant="gold" size="sm">Cari</x-button>
     </form>
 

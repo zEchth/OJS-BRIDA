@@ -1,8 +1,9 @@
 <x-layouts.public :title="$page->title.' · '.$journal->name" :journal="$journal">
+    <x-journal-banner :journal="$journal" />
+
     <div class="mx-auto max-w-5xl px-6 py-10">
         <nav class="mb-6 text-sm text-muted">
-            <a href="{{ route('home') }}" class="hover:text-ink">Beranda</a>
-            / <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">{{ $journal->abbreviation ?: $journal->name }}</a>
+            <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">HOME</a>
             / {{ $page->title }}
         </nav>
 
@@ -18,19 +19,7 @@
                 @endif
             </article>
 
-            <aside class="h-fit rounded-xl border border-line-strong bg-white p-5">
-                <h2 class="text-base font-bold text-ink">Quick Menu</h2>
-                <ul class="mt-3 space-y-1">
-                    @foreach ($menu as $item)
-                        <li>
-                            <a href="{{ route('journal.page', [$journal, $item->slug]) }}"
-                               class="block rounded-md px-3 py-2 text-sm font-medium transition {{ $item->slug === $page->slug ? 'bg-sand text-ink' : 'text-ink/80 hover:bg-cream' }}">
-                                {{ $item->title }}
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </aside>
+            <x-journal-sidebar :journal="$journal" />
         </div>
     </div>
 </x-layouts.public>

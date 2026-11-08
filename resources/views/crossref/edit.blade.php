@@ -11,9 +11,9 @@
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 <span class="text-muted">Status:</span>
                 @if ($complete)
-                    <x-badge tone="ok" :dot="true">Kredensial lengkap</x-badge>
+                    <x-badge tone="ok">Kredensial lengkap</x-badge>
                 @else
-                    <x-badge tone="warn" :dot="true">Belum lengkap, DOI tidak didaftarkan</x-badge>
+                    <x-badge tone="warn">Belum lengkap, DOI tidak didaftarkan</x-badge>
                 @endif
                 <x-badge :tone="$journal->crossref_mode === 'production' ? 'gold' : 'neutral'">{{ $journal->crossref_mode === 'production' ? 'Mode produksi' : 'Mode uji' }}</x-badge>
             </div>

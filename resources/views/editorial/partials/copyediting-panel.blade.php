@@ -15,9 +15,6 @@
                     <div><dt class="{{ $label }}">Ditugaskan oleh</dt><dd class="truncate text-xs text-ink/80">{{ $copyediting->assigner->name }}</dd></div>
                     <div><dt class="{{ $label }}">Tenggat</dt><dd class="flex flex-wrap items-center gap-2">
                         <x-due-badge :at="$copyediting->due_date" />
-                        @if ($copyediting->due_date && in_array($copyediting->status, ['assigned', 'in_progress'], true))
-                            @include('editorial.partials.extend-deadline', ['target' => 'copyediting', 'current' => $copyediting->due_date, 'label' => 'copyediting', 'review' => null])
-                        @endif
                     </dd></div>
                     <div><dt class="{{ $label }}">Status</dt><dd class="text-xs text-ink/80">{{ $statusLabel[$copyediting->status] ?? $copyediting->status }}</dd></div>
                 </dl>

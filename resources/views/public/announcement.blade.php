@@ -3,7 +3,7 @@
 
     <div class="mx-auto max-w-3xl px-6 py-10">
         <nav class="mb-6 text-sm text-muted">
-            <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">{{ $journal->abbreviation ?: $journal->name }}</a>
+            <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">HOME</a>
             / <a href="{{ route('journal.announcements.index', $journal) }}" class="hover:text-ink">Announcements</a>
         </nav>
 

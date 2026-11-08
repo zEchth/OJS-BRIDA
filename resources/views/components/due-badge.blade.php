@@ -12,9 +12,9 @@
 @if (! $due)
     <span class="text-muted">-</span>
 @elseif ($due->isPast())
-    <x-badge tone="bad" :dot="true" :pulse="true" :title="$full">Terlambat {{ max($days, 1) }} hari</x-badge>
+    <x-badge tone="bad" :title="$full">Terlambat {{ max($days, 1) }} hari</x-badge>
 @elseif ($due->lte(now()->addDays(3)))
-    <x-badge tone="warn" :dot="true" :pulse="true" :title="$full">{{ max($days, 1) }} hari lagi</x-badge>
+    <x-badge tone="warn" :title="$full">{{ max($days, 1) }} hari lagi</x-badge>
 @else
     <span class="text-sm tabular-nums text-ink/80" title="{{ $full }}">{{ $due->translatedFormat('d M Y') }}</span>
 @endif

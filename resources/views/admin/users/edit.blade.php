@@ -88,9 +88,9 @@
                             <td class="px-5 py-4 font-semibold text-ink">{{ $assignment->role->name }}</td>
                             <td class="px-5 py-4 text-ink/80">{{ $assignment->journal?->name ?? 'Seluruh sistem' }}</td>
                             <td class="px-5 py-4">
-                                @if ($assignment->status === 'active') <x-badge tone="ok" :dot="true">Aktif</x-badge>
-                                @elseif ($assignment->status === 'pending') <x-badge tone="warn" :dot="true">Menunggu persetujuan</x-badge>
-                                @else <x-badge tone="neutral" :dot="true">Nonaktif</x-badge> @endif
+                                @if ($assignment->status === 'active') <x-badge tone="ok">Aktif</x-badge>
+                                @elseif ($assignment->status === 'pending') <x-badge tone="warn">Menunggu persetujuan</x-badge>
+                                @else <x-badge tone="neutral">Nonaktif</x-badge> @endif
                             </td>
                             <td class="px-5 py-4">@include('admin.partials.assignment-actions', ['assignment' => $assignment])</td>
                         </tr>

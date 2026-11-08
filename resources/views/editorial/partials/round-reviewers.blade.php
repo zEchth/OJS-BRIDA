@@ -31,7 +31,7 @@
                         <form method="POST" action="{{ route('journal.editorial.assigned.reviews.cancel', [$journal, $submission, $review]) }}"
                               data-confirm="Batalkan undangan reviewer ini?">
                             @csrf
-                            <x-button type="submit" variant="outline" size="sm">Batalkan</x-button>
+                            <x-button type="submit" variant="outline" size="xs">Batalkan</x-button>
                         </form>
                     @endif
                 </span>

@@ -1,8 +1,7 @@
 {{-- components/badge.blade.php
      tone  : neutral | ok | warn | bad | gold | info | navy
-     dot   : titik status di kiri label
-     pulse : titik berdenyut, hanya untuk yang butuh perhatian segera (mis. terlambat) --}}
-@props(['tone' => 'neutral', 'dot' => false, 'pulse' => false])
+--}}
+@props(['tone' => 'neutral'])
 
 @php
     $tones = [
@@ -16,14 +15,6 @@
     ];
 @endphp
 
-<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold uppercase leading-none tracking-wide ring-1 ring-inset '.($tones[$tone] ?? $tones['neutral'])]) }}>
-    @if ($dot)
-        <span class="relative flex h-1.5 w-1.5" aria-hidden="true">
-            @if ($pulse)
-                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-60 motion-reduce:hidden"></span>
-            @endif
-            <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-current"></span>
-        </span>
-    @endif
+<span {{ $attributes->merge(['class' => 'inline-flex items-center whitespace-nowrap rounded px-2.5 py-1 text-[11px] font-bold uppercase leading-none tracking-wide ring-1 ring-inset '.($tones[$tone] ?? $tones['neutral'])]) }}>
     {{ $slot }}
 </span>

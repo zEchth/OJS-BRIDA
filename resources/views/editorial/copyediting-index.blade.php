@@ -37,9 +37,9 @@
                             <a href="{{ auth()->user()->can('viewAsEditor', $submission) ? route('journal.editorial.submissions.show', [$journal, $submission]) : route('journal.editorial.assigned.show', [$journal, $submission]) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $submission->display_title }}">{{ $submission->display_title }}</a>
                             <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden">
                                 @if ($submission->copyediting)
-                                    <x-badge tone="navy" :dot="true">{{ $submission->copyediting->copyeditor->name }}</x-badge>
+                                    <x-badge tone="navy">{{ $submission->copyediting->copyeditor->name }}</x-badge>
                                 @else
-                                    <x-badge tone="warn" :dot="true">Belum ada Copy Editor</x-badge>
+                                    <x-badge tone="warn">Belum ada Copy Editor</x-badge>
                                 @endif
                                 <span class="text-xs text-muted">{{ $submission->author->name }}</span>
                             </div>
@@ -50,7 +50,7 @@
                             @if ($submission->copyediting)
                                 <span class="text-ink/80">{{ $submission->copyediting->copyeditor->name }}</span>
                             @else
-                                <x-badge tone="warn" :dot="true">Belum ditugaskan</x-badge>
+                                <x-badge tone="warn">Belum ditugaskan</x-badge>
                             @endif
                         </td>
                         <td class="hidden md:table-cell whitespace-nowrap px-5 py-4"><x-due-badge :at="$submission->copyediting?->due_date ?? $submission->due_at" /></td>

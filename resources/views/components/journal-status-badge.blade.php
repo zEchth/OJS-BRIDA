@@ -11,4 +11,4 @@
     [$label, $tone] = $map[$status] ?? [$status, 'neutral'];
 @endphp
 
-<x-badge :tone="$tone" :dot="true" {{ $attributes }}>{{ $label }}</x-badge>
+<x-badge :tone="$tone" {{ $attributes }}>{{ $label }}</x-badge>

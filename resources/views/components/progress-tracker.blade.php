@@ -15,7 +15,7 @@
 <section {{ $attributes->merge(['class' => 'border-b border-line-strong pb-3']) }} aria-label="Progres naskah">
     @if ($progress['terminal'])
         <div class="mb-2 flex justify-end">
-            <x-badge :tone="$progress['terminal']['tone']" :dot="true">Berakhir: {{ $progress['terminal']['label'] }}</x-badge>
+            <x-badge :tone="$progress['terminal']['tone']">Berakhir: {{ $progress['terminal']['label'] }}</x-badge>
         </div>
     @endif
 

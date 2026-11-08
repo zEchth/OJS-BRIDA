@@ -119,7 +119,7 @@
                             </div>
                         </td>
                         <td class="px-5 py-4">
-                            @if ($user->is_active) <x-badge tone="ok" :dot="true">Aktif</x-badge> @else <x-badge tone="bad" :dot="true">Nonaktif</x-badge> @endif
+                            @if ($user->is_active) <x-badge tone="ok">Aktif</x-badge> @else <x-badge tone="bad">Nonaktif</x-badge> @endif
                         </td>
                         <td class="whitespace-nowrap px-5 py-4 text-ink/80" title="{{ \App\Support\Wita::format($user->last_login_at, 'l, d F Y H:i') }}">{{ $user->last_login_at?->diffForHumans() ?? 'Belum pernah' }}</td>
                         <td class="px-5 py-4">

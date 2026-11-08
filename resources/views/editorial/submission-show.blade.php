@@ -17,19 +17,28 @@
         <x-submission-id :id="$submission->id" />
         <x-status-badge :status="$submission->status->value" />
         @if ($ready ?? false)
-            <x-badge tone="ok" :dot="true">Siap dievaluasi</x-badge>
+            <x-badge tone="ok">Siap dievaluasi</x-badge>
         @endif
+        @php
+            $stageStatus   = $submission->status->value;
+            $extendTarget  = match (true) {
+                $stageStatus === 'revision_required' => 'revision',
+                $stageStatus === 'in_production'     => 'production',
+                $stageStatus === 'in_copyediting' && in_array($submission->copyediting?->status, ['assigned', 'in_progress'], true) => 'copyediting',
+                default => null,
+            };
+        @endphp
         <span class="ml-auto flex items-center gap-2 text-xs">
-            <span class="font-semibold text-ink/70">Tenggat tahap</span>
-            <x-due-badge :at="$submission->due_at" />
-            @if ($submission->due_at && in_array($submission->status->value, ['revision_required', 'in_production'], true))
+            @if ($submission->due_at && $extendTarget)
                 @include('editorial.partials.extend-deadline', [
-                    'target'  => $submission->status->value === 'revision_required' ? 'revision' : 'production',
-                    'current' => $submission->status->value === 'revision_required' ? ($submission->revisions->firstWhere('status', 'awaiting_author')?->due_date ?? $submission->due_at) : $submission->due_at,
-                    'label'   => $submission->status->value === 'revision_required' ? 'revisi' : 'production',
+                    'target'  => $extendTarget,
+                    'current' => $extendTarget === 'revision' ? ($submission->revisions->firstWhere('status', 'awaiting_author')?->due_date ?? $submission->due_at) : $submission->due_at,
+                    'label'   => ['revision' => 'revisi', 'production' => 'production', 'copyediting' => 'copyediting'][$extendTarget],
                     'review'  => null,
                 ])
             @endif
+            <span class="font-semibold text-ink/70">Tenggat tahap</span>
+            <x-due-badge :at="$submission->due_at" />
         </span>
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
