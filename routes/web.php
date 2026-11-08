@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AssignmentController;
 use App\Http\Controllers\Admin\JournalController as AdminJournalController;
 use App\Http\Controllers\Admin\RoleController as AdminRoleController;
+use App\Http\Controllers\Admin\SitePageController as AdminSitePageController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\Auth\LoginController;
@@ -52,6 +53,7 @@ use App\Http\Controllers\Site\AnnouncementController as SiteAnnouncementControll
 use App\Http\Controllers\Site\EditorialTeamController as SiteEditorialTeamController;
 use App\Http\Controllers\Site\FileController;
 use App\Http\Controllers\Site\JournalPageController;
+use App\Http\Controllers\Site\SitePageController;
 use App\Models\Journal;
 use App\Services\ArticleCitation;
 use App\Services\PublicCatalog;
@@ -62,6 +64,13 @@ use Illuminate\Support\Facades\Route;
 // ---------------------------------------------------------------
 Route::get('/', HomeController::class)->name('home');
 Route::get('/cari', [PortalController::class, 'index'])->name('portal');
+
+// Halaman portal (Tentang, Legalitas, Akreditasi); isi diatur Admin Sistem
+Route::get('/tentang', [SitePageController::class, 'show'])->defaults('slug', 'tentang')->name('site.tentang');
+Route::get('/legalitas', [SitePageController::class, 'show'])->defaults('slug', 'legalitas')->name('site.legalitas');
+Route::get('/media/{file}', [SitePageController::class, 'media'])
+    ->where('file', '[A-Za-z0-9\-]+\.(jpg|jpeg|png|webp)')
+    ->name('site.media');
 
 // ---------------------------------------------------------------
 // Auth
@@ -186,6 +195,12 @@ Route::prefix('admin')
         Route::post('assignments/{assignment}/reject', [AssignmentController::class, 'reject'])->name('assignments.reject');
         Route::patch('assignments/{assignment}/toggle', [AssignmentController::class, 'toggle'])->name('assignments.toggle');
         Route::delete('assignments/{assignment}', [AssignmentController::class, 'destroy'])->name('assignments.destroy');
+
+        // Halaman portal (Tentang, Legalitas, Akreditasi)
+        Route::post('site-pages/image', [AdminSitePageController::class, 'image'])->name('site-pages.image');
+        Route::get('site-pages', [AdminSitePageController::class, 'index'])->name('site-pages.index');
+        Route::get('site-pages/{sitePage}/edit', [AdminSitePageController::class, 'edit'])->name('site-pages.edit');
+        Route::put('site-pages/{sitePage}', [AdminSitePageController::class, 'update'])->name('site-pages.update');
 
         // Ringkasan peran
         Route::get('roles', [AdminRoleController::class, 'index'])->name('roles.index');

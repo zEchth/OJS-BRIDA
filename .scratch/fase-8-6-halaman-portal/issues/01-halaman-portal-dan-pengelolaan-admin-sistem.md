@@ -4,14 +4,18 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Tiga halaman (`tentang`, `legalitas`, `akreditasi`) tersedia otomatis, tidak bisa dihapus, hanya diubah dan dinonaktifkan
-- [ ] Menu "Halaman Portal" muncul di sidebar Admin Sistem dengan daftar status dan aksi ubah di kolom Aksi
-- [ ] Halaman ubah memakai editor teks kaya; menempel teks dari Word tidak membawa gaya liar
-- [ ] Input berisi `<script>`, atribut `onerror`, atau tautan `javascript:` tidak muncul di halaman publik; tag aman tetap utuh
-- [ ] Unggah gambar menolak tipe selain JPG/PNG/WEBP dan berkas di atas 5 MB; hanya Admin Sistem yang bisa; gambar tersaji lewat rute publik
-- [ ] `/tentang` dan `/legalitas` menampilkan isi halaman aktif; yang kosong atau nonaktif menampilkan pesan ramah, bukan 404
-- [ ] Navbar portal menuju `/tentang` dan `/legalitas` dengan penanda aktif; layout publik jurnal tidak terpengaruh
-- [ ] Admin Jurnal, EIC, author, dan tamu ditolak mengubah halaman portal dan mengunggah gambar
-- [ ] Tes fitur Pest (sanitasi, otorisasi, halaman otomatis, kosong/nonaktif, unggah gambar, navbar) hijau; Pint dijalankan
+- [x] Tiga halaman (`tentang`, `legalitas`, `akreditasi`) tersedia otomatis, tidak bisa dihapus, hanya diubah dan dinonaktifkan
+- [x] Menu "Halaman Portal" muncul di sidebar Admin Sistem dengan daftar status dan aksi ubah di kolom Aksi
+- [x] Halaman ubah memakai editor teks kaya; menempel teks dari Word tidak membawa gaya liar
+- [x] Input berisi `<script>`, atribut `onerror`, atau tautan `javascript:` tidak muncul di halaman publik; tag aman tetap utuh
+- [x] Unggah gambar menolak tipe selain JPG/PNG/WEBP dan berkas di atas 5 MB; hanya Admin Sistem yang bisa; gambar tersaji lewat rute publik
+- [x] `/tentang` dan `/legalitas` menampilkan isi halaman aktif; yang kosong atau nonaktif menampilkan pesan ramah, bukan 404
+- [x] Navbar portal menuju `/tentang` dan `/legalitas` dengan penanda aktif; layout publik jurnal tidak terpengaruh
+- [x] Admin Jurnal, EIC, author, dan tamu ditolak mengubah halaman portal dan mengunggah gambar
+- [x] Tes fitur Pest (sanitasi, otorisasi, halaman otomatis, kosong/nonaktif, unggah gambar, navbar) hijau; Pint dijalankan
+
+## Comments
+
+Selesai. Tes otomatis hijau (1502). Tampilan belum dicoba di browser. Ketiga halaman dibuat oleh migration (data tetap, tanpa rute hapus). Menu Akreditasi di navbar portal masih `#` sampai tiket 02.

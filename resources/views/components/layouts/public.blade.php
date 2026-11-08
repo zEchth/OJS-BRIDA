@@ -13,11 +13,11 @@
 </head>
 <body class="flex min-h-screen flex-col bg-cream font-sans text-ink">
     @php
-        // Halaman statis (Tentang, Legalitas, Akreditasi) dibuat di fase berikutnya
+        // Akreditasi menyusul di Fase 8.6 tiket 02
         $nav = [
             ['label' => 'Beranda',    'href' => route('home'), 'active' => request()->routeIs('home')],
-            ['label' => 'Tentang',    'href' => '#',           'active' => false],
-            ['label' => 'Legalitas',  'href' => '#',           'active' => false],
+            ['label' => 'Tentang',    'href' => route('site.tentang'),   'active' => request()->routeIs('site.tentang')],
+            ['label' => 'Legalitas',  'href' => route('site.legalitas'), 'active' => request()->routeIs('site.legalitas')],
             ['label' => 'Akreditasi', 'href' => '#',           'active' => false],
             ['label' => 'Kontak',     'href' => '#footer-kontak', 'active' => false],
         ];

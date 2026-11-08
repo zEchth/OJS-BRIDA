@@ -22,6 +22,7 @@ class Navigation
                 ['Jurnal',   'book-open', 'admin.journals.index', 'admin.journals.*'],
                 ['Pengguna', 'users',     'admin.users.index',    'admin.users.*'],
                 ['Kategori', 'folder',    null],
+                ['Halaman Portal', 'file-text', 'admin.site-pages.index', 'admin.site-pages.*'],
                 ['Peran',    'shield',    'admin.roles.index',    'admin.roles.*'],
             ],
             'journal_admin' => [
