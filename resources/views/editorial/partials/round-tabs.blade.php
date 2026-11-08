@@ -27,13 +27,13 @@
         </div>
     </div>
 
-    <div role="tablist" aria-label="Ronde review" class="mb-4 flex gap-1 overflow-x-auto border-b border-line-strong">
+    <div role="tablist" aria-label="Ronde review" class="mb-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line-strong">
         @forelse ($rounds as $item)
             @php $n = $item['round']->round_number; $done = $item['reviews']->where('status', 'completed')->count(); @endphp
             <button type="button" role="tab" id="ronde-tab-{{ $n }}" aria-controls="ronde-panel-{{ $n }}"
                     x-on:click="pick({{ $n }})" x-bind:aria-selected="tab === {{ $n }}"
                     x-bind:class="tab === {{ $n }} ? 'border-gold text-ink bg-white' : 'border-transparent text-muted hover:text-ink'"
-                    class="-mb-px flex items-center gap-2 whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-xs font-semibold transition">
+                    class="flex items-center gap-2 whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-xs font-semibold transition">
                 <x-icon :name="$item['round']->isOpen() ? 'refresh-cw' : 'check-circle'" class="h-3 w-3" />
                 Ronde {{ $n }}
                 @if ($item['round']->isOpen())
@@ -42,7 +42,7 @@
                 <span class="rounded-full bg-sand px-1.5 py-0.5 text-[10px] font-bold text-ink/70" title="Review masuk dari reviewer yang diundang">{{ $done }}/{{ $item['reviews']->count() }}</span>
             </button>
         @empty
-            <button type="button" role="tab" aria-selected="true" class="-mb-px flex items-center gap-2 rounded-t-lg border-b-2 border-gold bg-white px-3 py-2 text-xs font-semibold text-ink">
+            <button type="button" role="tab" aria-selected="true" class="flex items-center gap-2 rounded-t-lg border-b-2 border-gold bg-white px-3 py-2 text-xs font-semibold text-ink">
                 <x-icon name="refresh-cw" class="h-3 w-3" /> Ronde 1 <span class="rounded-full bg-sand px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-ink/70">Belum dimulai</span>
             </button>
         @endforelse
