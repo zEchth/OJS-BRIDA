@@ -21,6 +21,7 @@ class JournalProvisioner
         'open-access-policy' => 'Open Access Policy',
         'publication-ethics' => 'Publication Ethics',
         'plagiarism-check'   => 'Plagiarism Check',
+        'about'              => 'About',
     ];
 
     private const REQUIREMENTS = [

@@ -30,6 +30,21 @@ class FileController extends Controller
         return $response;
     }
 
+    /** Gambar yang disisipkan Admin Jurnal di konten halaman. */
+    public function media(Request $request, Journal $journal, string $file): Response
+    {
+        $path = "journals/{$journal->id}/page-images/{$file}";
+
+        $disk = Storage::disk(JournalTemplate::DISK);
+        abort_unless($disk->exists($path), 404);
+
+        $response = $disk->response($path, null, ['Cache-Control' => 'public, max-age=86400']);
+        $response->setEtag(md5($path));
+        $response->isNotModified($request);
+
+        return $response;
+    }
+
     public function template(Journal $journal, JournalTemplate $template): Response
     {
         abort_unless($template->is_active, 404);

@@ -19,8 +19,8 @@
                         <span class="text-muted">(tidak dapat diubah)</span>
                     </div>
 
-                    <x-textarea size="compact" name="content" label="Konten" rows="18" :value="$page->content" class="font-mono text-[13px]"
-                                hint="Mendukung Markdown: ## Judul bagian, **tebal**, *miring*, daftar dengan tanda - atau 1., dan tautan [teks](https://alamat). HTML mentah tidak dipakai." />
+                    <x-rich-editor name="content" label="Konten" :value="$page->content"
+                                   :upload-url="route('journal.manage.pages.image', $journal)" />
 
                     <div class="grid gap-5 sm:grid-cols-2">
                         <x-input size="compact" name="sort_order" type="number" label="Urutan di Quick Menu" :value="$page->sort_order" hint="Angka kecil tampil lebih dulu." />

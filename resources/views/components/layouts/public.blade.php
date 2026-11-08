@@ -29,7 +29,7 @@
                 ['label' => 'Editorial Team',  'href' => '#',                                'active' => false],
                 ['label' => 'Issue',           'href' => route('journal.archive', $journal), 'active' => request()->routeIs('journal.archive', 'journal.issue')],
                 ['label' => 'Announcements',   'href' => '#',                                'active' => false],
-                ['label' => 'About',           'href' => '#',                                'active' => false],
+                ['label' => 'About',           'href' => route('journal.page', [$journal, 'about']), 'active' => request()->routeIs('journal.page') && request()->route('slug') === 'about'],
             ];
         }
     @endphp

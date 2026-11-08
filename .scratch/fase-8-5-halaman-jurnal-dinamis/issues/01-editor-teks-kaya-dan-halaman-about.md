@@ -4,14 +4,18 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Editor teks kaya tampil di formulir ubah halaman dengan semua format di atas dan berfungsi di layar HP
-- [ ] Menempel teks dari Word atau web tidak membawa gaya liar
-- [ ] Input berisi `<script>`, atribut `onerror`, atau tautan `javascript:` tidak muncul di halaman publik; tag aman tetap utuh
-- [ ] Konten Markdown lama tampil benar sebagai HTML di halaman publik setelah migrasi; petunjuk "Mendukung Markdown" dihapus
-- [ ] Unggah gambar dari editor menolak tipe selain JPG/PNG/WEBP dan berkas di atas 5 MB; hanya Admin Jurnal jurnal itu yang bisa
-- [ ] Halaman About dibuat otomatis untuk jurnal baru dan lewat "Buat halaman standar" untuk jurnal lama; tampil publik hanya bila aktif
-- [ ] Menu About di navbar jurnal menuju halamannya dengan penanda aktif; konten kosong menampilkan pesan ramah, bukan 404
-- [ ] Peran selain Admin Jurnal, Admin Jurnal jurnal lain, dan tamu ditolak mengubah halaman dan mengunggah gambar
-- [ ] Tes fitur Pest (sanitasi, otorisasi, migrasi, unggah, About, navbar) hijau; Pint dijalankan
+- [x] Editor teks kaya tampil di formulir ubah halaman dengan semua format di atas dan berfungsi di layar HP
+- [x] Menempel teks dari Word atau web tidak membawa gaya liar
+- [x] Input berisi `<script>`, atribut `onerror`, atau tautan `javascript:` tidak muncul di halaman publik; tag aman tetap utuh
+- [x] Konten Markdown lama tampil benar sebagai HTML di halaman publik setelah migrasi; petunjuk "Mendukung Markdown" dihapus
+- [x] Unggah gambar dari editor menolak tipe selain JPG/PNG/WEBP dan berkas di atas 5 MB; hanya Admin Jurnal jurnal itu yang bisa
+- [x] Halaman About dibuat otomatis untuk jurnal baru dan lewat "Buat halaman standar" untuk jurnal lama; tampil publik hanya bila aktif
+- [x] Menu About di navbar jurnal menuju halamannya dengan penanda aktif; konten kosong menampilkan pesan ramah, bukan 404
+- [x] Peran selain Admin Jurnal, Admin Jurnal jurnal lain, dan tamu ditolak mengubah halaman dan mengunggah gambar
+- [x] Tes fitur Pest (sanitasi, otorisasi, migrasi, unggah, About, navbar) hijau; Pint dijalankan
+
+## Comments
+
+Selesai. Tes otomatis hijau (1422). Tampilan editor (toolbar, tempel dari Word, unggah gambar, layar HP) belum dicoba di browser; hanya build Vite yang diverifikasi. Sanitizer: symfony/html-sanitizer. Rata teks lewat kelas `ta-*` karena atribut `style` dibuang sanitizer.

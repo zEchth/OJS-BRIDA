@@ -10,14 +10,12 @@
             <article class="rounded-xl border border-line-strong bg-white p-8 lg:col-span-2">
                 <h1 class="text-2xl font-bold tracking-tight text-ink">{{ $page->title }}</h1>
 
-                {{-- $html berasal dari Markdown dengan HTML mentah dibuang, jadi aman ditampilkan --}}
-                <div class="mt-6 space-y-4 text-sm leading-relaxed text-ink/90
-                            [&_h1]:text-xl [&_h1]:font-bold [&_h2]:mt-6 [&_h2]:text-lg [&_h2]:font-bold [&_h3]:mt-4 [&_h3]:font-bold
-                            [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-6
-                            [&_a]:font-medium [&_a]:text-gold [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-line [&_blockquote]:pl-4 [&_blockquote]:text-ink/70
-                            [&_table]:w-full [&_th]:border [&_th]:border-line-strong [&_th]:bg-sand [&_th]:px-3 [&_th]:py-2 [&_td]:border [&_td]:border-line-strong [&_td]:px-3 [&_td]:py-2">
-                    {!! $html !!}
-                </div>
+                @if (filled($html))
+                    {{-- $html sudah dibersihkan oleh RichText, aman ditampilkan --}}
+                    <div class="rich-content mt-6">{!! $html !!}</div>
+                @else
+                    <p class="mt-6 rounded-lg border border-dashed border-line-strong px-4 py-10 text-center text-sm text-muted">Halaman ini belum diisi.</p>
+                @endif
             </article>
 
             <aside class="h-fit rounded-xl border border-line-strong bg-white p-5">

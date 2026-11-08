@@ -240,6 +240,11 @@ Route::prefix('j/{journal:slug}')
             ->middleware('journal')
             ->name('cover');
 
+        Route::get('media/{file}', [FileController::class, 'media'])
+            ->where('file', '[A-Za-z0-9\-]+\.(jpg|jpeg|png|webp)')
+            ->middleware('journal:any')
+            ->name('media');
+
         Route::get('template/{template}', [FileController::class, 'template'])
             ->middleware('journal')
             ->name('template.download');
@@ -295,6 +300,7 @@ Route::prefix('j/{journal:slug}')
                 // Halaman jurnal (Quick Menu)
                 Route::get('pages', [PageController::class, 'index'])->name('pages.index');
                 Route::post('pages', [PageController::class, 'store'])->name('pages.store');
+                Route::post('pages/image', [PageController::class, 'image'])->name('pages.image');
                 Route::post('pages/defaults', [PageController::class, 'defaults'])->name('pages.defaults');
                 Route::get('pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
                 Route::put('pages/{page}', [PageController::class, 'update'])->name('pages.update');

@@ -104,4 +104,79 @@ document.addEventListener('submit', (event) => {
     }));
 }, true);
 
+/**
+ * Editor teks kaya (Tiptap). Dimuat dinamis supaya halaman publik tidak ikut menanggung ukurannya.
+ * Pemakaian lewat komponen Blade <x-rich-editor>.
+ */
+Alpine.data('richEditor', (config) => ({
+    editor: null,
+    html: config.value || '',
+    tick: 0,
+    uploading: false,
+    error: '',
+
+    async init() {
+        const { createRichEditor } = await import('./rich-editor');
+        this.editor = createRichEditor(this.$refs.surface, this.html, () => {
+            this.html = this.editor.isEmpty ? '' : this.editor.getHTML();
+            this.tick++;
+        });
+        this.editor.on('selectionUpdate', () => this.tick++);
+    },
+
+    destroy() {
+        this.editor?.destroy();
+    },
+
+    is(name, attrs) {
+        this.tick;
+        return this.editor?.isActive(name, attrs) ?? false;
+    },
+
+    run(fn) {
+        if (this.editor) fn(this.editor.chain().focus()).run();
+    },
+
+    setLink() {
+        const previous = this.editor.getAttributes('link').href || '';
+        const url = window.prompt('Alamat tautan (https://… atau mailto:…). Kosongkan untuk menghapus tautan.', previous);
+        if (url === null) return;
+        if (url.trim() === '') {
+            this.run((c) => c.unsetLink());
+            return;
+        }
+        this.run((c) => c.extendMarkRange('link').setLink({ href: url.trim() }));
+    },
+
+    async pickImage(event) {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (! file) return;
+
+        this.error = '';
+        this.uploading = true;
+        const body = new FormData();
+        body.append('image', file);
+        body.append('_token', this.$el.closest('form').querySelector('input[name=_token]').value);
+
+        try {
+            const response = await fetch(config.uploadUrl, {
+                method: 'POST',
+                body,
+                headers: { Accept: 'application/json' },
+            });
+            const data = await response.json();
+            if (! response.ok) {
+                this.error = data.errors?.image?.[0] || data.message || 'Gambar gagal diunggah.';
+            } else {
+                this.run((c) => c.setImage({ src: data.url, alt: file.name.replace(/\.[^.]+$/, '') }));
+            }
+        } catch (e) {
+            this.error = 'Gambar gagal diunggah. Periksa koneksi lalu coba lagi.';
+        } finally {
+            this.uploading = false;
+        }
+    },
+}));
+
 Alpine.start();
