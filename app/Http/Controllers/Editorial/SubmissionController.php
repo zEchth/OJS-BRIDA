@@ -18,6 +18,8 @@ use App\Services\ReviewBlockedException;
 use App\Services\ScreeningBlockedException;
 use App\Services\ScreeningDecider;
 use App\Services\StageDueDate;
+use App\Services\SubmissionTerminationBlockedException;
+use App\Services\SubmissionTerminator;
 use App\Support\CopyeditingPanel;
 use App\Support\Countries;
 use App\Support\ProductionPanel;
@@ -119,6 +121,7 @@ class SubmissionController extends Controller
             'manuscript'         => SubmissionFile::TYPE_MANUSCRIPT,
             'countries'          => Countries::all(),
             'actions'            => SubmissionLog::EDITORIAL_LABELS,
+            'canTerminate'       => request()->user()->can('terminate', $submission),
             'canScreen'          => $submission->status === SubmissionStatus::Submitted && request()->user()->can('screen', $submission),
             'conflict'           => $submission->status === SubmissionStatus::Submitted && $submission->isWrittenBy(request()->user()),
             'candidates'         => $submission->section->assignableEditors()->get(['users.id', 'users.name']),
@@ -236,6 +239,31 @@ class SubmissionController extends Controller
         }
 
         return $this->afterDecision($journal, $submission, $decided, 'Naskah ditolak (desk reject). Alasan dikirim ke author.');
+    }
+
+    /** Menghentikan naskah yang sudah diterima tetapi belum terbit; alasan wajib dan dikirim ke author. */
+    public function terminate(Request $request, Journal $journal, Submission $submission, SubmissionTerminator $terminator): RedirectResponse
+    {
+        Gate::authorize('terminate', $submission);
+
+        $data = $request->validate(
+            ['termination_reason' => ['required', 'string', 'min:10', 'max:2000']],
+            [
+                'termination_reason.required' => 'Alasan penghentian wajib diisi.',
+                'termination_reason.min'      => 'Alasan penghentian minimal 10 karakter.',
+                'termination_reason.max'      => 'Alasan penghentian maksimal 2000 karakter.',
+            ],
+            ['termination_reason' => 'alasan penghentian']
+        );
+
+        try {
+            $terminator->terminate($submission, $request->user(), $data['termination_reason']);
+        } catch (SubmissionTerminationBlockedException $e) {
+            return back()->withInput()->withErrors(['termination' => $e->getMessage()]);
+        }
+
+        return redirect()->route('journal.editorial.submissions.show', [$journal, $submission])
+            ->with('status', 'Naskah dihentikan. Alasan dikirim ke author.');
     }
 
     private function afterDecision(Journal $journal, Submission $submission, bool $decided, string $message): RedirectResponse

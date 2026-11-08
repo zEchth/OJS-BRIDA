@@ -27,6 +27,7 @@ use App\Http\Controllers\Editorial\ScreeningController;
 use App\Http\Controllers\Editorial\SubmissionController as EditorialSubmissionController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JournalArchiveController;
+use App\Http\Controllers\Manage\AcceptedSubmissionController;
 use App\Http\Controllers\Manage\CoverController;
 use App\Http\Controllers\Manage\DeadlineController;
 use App\Http\Controllers\Manage\JournalSettingsController;
@@ -287,6 +288,10 @@ Route::prefix('j/{journal:slug}')
                 Route::patch('members/{assignment}/toggle', [MemberController::class, 'toggle'])->name('members.toggle');
                 Route::delete('members/{assignment}', [MemberController::class, 'destroy'])->name('members.destroy');
 
+                // Naskah diterima (belum terbit): Admin Jurnal hanya bisa menghentikan, tanpa membuka isi
+                Route::get('accepted', [AcceptedSubmissionController::class, 'index'])->name('accepted.index');
+                Route::post('accepted/{submission}/terminate', [AcceptedSubmissionController::class, 'terminate'])->name('accepted.terminate');
+
                 // Halaman jurnal (Quick Menu)
                 Route::get('pages', [PageController::class, 'index'])->name('pages.index');
                 Route::post('pages', [PageController::class, 'store'])->name('pages.store');
@@ -348,6 +353,7 @@ Route::prefix('j/{journal:slug}')
                     Route::post('issues/{issue}/archive', [IssueController::class, 'archive'])->name('issues.archive');
                     Route::post('issues/{issue}/restore', [IssueController::class, 'restore'])->name('issues.restore');
                     Route::post('submissions/{submission}/decision', [EditorialSubmissionController::class, 'decide'])->name('submissions.decide');
+                    Route::post('submissions/{submission}/terminate', [EditorialSubmissionController::class, 'terminate'])->name('submissions.terminate');
                     Route::post('submissions/{submission}/desk-reject', [EditorialSubmissionController::class, 'deskReject'])->name('submissions.desk-reject');
                     Route::get('submissions/{submission}/files/{file}', [EditorialSubmissionController::class, 'downloadFile'])->name('submissions.files.download');
                 });

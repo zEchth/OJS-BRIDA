@@ -111,6 +111,33 @@
         </div>
     @endif
 
+    @if ($errors->has('termination') || $errors->has('termination_reason'))
+        <x-alert type="error" class="mb-6">{{ $errors->first('termination') ?: $errors->first('termination_reason') }}</x-alert>
+    @endif
+
+    @if ($canTerminate ?? false)
+        <div class="mb-6"
+             x-data="{ terminateOpen: {{ $errors->hasAny(['termination', 'termination_reason']) ? 'true' : 'false' }} }"
+             x-on:keydown.escape.window="terminateOpen = false">
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-bad/40 bg-white px-5 py-4 shadow-card">
+                <div class="flex min-w-0 items-center gap-3">
+                    <span class="h-6 w-1 shrink-0 rounded-full bg-bad" aria-hidden="true"></span>
+                    <div class="min-w-0">
+                        <h2 class="text-base font-bold tracking-tight text-ink">Hentikan naskah</h2>
+                        <p class="mt-0.5 text-xs text-muted">Untuk kasus bermasalah (mis. plagiarisme atau sengketa penulis). Naskah ditarik dari proses terbit dan author diberi tahu beserta alasannya.</p>
+                    </div>
+                </div>
+                <x-button type="button" variant="danger" x-on:click="terminateOpen = true">Hentikan naskah</x-button>
+            </div>
+
+            <x-form-modal model="terminateOpen" title="Hentikan naskah" :action="route('journal.editorial.submissions.terminate', [$journal, $submission])"
+                          submit="Hentikan naskah" variant="danger"
+                          confirm="Hentikan naskah ini? Naskah dikeluarkan dari edisi dan tugas copyediting dibatalkan. Tindakan ini tidak dapat dibatalkan.">
+                <x-textarea size="compact" name="termination_reason" label="Alasan penghentian" required rows="4" maxlength="2000" :value="old('termination_reason')" hint="Alasan ini dicatat di riwayat dan dikirim ke author." />
+            </x-form-modal>
+        </div>
+    @endif
+
     @php
         $hasRounds    = isset($rounds) && $rounds->isNotEmpty();
         $showInvite   = ($canManage ?? false);

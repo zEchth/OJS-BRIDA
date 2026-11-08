@@ -28,6 +28,7 @@ class SubmissionLog extends Model
         'scheduled'         => 'Dijadwalkan terbit',
         'published'         => 'Naskah diterbitkan',
         'withdrawn'         => 'Naskah ditarik',
+        'terminated'        => 'Naskah dihentikan oleh editor',
     ];
 
     /** Label riwayat di sisi editorial (EIC dan Section Editor): aksi author ditambah aksi internal. */

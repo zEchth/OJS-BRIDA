@@ -3,7 +3,8 @@
 use App\Enums\SubmissionStatus;
 
 it('mengizinkan author menarik naskah sebelum diterima', function (SubmissionStatus $status) {
-    expect($status->canTransitionTo(SubmissionStatus::Withdrawn))->toBeTrue();
+    expect($status->canBeWithdrawnByAuthor())->toBeTrue()
+        ->and($status->canBeTerminated())->toBeFalse();
 })->with([
     SubmissionStatus::Draft,
     SubmissionStatus::Submitted,
@@ -13,8 +14,8 @@ it('mengizinkan author menarik naskah sebelum diterima', function (SubmissionSta
     SubmissionStatus::RevisionSubmitted,
 ]);
 
-it('menolak penarikan naskah setelah diterima atau berstatus akhir', function (SubmissionStatus $status) {
-    expect($status->canTransitionTo(SubmissionStatus::Withdrawn))->toBeFalse();
+it('menolak penarikan author setelah diterima atau berstatus akhir', function (SubmissionStatus $status) {
+    expect($status->canBeWithdrawnByAuthor())->toBeFalse();
 })->with([
     SubmissionStatus::InCopyediting,
     SubmissionStatus::InProduction,
@@ -58,3 +59,12 @@ it('menjadikan status akhir sebagai status tanpa transisi', function () {
         SubmissionStatus::Withdrawn,
     ]);
 });
+
+it('mengizinkan penghentian oleh editor hanya untuk naskah diterima yang belum terbit', function (SubmissionStatus $status) {
+    expect($status->canBeTerminated())->toBeTrue()
+        ->and($status->canTransitionTo(SubmissionStatus::Withdrawn))->toBeTrue();
+})->with([SubmissionStatus::InCopyediting, SubmissionStatus::InProduction, SubmissionStatus::Scheduled]);
+
+it('menolak penghentian artikel terbit dan naskah yang belum diterima', function (SubmissionStatus $status) {
+    expect($status->canBeTerminated())->toBeFalse();
+})->with([SubmissionStatus::Published, SubmissionStatus::Draft, SubmissionStatus::Submitted, SubmissionStatus::InReview, SubmissionStatus::Rejected, SubmissionStatus::Withdrawn]);

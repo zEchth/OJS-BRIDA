@@ -22,8 +22,8 @@ class SubmissionWithdrawer
         return DB::transaction(function () use ($submission, $actor, $reason): bool {
             $locked = Submission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
 
-            // Draft tidak ditarik tetapi dihapus; status lain mengikuti aturan transisi enum
-            if ($locked->isDraft() || ! $locked->status->canTransitionTo(SubmissionStatus::Withdrawn)) {
+            // Draft tidak ditarik tetapi dihapus; status lain hanya bila belum diterima
+            if ($locked->isDraft() || ! $locked->status->canBeWithdrawnByAuthor()) {
                 return false;
             }
 

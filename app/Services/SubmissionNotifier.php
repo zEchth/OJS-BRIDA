@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Copyediting;
 use App\Models\Issue;
 use App\Models\Submission;
 use App\Models\User;
@@ -298,6 +299,25 @@ class SubmissionNotifier
             'published',
             'Artikel Anda terbit',
             "{$submission->display_id}: {$submission->display_title} telah terbit di {$issue->label()}."
+        );
+    }
+
+    /**
+     * Naskah dihentikan: ke author (dengan alasan), serta Section Editor dan Copy Editor yang bertugas
+     * (selain pelaku).
+     */
+    public function submissionTerminated(Submission $submission, User $actor, string $reason, ?Copyediting $copyediting): void
+    {
+        $message = "{$submission->display_id}: {$submission->display_title} dihentikan oleh editor. Alasan: {$reason}";
+
+        $recipients = collect([$submission->author, $submission->sectionEditor]);
+
+        if ($copyediting !== null && $copyediting->status === Copyediting::STATUS_CANCELLED) {
+            $recipients->push($copyediting->copyeditor);
+        }
+
+        $recipients->filter()->unique('id')->reject(fn (User $user) => $user->id === $actor->id)->each(
+            fn (User $user) => $this->notify($user, $submission, 'submission_terminated', 'Naskah dihentikan', $message)
         );
     }
 

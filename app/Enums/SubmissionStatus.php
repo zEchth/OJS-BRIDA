@@ -52,8 +52,9 @@ enum SubmissionStatus: string
 
     /**
      * Alur transisi (sesuai diagram alur editorial).
-     * Author boleh menarik naskah (Withdrawn) di semua status sebelum diterima. Sejak
-     * InCopyediting, naskah tidak bisa ditarik author; penghentian oleh EIC dirancang di Fase 8.
+     * Author boleh menarik naskah (Withdrawn) di semua status sebelum diterima (lihat canBeWithdrawnByAuthor).
+     * Sejak InCopyediting, naskah tidak bisa ditarik author; EIC dan Admin Jurnal bisa menghentikannya
+     * (Withdrawn juga, lihat canBeTerminated). Artikel Published tidak bisa dihentikan.
      *
      * @return list<self>
      */
@@ -66,11 +67,31 @@ enum SubmissionStatus: string
             self::AwaitingDecision  => [self::Rejected, self::RevisionRequired, self::InCopyediting, self::Withdrawn],
             self::RevisionRequired  => [self::RevisionSubmitted, self::Withdrawn],
             self::RevisionSubmitted => [self::InReview, self::AwaitingDecision, self::Withdrawn],
-            self::InCopyediting     => [self::InProduction],
-            self::InProduction      => [self::Scheduled, self::Published],
-            self::Scheduled         => [self::Published, self::InProduction],
+            self::InCopyediting     => [self::InProduction, self::Withdrawn],
+            self::InProduction      => [self::Scheduled, self::Published, self::Withdrawn],
+            self::Scheduled         => [self::Published, self::InProduction, self::Withdrawn],
             default                 => [],
         };
+    }
+
+    /** Naskah yang masih bisa ditarik author: belum diterima (draft ikut, tetapi draft dihapus, bukan ditarik). */
+    public function canBeWithdrawnByAuthor(): bool
+    {
+        return in_array($this, [self::Draft, self::Submitted, self::InReview, self::AwaitingDecision, self::RevisionRequired, self::RevisionSubmitted], true);
+    }
+
+    /** Naskah yang sudah diterima tetapi belum terbit: boleh dihentikan EIC atau Admin Jurnal. */
+    public function canBeTerminated(): bool
+    {
+        return in_array($this, self::terminable(), true);
+    }
+
+    /**
+     * @return list<self>
+     */
+    public static function terminable(): array
+    {
+        return [self::InCopyediting, self::InProduction, self::Scheduled];
     }
 
     public function canTransitionTo(self $next): bool
@@ -98,7 +119,7 @@ enum SubmissionStatus: string
 
     /**
      * Naskah berjalan yang belum diterima (masih dalam proses editorial sebelum copyediting).
-     * Diturunkan dari aturan withdraw: naskah yang belum diterima adalah naskah yang masih bisa ditarik author.
+     * Diturunkan dari aturan penarikan author: naskah yang belum diterima adalah naskah yang masih bisa ditarik author.
      *
      * @return list<string>
      */
@@ -106,7 +127,7 @@ enum SubmissionStatus: string
     {
         return array_values(array_filter(
             self::active(),
-            fn (string $status) => self::from($status)->canTransitionTo(self::Withdrawn)
+            fn (string $status) => self::from($status)->canBeWithdrawnByAuthor()
         ));
     }
 }

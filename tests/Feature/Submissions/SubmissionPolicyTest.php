@@ -39,7 +39,7 @@ describe('pemilik', function () {
     it('boleh menarik naskah hanya pada status yang mengizinkan Withdrawn', function (SubmissionStatus $status) {
         $submission = Submission::factory()->withStatus($status)->create(['author_id' => $this->owner->id]);
 
-        expect(can($this->owner, 'withdraw', $submission))->toBe($status->canTransitionTo(SubmissionStatus::Withdrawn) && $status !== SubmissionStatus::Draft);
+        expect(can($this->owner, 'withdraw', $submission))->toBe($status->canBeWithdrawnByAuthor() && $status !== SubmissionStatus::Draft);
     })->with(SubmissionStatus::cases());
 
     it('tidak boleh menarik naskah yang sudah diterima atau berstatus akhir', function (SubmissionStatus $status) {

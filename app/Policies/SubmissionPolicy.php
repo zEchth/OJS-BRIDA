@@ -43,14 +43,14 @@ class SubmissionPolicy
     }
 
     /**
-     * Menarik naskah terkirim. Draft tidak ditarik tetapi dihapus; status lain mengikuti
-     * SubmissionStatus::allowedNext() (belum diterima).
+     * Menarik naskah terkirim. Draft tidak ditarik tetapi dihapus; status lain hanya selama belum diterima
+     * (SubmissionStatus::canBeWithdrawnByAuthor()).
      */
     public function withdraw(User $user, Submission $submission): bool
     {
         return $this->isOwner($user, $submission)
             && ! $submission->isDraft()
-            && $submission->status->canTransitionTo(SubmissionStatus::Withdrawn);
+            && $submission->status->canBeWithdrawnByAuthor();
     }
 
     /** Melihat naskah terkirim di sisi editorial: EIC aktif di jurnal naskah ini. Draft tidak pernah terlihat. */
@@ -252,6 +252,24 @@ class SubmissionPolicy
         return $this->viewCopyedit($user, $submission)
             && $submission->status === SubmissionStatus::InCopyediting
             && $submission->copyediting->author_response === null;
+    }
+
+    /**
+     * Menghentikan naskah yang sudah diterima tetapi belum terbit (copyediting, production, terjadwal): EIC
+     * aktif di jurnal naskah (bukan penulis naskah itu) atau Admin Jurnal jurnal itu. Admin Jurnal hanya
+     * menghentikan, tanpa akses isi naskah. Admin Sistem tidak termasuk.
+     */
+    public function terminate(User $user, Submission $submission): bool
+    {
+        if (! $submission->status->canBeTerminated()) {
+            return false;
+        }
+
+        if ($user->hasRole(RoleSlug::JournalAdmin, $submission->journal) && ! $submission->isWrittenBy($user)) {
+            return true;
+        }
+
+        return $user->hasRole(RoleSlug::Eic, $submission->journal) && ! $submission->isWrittenBy($user);
     }
 
     private function isOwner(User $user, Submission $submission): bool

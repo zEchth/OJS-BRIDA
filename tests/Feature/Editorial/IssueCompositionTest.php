@@ -284,5 +284,5 @@ it('menautkan daftar edisi ke halaman susunan', function () {
 it('mengizinkan edisi terjadwal kembali ke production sebagai transisi sah', function () {
     expect(SubmissionStatus::Scheduled->canTransitionTo(SubmissionStatus::InProduction))->toBeTrue()
         ->and(SubmissionStatus::Scheduled->canTransitionTo(SubmissionStatus::Published))->toBeTrue()
-        ->and(SubmissionStatus::Scheduled->canTransitionTo(SubmissionStatus::Withdrawn))->toBeFalse();
+        ->and(SubmissionStatus::Scheduled->canTransitionTo(SubmissionStatus::Withdrawn))->toBeTrue();
 });

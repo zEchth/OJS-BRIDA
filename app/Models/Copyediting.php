@@ -18,6 +18,9 @@ class Copyediting extends Model
 
     public const STATUS_COMPLETED = 'completed';
 
+    /** Tugas dibatalkan karena naskah dihentikan sebelum copyediting selesai. */
+    public const STATUS_CANCELLED = 'cancelled';
+
     public const RESPONSE_APPROVED = 'approved';
 
     public const RESPONSE_CHANGES_REQUESTED = 'changes_requested';
@@ -34,6 +37,8 @@ class Copyediting extends Model
     public const PHASE_AWAITING_CLOSE = 'awaiting_close';
 
     public const PHASE_COMPLETED = 'completed';
+
+    public const PHASE_CANCELLED = 'cancelled';
 
     /**
      * Status naskah saat tugas copyediting masih bisa dibuka Copy Editor (termasuk sebagai riwayat setelah
@@ -84,6 +89,7 @@ class Copyediting extends Model
     public function phase(): string
     {
         return match (true) {
+            $this->status === self::STATUS_CANCELLED                                                        => self::PHASE_CANCELLED,
             $this->status === self::STATUS_COMPLETED                                                        => self::PHASE_COMPLETED,
             $this->sent_to_author_at === null                                                               => self::PHASE_DRAFTING,
             $this->author_response === null                                                                 => self::PHASE_AWAITING_AUTHOR,
