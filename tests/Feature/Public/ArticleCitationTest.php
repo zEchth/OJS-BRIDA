@@ -128,3 +128,14 @@ it('menolak sitasi untuk artikel tak terbit, format tak dikenal, dan jurnal lain
 
     $this->get(route('journal.home', $published).'/artikel/'.$ok->id.'/kutip/endnote')->assertNotFound();
 });
+
+it('memindahkan judul ke posisi penulis pada sitasi APA bila artikel tanpa penulis', function () {
+    [$journal, $submission] = citableArticle([]);
+
+    $this->get(route('journal.article', [$journal, $submission->id]))
+        ->assertOk()
+        ->assertSee('Tanggung Jawab &amp; Hukum. (2026). Jurnal Uji, 6(8), 3504–3520.', false);
+
+    $this->get(route('journal.article.cite', [$journal, $submission->id, 'ris']))->assertOk();
+    $this->get(route('journal.article.cite', [$journal, $submission->id, 'bibtex']))->assertOk()->assertDontSee('author =');
+});

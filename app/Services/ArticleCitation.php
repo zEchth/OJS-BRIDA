@@ -26,7 +26,10 @@ class ArticleCitation
         $data    = $this->data($submission);
         $authors = $this->apaAuthors($data['authors']);
 
-        $text = ($authors !== '' ? $authors.' ' : '').'('.$data['year'].'). '.$this->endWithPeriod($data['title']).' '.$data['journal'];
+        // Tanpa penulis, APA memindahkan judul ke posisi penulis: "Judul. (Tahun). Jurnal, ..."
+        $text = $authors !== ''
+            ? $authors.' ('.$data['year'].'). '.$this->endWithPeriod($data['title']).' '.$data['journal']
+            : $this->endWithPeriod($data['title']).' ('.$data['year'].'). '.$data['journal'];
 
         if ($data['volume'] !== null) {
             $text .= ', '.$data['volume'].($data['number'] !== null ? '('.$data['number'].')' : '');
