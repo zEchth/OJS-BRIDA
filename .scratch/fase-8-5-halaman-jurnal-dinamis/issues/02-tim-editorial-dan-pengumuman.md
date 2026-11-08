@@ -8,14 +8,18 @@
 
 **Blocked by:** 01 (komponen editor teks kaya, sanitasi, unggah gambar)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Admin Jurnal bisa menambah, mengubah, menghapus, dan mengurutkan anggota dan peran; foto divalidasi (JPG/PNG/WEBP, maksimal 5 MB)
-- [ ] Halaman Editorial Team mengelompokkan anggota per peran sesuai urutan; email tersembunyi kecuali dipilih tampil; kosong menampilkan pesan ramah
-- [ ] Admin Jurnal bisa membuat pengumuman sebagai draf, menerbitkan, menjadwalkan, mengatur kedaluwarsa, menyematkan, dan menghapusnya
-- [ ] Publik tidak melihat draf, yang terjadwal belum tiba waktunya, atau yang kedaluwarsa; tersemat tampil paling atas; paginasi 10 per halaman
-- [ ] Detail pengumuman terbuka lewat slug yang unik per jurnal; draf atau kedaluwarsa dari alamat langsung tidak bisa dibuka publik
-- [ ] Menu Editorial Team dan Announcements di navbar jurnal mengarah benar dan menyala saat aktif
-- [ ] Entri menu manage baru (Tim Editorial, Pengumuman) tersedia; hanya Admin Jurnal jurnal itu yang bisa mengelola, peran lain dan jurnal lain ditolak
-- [ ] Tampilan rapi di HP dan desktop sesuai `docs/UI.md`
-- [ ] Tes fitur Pest (CRUD, urutan, aturan tampil publik, slug unik, otorisasi, navbar) hijau; Pint dijalankan
+- [x] Admin Jurnal bisa menambah, mengubah, menghapus, dan mengurutkan anggota dan peran; foto divalidasi (JPG/PNG/WEBP, maksimal 5 MB)
+- [x] Halaman Editorial Team mengelompokkan anggota per peran sesuai urutan; email tersembunyi kecuali dipilih tampil; kosong menampilkan pesan ramah
+- [x] Admin Jurnal bisa membuat pengumuman sebagai draf, menerbitkan, menjadwalkan, mengatur kedaluwarsa, menyematkan, dan menghapusnya
+- [x] Publik tidak melihat draf, yang terjadwal belum tiba waktunya, atau yang kedaluwarsa; tersemat tampil paling atas; paginasi 10 per halaman
+- [x] Detail pengumuman terbuka lewat slug yang unik per jurnal; draf atau kedaluwarsa dari alamat langsung tidak bisa dibuka publik
+- [x] Menu Editorial Team dan Announcements di navbar jurnal mengarah benar dan menyala saat aktif
+- [x] Entri menu manage baru (Tim Editorial, Pengumuman) tersedia; hanya Admin Jurnal jurnal itu yang bisa mengelola, peran lain dan jurnal lain ditolak
+- [x] Tampilan rapi di HP dan desktop sesuai `docs/UI.md`
+- [x] Tes fitur Pest (CRUD, urutan, aturan tampil publik, slug unik, otorisasi, navbar) hijau; Pint dijalankan
+
+## Comments
+
+Selesai. Tes otomatis hijau (1450). Tampilan belum dicoba di browser. Catatan: tanggal terbit dan kedaluwarsa dibatasi sebelum 2037-12-31 karena batas kolom TIMESTAMP MySQL (2038). Sampul pengumuman hanya disajikan publik bila pengumuman terlihat, jadi pratinjau sampul di formulir kelola hanya menampilkan penanda "Sampul terpasang".

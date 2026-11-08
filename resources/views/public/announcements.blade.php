@@ -1,0 +1,33 @@
+<x-layouts.public :title="'Pengumuman · '.$journal->name" :journal="$journal">
+    <x-journal-banner :journal="$journal" />
+
+    <div class="mx-auto max-w-5xl px-6 py-10">
+        <h1 class="text-2xl font-bold tracking-tight text-ink">Announcements</h1>
+
+        @if ($announcements->isEmpty())
+            <p class="mt-8 rounded-lg border border-dashed border-line-strong px-4 py-10 text-center text-sm text-muted">Belum ada pengumuman.</p>
+        @else
+            <ul class="mt-6 space-y-4">
+                @foreach ($announcements as $announcement)
+                    <li>
+                        <a href="{{ route('journal.announcements.show', [$journal, $announcement]) }}" class="group flex gap-5 border border-line-strong bg-white transition hover:border-gold/60">
+                            @if ($announcement->coverUrl())
+                                <img src="{{ $announcement->coverUrl() }}" alt="" loading="lazy" class="hidden h-auto w-40 shrink-0 object-cover sm:block">
+                            @endif
+                            <div class="min-w-0 flex-1 p-5">
+                                <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+                                    @if ($announcement->is_pinned) <x-badge tone="gold">Tersemat</x-badge> @endif
+                                    <time datetime="{{ $announcement->published_at->toIso8601String() }}">{{ \App\Support\Wita::date($announcement->published_at) }}</time>
+                                </div>
+                                <h2 class="mt-1 text-lg font-bold leading-snug text-ink group-hover:text-gold-dark">{{ $announcement->title }}</h2>
+                                <p class="mt-2 line-clamp-3 text-sm text-ink/80">{{ $announcement->excerpt() }}</p>
+                            </div>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+
+            <div class="mt-8">{{ $announcements->links() }}</div>
+        @endif
+    </div>
+</x-layouts.public>

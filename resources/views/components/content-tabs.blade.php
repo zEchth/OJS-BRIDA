@@ -4,6 +4,8 @@
     $tabs = [
         'settings'     => ['Umum', 'journal.manage.settings.edit'],
         'pages'        => ['Halaman', 'journal.manage.pages.index'],
+        'team'         => ['Tim Editorial', 'journal.manage.team.index'],
+        'announcements' => ['Pengumuman', 'journal.manage.announcements.index'],
         'requirements' => ['Persyaratan Pengiriman', 'journal.manage.requirements.index'],
         'templates'    => ['Template Manuskrip', 'journal.manage.templates.index'],
         'cover'        => ['Sampul', 'journal.manage.cover.edit'],

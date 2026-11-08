@@ -28,8 +28,10 @@ use App\Http\Controllers\Editorial\SubmissionController as EditorialSubmissionCo
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JournalArchiveController;
 use App\Http\Controllers\Manage\AcceptedSubmissionController;
+use App\Http\Controllers\Manage\AnnouncementController as ManageAnnouncementController;
 use App\Http\Controllers\Manage\CoverController;
 use App\Http\Controllers\Manage\DeadlineController;
+use App\Http\Controllers\Manage\EditorialTeamController as ManageEditorialTeamController;
 use App\Http\Controllers\Manage\JournalSettingsController;
 use App\Http\Controllers\Manage\ManuscriptTypeController;
 use App\Http\Controllers\Manage\MemberController;
@@ -45,6 +47,8 @@ use App\Http\Controllers\Reviewer\ReviewAttachmentController;
 use App\Http\Controllers\Reviewer\ReviewController;
 use App\Http\Controllers\RoleRegistrationController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\Site\AnnouncementController as SiteAnnouncementController;
+use App\Http\Controllers\Site\EditorialTeamController as SiteEditorialTeamController;
 use App\Http\Controllers\Site\FileController;
 use App\Http\Controllers\Site\JournalPageController;
 use App\Models\Journal;
@@ -236,6 +240,27 @@ Route::prefix('j/{journal:slug}')
             ->middleware('journal')
             ->name('page');
 
+        Route::get('tim-editorial', [SiteEditorialTeamController::class, 'show'])
+            ->middleware('journal')
+            ->name('team');
+
+        Route::get('tim-editorial/{editorialMember}/foto', [SiteEditorialTeamController::class, 'photo'])
+            ->whereNumber('editorialMember')
+            ->middleware('journal:any')
+            ->name('team.photo');
+
+        Route::get('pengumuman', [SiteAnnouncementController::class, 'index'])
+            ->middleware('journal')
+            ->name('announcements.index');
+
+        Route::get('pengumuman/{announcement:slug}', [SiteAnnouncementController::class, 'show'])
+            ->middleware('journal')
+            ->name('announcements.show');
+
+        Route::get('pengumuman/{announcement:slug}/sampul', [SiteAnnouncementController::class, 'cover'])
+            ->middleware('journal')
+            ->name('announcements.cover');
+
         Route::get('sampul', [FileController::class, 'cover'])
             ->middleware('journal')
             ->name('cover');
@@ -305,6 +330,27 @@ Route::prefix('j/{journal:slug}')
                 Route::get('pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
                 Route::put('pages/{page}', [PageController::class, 'update'])->name('pages.update');
                 Route::delete('pages/{page}', [PageController::class, 'destroy'])->name('pages.destroy');
+
+                // Tim editorial
+                Route::get('team', [ManageEditorialTeamController::class, 'index'])->name('team.index');
+                Route::post('team/roles', [ManageEditorialTeamController::class, 'storeRole'])->name('team.roles.store');
+                Route::put('team/roles/{editorialRole}', [ManageEditorialTeamController::class, 'updateRole'])->name('team.roles.update');
+                Route::post('team/roles/{editorialRole}/move', [ManageEditorialTeamController::class, 'moveRole'])->name('team.roles.move');
+                Route::delete('team/roles/{editorialRole}', [ManageEditorialTeamController::class, 'destroyRole'])->name('team.roles.destroy');
+                Route::get('team/members/create', [ManageEditorialTeamController::class, 'createMember'])->name('team.members.create');
+                Route::post('team/members', [ManageEditorialTeamController::class, 'storeMember'])->name('team.members.store');
+                Route::get('team/members/{editorialMember}/edit', [ManageEditorialTeamController::class, 'editMember'])->name('team.members.edit');
+                Route::put('team/members/{editorialMember}', [ManageEditorialTeamController::class, 'updateMember'])->name('team.members.update');
+                Route::post('team/members/{editorialMember}/move', [ManageEditorialTeamController::class, 'moveMember'])->name('team.members.move');
+                Route::delete('team/members/{editorialMember}', [ManageEditorialTeamController::class, 'destroyMember'])->name('team.members.destroy');
+
+                // Pengumuman
+                Route::get('announcements', [ManageAnnouncementController::class, 'index'])->name('announcements.index');
+                Route::get('announcements/create', [ManageAnnouncementController::class, 'create'])->name('announcements.create');
+                Route::post('announcements', [ManageAnnouncementController::class, 'store'])->name('announcements.store');
+                Route::get('announcements/{announcement}/edit', [ManageAnnouncementController::class, 'edit'])->name('announcements.edit');
+                Route::put('announcements/{announcement}', [ManageAnnouncementController::class, 'update'])->name('announcements.update');
+                Route::delete('announcements/{announcement}', [ManageAnnouncementController::class, 'destroy'])->name('announcements.destroy');
 
                 // Persyaratan pengiriman
                 Route::get('requirements', [RequirementController::class, 'index'])->name('requirements.index');

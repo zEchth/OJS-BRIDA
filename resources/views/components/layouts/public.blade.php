@@ -26,9 +26,9 @@
         if ($journal) {
             $nav = [
                 ['label' => 'Home',            'href' => route('journal.home', $journal),    'active' => request()->routeIs('journal.home')],
-                ['label' => 'Editorial Team',  'href' => '#',                                'active' => false],
+                ['label' => 'Editorial Team',  'href' => route('journal.team', $journal),    'active' => request()->routeIs('journal.team')],
                 ['label' => 'Issue',           'href' => route('journal.archive', $journal), 'active' => request()->routeIs('journal.archive', 'journal.issue')],
-                ['label' => 'Announcements',   'href' => '#',                                'active' => false],
+                ['label' => 'Announcements',   'href' => route('journal.announcements.index', $journal), 'active' => request()->routeIs('journal.announcements.*')],
                 ['label' => 'About',           'href' => route('journal.page', [$journal, 'about']), 'active' => request()->routeIs('journal.page') && request()->route('slug') === 'about'],
             ];
         }

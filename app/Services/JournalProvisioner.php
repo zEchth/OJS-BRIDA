@@ -24,6 +24,11 @@ class JournalProvisioner
         'about'              => 'About',
     ];
 
+    /** Peran tim editorial bawaan; Admin Jurnal bisa menambah dan mengubahnya. */
+    private const EDITORIAL_ROLES = [
+        'Editor in Chief', 'Managing Editor', 'Section Editor', 'Editorial Board', 'Reviewer', 'Copy Editor',
+    ];
+
     private const REQUIREMENTS = [
         'Naskah belum pernah diterbitkan sebelumnya dan tidak sedang dipertimbangkan untuk diterbitkan di jurnal lain (atau penjelasan telah diberikan pada kolom Komentar untuk Editor).',
         'Berkas naskah menggunakan format OpenOffice, Microsoft Word, atau RTF.',
@@ -86,7 +91,23 @@ class JournalProvisioner
             }
 
             $this->ensurePages($journal);
+            $this->ensureEditorialRoles($journal);
         });
+    }
+
+    /** Mengisi peran tim editorial bawaan bila jurnal belum punya satu pun. Aman dijalankan ulang. */
+    public function ensureEditorialRoles(Journal $journal): void
+    {
+        if (DB::table('editorial_roles')->where('journal_id', $journal->id)->exists()) {
+            return;
+        }
+
+        foreach (self::EDITORIAL_ROLES as $i => $name) {
+            DB::table('editorial_roles')->insert([
+                'journal_id' => $journal->id, 'name' => $name, 'sort_order' => $i + 1,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
     }
 
     /**

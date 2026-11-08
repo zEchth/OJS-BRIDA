@@ -81,6 +81,21 @@ class Journal extends Model
         return $this->hasMany(Issue::class)->orderByDesc('year')->orderByDesc('id');
     }
 
+    public function editorialRoles(): HasMany
+    {
+        return $this->hasMany(EditorialRole::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function editorialMembers(): HasMany
+    {
+        return $this->hasMany(EditorialMember::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(Announcement::class);
+    }
+
     public function pages(): HasMany
     {
         return $this->hasMany(JournalPage::class)->orderBy('sort_order')->orderBy('id');
