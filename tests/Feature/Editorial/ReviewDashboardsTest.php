@@ -31,8 +31,15 @@ function assignedTo(object $test, array $attributes = []): Submission
     ]);
 }
 
-describe('dasbor Section Editor', function () {
-    it('menghitung kartu dengan definisi yang sama dengan filter daftar Naskah Saya', function () {
+describe('kartu Section Editor di halaman Naskah', function () {
+    it('mengarahkan /dashboard Section Editor ke Naskah dan tidak menampilkan menu Dasbor', function () {
+        $this->actingAs($this->editor)->get(route('dashboard'))->assertRedirect(route('journal.editorial.assigned.index', $this->journal));
+
+        $this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal))
+            ->assertDontSee('href="'.route('dashboard').'"', false);
+    });
+
+    it('menghitung kartu dengan definisi yang sama dengan filter daftar Naskah', function () {
         $needs   = assignedTo($this);
         $ready   = assignedTo($this);
         $running = assignedTo($this);
@@ -45,7 +52,7 @@ describe('dasbor Section Editor', function () {
         Review::factory()->accepted()->create(['review_round_id' => ReviewRound::factory()->create(['submission_id' => $running->id])->id]);
         Review::factory()->declined()->create(['review_round_id' => ReviewRound::factory()->create(['submission_id' => $late->id])->id]);
 
-        $stats = dashboardStats($this->actingAs($this->editor)->get(route('dashboard')));
+        $stats = dashboardStats($this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal)));
 
         expect($stats['Naskah'])->toBe(4)
             ->and($stats['Perlu Reviewer'])->toBe(2)
@@ -60,10 +67,10 @@ describe('dasbor Section Editor', function () {
         $list('aktif')->assertSee($running->display_title);
     });
 
-    it('menaut kartu ke daftar yang sesuai dan judul antrean ke detail naskah', function () {
+    it('menaut kartu ke daftar yang sesuai dan judul naskah ke detail', function () {
         $submission = assignedTo($this);
 
-        $this->actingAs($this->editor)->get(route('dashboard'))
+        $this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal))
             ->assertSee(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'perlu_reviewer']), false)
             ->assertSee(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'siap_dievaluasi']), false)
             ->assertSee(route('journal.editorial.assigned.show', [$this->journal, $submission]), false);
@@ -80,7 +87,7 @@ describe('dasbor Section Editor', function () {
         grantRole($this->editor, RoleSlug::SectionEditor, $otherJournal);
         Submission::factory()->submitted()->create(['journal_id' => $otherJournal->id, 'status' => SubmissionStatus::InReview, 'section_editor_id' => $this->editor->id]);
 
-        $stats = dashboardStats($this->actingAs($this->editor)->get(route('dashboard')));
+        $stats = dashboardStats($this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal)));
 
         expect($stats['Naskah'])->toBe(1)->and($stats['Perlu Reviewer'])->toBe(1);
     });
@@ -89,7 +96,7 @@ describe('dasbor Section Editor', function () {
         $submission = assignedTo($this);
         Review::factory()->completed()->create(['review_round_id' => ReviewRound::factory()->closed()->create(['submission_id' => $submission->id])->id]);
 
-        $stats = dashboardStats($this->actingAs($this->editor)->get(route('dashboard')));
+        $stats = dashboardStats($this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal)));
 
         expect($stats['Perlu Reviewer'])->toBe(1)->and($stats['Perlu Evaluasi'])->toBe(0);
     });

@@ -226,7 +226,7 @@ it('tidak menampilkan nama jurnal di header halaman Author, tetapi tetap untuk p
     $editor = userWithRole(RoleSlug::SectionEditor, $this->journal);
 
     $this->actingAs($editor)
-        ->get(route('dashboard'))
+        ->get(route('journal.editorial.assigned.index', $this->journal))
         ->assertSee('Jurnal Alfa');
 });
 

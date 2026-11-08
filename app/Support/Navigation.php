@@ -43,7 +43,6 @@ class Navigation
                 ['Crossref & DOI',     'lock',            'journal.crossref.edit', 'journal.crossref.*'],
             ],
             'section_editor' => [
-                ['Dasbor',          'home',            'dashboard'],
                 ['Naskah',          'file-text',       'journal.editorial.assigned.index', 'journal.editorial.assigned.*', null],
                 ['Evaluasi Review', 'clipboard-check', 'journal.editorial.assigned.index', 'journal.editorial.assigned.index', 'siap_dievaluasi'],
                 ['Periksa Revisi',  'pen-line',        'journal.editorial.assigned.index', 'journal.editorial.assigned.index', 'revisi_diperiksa'],

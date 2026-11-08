@@ -6,7 +6,6 @@ use App\Enums\SubmissionStatus;
 use App\Models\Copyediting;
 use App\Models\Journal;
 use App\Models\Review;
-use App\Models\Submission;
 use App\Models\User;
 use App\Models\UserJournalRole;
 use Illuminate\Database\Query\Builder;
@@ -23,11 +22,10 @@ class DashboardData
     public function build(): array
     {
         return match ($this->assignment->role->slug) {
-            'system_admin'   => ['dashboard.system-admin', $this->systemAdmin()],
-            'journal_admin'  => ['dashboard.journal-admin', $this->journalAdmin()],
-            'section_editor' => ['dashboard.section-editor', $this->sectionEditor()],
-            'reviewer'       => ['dashboard.reviewer', $this->reviewer()],
-            'copy_editor'    => ['dashboard.copy-editor', $this->copyEditor()],
+            'system_admin'  => ['dashboard.system-admin', $this->systemAdmin()],
+            'journal_admin' => ['dashboard.journal-admin', $this->journalAdmin()],
+            'reviewer'      => ['dashboard.reviewer', $this->reviewer()],
+            'copy_editor'   => ['dashboard.copy-editor', $this->copyEditor()],
         };
     }
 
@@ -124,41 +122,6 @@ class DashboardData
             ->get(['u.name', 'u.email', 'r.name as role_name', 'ujr.assigned_at']);
 
         return compact('stats', 'pending');
-    }
-
-    // -----------------------------------------------------------------
-    // Section Editor: definisi kartu sama dengan filter daftar Naskah Saya
-    // -----------------------------------------------------------------
-    private function sectionEditor(): array
-    {
-        $journal = $this->assignment->journal;
-        $mine    = fn () => Submission::query()->where('journal_id', $this->jid())->assignedToEditor($this->user);
-        $list    = fn (string $filter) => route('journal.editorial.assigned.index', [$journal, 'filter' => $filter]);
-
-        $needReviewer   = $mine()->needsReviewer()->count();
-        $needEvaluation = $mine()->readyForEvaluation()->count();
-        $revisionCheck  = $mine()->revisionAwaitingCheck()->count();
-        $late           = $mine()->overdue()->count();
-
-        $stats = [
-            ['label' => 'Naskah',         'value' => $mine()->active()->count(), 'href' => $list('aktif')],
-            ['label' => 'Perlu Reviewer', 'value' => $needReviewer, 'tone' => $this->tone($needReviewer, 'warn'), 'href' => $list('perlu_reviewer')],
-            ['label' => 'Perlu Evaluasi', 'value' => $needEvaluation, 'tone' => $this->tone($needEvaluation, 'warn'), 'href' => $list('siap_dievaluasi')],
-            ['label' => 'Revisi Menunggu Diperiksa', 'value' => $revisionCheck, 'tone' => $this->tone($revisionCheck, 'warn'), 'href' => $list('revisi_diperiksa')],
-            ['label' => 'Terlambat',      'value' => $late, 'tone' => $this->tone($late, 'bad'), 'href' => $list('terlambat')],
-            ['label' => 'Copyediting',    'value' => $mine()->where('status', SubmissionStatus::InCopyediting->value)->count(), 'href' => route('journal.editorial.copyediting.index', $journal)],
-            ['label' => 'Production',     'value' => $mine()->where('status', SubmissionStatus::InProduction->value)->count(), 'href' => $list('production')],
-        ];
-
-        $queue = $mine()->active()
-            ->orderByRaw('due_at IS NULL')
-            ->orderBy('due_at')
-            ->limit(10)
-            ->get(['id', 'journal_id', 'title', 'status', 'current_stage', 'due_at']);
-
-        $readyIds = Submission::whereIn('id', $queue->pluck('id'))->readyForEvaluation()->pluck('id')->all();
-
-        return compact('stats', 'queue', 'journal', 'readyIds');
     }
 
     // -----------------------------------------------------------------

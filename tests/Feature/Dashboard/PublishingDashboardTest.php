@@ -19,7 +19,11 @@ function stage(object $test, SubmissionStatus $status, array $attributes = []): 
 
 function cards(object $test, $user)
 {
-    $page = $user->is($test->eic) ? route('journal.editorial.screening', $test->journal) : route('dashboard');
+    $page = match (true) {
+        $user->is($test->eic)    => route('journal.editorial.screening', $test->journal),
+        $user->is($test->editor) => route('journal.editorial.assigned.index', $test->journal),
+        default                  => route('dashboard'),
+    };
 
     return collect($test->actingAs($user)->get($page)->viewData('stats'))->keyBy('label');
 }
@@ -63,7 +67,7 @@ it('menyamakan kartu Copyediting dan Production Section Editor dengan daftarnya'
 });
 
 it('menampilkan menu Production di sidebar Section Editor', function () {
-    $this->actingAs($this->editor)->get(route('dashboard'))
+    $this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal))
         ->assertOk()
         ->assertSee('Production')
         ->assertSee(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'production']), false);

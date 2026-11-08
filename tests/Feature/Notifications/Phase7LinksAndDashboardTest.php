@@ -29,14 +29,14 @@ function notificationFor(object $test, $user, string $type): UserNotification
     ]);
 }
 
-describe('kartu dasbor Section Editor "Revisi Menunggu Diperiksa"', function () {
-    it('sama persis dengan filter daftar Naskah Saya', function () {
+describe('kartu Section Editor di halaman Naskah "Revisi Menunggu Diperiksa"', function () {
+    it('sama persis dengan filter daftar Naskah', function () {
         $waiting = $this->submission;
         $other   = Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'status' => SubmissionStatus::RevisionRequired, 'section_editor_id' => $this->editor->id, 'title' => 'Masih Menunggu Author']);
         $second  = Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'status' => SubmissionStatus::RevisionSubmitted, 'section_editor_id' => $this->editor->id, 'title' => 'Revisi Kedua Menunggu']);
         Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'status' => SubmissionStatus::RevisionSubmitted, 'section_editor_id' => userWithRole(RoleSlug::SectionEditor, $this->journal)->id, 'title' => 'Milik SE Lain']);
 
-        $stats = collect($this->actingAs($this->editor)->get(route('dashboard'))->viewData('stats'))->keyBy('label');
+        $stats = collect($this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal))->viewData('stats'))->keyBy('label');
 
         expect($stats['Revisi Menunggu Diperiksa']['value'])->toBe(2)
             ->and($stats['Revisi Menunggu Diperiksa']['href'])->toBe(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'revisi_diperiksa']));
@@ -52,7 +52,7 @@ describe('kartu dasbor Section Editor "Revisi Menunggu Diperiksa"', function () 
     it('bernilai nol dan tetap menaut bila tidak ada revisi menunggu', function () {
         $this->submission->update(['status' => SubmissionStatus::InReview]);
 
-        $stats = collect($this->actingAs($this->editor)->get(route('dashboard'))->viewData('stats'))->keyBy('label');
+        $stats = collect($this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal))->viewData('stats'))->keyBy('label');
 
         expect($stats['Revisi Menunggu Diperiksa']['value'])->toBe(0);
     });
@@ -60,7 +60,7 @@ describe('kartu dasbor Section Editor "Revisi Menunggu Diperiksa"', function () 
     it('mengabaikan naskah yang ditulis SE itu sendiri', function () {
         $this->submission->update(['author_id' => $this->editor->id]);
 
-        $stats = collect($this->actingAs($this->editor)->get(route('dashboard'))->viewData('stats'))->keyBy('label');
+        $stats = collect($this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal))->viewData('stats'))->keyBy('label');
 
         expect($stats['Revisi Menunggu Diperiksa']['value'])->toBe(0);
     });
@@ -68,7 +68,7 @@ describe('kartu dasbor Section Editor "Revisi Menunggu Diperiksa"', function () 
 
 describe('menu sidebar Section Editor', function () {
     it('mengaktifkan Evaluasi Review dan Periksa Revisi dengan filternya', function () {
-        $page = $this->actingAs($this->editor)->get(route('dashboard'));
+        $page = $this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal));
 
         $page->assertSee(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'siap_dievaluasi']), false)
             ->assertSee(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'revisi_diperiksa']), false);

@@ -21,6 +21,7 @@ use App\Support\CopyeditingPanel;
 use App\Support\Countries;
 use App\Support\ProductionPanel;
 use App\Support\ReviewTimeline;
+use App\Support\SectionEditorStats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -73,6 +74,7 @@ class AssignedSubmissionController extends Controller
         return view('editorial.assigned-index', [
             'readyIds'    => Submission::whereIn('id', $submissions->pluck('id'))->readyForEvaluation()->pluck('id')->all(),
             'journal'     => $journal,
+            'stats'       => SectionEditorStats::for($request->user(), $journal),
             'submissions' => $submissions,
             'search'      => $search,
             'filter'      => $filter,

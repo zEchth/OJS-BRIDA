@@ -276,6 +276,6 @@ it('menautkan notifikasi penugasan ke area Copy Editor', function () {
 it('menampilkan menu Copyediting di sidebar EIC dan Section Editor', function () {
     $this->actingAs($this->eic)->get(route('journal.editorial.screening', $this->journal))
         ->assertSee(route('journal.editorial.copyediting.index', $this->journal), false);
-    $this->actingAs($this->sectionEd)->get(route('dashboard'))
+    $this->actingAs($this->sectionEd)->get(route('journal.editorial.assigned.index', $this->journal))
         ->assertSee(route('journal.editorial.copyediting.index', $this->journal), false);
 });
