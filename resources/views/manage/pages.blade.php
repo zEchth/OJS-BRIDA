@@ -62,6 +62,14 @@
                                             <x-icon name="external-link" class="h-4 w-4" />
                                         </a>
                                     @endif
+                                    <form method="POST" action="{{ route('journal.manage.pages.destroy', [$journal, $page]) }}"
+                                          data-confirm="Hapus halaman {{ $page->title }} secara permanen?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="{{ $iconBtn }} hover:bg-bad-soft hover:text-bad" title="Hapus halaman" aria-label="Hapus halaman {{ $page->title }}">
+                                            <x-icon name="trash" class="h-4 w-4" />
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>

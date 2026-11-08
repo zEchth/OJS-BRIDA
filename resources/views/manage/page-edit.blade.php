@@ -44,16 +44,5 @@
                 </div>
             </x-panel>
         </form>
-
-        <x-panel title="Hapus halaman">
-            <form method="POST" action="{{ route('journal.manage.pages.destroy', [$journal, $page]) }}"
-                  data-confirm="Hapus halaman ini secara permanen?"
-                  class="flex flex-wrap items-center justify-between gap-4 p-5">
-                @csrf
-                @method('DELETE')
-                <p class="max-w-md text-sm text-ink/80">Halaman standar yang terhapus bisa dibuat lagi lewat tombol "Buat halaman standar".</p>
-                <x-button type="submit" variant="danger" size="sm"><x-icon name="trash" class="h-4 w-4" /> Hapus halaman</x-button>
-            </form>
-        </x-panel>
     </div>
 </x-layouts.app>
