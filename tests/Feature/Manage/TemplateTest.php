@@ -206,3 +206,102 @@ describe('otorisasi', function () {
         $this->actingAs($outsider)->get(route('journal.manage.templates.index', $this->journal))->assertForbidden();
     });
 });
+
+describe('tautan', function () {
+    it('menambah template berupa tautan tanpa berkas', function () {
+        $this->actingAs($this->admin)
+            ->post(route('journal.manage.templates.store', $this->journal), [
+                'source' => 'link', 'label' => 'Template Google Docs', 'url' => 'https://docs.google.com/document/d/abc/edit',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $template = JournalTemplate::sole();
+
+        expect($template->isLink())->toBeTrue()
+            ->and($template->url)->toBe('https://docs.google.com/document/d/abc/edit')
+            ->and($template->storage_path)->toBeNull()
+            ->and($template->file_name)->toBeNull();
+    });
+
+    it('menolak tautan kosong, bukan http atau https, dan terlalu panjang', function (string $url) {
+        $this->actingAs($this->admin)
+            ->post(route('journal.manage.templates.store', $this->journal), ['source' => 'link', 'label' => 'T', 'url' => $url])
+            ->assertSessionHasErrors('url');
+
+        expect(JournalTemplate::count())->toBe(0);
+    })->with(['', 'javascript:alert(1)', 'ftp://contoh.id/a.docx', 'bukan tautan', 'https://contoh.id/'.str_repeat('a', 500)]);
+
+    it('tidak mewajibkan berkas bila sumbernya tautan', function () {
+        $this->actingAs($this->admin)
+            ->post(route('journal.manage.templates.store', $this->journal), ['source' => 'link', 'label' => 'T', 'url' => 'https://contoh.id/t'])
+            ->assertSessionDoesntHaveErrors('file');
+    });
+
+    it('beralih dari berkas ke tautan dan menghapus berkas lama', function () {
+        $template = storedTemplate($this->journal);
+        $oldPath  = $template->storage_path;
+
+        $this->actingAs($this->admin)
+            ->put(route('journal.manage.templates.update', [$this->journal, $template]), [
+                'source' => 'link', 'label' => 'Kini Tautan', 'url' => 'https://contoh.id/t', 'is_active' => 1,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $template->refresh();
+
+        expect($template->isLink())->toBeTrue()->and($template->storage_path)->toBeNull();
+        Storage::disk('s3')->assertMissing($oldPath);
+    });
+
+    it('beralih dari tautan ke berkas hanya bila berkas diunggah', function () {
+        $template = JournalTemplate::factory()->for($this->journal)->link()->create();
+
+        $this->actingAs($this->admin)
+            ->put(route('journal.manage.templates.update', [$this->journal, $template]), ['source' => 'file', 'label' => 'T'])
+            ->assertSessionHasErrors('file');
+
+        $this->actingAs($this->admin)
+            ->put(route('journal.manage.templates.update', [$this->journal, $template]), [
+                'source' => 'file', 'label' => 'T', 'is_active' => 1, 'file' => UploadedFile::fake()->create('baru.docx', 20),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $template->refresh();
+
+        expect($template->isLink())->toBeFalse()->and($template->url)->toBeNull();
+        Storage::disk('s3')->assertExists($template->storage_path);
+    });
+
+    it('menghapus template tautan tanpa galat', function () {
+        $template = JournalTemplate::factory()->for($this->journal)->link()->create();
+
+        $this->actingAs($this->admin)->delete(route('journal.manage.templates.destroy', [$this->journal, $template]))->assertRedirect();
+
+        expect(JournalTemplate::count())->toBe(0);
+    });
+
+    it('mengarahkan publik dari rute unduh lama ke tautan, dan 404 bila nonaktif', function () {
+        $template = JournalTemplate::factory()->for($this->journal)->link('https://contoh.id/t')->create();
+
+        $this->get(route('journal.template.download', [$this->journal, $template]))->assertRedirect('https://contoh.id/t');
+
+        $template->update(['is_active' => false]);
+
+        $this->get(route('journal.template.download', [$this->journal, $template]))->assertNotFound();
+    });
+
+    it('menampilkan tautan langsung di beranda jurnal dan di wizard author', function () {
+        JournalTemplate::factory()->for($this->journal)->link('https://contoh.id/tautan-template')->create(['label' => 'Template Tautan']);
+
+        $this->get(route('journal.home', $this->journal))
+            ->assertSee('Template Tautan')
+            ->assertSee('href="https://contoh.id/tautan-template"', false);
+    });
+
+    it('menampilkan sumber tautan di daftar kelola', function () {
+        JournalTemplate::factory()->for($this->journal)->link('https://docs.google.com/document/d/abc')->create();
+
+        $this->actingAs($this->admin)->get(route('journal.manage.templates.index', $this->journal))
+            ->assertOk()->assertSee('docs.google.com')->assertSee('Tautan');
+    });
+});

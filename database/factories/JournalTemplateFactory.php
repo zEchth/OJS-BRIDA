@@ -29,6 +29,11 @@ class JournalTemplateFactory extends Factory
         ];
     }
 
+    public function link(string $url = 'https://docs.google.com/document/d/contoh/edit'): static
+    {
+        return $this->state(['url' => $url, 'file_name' => null, 'storage_path' => null, 'mime_type' => null, 'file_size' => null]);
+    }
+
     public function inactive(): static
     {
         return $this->state(['is_active' => false]);

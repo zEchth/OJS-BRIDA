@@ -49,6 +49,10 @@ class FileController extends Controller
     {
         abort_unless($template->is_active, 404);
 
+        if ($template->isLink()) {
+            return redirect()->away($template->url);
+        }
+
         return Storage::disk($template->disk)->download($template->storage_path, $template->file_name);
     }
 }

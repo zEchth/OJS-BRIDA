@@ -30,10 +30,12 @@ class TemplateController extends Controller
     public function store(Request $request, Journal $journal): RedirectResponse
     {
         $data = $request->validate(
-            $this->rules($journal, fileRequired: true),
+            $this->rules($journal, $request, fileRequired: true),
             $this->messages(),
             $this->attributes()
         );
+
+        $isLink = $this->isLinkSource($request);
 
         JournalTemplate::create([
             'journal_id'         => $journal->id,
@@ -41,7 +43,9 @@ class TemplateController extends Controller
             'label'              => $data['label'],
             'language'           => $data['language'] ?? null,
             'is_active'          => true,
-        ] + JournalTemplate::storeUpload($journal, $request->file('file')));
+        ] + ($isLink
+            ? ['url' => $data['url'], 'file_name' => null, 'storage_path' => null, 'mime_type' => null, 'file_size' => null]
+            : JournalTemplate::storeUpload($journal, $request->file('file'))));
 
         return redirect()
             ->route('journal.manage.templates.index', $journal)
@@ -62,8 +66,11 @@ class TemplateController extends Controller
     {
         $request->merge(['is_active' => $request->boolean('is_active')]);
 
+        $isLink = $this->isLinkSource($request);
+
+        // Berpindah dari tautan ke berkas mewajibkan berkas baru
         $data = $request->validate(
-            $this->rules($journal, fileRequired: false) + ['is_active' => ['boolean']],
+            $this->rules($journal, $request, fileRequired: ! $isLink && $template->isLink()) + ['is_active' => ['boolean']],
             $this->messages(),
             $this->attributes()
         );
@@ -77,9 +84,13 @@ class TemplateController extends Controller
 
         $oldPath = null;
 
-        if ($request->hasFile('file')) {
-            $oldPath = [$template->disk, $template->storage_path];
-            $attributes += JournalTemplate::storeUpload($journal, $request->file('file'));
+        if ($isLink) {
+            // Pindah ke tautan: berkas lama dilepas dan dihapus setelah baris diperbarui
+            $oldPath = $template->storage_path ? [$template->disk, $template->storage_path] : null;
+            $attributes += ['url' => $data['url'], 'file_name' => null, 'storage_path' => null, 'mime_type' => null, 'file_size' => null];
+        } elseif ($request->hasFile('file')) {
+            $oldPath = $template->storage_path ? [$template->disk, $template->storage_path] : null;
+            $attributes += ['url' => null] + JournalTemplate::storeUpload($journal, $request->file('file'));
         }
 
         $template->update($attributes);
@@ -105,27 +116,41 @@ class TemplateController extends Controller
     }
 
     /** Unduhan untuk staf jurnal, termasuk template nonaktif. */
-    public function download(Journal $journal, JournalTemplate $template): StreamedResponse
+    public function download(Journal $journal, JournalTemplate $template): StreamedResponse|RedirectResponse
     {
+        if ($template->isLink()) {
+            return redirect()->away($template->url);
+        }
+
         return Storage::disk($template->disk)->download($template->storage_path, $template->file_name);
+    }
+
+    private function isLinkSource(Request $request): bool
+    {
+        return $request->input('source') === 'link';
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function rules(Journal $journal, bool $fileRequired): array
+    private function rules(Journal $journal, Request $request, bool $fileRequired): array
     {
-        return [
+        $rules = [
             'label'              => ['required', 'string', 'max:150'],
             'language'           => ['nullable', Rule::in(array_keys(self::LANGUAGES))],
             'manuscript_type_id' => ['nullable', Rule::exists('manuscript_types', 'id')->where('journal_id', $journal->id)],
-            'file'               => [
-                $fileRequired ? 'required' : 'nullable',
-                'file',
-                'mimes:'.implode(',', JournalTemplate::EXTENSIONS),
-                'max:'.JournalTemplate::MAX_SIZE_KB,
-            ],
         ];
+
+        if ($this->isLinkSource($request)) {
+            return $rules + ['url' => ['required', 'url:http,https', 'max:500']];
+        }
+
+        return $rules + ['file' => [
+            $fileRequired ? 'required' : 'nullable',
+            'file',
+            'mimes:'.implode(',', JournalTemplate::EXTENSIONS),
+            'max:'.JournalTemplate::MAX_SIZE_KB,
+        ]];
     }
 
     /**
@@ -136,6 +161,7 @@ class TemplateController extends Controller
         return [
             'file.mimes' => 'Berkas harus berformat DOCX, DOC, ODT, RTF, atau PDF.',
             'file.max'   => 'Ukuran berkas maksimal 10 MB.',
+            'url.url'    => 'Tautan harus diawali http:// atau https://.',
         ];
     }
 
@@ -144,7 +170,7 @@ class TemplateController extends Controller
      */
     private function attributes(): array
     {
-        return ['label' => 'label', 'file' => 'berkas', 'language' => 'bahasa', 'manuscript_type_id' => 'jenis naskah'];
+        return ['label' => 'label', 'file' => 'berkas', 'url' => 'tautan', 'language' => 'bahasa', 'manuscript_type_id' => 'jenis naskah'];
     }
 
     /**

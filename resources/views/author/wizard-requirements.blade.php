@@ -48,9 +48,9 @@
                         <li class="flex items-center justify-between gap-4 px-5 py-3 text-sm">
                             <span>
                                 <span class="font-semibold text-ink">{{ $template->label }}</span>
-                                <span class="block text-xs text-muted">{{ $template->file_name }}</span>
+                                <span class="block text-xs text-muted">{{ $template->sourceLabel() }}</span>
                             </span>
-                            <x-button variant="outline" size="sm" :href="route('journal.template.download', [$journal, $template])">Unduh</x-button>
+                            <x-button variant="outline" size="sm" :href="$template->publicUrl($journal)" :target="$template->isLink() ? '_blank' : null" :rel="$template->isLink() ? 'noopener noreferrer' : null">{{ $template->isLink() ? 'Buka tautan' : 'Unduh' }}</x-button>
                         </li>
                     @endforeach
                 </ul>

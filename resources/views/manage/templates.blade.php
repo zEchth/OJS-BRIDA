@@ -26,8 +26,15 @@
                             <td class="px-5 py-4 text-ink/80">{{ $template->manuscriptType?->name ?? 'Semua jenis' }}</td>
                             <td class="px-5 py-4 text-ink/80">{{ $languages[$template->language] ?? '-' }}</td>
                             <td class="px-5 py-4">
-                                <a href="{{ route('journal.manage.templates.download', [$journal, $template]) }}" class="font-medium text-ink underline decoration-gold underline-offset-2">{{ $template->file_name }}</a>
-                                <span class="block text-xs text-muted">{{ number_format(($template->file_size ?? 0) / 1024, 0, ',', '.') }} KB</span>
+                                @if ($template->isLink())
+                                    <a href="{{ $template->url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-medium text-ink underline decoration-gold underline-offset-2">
+                                        {{ $template->sourceLabel() }} <x-icon name="external-link" class="h-3.5 w-3.5" />
+                                    </a>
+                                    <span class="block text-xs text-muted">Tautan</span>
+                                @else
+                                    <a href="{{ route('journal.manage.templates.download', [$journal, $template]) }}" class="font-medium text-ink underline decoration-gold underline-offset-2">{{ $template->file_name }}</a>
+                                    <span class="block text-xs text-muted">{{ number_format(($template->file_size ?? 0) / 1024, 0, ',', '.') }} KB</span>
+                                @endif
                             </td>
                             <td class="px-5 py-4">
                                 @if ($template->is_active) <x-badge tone="ok">Aktif</x-badge> @else <x-badge tone="neutral">Nonaktif</x-badge> @endif
@@ -41,13 +48,14 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="px-5 py-12 text-center text-muted">Belum ada template. Unggah di bawah.</td></tr>
+                        <tr><td colspan="6" class="px-5 py-12 text-center text-muted">Belum ada template. Unggah berkas atau tambahkan tautan di bawah.</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
 
-        <form method="POST" action="{{ route('journal.manage.templates.store', $journal) }}" enctype="multipart/form-data" class="space-y-4 border-t border-line p-5">
+        <form method="POST" action="{{ route('journal.manage.templates.store', $journal) }}" enctype="multipart/form-data" class="space-y-4 border-t border-line p-5"
+              x-data="{ source: '{{ old('source', 'file') === 'link' ? 'link' : 'file' }}' }">
             @csrf
             <div class="grid gap-4 md:grid-cols-3">
                 <x-input size="compact" name="label" label="Label template" placeholder="Template Artikel Bahasa Indonesia" required />
@@ -55,12 +63,24 @@
                 <x-select size="compact" name="language" label="Bahasa" :options="$languages" placeholder="Tidak ditentukan" />
             </div>
 
-            <div class="flex flex-wrap items-start gap-3">
-                <div class="min-w-0 flex-1 basis-64">
-                    <x-file-field name="file" label="Berkas template" accept=".docx,.doc,.odt,.rtf,.pdf"
-                                  hint="DOCX, DOC, ODT, RTF, atau PDF. Maksimal 10 MB." required />
+            <fieldset>
+                <legend class="mb-1.5 text-sm font-semibold text-ink">Sumber template</legend>
+                <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink">
+                    <label class="flex items-center gap-2"><input type="radio" name="source" value="file" x-model="source" class="accent-gold"> Unggah berkas</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="source" value="link" x-model="source" class="accent-gold"> Tautan (mis. Google Docs)</label>
                 </div>
-                <x-button type="submit" variant="gold" class="sm:mt-[1.625rem]">Unggah template</x-button>
+            </fieldset>
+
+            <div class="flex flex-wrap items-start gap-3">
+                <div class="min-w-0 flex-1 basis-64" x-show="source === 'file'">
+                    <x-file-field name="file" label="Berkas template" accept=".docx,.doc,.odt,.rtf,.pdf"
+                                  hint="DOCX, DOC, ODT, RTF, atau PDF. Maksimal 10 MB." x-bind:required="source === 'file'" />
+                </div>
+                <div class="min-w-0 flex-1 basis-64" x-show="source === 'link'" x-cloak>
+                    <x-input size="compact" name="url" type="url" label="Tautan template" placeholder="https://docs.google.com/document/d/..."
+                             hint="Pastikan tautan dapat dibuka calon author (mis. Google Docs dengan akses &quot;siapa saja yang memiliki tautan&quot;)." x-bind:required="source === 'link'" />
+                </div>
+                <x-button type="submit" variant="gold" class="sm:mt-[1.625rem]"><span x-text="source === 'link' ? 'Tambah tautan' : 'Unggah template'">Unggah template</span></x-button>
             </div>
         </form>
     </x-panel>

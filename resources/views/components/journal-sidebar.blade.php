@@ -3,7 +3,7 @@
 
 @php
     $menu      = $journal->pages()->where('is_active', true)->get(['id', 'slug', 'title']);
-    $templates = $journal->templates()->where('is_active', true)->get(['id', 'label', 'file_name']);
+    $templates = $journal->templates()->where('is_active', true)->get(['id', 'label', 'file_name', 'url']);
     $dots      = ['bg-info', 'bg-gold', 'bg-navy'];
 @endphp
 
@@ -38,7 +38,7 @@
             <ul class="mt-3 space-y-2">
                 @foreach ($templates as $template)
                     <li>
-                        <a href="{{ route('journal.template.download', [$journal, $template]) }}"
+                        <a href="{{ $template->publicUrl($journal) }}" @if ($template->isLink()) target="_blank" rel="noopener noreferrer" @endif
                            class="flex items-center gap-3 rounded-lg bg-cream px-3 py-2.5 text-sm font-semibold text-info underline transition hover:bg-sand">
                             <span class="size-2 shrink-0 rounded-full {{ $dots[$loop->index % 3] }}"></span>
                             {{ $template->label }}

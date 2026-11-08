@@ -26,6 +26,24 @@ class JournalTemplate extends Model
         return ['is_active' => 'boolean'];
     }
 
+    /** Template berupa tautan (mis. Google Docs), bukan berkas unggahan. */
+    public function isLink(): bool
+    {
+        return filled($this->url);
+    }
+
+    /** Alamat untuk pembaca: tautan langsung, atau rute unduh untuk berkas. */
+    public function publicUrl(Journal $journal): string
+    {
+        return $this->isLink() ? $this->url : route('journal.template.download', [$journal, $this]);
+    }
+
+    /** Teks pendamping di daftar: domain tautan atau nama berkas. */
+    public function sourceLabel(): string
+    {
+        return $this->isLink() ? (string) parse_url($this->url, PHP_URL_HOST) : (string) $this->file_name;
+    }
+
     public function journal(): BelongsTo
     {
         return $this->belongsTo(Journal::class);
@@ -60,6 +78,8 @@ class JournalTemplate extends Model
 
     public function deleteStoredFile(): void
     {
-        Storage::disk($this->disk)->delete($this->storage_path);
+        if ($this->storage_path) {
+            Storage::disk($this->disk)->delete($this->storage_path);
+        }
     }
 }

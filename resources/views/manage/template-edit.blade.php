@@ -6,10 +6,12 @@
     @php
         $hasOld   = session()->hasOldInput();
         $isActive = $hasOld ? (bool) old('is_active') : (bool) $template->is_active;
+        $source   = old('source', $template->isLink() ? 'link' : 'file');
     @endphp
 
     <div class="space-y-6">
-        <form method="POST" action="{{ route('journal.manage.templates.update', [$journal, $template]) }}" enctype="multipart/form-data">
+        <form method="POST" action="{{ route('journal.manage.templates.update', [$journal, $template]) }}" enctype="multipart/form-data"
+              x-data="{ source: '{{ $source === 'link' ? 'link' : 'file' }}' }">
             @csrf
             @method('PUT')
 
@@ -22,13 +24,27 @@
                         <x-select size="compact" name="language" label="Bahasa" :options="$languages" :value="$template->language" placeholder="Tidak ditentukan" />
                     </div>
 
-                    <div>
-                        <p class="mb-1.5 text-sm font-semibold text-ink">Berkas saat ini</p>
-                        <a href="{{ route('journal.manage.templates.download', [$journal, $template]) }}" class="text-sm font-medium text-ink underline decoration-gold underline-offset-2">{{ $template->file_name }}</a>
+                    <fieldset>
+                        <legend class="mb-1.5 text-sm font-semibold text-ink">Sumber template</legend>
+                        <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink">
+                            <label class="flex items-center gap-2"><input type="radio" name="source" value="file" x-model="source" class="accent-gold"> Berkas unggahan</label>
+                            <label class="flex items-center gap-2"><input type="radio" name="source" value="link" x-model="source" class="accent-gold"> Tautan (mis. Google Docs)</label>
+                        </div>
+                    </fieldset>
+
+                    <div x-show="source === 'file'">
+                        @if (! $template->isLink())
+                            <p class="mb-1.5 text-sm font-semibold text-ink">Berkas saat ini</p>
+                            <a href="{{ route('journal.manage.templates.download', [$journal, $template]) }}" class="mb-4 inline-block text-sm font-medium text-ink underline decoration-gold underline-offset-2">{{ $template->file_name }}</a>
+                        @endif
+                        <x-file-field name="file" label="{{ $template->isLink() ? 'Berkas template' : 'Ganti berkas' }}" accept=".docx,.doc,.odt,.rtf,.pdf"
+                                      hint="{{ $template->isLink() ? 'Wajib diunggah bila beralih dari tautan ke berkas.' : 'Kosongkan bila berkas tidak diganti. Berkas lama dihapus saat berkas baru disimpan.' }}" />
                     </div>
 
-                    <x-file-field name="file" label="Ganti berkas" accept=".docx,.doc,.odt,.rtf,.pdf"
-                                  hint="Kosongkan bila berkas tidak diganti. Berkas lama dihapus saat berkas baru disimpan." />
+                    <div x-show="source === 'link'" x-cloak>
+                        <x-input size="compact" name="url" type="url" label="Tautan template" :value="$template->url" placeholder="https://docs.google.com/document/d/..."
+                                 hint="Beralih ke tautan menghapus berkas lama dari penyimpanan." />
+                    </div>
 
                     <label class="flex items-start gap-3 text-sm text-ink">
                         <input type="checkbox" name="is_active" value="1" @checked($isActive) class="mt-0.5 h-4 w-4 rounded border-control accent-gold">

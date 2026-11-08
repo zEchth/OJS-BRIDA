@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.8  (Fase 8.5 selesai: tim editorial, pengumuman, alur publikasi, konten halaman berformat HTML)
+-- Versi   : 3.9  (template manuskrip bisa berupa tautan)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,8 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.9  journal_templates: tambah url (tautan template, mis. Google Docs); file_name dan storage_path kini NULL untuk
+--       template berupa tautan (isLink = url terisi).
 -- v3.8  Tabel baru editorial_roles, editorial_members (tim editorial per jurnal), journal_announcements (pengumuman),
 --       publication_flow_steps (langkah alur publikasi). journals: tambah show_publication_flow (default 1).
 --       journal_pages.content kini HTML hasil sanitasi (bukan Markdown); data lama dikonversi oleh migration.
@@ -373,9 +375,10 @@ CREATE TABLE `journal_templates` (
   `manuscript_type_id` BIGINT UNSIGNED NULL,
   `label` VARCHAR(150) NOT NULL,
   `language` VARCHAR(10) NULL,
-  `file_name` VARCHAR(255) NOT NULL,
+  `url` VARCHAR(500) NULL COMMENT 'Tautan template; bila terisi, tidak ada berkas',
+  `file_name` VARCHAR(255) NULL,
   `disk` VARCHAR(20) NOT NULL DEFAULT 's3',
-  `storage_path` VARCHAR(255) NOT NULL,
+  `storage_path` VARCHAR(255) NULL,
   `mime_type` VARCHAR(100) NULL,
   `file_size` BIGINT UNSIGNED NULL,
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
