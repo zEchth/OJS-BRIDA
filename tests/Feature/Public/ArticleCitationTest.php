@@ -5,6 +5,7 @@ use App\Models\ArticleMetadata;
 use App\Models\Issue;
 use App\Models\IssueArticle;
 use App\Models\Journal;
+use App\Models\ProductionFile;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
 
@@ -138,4 +139,42 @@ it('memindahkan judul ke posisi penulis pada sitasi APA bila artikel tanpa penul
 
     $this->get(route('journal.article.cite', [$journal, $submission->id, 'ris']))->assertOk();
     $this->get(route('journal.article.cite', [$journal, $submission->id, 'bibtex']))->assertOk()->assertDontSee('author =');
+});
+
+it('memasang metadata Highwire dan Dublin Core di kepala halaman artikel terbit', function () {
+    [$journal, $submission] = citableArticle(['Ika Fitrianita', 'Budi Santoso']);
+    $galley                 = ProductionFile::factory()->public()->create(['submission_id' => $submission->id]);
+
+    $this->get(route('journal.article', [$journal, $submission->id]))
+        ->assertOk()
+        ->assertSee('<meta name="citation_title" content="Tanggung Jawab &amp; Hukum">', false)
+        ->assertSee('<meta name="citation_author" content="Ika Fitrianita">', false)
+        ->assertSee('<meta name="citation_author" content="Budi Santoso">', false)
+        ->assertSee('<meta name="citation_publication_date" content="2026/09/15">', false)
+        ->assertSee('<meta name="citation_journal_title" content="Jurnal Uji">', false)
+        ->assertSee('<meta name="citation_volume" content="6">', false)
+        ->assertSee('<meta name="citation_issue" content="8">', false)
+        ->assertSee('<meta name="citation_firstpage" content="3504">', false)
+        ->assertSee('<meta name="citation_doi" content="10.47353/sibatik.v5i8.5389">', false)
+        ->assertSee('<meta name="citation_keywords" content="pesisir">', false)
+        ->assertSee('<meta name="citation_pdf_url" content="'.route('journal.article.download', [$journal, $submission->id, $galley->id]).'">', false)
+        ->assertSee('<meta name="DC.Title" content="Tanggung Jawab &amp; Hukum">', false)
+        ->assertSee('<meta name="DC.Identifier.URI"', false);
+});
+
+it('tidak memasang citation_pdf_url tanpa galley publik dan tidak memasang metadata di halaman artikel yang tidak publik', function () {
+    [$journal, $submission] = citableArticle(['Ika Fitrianita'], '10.1/x');
+    ProductionFile::factory()->create(['submission_id' => $submission->id, 'is_public' => false]);
+
+    $this->get(route('journal.article', [$journal, $submission->id]))->assertOk()->assertDontSee('citation_pdf_url');
+
+    [$otherJournal, $withdrawn] = citableArticle(['A B'], '10.1/y', SubmissionStatus::Withdrawn);
+    $this->get(route('journal.article', [$otherJournal, $withdrawn->id]))->assertNotFound()->assertDontSee('citation_title');
+});
+
+it('tidak memasang metadata artikel di halaman publik lain', function () {
+    [$journal] = citableArticle(['Ika Fitrianita']);
+
+    $this->get(route('journal.home', $journal))->assertOk()->assertDontSee('citation_title');
+    $this->get(route('journal.archive', $journal))->assertOk()->assertDontSee('citation_title');
 });

@@ -7,6 +7,10 @@
 @endphp
 
 <x-layouts.public :title="$submission->title.' · '.$journal->name">
+    @push('head')
+        @include('public.article-meta')
+    @endpush
+
     <x-journal-banner :journal="$journal" />
 
     <div class="mx-auto max-w-5xl px-6 py-10">

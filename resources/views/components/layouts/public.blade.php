@@ -9,6 +9,7 @@
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
     <x-favicon />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
 <body class="flex min-h-screen flex-col bg-cream font-sans text-ink">
     @php
