@@ -45,7 +45,7 @@ it('menyiapkan riwayat review, rekomendasi, dan keputusan untuk naskah demo Fase
 });
 
 it('aman dijalankan ulang tanpa menggandakan data', function () {
-    $snapshot = fn () => collect(['review_rounds', 'reviews', 'review_revisions', 'editor_recommendations', 'editorial_decisions', 'submission_revisions', 'submission_files', 'submissions'])
+    $snapshot = fn () => collect(['review_rounds', 'reviews', 'review_revisions', 'editor_recommendations', 'editorial_decisions', 'submission_revisions', 'submission_files', 'submissions', 'submission_authors', 'production_files', 'issues', 'issue_articles', 'article_metadata', 'copyediting', 'submission_logs', 'user_notifications'])
         ->mapWithKeys(fn (string $table) => [$table => DB::table($table)->count()])->all();
 
     $before = $snapshot();
@@ -72,4 +72,51 @@ it('menampilkan halaman EIC, SE, dan author dengan data demo tanpa galat', funct
         ->assertOk()->assertSee('Keputusan: Revisi minor')->assertSee('Kirim revisi')->assertSee('Reviewer 1');
     $this->actingAs($author)->get(route('submissions.show', demoSubmission('Studi Kelayakan Aplikasi Pengaduan Warga Berbasis Seluler')))
         ->assertOk()->assertSee('Keputusan: Ditolak');
+});
+
+it('menyiapkan naskah demo di tiap tahap Fase 8', function () {
+    $waiting = demoSubmission('Evaluasi Efektivitas Sistem Informasi Perizinan Daerah');
+    expect($waiting->status)->toBe(SubmissionStatus::InCopyediting)
+        ->and($waiting->copyediting->phase())->toBe('awaiting_author');
+
+    $ready = demoSubmission('Integrasi Data Spasial untuk Perencanaan Tata Ruang Kota');
+    expect($ready->status)->toBe(SubmissionStatus::InProduction)
+        ->and($ready->productionFiles)->toHaveCount(1)
+        ->and($ready->issueArticle->issue->status)->toBe('draft');
+
+    expect(demoSubmission('Pemodelan Genangan Banjir Perkotaan Berbasis Data Satelit')->productionFiles)->toHaveCount(0);
+
+    $published = demoSubmission('Pemetaan Risiko Banjir Rob di Kawasan Pesisir Makassar dengan Sistem Informasi Geografis');
+    expect($published->status)->toBe(SubmissionStatus::Published)
+        ->and($published->issueArticle->issue->status)->toBe('published')
+        ->and($published->contributors)->toHaveCount(2)
+        ->and($published->publicGalleys)->toHaveCount(1)
+        ->and($published->metadata->doi)->not->toBeNull();
+
+    $stopped = demoSubmission('Sistem Pelaporan Kerusakan Jalan Berbasis Aplikasi Seluler');
+    expect($stopped->status)->toBe(SubmissionStatus::Withdrawn)
+        ->and($stopped->copyediting->status)->toBe('cancelled')
+        ->and(DB::table('submission_logs')->where('submission_id', $stopped->id)->where('action', 'terminated')->exists())->toBeTrue();
+});
+
+it('menampilkan data demo di halaman publik, pencarian, dan halaman Fase 8 tanpa galat', function () {
+    $published = demoSubmission('Pemetaan Risiko Banjir Rob di Kawasan Pesisir Makassar dengan Sistem Informasi Geografis');
+    $journal   = $published->journal;
+    $issue     = $published->issueArticle->issue;
+
+    $this->get(route('journal.home', $journal))->assertOk()->assertSee('Current Issue:');
+    $this->get(route('journal.archive', $journal))->assertOk()->assertSee('Vol. 1 No. 1 (2026)')->assertSee('Vol. 1 No. 2 (2026)');
+    $this->get(route('journal.issue', [$journal, $issue]))->assertOk()->assertSee($published->title)->assertSee('1–12');
+    $this->get(route('journal.article', [$journal, $published->id]))->assertOk()->assertSee('Nur Aisyah')->assertSee('citation_author', false);
+    $this->get(route('portal', ['type' => 'penulis', 'q' => 'Aisyah']))->assertOk()->assertSee($published->title);
+    $this->get(route('portal', ['type' => 'artikel', 'q' => 'banjir']))->assertOk()->assertSee($published->title);
+
+    $this->get(route('journal.article', [$journal, demoSubmission('Integrasi Data Spasial untuk Perencanaan Tata Ruang Kota')->id]))->assertNotFound();
+    $this->get(route('journal.article', [$journal, demoSubmission('Sistem Pelaporan Kerusakan Jalan Berbasis Aplikasi Seluler')->id]))->assertNotFound();
+
+    $eic   = User::where('email', 'eic@ojs.test')->first();
+    $admin = User::where('email', 'admin.jurnal@ojs.test')->first() ?? User::whereHas('journalRoles.role', fn ($q) => $q->where('slug', 'journal_admin'))->first();
+    $this->actingAs($eic)->get(route('journal.editorial.issues.index', $journal))->assertOk();
+    $this->actingAs($eic)->get(route('journal.editorial.submissions.show', [$journal, demoSubmission('Integrasi Data Spasial untuk Perencanaan Tata Ruang Kota')]))->assertOk()->assertSee('Hentikan naskah');
+    $this->actingAs($admin)->get(route('journal.manage.accepted.index', $journal))->assertOk()->assertSee('Evaluasi Efektivitas Sistem Informasi Perizinan Daerah');
 });

@@ -244,6 +244,168 @@ class DemoDataSeeder extends Seeder
         $history($c2, 'accept', 'accept', 'accept', 'Naskah diterima untuk diterbitkan. Proses copyediting akan segera dimulai.');
         $history($rejected, 'reject', 'reject', 'reject', 'Mohon maaf, naskah belum memenuhi standar kebaruan dan metodologi jurnal ini.');
 
+        // --- Fase 8: copyediting, production, edisi, artikel terbit, dan penghentian ---------------
+        $pdfBytes = "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 144]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n";
+
+        // Berkas demo butuh penyimpanan S3; bila belum siap, baris tetap dibuat dan unduhan 404 sampai diunggah ulang
+        $store = function (string $path, string $content): void {
+            try {
+                Storage::disk('s3')->put($path, $content);
+            } catch (Throwable) {
+            }
+        };
+
+        $people = function (int $submissionId, array $names, string $affiliation) use ($author): void {
+            foreach ($names as $order => $name) {
+                DB::table('submission_authors')->updateOrInsert(
+                    ['submission_id' => $submissionId, 'author_name' => $name],
+                    [
+                        'user_id'          => $order === 0 && $name === $author->name ? $author->id : null,
+                        'email'            => str($name)->slug('.').'@contoh.test',
+                        'affiliation'      => $affiliation,
+                        'country'          => 'ID',
+                        'contributor_role' => 'author',
+                        'author_order'     => $order + 1,
+                        'is_corresponding' => $order === 0,
+                    ]
+                );
+            }
+        };
+
+        $galley = function (int $submissionId, bool $public) use ($store, $pdfBytes, $eic): void {
+            $name = "artikel-{$submissionId}.pdf";
+            $path = "journals/demo/production/{$submissionId}/{$name}";
+            $store($path, $pdfBytes);
+
+            DB::table('production_files')->updateOrInsert(
+                ['submission_id' => $submissionId, 'file_name' => $name],
+                ['uploaded_by' => $eic->id, 'file_type' => 'pdf', 'label' => 'PDF', 'disk' => 's3', 'storage_path' => $path, 'file_size' => strlen($pdfBytes), 'is_public' => $public]
+            );
+        };
+
+        $metadata = function (int $submissionId, string $keywords, ?string $doi, string $doiStatus = 'none'): void {
+            DB::table('article_metadata')->updateOrInsert(
+                ['submission_id' => $submissionId],
+                [
+                    'keywords'        => $keywords,
+                    'references_text' => "Daftar pustaka contoh 1.\nDaftar pustaka contoh 2. (Data contoh)",
+                    'doi'             => $doi,
+                    'doi_status'      => $doiStatus,
+                    'language'        => 'id',
+                    'license_url'     => 'https://creativecommons.org/licenses/by/4.0/',
+                ]
+            );
+        };
+
+        $issue = function (string $volume, string $number, int $year, string $status, ?string $publishedAt, ?string $title) use ($journal): int {
+            DB::table('issues')->updateOrInsert(
+                ['journal_id' => $journal->id, 'volume' => $volume, 'number' => $number, 'year' => $year],
+                ['title' => $title, 'status' => $status, 'published_at' => $publishedAt, 'created_at' => now()]
+            );
+
+            return (int) DB::table('issues')->where(['journal_id' => $journal->id, 'volume' => $volume, 'number' => $number, 'year' => $year])->value('id');
+        };
+
+        $place = function (int $issueId, int $submissionId, int $sequence, ?string $start, ?string $end): void {
+            DB::table('issue_articles')->updateOrInsert(
+                ['submission_id' => $submissionId],
+                ['issue_id' => $issueId, 'sequence' => $sequence, 'page_start' => $start, 'page_end' => $end]
+            );
+        };
+
+        // Copyediting menunggu jawaban author: hasil sunting sudah dikirim, berkas sunting bisa dilihat author
+        $c3 = $make('Evaluasi Efektivitas Sistem Informasi Perizinan Daerah', 'in_copyediting', 'copyediting', now()->addDays(5), true);
+        $copyedit($c3, 'in_progress', now()->addDays(5));
+        DB::table('copyediting')->where('submission_id', $c3)->update([
+            'copyeditor_notes'  => 'Perubahan utama pada tata bahasa abstrak dan konsistensi istilah. (Data contoh)',
+            'sent_to_author_at' => now()->subDay(),
+        ]);
+        $store("journals/demo/submissions/{$c3}/hasil-sunting-demo.txt", 'Naskah hasil sunting contoh. (Data contoh)');
+        DB::table('submission_files')->updateOrInsert(
+            ['submission_id' => $c3, 'file_stage' => 'copyedit'],
+            [
+                'uploaded_by' => $copy->id, 'file_type' => 'manuscript', 'visible_to_author' => true,
+                'file_name'   => 'hasil-sunting-contoh.txt', 'disk' => 's3', 'storage_path' => "journals/demo/submissions/{$c3}/hasil-sunting-demo.txt",
+                'mime_type'   => 'text/plain', 'file_size' => 40,
+            ]
+        );
+
+        // Production: satu siap (galley + metadata, masuk edisi draf), satu belum siap (tanpa galley)
+        $ready    = $make('Integrasi Data Spasial untuk Perencanaan Tata Ruang Kota', 'in_production', 'production', now()->addDays(8), true);
+        $notReady = $make('Pemodelan Genangan Banjir Perkotaan Berbasis Data Satelit', 'in_production', 'production', now()->addDays(10), true);
+        foreach ([$ready, $notReady] as $id) {
+            DB::table('copyediting')->updateOrInsert(
+                ['submission_id' => $id],
+                [
+                    'copyeditor_id'       => $copy->id, 'assigned_by' => $eic->id, 'status' => 'completed', 'due_date' => now()->subDays(3),
+                    'assigned_at'         => now()->subDays(14), 'sent_to_author_at' => now()->subDays(9), 'author_response' => 'approved',
+                    'author_responded_at' => now()->subDays(7), 'completed_at' => now()->subDays(5),
+                ]
+            );
+            $history($id, 'accept', 'accept', 'accept', 'Naskah diterima untuk diterbitkan.');
+        }
+        $galley($ready, false);
+        $metadata($ready, 'data spasial, tata ruang, perencanaan kota', '10.0000/contoh.101', 'none');
+        $metadata($notReady, 'banjir, citra satelit', null);
+        $draftIssue = $issue('2', '1', 2026, 'draft', null, 'Edisi Perencanaan Kota');
+        $place($draftIssue, $ready, 1, null, null);
+
+        // Edisi terbit dengan artikel, penulis, dan galley publik
+        $published = [
+            ['Pemetaan Risiko Banjir Rob di Kawasan Pesisir Makassar dengan Sistem Informasi Geografis', ['Nur Aisyah', 'Andi Pratama'], '2026-06-15 08:00:00', '1', '1', '1', '12', '10.0000/contoh.201', 'banjir rob, SIG, pesisir'],
+            ['Pengembangan Platform Data Terbuka untuk Layanan Perangkat Daerah', ['Rahmat Hidayat', 'Nur Aisyah'], '2026-06-15 08:00:00', '1', '1', '13', '26', '10.0000/contoh.202', 'data terbuka, layanan publik'],
+            ['Penerapan Jaringan Sensor Nirkabel untuk Pemantauan Kualitas Udara Perkotaan', ['Budi Santoso'], '2026-09-15 08:00:00', '1', '2', '1', '14', '10.0000/contoh.203', 'sensor nirkabel, kualitas udara'],
+        ];
+        foreach ($published as $index => [$title, $names, $at, $volume, $number, $start, $end, $doi, $keywords]) {
+            $id = $make($title, 'published', null, null, true);
+            DB::table('submissions')->where('id', $id)->update(['published_at' => $at]);
+            $issueId = $issue($volume, $number, 2026, 'published', $at, $number === '1' ? 'Teknologi Kota Pesisir' : 'Teknologi Lingkungan Perkotaan');
+            $people($id, $names, 'Badan Riset dan Inovasi Daerah Kota Makassar');
+            $galley($id, true);
+            $metadata($id, $keywords, $doi, 'registered');
+            $place($issueId, $id, $start === '1' ? 1 : 2, $start, $end);
+        }
+
+        // Naskah yang dihentikan setelah diterima
+        $stopped = $make('Sistem Pelaporan Kerusakan Jalan Berbasis Aplikasi Seluler', 'withdrawn', null, null, true);
+        DB::table('copyediting')->updateOrInsert(
+            ['submission_id' => $stopped],
+            ['copyeditor_id' => $copy->id, 'assigned_by' => $eic->id, 'status' => 'cancelled', 'due_date' => now()->addDays(3), 'assigned_at' => now()->subDays(6)]
+        );
+        DB::table('submission_logs')->updateOrInsert(
+            ['submission_id' => $stopped, 'action' => 'terminated'],
+            [
+                'user_id'     => $eic->id, 'from_status' => 'in_copyediting', 'to_status' => 'withdrawn',
+                'description' => 'Ditemukan kemiripan naskah yang tinggi dengan publikasi lain. (Data contoh)', 'created_at' => now()->subDays(2),
+            ]
+        );
+        DB::table('user_notifications')->updateOrInsert(
+            ['user_id' => $author->id, 'title' => 'Naskah dihentikan'],
+            [
+                'submission_id' => $stopped, 'type' => 'submission_terminated', 'is_read' => false, 'created_at' => now()->subDays(2),
+                'message'       => 'BR-'.$stopped.': Sistem Pelaporan Kerusakan Jalan Berbasis Aplikasi Seluler dihentikan oleh editor. Alasan: Ditemukan kemiripan naskah yang tinggi dengan publikasi lain. (Data contoh)',
+            ]
+        );
+
+        // Artikel contoh dari DatabaseSeeder (jurnal lain): lengkapi penulis, galley publik, dan halaman
+        $samples = [
+            ['Pembelajaran IPA Berbasis Kearifan Lokal untuk Meningkatkan Literasi Sains Siswa', ['Nur Aisyah', 'Andi Pratama'], 'Universitas Negeri Semarang', '45', '58'],
+            ['Mangrove Restoration and Coastal Resilience in Makassar Strait: A Community-Based Approach', ['Sari Dewi', 'James Walker'], 'Hasanuddin University', '1', '16'],
+            ['Evaluasi Implementasi Layanan Publik Digital di Pemerintah Kota Makassar', ['Rahmat Hidayat'], 'Pemerintah Kota Makassar', '21', '34'],
+        ];
+        foreach ($samples as [$title, $names, $affiliation, $start, $end]) {
+            $id = DB::table('submissions')->where('title', $title)->where('status', 'published')->value('id');
+            if (! $id) {
+                continue;
+            }
+            $people((int) $id, $names, $affiliation);
+            $galley((int) $id, true);
+            DB::table('article_metadata')->where('submission_id', $id)->update([
+                'keywords' => 'contoh, artikel, demo', 'license_url' => 'https://creativecommons.org/licenses/by/4.0/',
+            ]);
+            DB::table('issue_articles')->where('submission_id', $id)->update(['page_start' => $start, 'page_end' => $end]);
+        }
+
         // --- Permintaan peran menunggu persetujuan --------------------
         $candidate = User::updateOrCreate(
             ['email' => 'calon.reviewer@ojs.test'],
