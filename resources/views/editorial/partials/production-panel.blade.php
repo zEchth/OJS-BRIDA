@@ -9,11 +9,25 @@
     $doiLocked = $meta?->isDoiLocked() ?? false;
     $doiStatus = ['none' => 'Belum didaftarkan', 'pending' => 'Menunggu', 'registered' => 'Terdaftar', 'failed' => 'Gagal'];
 @endphp
-<div class="grid items-start gap-3 xl:grid-cols-3">
-    <div class="space-y-3 xl:col-span-2">
+<div>
+    <div class="space-y-3">
         @if ($errors->has('production') || $errors->has('replace_id'))
             <x-alert type="error">{{ $errors->first('production') ?: $errors->first('replace_id') }}</x-alert>
         @endif
+
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl border border-line-strong bg-white px-3 py-2 text-xs shadow-card">
+            @foreach ($readiness['checks'] as $check)
+                <span class="inline-flex items-center gap-1.5 {{ $check['ok'] ? 'text-ink' : 'text-ink/70' }}">
+                    <x-icon :name="$check['ok'] ? 'check-circle' : 'alert-triangle'" class="h-3.5 w-3.5 shrink-0 {{ $check['ok'] ? 'text-ok' : 'text-warn' }}" />
+                    {{ $check['label'] }}
+                </span>
+            @endforeach
+            @if ($readiness['ready'])
+                <x-badge tone="ok">Siap dijadwalkan</x-badge>
+            @else
+                <x-badge tone="warn">Belum siap dijadwalkan</x-badge>
+            @endif
+        </div>
 
         <x-panel title="Galley" icon="file-text">
             @if ($galleys->isEmpty())
@@ -156,22 +170,4 @@
             @endcan
         </x-panel>
     </div>
-
-    <x-panel title="Kesiapan terbit" icon="check-circle">
-        <ul class="divide-y divide-line">
-            @foreach ($readiness['checks'] as $check)
-                <li class="flex items-center gap-2 px-3 py-1.5 text-xs">
-                    <x-icon :name="$check['ok'] ? 'check-circle' : 'alert-triangle'" class="h-3.5 w-3.5 shrink-0 {{ $check['ok'] ? 'text-ok' : 'text-warn' }}" />
-                    <span class="{{ $check['ok'] ? 'text-ink' : 'text-ink/70' }}">{{ $check['label'] }}</span>
-                </li>
-            @endforeach
-        </ul>
-        <div class="border-t border-line bg-sand/40 px-3 py-2 text-xs">
-            @if ($readiness['ready'])
-                <x-badge tone="ok">Siap dijadwalkan</x-badge>
-            @else
-                <x-badge tone="warn">Belum siap dijadwalkan</x-badge>
-            @endif
-        </div>
-    </x-panel>
 </div>

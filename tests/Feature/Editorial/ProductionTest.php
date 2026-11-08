@@ -66,7 +66,7 @@ it('menampilkan tab Produksi di samping Copyediting dan Riwayat review', functio
     ] as [$user, $url]) {
         $this->actingAs($user)->get($url)->assertOk()
             ->assertSee('Produksi')->assertSee('Copyediting')->assertSee('Riwayat review')
-            ->assertSee('Kesiapan terbit')->assertSee('Unggah galley PDF');
+            ->assertSee('Belum siap dijadwalkan')->assertSee('Unggah galley PDF');
     }
 });
 
@@ -74,7 +74,7 @@ it('tidak menampilkan tab Produksi selama naskah belum di production', function 
     $this->submission->update(['status' => SubmissionStatus::InCopyediting]);
 
     $this->actingAs($this->eic)->get(route('journal.editorial.submissions.show', [$this->journal, $this->submission]))
-        ->assertOk()->assertDontSee('Kesiapan terbit');
+        ->assertOk()->assertDontSee('Belum siap dijadwalkan');
 });
 
 it('menyimpan galley PDF di S3 dengan label bawaan, log, dan kembali ke tab Produksi', function () {
