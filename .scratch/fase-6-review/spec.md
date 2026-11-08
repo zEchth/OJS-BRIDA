@@ -49,8 +49,8 @@ Reviewer: menelaah dan mengirim review
 24. Sebagai Reviewer, saya ingin membaca naskah tanpa nama author, afiliasi, email, co-author, dan metadata yang menyingkap author, supaya review double-blind.
 25. Sebagai Reviewer, saya hanya ingin bisa mengunduh berkas yang ditandai `visible_to_reviewer`, dan hanya setelah menerima undangan.
 26. Sebagai Reviewer, saya ingin mengirim review: rekomendasi (accept, minor_revision, major_revision, reject), komentar untuk author (wajib, minimal 10 karakter), komentar rahasia untuk editor (opsional).
-27. Sebagai Reviewer, saya ingin melampirkan berkas review (pola unggah sama dengan berkas naskah), supaya saya bisa memberi anotasi.
-28. Sebagai Reviewer, saya ingin mengedit review yang sudah terkirim selama ronde terbuka dan naskah masih `in_review`, termasuk mengganti/menghapus lampiran.
+27. Sebagai Reviewer, saya ingin melampirkan berkas review (pola unggah sama dengan berkas naskah), supaya saya bisa memberi anotasi. Minimal satu lampiran **wajib** sebelum review dapat dikirim: tombol Kirim review nonaktif selama lampiran kosong dan server menolak pengiriman tanpa lampiran.
+28. Sebagai Reviewer, saya ingin mengedit review yang sudah terkirim selama ronde terbuka dan naskah masih `in_review`, termasuk mengganti/menghapus lampiran. Lampiran terakhir pada review yang sudah terkirim tidak boleh dihapus; unggah pengganti dahulu, baru hapus yang lama.
 29. Sebagai Reviewer, saya ingin riwayat versi review saya terlihat, supaya jelas apa yang berubah.
 30. Sebagai Reviewer, saya ingin halaman "Riwayat" berisi review selesai, ditolak, dan dibatalkan.
 31. Sebagai Reviewer, saya tidak boleh melihat review reviewer lain.
@@ -99,14 +99,14 @@ Isolasi dan integritas
 
 **Review dan riwayat**
 - Isi review: `recommendation`, `comments_to_author` (wajib, min 10, maks 5000), `comments_to_editor` (opsional). `comments_to_editor` tidak pernah masuk view author.
-- Kirim pertama = versi 1 dan mengisi `submitted_at`, status `completed`. Edit tidak mengubah `submitted_at`. Edit hanya selama ronde `open` dan naskah `in_review`. Edit tanpa perubahan tidak membuat versi.
+- Kirim pertama = versi 1 dan mengisi `submitted_at`, status `completed`. Kirim pertama mewajibkan minimal satu lampiran review (`ReviewSubmitter::submit` menolak dengan error `review`; tombol pembuka form nonaktif di tampilan). Edit tidak mengubah `submitted_at`. Edit hanya selama ronde `open` dan naskah `in_review`. Edit tanpa perubahan tidak membuat versi.
 - Tabel baru `review_revisions` (skema v3.3, migration + `docs/schema.sql`): `review_id`, `version_number`, `recommendation`, `comments_to_author`, `comments_to_editor`, daftar berkas (JSON: id/nama/ukuran), `created_at`. Unique `(review_id, version_number)`. `reviews` menyimpan versi terbaru.
 - Riwayat terlihat oleh reviewer pemilik, SE naskah, dan EIC (baca-saja); tidak oleh author atau reviewer lain.
 - Edit mengirim notifikasi `review_updated` ke SE dan satu `submission_logs` tanpa isi review.
 
 **Berkas review**
 - Memakai `submission_files` dengan `file_stage = review`, `file_type = review_attachment`, `review_round_id`, `uploaded_by` = reviewer. Kolom baru: `review_id` (FK ke `reviews`, nullable) dan `visible_to_author` (default 0; hanya disiapkan, dipakai Fase 7).
-- Aturan jenis/ukuran sama dengan berkas naskah. Berkas yang dihapus/diganti saat edit tetap ada di S3 dan di snapshot riwayat. Unduh lewat controller + Policy; berkas hanya terlihat reviewer pemilik, SE naskah, EIC. Tidak pernah `visible_to_reviewer` bagi reviewer lain.
+- Aturan jenis/ukuran sama dengan berkas naskah. Lampiran draft (sebelum kirim) boleh dihapus bebas, tetapi setelah review terkirim lampiran terakhir tidak bisa dihapus (`ReviewAttachmentManager::remove`; tombol hapus nonaktif), jadi mengganti lampiran berarti unggah pengganti lalu hapus yang lama. Berkas yang dihapus/diganti saat edit tetap ada di S3 dan di snapshot riwayat. Unduh lewat controller + Policy; berkas hanya terlihat reviewer pemilik, SE naskah, EIC. Tidak pernah `visible_to_reviewer` bagi reviewer lain.
 - Pembersihan metadata berkas (identitas reviewer di properti dokumen) tidak dikerjakan.
 
 **Halaman dan menu**
@@ -127,7 +127,7 @@ Isolasi dan integritas
 
 - **Seam tunggal: HTTP feature test (Pest)** seperti Fase 4–5: panggil route sebagai pengguna terautentikasi dan amati respons, database, `Storage::fake('s3')`, dan `user_notifications`. Tes tidak memeriksa implementasi service.
 - Tes baik = perilaku eksternal: siapa boleh/tidak, perubahan status/tahap, isi riwayat, log, notifikasi, dan apa yang tampil/tidak tampil bagi tiap peran.
-- Yang diuji: (1) akses SE (ditugaskan/bukan, nonaktif, penulis sendiri, jurnal lain 404); (2) daftar Naskah Saya SE; (3) undang (kandidat valid/tidak, ronde 1 dibuat, tahap, `response_due_at`, duplikat, undang ulang, batal); (4) jawab undangan (terima/tolak, alasan wajib, `deadline`, idempotensi, milik orang lain 403/404); (5) blind (view reviewer tanpa author, berkas non-visible 403, sebelum terima 403); (6) kirim review (validasi, versi 1, `submitted_at`, status); (7) edit (versi baru, tanpa perubahan tidak bertambah, terkunci bila ronde ditutup/naskah bukan `in_review`, `submitted_at` tetap); (8) berkas review (unggah, ganti, hapus tetap di snapshot, akses reviewer/SE/EIC, author dan reviewer lain 403); (9) kebocoran ke author (komentar rahasia, riwayat, identitas reviewer tidak tampil); (10) EIC baca-saja; (11) penanda "Siap dievaluasi"; (12) notifikasi lima kejadian + tautan; (13) dasbor SE dan reviewer; (14) isolasi jurnal; (15) dua aksi berurutan pada baris yang sama; (16) perilaku sementara `single_blind`/`open`.
+- Yang diuji: (1) akses SE (ditugaskan/bukan, nonaktif, penulis sendiri, jurnal lain 404); (2) daftar Naskah Saya SE; (3) undang (kandidat valid/tidak, ronde 1 dibuat, tahap, `response_due_at`, duplikat, undang ulang, batal); (4) jawab undangan (terima/tolak, alasan wajib, `deadline`, idempotensi, milik orang lain 403/404); (5) blind (view reviewer tanpa author, berkas non-visible 403, sebelum terima 403); (6) kirim review (validasi, versi 1, `submitted_at`, status, wajib lampiran); (7) edit (versi baru, tanpa perubahan tidak bertambah, terkunci bila ronde ditutup/naskah bukan `in_review`, `submitted_at` tetap); (8) berkas review (unggah, ganti, hapus tetap di snapshot, lampiran terakhir tidak bisa dihapus setelah kirim, akses reviewer/SE/EIC, author dan reviewer lain 403); (9) kebocoran ke author (komentar rahasia, riwayat, identitas reviewer tidak tampil); (10) EIC baca-saja; (11) penanda "Siap dievaluasi"; (12) notifikasi lima kejadian + tautan; (13) dasbor SE dan reviewer; (14) isolasi jurnal; (15) dua aksi berurutan pada baris yang sama; (16) perilaku sementara `single_blind`/`open`.
 - **Prior art:** `tests/Feature/Editorial/SendToReviewTest.php`, `ScreeningNotificationsTest.php`, `SubmissionDetailTest.php`, `tests/Feature/Submissions/WizardSubmitTest.php`, `DeleteAndWithdrawTest.php`, `SubmissionPolicyTest.php`, `tests/Feature/Manage/JournalIsolationTest.php`, helper `userWithRole()`, `grantRole()`, `insertSubmission()` di `tests/Pest.php`.
 
 ## Out of Scope
@@ -140,6 +140,8 @@ Isolasi dan integritas
 - Pendaftaran reviewer baru lewat undangan email untuk akun yang belum ada.
 
 ## Further Notes
+
+- Pembaruan pasca-implementasi: lampiran review wajib (keputusan 47a di Progress.md). Helper tes `attachReviewFile()` di `tests/Pest.php` memasang lampiran sebelum tes mengirim review.
 
 - Seam tes sama dengan Fase 4–5 (satu seam HTTP); mohon dikoreksi bila ingin seam lain.
 - Branch: `fase-6-review` dari `main`.
