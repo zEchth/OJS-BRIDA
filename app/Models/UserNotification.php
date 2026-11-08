@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Mail\NotificationMail;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Mail;
 
 class UserNotification extends Model
 {
@@ -13,6 +15,51 @@ class UserNotification extends Model
     public $timestamps = false;
 
     protected $guarded = [];
+
+    /**
+     * Jenis notifikasi yang juga dikirim lewat email: yang meminta tindakan penerima. Jenis lain
+     * (informatif) hanya tampil di dalam aplikasi.
+     *
+     * @var list<string>
+     */
+    public const EMAIL_TYPES = [
+        'reviewer_invited',
+        'invitation_expired',
+        'editor_assigned',
+        'editor_reassigned',
+        'copyedit_assigned',
+        'decision_made',
+        'revision_requested',
+        'published',
+        'role_requested',
+        'deadline_reminder',
+        'deadline_extended',
+    ];
+
+    /**
+     * Satu pintu untuk semua pembuat notifikasi: bila jenisnya diemailkan dan akun penerima aktif,
+     * email diantrekan (setelah commit). Kegagalan mengantrekan tidak menggagalkan aksi pengguna.
+     */
+    protected static function booted(): void
+    {
+        static::created(function (self $notification): void {
+            if (! in_array($notification->type, self::EMAIL_TYPES, true)) {
+                return;
+            }
+
+            $user = $notification->user;
+
+            if ($user === null || ! $user->is_active) {
+                return;
+            }
+
+            try {
+                Mail::to($user)->queue(new NotificationMail($notification));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -26,6 +73,11 @@ class UserNotification extends Model
     public function submission(): BelongsTo
     {
         return $this->belongsTo(Submission::class);
+    }
+
+    public function journal(): BelongsTo
+    {
+        return $this->belongsTo(Journal::class);
     }
 
     public function user(): BelongsTo

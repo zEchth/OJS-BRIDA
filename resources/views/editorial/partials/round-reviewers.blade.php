@@ -24,6 +24,9 @@
                         @if ($review->status === 'completed' && $review->submitted_at) Masuk {{ \App\Support\Wita::format($review->submitted_at) }} @endif
                     </span>
                     <x-badge :tone="$tones[$review->status] ?? 'neutral'">{{ $review->statusLabel() }}</x-badge>
+                    @if ($item['isCurrent'] && $review->status === 'accepted' && $review->deadline)
+                        @include('editorial.partials.extend-deadline', ['target' => 'review', 'current' => $review->deadline, 'label' => 'review '.$review->reviewer->name, 'review' => $review])
+                    @endif
                     @if ($canManage && $item['isCurrent'] && in_array($review->status, ['invited', 'accepted'], true))
                         <form method="POST" action="{{ route('journal.editorial.assigned.reviews.cancel', [$journal, $submission, $review]) }}"
                               data-confirm="Batalkan undangan reviewer ini?">

@@ -131,7 +131,7 @@ it('melewati deposit tanpa galat bila jurnal tanpa prefix atau kredensial', func
 
     publishIssue($this)->assertSessionHasNoErrors()->assertSessionHas('warning');
 
-    Queue::assertNothingPushed();
+    Queue::assertNotPushed(DepositArticleDoi::class);
     Http::assertNothingSent();
     expect($submission->metadata()->first()->doi_status)->toBe(ArticleMetadata::DOI_NONE)
         ->and($this->issue->fresh()->status)->toBe(Issue::STATUS_PUBLISHED);
@@ -148,7 +148,7 @@ it('melewati artikel yang tidak punya DOI', function () {
 
     publishIssue($this)->assertSessionHasNoErrors();
 
-    Queue::assertNothingPushed();
+    Queue::assertNotPushed(DepositArticleDoi::class);
     expect($submission->metadata()->first()->doi_status)->toBe(ArticleMetadata::DOI_NONE);
 });
 
@@ -193,7 +193,7 @@ it('menolak coba lagi untuk DOI yang tidak gagal, jurnal belum lengkap, atau buk
 
     $this->journal->update(['crossref_password' => null]);
     $this->actingAs($this->eic)->post($url)->assertSessionHasErrors('production');
-    Queue::assertNothingPushed();
+    Queue::assertNotPushed(DepositArticleDoi::class);
 });
 
 it('menampilkan galat DOI dan tombol coba lagi untuk EIC pada artikel terbit', function () {

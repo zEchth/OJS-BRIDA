@@ -15,6 +15,14 @@ class NotificationLink
 {
     public static function for(UserNotification $notification, User $user): ?string
     {
+        if ($notification->type === 'role_requested') {
+            $journal = $notification->journal;
+
+            return $journal !== null && $user->hasRole(RoleSlug::JournalAdmin, $journal)
+                ? route('journal.manage.members.index', [$journal, 'status' => 'pending'])
+                : null;
+        }
+
         $submission = $notification->submission;
 
         if ($submission === null || $submission->journal === null) {
@@ -39,6 +47,9 @@ class NotificationLink
             'submission_terminated' => $user->can('view', $submission)
                 ? route('submissions.show', $submission)
                 : ($user->can('viewAsSectionEditor', $submission) ? route('journal.editorial.assigned.show', [$journal, $submission]) : null),
+            'invitation_expired' => $user->can('viewAsSectionEditor', $submission)
+                ? route('journal.editorial.assigned.show', [$journal, $submission])
+                : ($user->hasRole(RoleSlug::Reviewer, $journal) ? route('journal.review.invitations', $journal) : null),
             'reviewer_invited' => $user->hasRole(RoleSlug::Reviewer, $journal)
                 ? route('journal.review.invitations', $journal)
                 : null,
@@ -56,6 +67,14 @@ class NotificationLink
             'copyedit_assigned' => $user->can('viewAsCopyEditor', $submission)
                 ? route('journal.copyediting.show', [$journal, $submission])
                 : ($user->hasRole(RoleSlug::CopyEditor, $journal) ? route('journal.copyediting.index', $journal) : null),
+            'deadline_reminder', 'deadline_extended' => match (true) {
+                $user->can('viewAsSectionEditor', $submission) => route('journal.editorial.assigned.show', [$journal, $submission]),
+                $user->can('viewAsEditor', $submission)        => route('journal.editorial.submissions.show', [$journal, $submission]),
+                $user->can('viewAsCopyEditor', $submission)    => route('journal.copyediting.show', [$journal, $submission]),
+                $user->can('view', $submission)                => route('submissions.show', $submission),
+                $user->hasRole(RoleSlug::Reviewer, $journal)   => route('journal.review.active', $journal),
+                default                                        => null,
+            },
             default => null,
         };
     }

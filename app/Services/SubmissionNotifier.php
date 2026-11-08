@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DeadlineStage;
 use App\Models\Copyediting;
 use App\Models\Issue;
 use App\Models\Submission;
@@ -76,6 +77,53 @@ class SubmissionNotifier
             'Anda diundang menelaah sebuah naskah',
             "{$submission->display_id}: {$submission->display_title}"
         );
+    }
+
+    /** Undangan lewat batas jawab dibatalkan otomatis: ke reviewer dan Section Editor naskah. */
+    public function invitationExpired(Submission $submission, User $reviewer): void
+    {
+        $subject = "{$submission->display_id}: {$submission->display_title}";
+
+        $this->notify(
+            $reviewer,
+            $submission,
+            'invitation_expired',
+            'Undangan review kedaluwarsa',
+            "Undangan menelaah {$subject} dibatalkan karena tidak dijawab sampai batas waktu."
+        );
+
+        $this->notifyEditor(
+            $submission,
+            'invitation_expired',
+            'Undangan reviewer dibatalkan otomatis',
+            "Undangan untuk {$reviewer->name} pada {$subject} dibatalkan karena lewat batas jawab. Undang reviewer lain."
+        );
+    }
+
+    /**
+     * Tenggat diperpanjang: ke pemegang tindakan tahap itu dan ke Section Editor bila pelakunya EIC.
+     * Hanya tanggal baru; alasan perpanjangan tidak pernah ikut (hanya terlihat staf editorial).
+     */
+    public function deadlineExtended(Submission $submission, DeadlineStage $stage, Carbon $newDue, User $actor, ?User $holder): void
+    {
+        $subject = "{$submission->display_id}: {$submission->display_title}";
+        $date    = Wita::date($newDue);
+
+        if ($holder !== null && $holder->id !== $actor->id) {
+            $this->notify($holder, $submission, 'deadline_extended', "Tenggat {$stage->label()} diperpanjang", "{$subject}. Tenggat baru {$date}.");
+        }
+
+        $editor = $submission->sectionEditor;
+
+        if ($editor !== null && $editor->id !== $actor->id && $editor->id !== $holder?->id) {
+            $this->notify(
+                $editor,
+                $submission,
+                'deadline_extended',
+                "Tenggat {$stage->label()} diperpanjang",
+                "{$actor->name} memperpanjang tenggat {$stage->label()} {$subject} sampai {$date}."
+            );
+        }
     }
 
     /** Reviewer menerima undangan: ke Section Editor naskah. */

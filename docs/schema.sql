@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.11  (halaman portal: Tentang, Legalitas, Akreditasi)
+-- Versi   : 3.12  (Fase 9: email notifikasi)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,9 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.12 user_notifications: tambah journal_id (FK nullable ke journals; notifikasi tanpa naskah, mis. permintaan peran,
+--       menautkan ke halaman jurnalnya). user_notifications.type tambah role_requested, editor_reassigned, invitation_expired,
+--       deadline_extended; submission_logs.action tambah reviewer_invitation_expired, deadline_extended (komentar saja). Jenis yang juga dikirim lewat email didefinisikan di aplikasi (UserNotification::EMAIL_TYPES).
 -- v3.11 Tabel baru site_pages (tiga baris tetap: tentang, legalitas, akreditasi; dibuat oleh migration; isi HTML
 --       hasil sanitasi, diatur Admin Sistem). Daftar jurnal di halaman Akreditasi diambil dari journals.accreditation.
 -- v3.10 journals: tambah editorial_intro (HTML hasil sanitasi; pengantar halaman Editorial Team). Halaman standar
@@ -631,7 +634,7 @@ CREATE TABLE `submission_logs` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `submission_id` BIGINT UNSIGNED NOT NULL,
   `user_id` BIGINT UNSIGNED NULL COMMENT 'NULL = aksi otomatis sistem',
-  `action` VARCHAR(50) NOT NULL COMMENT 'submitted, screening_passed, desk_rejected, editor_assigned, reviewer_invited, reviewer_accepted, reviewer_declined, reviewer_cancelled, review_submitted, review_updated, recommendation_sent, decision_made, revision_uploaded, deadline_extended, copyedit_assigned, copyedit_reassigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, production_galley_added, production_galley_removed, production_metadata_saved, issue_article_added, issue_article_removed, scheduled, unscheduled, published, doi_registered, doi_failed, doi_retry, withdrawn, terminated',
+  `action` VARCHAR(50) NOT NULL COMMENT 'submitted, screening_passed, desk_rejected, editor_assigned, reviewer_invited, reviewer_accepted, reviewer_declined, reviewer_cancelled, reviewer_invitation_expired, deadline_extended, review_submitted, review_updated, recommendation_sent, decision_made, revision_uploaded, deadline_extended, copyedit_assigned, copyedit_reassigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, production_galley_added, production_galley_removed, production_metadata_saved, issue_article_added, issue_article_removed, scheduled, unscheduled, published, doi_registered, doi_failed, doi_retry, withdrawn, terminated',
   `from_status` VARCHAR(50) NULL,
   `to_status` VARCHAR(50) NULL,
   `description` TEXT NULL,
@@ -712,7 +715,8 @@ CREATE TABLE `user_notifications` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL,
   `submission_id` BIGINT UNSIGNED NULL,
-  `type` VARCHAR(50) NOT NULL COMMENT 'reviewer_invited, review_accepted, review_declined, review_submitted, review_updated, editor_assigned, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, deadline_reminder, article_scheduled, published, submission_terminated, role_assigned, role_approved, role_rejected',
+  `journal_id` BIGINT UNSIGNED NULL,
+  `type` VARCHAR(50) NOT NULL COMMENT 'reviewer_invited, review_accepted, review_declined, review_submitted, review_updated, editor_assigned, editor_reassigned, role_requested, invitation_expired, deadline_extended, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, deadline_reminder, article_scheduled, published, submission_terminated, role_assigned, role_approved, role_rejected',
   `title` VARCHAR(255) NOT NULL,
   `message` TEXT NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,
@@ -722,7 +726,8 @@ CREATE TABLE `user_notifications` (
   PRIMARY KEY (`id`),
   KEY `notif_user_read_index` (`user_id`, `is_read`, `created_at`),
   CONSTRAINT `notif_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `notif_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE
+  CONSTRAINT `notif_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `notif_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ---------------------------------------------------------------------

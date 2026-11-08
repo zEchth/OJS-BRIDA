@@ -22,6 +22,14 @@
         <span class="ml-auto flex items-center gap-2 text-xs">
             <span class="font-semibold text-ink/70">Tenggat tahap</span>
             <x-due-badge :at="$submission->due_at" />
+            @if ($submission->due_at && in_array($submission->status->value, ['revision_required', 'in_production'], true))
+                @include('editorial.partials.extend-deadline', [
+                    'target'  => $submission->status->value === 'revision_required' ? 'revision' : 'production',
+                    'current' => $submission->status->value === 'revision_required' ? ($submission->revisions->firstWhere('status', 'awaiting_author')?->due_date ?? $submission->due_at) : $submission->due_at,
+                    'label'   => $submission->status->value === 'revision_required' ? 'revisi' : 'production',
+                    'review'  => null,
+                ])
+            @endif
         </span>
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>

@@ -21,6 +21,7 @@ use App\Http\Controllers\CrossrefSettingsController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Editorial\AssignedSubmissionController;
 use App\Http\Controllers\Editorial\CopyeditingController;
+use App\Http\Controllers\Editorial\DeadlineExtensionController;
 use App\Http\Controllers\Editorial\DecisionController;
 use App\Http\Controllers\Editorial\IssueController;
 use App\Http\Controllers\Editorial\ProductionController;
@@ -440,6 +441,9 @@ Route::prefix('j/{journal:slug}')
                     Route::post('{submission}/close', [CopyeditingController::class, 'close'])->name('close');
                     Route::get('{submission}/files/{file}', [CopyeditingController::class, 'downloadFile'])->name('files.download');
                 });
+
+                // Perpanjangan tenggat: EIC (seluruh jurnal) dan Section Editor (naskah yang ditugaskan)
+                Route::middleware('role:eic,section_editor')->post('deadlines/{submission}/extend', [DeadlineExtensionController::class, 'store'])->name('deadlines.extend');
 
                 // Produksi: galley PDF dan metadata artikel (EIC dan Section Editor yang bertugas)
                 Route::middleware('role:eic,section_editor')->prefix('production')->name('production.')->group(function () {

@@ -68,6 +68,30 @@ class RoleAssignmentService
         return $assignment;
     }
 
+    /** Permintaan peran baru (pending): ke semua Admin Jurnal aktif jurnalnya. */
+    public function notifyRequested(UserJournalRole $request): void
+    {
+        $request->loadMissing(['user', 'role', 'journal']);
+
+        $admins = User::query()
+            ->where('is_active', true)
+            ->whereHas('journalRoles', fn ($query) => $query
+                ->where('journal_id', $request->journal_id)
+                ->where('status', 'active')
+                ->whereHas('role', fn ($role) => $role->where('slug', RoleSlug::JournalAdmin->value)))
+            ->get();
+
+        foreach ($admins as $admin) {
+            UserNotification::create([
+                'user_id'    => $admin->id,
+                'journal_id' => $request->journal_id,
+                'type'       => 'role_requested',
+                'title'      => 'Permintaan peran baru',
+                'message'    => "{$request->user->name} meminta peran {$request->role->name} di {$request->journal->name}. Setujui atau tolak di menu Pengguna dan Peran.",
+            ]);
+        }
+    }
+
     /** Menyetujui permintaan peran yang pending. */
     public function approve(UserJournalRole $assignment, User $by): void
     {

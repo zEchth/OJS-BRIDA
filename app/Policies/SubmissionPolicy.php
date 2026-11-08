@@ -188,6 +188,16 @@ class SubmissionPolicy
             && $user->hasRole(RoleSlug::Eic, $submission->journal);
     }
 
+    /**
+     * Memperpanjang tenggat: EIC aktif di jurnal naskah atau Section Editor yang bertugas (keduanya bukan
+     * penulis naskah), selama naskah masih berjalan.
+     */
+    public function extendDeadline(User $user, Submission $submission): bool
+    {
+        return ($this->screen($user, $submission) || $this->viewAsSectionEditor($user, $submission))
+            && in_array($submission->status->value, SubmissionStatus::active(), true);
+    }
+
     /** Menugaskan atau mengganti Copy Editor: sama dengan hak melihat, tetapi hanya selama naskah di copyediting. */
     public function assignCopyEditor(User $user, Submission $submission): bool
     {

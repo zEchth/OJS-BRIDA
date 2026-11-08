@@ -5,12 +5,14 @@ namespace App\Services;
 use App\Enums\DeadlineStage;
 use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
+use App\Models\Journal;
 use App\Models\Review;
 use App\Models\ReviewRound;
 use App\Models\Submission;
 use App\Models\SubmissionLog;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -148,6 +150,65 @@ class ReviewInvitationManager
                 'meta'          => ['reviewer_id' => $current->reviewer_id, 'review_round_id' => $current->review_round_id],
             ]);
         });
+    }
+
+    /**
+     * Membatalkan semua undangan yang belum dijawab dan lewat batas jawab (`response_due_at`), atas nama
+     * Sistem. Hanya undangan `invited` pada ronde terbuka di naskah yang masih dalam review. Tahap naskah
+     * tidak berubah. Idempoten: undangan yang sudah dibatalkan tidak diproses lagi.
+     *
+     * @return int jumlah undangan yang dibatalkan
+     */
+    public function cancelExpired(?Carbon $now = null): int
+    {
+        $now ??= now();
+
+        $ids = Review::query()
+            ->where('status', Review::STATUS_INVITED)
+            ->where('response_due_at', '<', $now)
+            ->whereHas('round', fn ($round) => $round
+                ->where('status', ReviewRound::STATUS_OPEN)
+                ->whereHas('submission', fn ($submission) => $submission
+                    ->where('status', SubmissionStatus::InReview->value)
+                    ->whereHas('journal', fn ($journal) => $journal->where('status', Journal::STATUS_ACTIVE))))
+            ->pluck('id');
+
+        $cancelled = 0;
+
+        foreach ($ids as $id) {
+            $cancelled += DB::transaction(function () use ($id, $now): int {
+                $review = Review::whereKey($id)->lockForUpdate()->first();
+
+                if ($review === null
+                    || $review->status !== Review::STATUS_INVITED
+                    || $review->response_due_at === null
+                    || $review->response_due_at->gte($now)) {
+                    return 0;
+                }
+
+                $submission = Submission::whereKey($review->round->submission_id)->lockForUpdate()->firstOrFail();
+
+                if ($submission->status !== SubmissionStatus::InReview) {
+                    return 0;
+                }
+
+                $review->update(['status' => Review::STATUS_CANCELLED]);
+
+                SubmissionLog::create([
+                    'submission_id' => $submission->id,
+                    'user_id'       => null,
+                    'action'        => 'reviewer_invitation_expired',
+                    'description'   => $review->reviewer->name,
+                    'meta'          => ['reviewer_id' => $review->reviewer_id, 'review_round_id' => $review->review_round_id],
+                ]);
+
+                $this->notifier->invitationExpired($submission, $review->reviewer);
+
+                return 1;
+            });
+        }
+
+        return $cancelled;
     }
 
     /** Penjaga yang diulang di dalam transaksi: SE masih berhak dan naskah masih dalam review. */

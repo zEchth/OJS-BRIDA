@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Journal;
 use App\Models\Role;
 use App\Models\UserJournalRole;
+use App\Services\RoleAssignmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -14,6 +15,8 @@ class RoleRegistrationController extends Controller
 {
     /** Peran yang boleh didaftarkan sendiri oleh pengguna. */
     private const SELF_REGISTER = ['author', 'reviewer'];
+
+    public function __construct(private RoleAssignmentService $roles) {}
 
     public function index(Request $request): View
     {
@@ -58,13 +61,17 @@ class RoleRegistrationController extends Controller
         // Author langsung aktif bila jurnal membuka pendaftaran mandiri. Reviewer selalu perlu persetujuan.
         $active = $role->slug === 'author' && $journal->allow_author_self_register;
 
-        UserJournalRole::create([
+        $registration = UserJournalRole::create([
             'user_id'     => $user->id,
             'journal_id'  => $journal->id,
             'role_id'     => $role->id,
             'status'      => $active ? 'active' : 'pending',
             'assigned_by' => null, // NULL = pengguna mendaftar sendiri
         ]);
+
+        if (! $active) {
+            $this->roles->notifyRequested($registration);
+        }
 
         $message = $active
             ? "Anda kini terdaftar sebagai {$role->name} di {$journal->name}."
