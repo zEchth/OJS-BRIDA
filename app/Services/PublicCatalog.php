@@ -7,6 +7,7 @@ use App\Models\Issue;
 use App\Models\IssueArticle;
 use App\Models\Journal;
 use App\Models\Submission;
+use App\Models\SubmissionAuthor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -84,6 +85,80 @@ class PublicCatalog
             ->selectRaw('issue_id, count(*) as total')
             ->groupBy('issue_id')
             ->pluck('total', 'issue_id')
+            ->all();
+    }
+
+    /**
+     * Pencarian artikel terbit: judul, abstrak, dan kata kunci. Urutan "relevan" menaruh judul yang cocok lebih dulu.
+     */
+    public function searchArticles(string $term, ?Journal $journal = null, ?int $year = null, string $sort = 'relevan'): Builder
+    {
+        $like = '%'.addcslashes($term, '%_\\').'%';
+
+        return $this->articles($journal)
+            ->where(function (Builder $where) use ($like) {
+                $where->where('title', 'like', $like)
+                    ->orWhere('abstract', 'like', $like)
+                    ->orWhereRaw('CAST(submissions.keywords AS CHAR) like ?', [$like])
+                    ->orWhereHas('metadata', fn (Builder $meta) => $meta->where('keywords', 'like', $like));
+            })
+            ->when($year, fn (Builder $q) => $q->whereYear('published_at', $year))
+            ->when(
+                $sort === 'terbaru',
+                fn (Builder $q) => $q->orderByDesc('published_at'),
+                fn (Builder $q) => $q->orderByRaw('(title like ?) desc', [$like])->orderByDesc('published_at')
+            )
+            ->orderByDesc('id');
+    }
+
+    /** Artikel terbit yang salah satu penulisnya cocok dengan nama yang dicari; "relevan" menaruh nama yang persis sama lebih dulu. */
+    public function searchByAuthor(string $term, ?Journal $journal = null, string $sort = 'relevan'): Builder
+    {
+        $like = '%'.addcslashes($term, '%_\\').'%';
+
+        return $this->articles($journal)
+            ->whereHas('contributors', fn (Builder $q) => $q->where('author_name', 'like', $like))
+            ->when(
+                $sort !== 'terbaru',
+                fn (Builder $q) => $q->orderByRaw('exists (select 1 from submission_authors sa where sa.submission_id = submissions.id and sa.author_name = ?) desc', [$term])
+            )
+            ->orderByDesc('published_at')
+            ->orderByDesc('id');
+    }
+
+    /**
+     * Penulis yang namanya cocok, dengan jumlah artikel terbit mereka (nama sama dihitung satu orang).
+     *
+     * @return \Illuminate\Support\Collection<int, object{name: string, affiliation: ?string, total: int}>
+     */
+    public function matchingAuthors(string $term, ?Journal $journal = null, int $limit = 5): \Illuminate\Support\Collection
+    {
+        $like = '%'.addcslashes($term, '%_\\').'%';
+
+        return SubmissionAuthor::query()
+            ->whereIn('submission_id', $this->articles($journal)->select('submissions.id'))
+            ->where('author_name', 'like', $like)
+            ->selectRaw('min(author_name) as name, max(affiliation) as affiliation, count(distinct submission_id) as total')
+            ->groupByRaw('lower(author_name)')
+            ->orderByDesc('total')
+            ->orderByRaw('min(author_name)')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * Tahun terbit yang punya artikel tayang, terbaru lebih dulu (pilihan filter).
+     *
+     * @return list<int>
+     */
+    public function publishedYears(?Journal $journal = null): array
+    {
+        return $this->articles($journal)->reorder()->without(['journal', 'metadata', 'contributors', 'issueArticle.issue', 'publicGalleys'])
+            ->selectRaw('distinct year(published_at) as year')
+            ->whereNotNull('published_at')
+            ->orderByDesc('year')
+            ->pluck('year')
+            ->map(fn ($y) => (int) $y)
             ->all();
     }
 }

@@ -64,8 +64,17 @@
             <p class="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink/70">{{ str($submission->abstract)->limit(240) }}</p>
         @endif
 
-        @if ($submission->metadata?->doi)
-            <p class="mt-2 text-xs text-muted">DOI: {{ $submission->metadata->doi }}</p>
-        @endif
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-muted">{{ $submission->metadata?->doi ? 'DOI: '.$submission->metadata->doi : 'DOI belum tersedia' }}</p>
+
+            <div class="flex flex-wrap gap-2 text-xs font-bold">
+                @foreach ($submission->publicGalleys as $galley)
+                    <a href="{{ route('journal.article.download', [$submission->journal, $submission->id, $galley->id]) }}"
+                       class="rounded-md border border-line-strong bg-white px-4 py-2 text-navy transition hover:border-gold">Unduh {{ $galley->label ?: 'PDF' }}</a>
+                @endforeach
+                <a href="{{ route('journal.article', [$submission->journal, $submission->id]) }}#kutip"
+                   class="rounded-md border border-line-strong bg-white px-4 py-2 text-navy transition hover:border-gold">Kutip</a>
+            </div>
+        </div>
     </article>
 @endif

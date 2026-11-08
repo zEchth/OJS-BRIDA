@@ -76,21 +76,80 @@
 
         @if ($searched)
             <section class="py-10">
-                <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                    <h2 class="text-2xl font-bold tracking-tight text-ink">{{ $m['heading'] }}</h2>
+                @if ($type === 'penulis' && $authors->isNotEmpty())
+                    <div class="mb-8 space-y-3">
+                        @foreach ($authors as $author)
+                            <div class="flex items-center gap-4 rounded-xl border border-line-strong bg-white px-5 py-4">
+                                <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-sand text-sm font-bold text-ink">
+                                    {{ str($author->name)->explode(' ')->filter()->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode('') }}
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="text-lg font-bold text-ink">{{ $author->name }}</p>
+                                    <p class="text-sm text-muted">{{ $author->affiliation ?: 'Afiliasi belum dicantumkan' }} · {{ $author->total }} artikel</p>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
 
-                    @if ($type === 'jurnal' && $journals && $journals->count())
-                        <form method="GET" action="{{ route('portal') }}" class="w-full sm:w-56">
-                            <input type="hidden" name="type" value="jurnal">
-                            <input type="hidden" name="q" value="{{ $q }}">
-                            <label for="sort" class="mb-1 block text-xs font-semibold text-ink/80">Urutkan berdasarkan</label>
-                            <select id="sort" name="sort" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
-                                <option value="relevan" @selected($sort === 'relevan')>Paling relevan</option>
-                                <option value="terbaru" @selected($sort === 'terbaru')>Terbaru</option>
-                            </select>
-                        </form>
-                    @endif
-                </div>
+                @if (in_array($type, ['artikel', 'penulis'], true))
+                    <form method="GET" action="{{ route('portal') }}">
+                        <input type="hidden" name="type" value="{{ $type }}">
+                        <input type="hidden" name="q" value="{{ $q }}">
+
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                            <h2 class="text-2xl font-bold tracking-tight text-ink">{{ $m['heading'] }}</h2>
+
+                            <div class="w-full sm:w-56">
+                                <label for="sort" class="mb-1 block text-xs font-semibold text-ink/80">Urutkan berdasarkan</label>
+                                <select id="sort" name="sort" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
+                                    <option value="relevan" @selected($sort === 'relevan')>Paling relevan</option>
+                                    <option value="terbaru" @selected($sort === 'terbaru')>Terbaru</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 flex flex-col gap-4 rounded-xl bg-sand/70 p-5 sm:flex-row">
+                            <div class="sm:w-72">
+                                <label for="jurnal" class="mb-1 block text-xs font-semibold text-ink/80">Jurnal</label>
+                                <select id="jurnal" name="jurnal" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
+                                    <option value="">Semua jurnal</option>
+                                    @foreach ($journalOptions as $option)
+                                        <option value="{{ $option->slug }}" @selected($journalFilter?->id === $option->id)>{{ $option->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            @if ($type === 'artikel')
+                                <div class="sm:w-48">
+                                    <label for="tahun" class="mb-1 block text-xs font-semibold text-ink/80">Tahun terbit</label>
+                                    <select id="tahun" name="tahun" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
+                                        <option value="">Semua tahun</option>
+                                        @foreach ($yearOptions as $option)
+                                            <option value="{{ $option }}" @selected($year === $option)>{{ $option }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @endif
+                        </div>
+                    </form>
+                @else
+                    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                        <h2 class="text-2xl font-bold tracking-tight text-ink">{{ $m['heading'] }}</h2>
+
+                        @if ($type === 'jurnal' && $journals && $journals->count())
+                            <form method="GET" action="{{ route('portal') }}" class="w-full sm:w-56">
+                                <input type="hidden" name="type" value="jurnal">
+                                <input type="hidden" name="q" value="{{ $q }}">
+                                <label for="sort" class="mb-1 block text-xs font-semibold text-ink/80">Urutkan berdasarkan</label>
+                                <select id="sort" name="sort" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
+                                    <option value="relevan" @selected($sort === 'relevan')>Paling relevan</option>
+                                    <option value="terbaru" @selected($sort === 'terbaru')>Terbaru</option>
+                                </select>
+                            </form>
+                        @endif
+                    </div>
+                @endif
 
                 <div class="mt-6">
                     @if ($type === 'jurnal' && $journals && $journals->count())
@@ -132,6 +191,17 @@
                         <div class="mt-6 flex flex-col items-center justify-between gap-4 text-sm text-muted sm:flex-row">
                             <p>Menampilkan {{ $journals->count() }} dari {{ $journals->total() }} jurnal</p>
                             <div>{{ $journals->links() }}</div>
+                        </div>
+                    @elseif (in_array($type, ['artikel', 'penulis'], true) && $articles && $articles->count())
+                        <div class="space-y-4">
+                            @foreach ($articles as $article)
+                                <x-article-card :submission="$article" show-journal />
+                            @endforeach
+                        </div>
+
+                        <div class="mt-6 flex flex-col items-center justify-between gap-4 text-sm text-muted sm:flex-row">
+                            <p>Menampilkan {{ $articles->firstItem() }}–{{ $articles->lastItem() }} dari {{ $articles->total() }} artikel</p>
+                            <div>{{ $articles->links() }}</div>
                         </div>
                     @else
                         <x-empty-state :title="$m['empty']">
