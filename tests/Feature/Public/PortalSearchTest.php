@@ -148,3 +148,15 @@ it('menampilkan tombol Unduh PDF dan Kutip pada hasil pencarian tanpa membuka pa
         ->assertSee('Kutip')
         ->assertDontSee('rahasia/path.pdf');
 });
+
+it('memberi catatan bahwa penulis bernama sama digabung saat ada kartu penulis', function () {
+    searchableArticle($this->journal, 'Artikel Catatan', ['Catatan Penulis']);
+
+    $this->get(route('portal', ['type' => 'penulis', 'q' => 'Catatan Penulis']))
+        ->assertOk()
+        ->assertSee('Penulis dengan nama yang sama digabung');
+
+    $this->get(route('portal', ['type' => 'penulis', 'q' => 'TidakAdaPenulisIni']))
+        ->assertOk()
+        ->assertDontSee('Penulis dengan nama yang sama digabung');
+});

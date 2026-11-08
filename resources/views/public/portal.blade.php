@@ -89,6 +89,7 @@
                                 </div>
                             </div>
                         @endforeach
+                        <p class="px-1 text-xs text-muted">Penulis dengan nama yang sama digabung menjadi satu, sehingga jumlah artikel bisa mencakup lebih dari satu orang.</p>
                     </div>
                 @endif
 
