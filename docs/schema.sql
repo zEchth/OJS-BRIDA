@@ -9,7 +9,8 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
--- v3.12 issues: tambah auto_publish_error (alasan terakhir penerbitan otomatis edisi terjadwal gagal; NULL bila tidak ada).
+-- v3.12 submissions: tambah draft_warned_at (kapan author diperingatkan draft terbengkalai akan dihapus; NULL = belum).
+--       issues: tambah auto_publish_error (alasan terakhir penerbitan otomatis edisi terjadwal gagal; NULL bila tidak ada).
 --       user_notifications: tambah journal_id (FK nullable ke journals; notifikasi tanpa naskah, mis. permintaan peran,
 --       menautkan ke halaman jurnalnya). user_notifications.type tambah role_requested, editor_reassigned, invitation_expired,
 --       deadline_extended; submission_logs.action tambah reviewer_invitation_expired, deadline_extended (komentar saja). Jenis yang juga dikirim lewat email didefinisikan di aplikasi (UserNotification::EMAIL_TYPES).
@@ -444,6 +445,7 @@ CREATE TABLE `submissions` (
   `status` VARCHAR(50) NOT NULL DEFAULT 'draft' COMMENT 'draft | submitted | desk_rejected | in_review | awaiting_decision | rejected | revision_required | revision_submitted | in_copyediting | in_production | scheduled | published | withdrawn',
   `current_stage` VARCHAR(30) NULL COMMENT 'Tahap kecil (nilai sama dengan journal_stage_deadlines.stage); NULL untuk draft/status akhir',
   `stage_entered_at` TIMESTAMP NULL,
+  `draft_warned_at` TIMESTAMP NULL COMMENT 'Peringatan draft terbengkalai akan dihapus; NULL = belum pernah',
   `due_at` TIMESTAMP NULL COMMENT 'Tenggat tahap berjalan; NULL untuk draft/status akhir. Terlambat: due_at < NOW()',
   `requirements_agreed_at` TIMESTAMP NULL COMMENT 'Waktu author menyetujui Persyaratan Pengiriman',
   `requirements_snapshot` JSON NULL COMMENT 'Salinan butir yang disetujui: [{content, is_required}, ...]; diisi bersama requirements_agreed_at',
@@ -717,7 +719,7 @@ CREATE TABLE `user_notifications` (
   `user_id` BIGINT UNSIGNED NOT NULL,
   `submission_id` BIGINT UNSIGNED NULL,
   `journal_id` BIGINT UNSIGNED NULL,
-  `type` VARCHAR(50) NOT NULL COMMENT 'reviewer_invited, review_accepted, review_declined, review_submitted, review_updated, editor_assigned, editor_reassigned, role_requested, invitation_expired, deadline_extended, issue_publish_failed, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, deadline_reminder, article_scheduled, published, submission_terminated, role_assigned, role_approved, role_rejected',
+  `type` VARCHAR(50) NOT NULL COMMENT 'reviewer_invited, review_accepted, review_declined, review_submitted, review_updated, editor_assigned, editor_reassigned, role_requested, invitation_expired, deadline_extended, issue_publish_failed, draft_expiring, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, deadline_reminder, article_scheduled, published, submission_terminated, role_assigned, role_approved, role_rejected',
   `title` VARCHAR(255) NOT NULL,
   `message` TEXT NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,

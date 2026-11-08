@@ -372,6 +372,18 @@ class SubmissionNotifier
         }
     }
 
+    /** Draft terbengkalai akan dihapus: ke author, dengan sisa hari sebelum dihapus. */
+    public function draftExpiring(Submission $draft, int $daysLeft): void
+    {
+        $this->notify(
+            $draft->author,
+            $draft,
+            'draft_expiring',
+            'Draft naskah Anda akan dihapus',
+            "{$draft->display_id}: {$draft->display_title} sudah lama tidak disentuh dan akan dihapus beserta berkasnya dalam {$daysLeft} hari. Buka dan lanjutkan draft ini agar tidak dihapus."
+        );
+    }
+
     /** Edisi terbit: ke author artikel. */
     public function articlePublished(Submission $submission, Issue $issue): void
     {

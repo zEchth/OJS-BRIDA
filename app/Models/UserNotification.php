@@ -33,6 +33,7 @@ class UserNotification extends Model
         'published',
         'role_requested',
         'deadline_reminder',
+        'draft_expiring',
         'issue_publish_failed',
         'deadline_extended',
     ];

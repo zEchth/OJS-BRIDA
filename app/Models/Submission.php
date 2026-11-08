@@ -29,6 +29,7 @@ class Submission extends Model
             'requirements_snapshot'      => 'array',
             'requirements_agreed_at'     => 'datetime',
             'stage_entered_at'           => 'datetime',
+            'draft_warned_at'            => 'datetime',
             'due_at'                     => 'datetime',
             'section_editor_assigned_at' => 'datetime',
             'submitted_at'               => 'datetime',

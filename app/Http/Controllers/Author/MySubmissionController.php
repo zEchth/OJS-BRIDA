@@ -9,6 +9,7 @@ use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
 use App\Models\SubmissionRevision;
+use App\Services\DraftCleaner;
 use App\Services\SubmissionWithdrawer;
 use App\Support\AuthorDecisionLetters;
 use App\Support\AuthorSubmissionStats;
@@ -51,18 +52,11 @@ class MySubmissionController extends Controller
     }
 
     /** Menghapus draft beserta semua berkasnya (baris dan objek S3). Naskah terkirim tidak bisa dihapus. */
-    public function destroy(Submission $submission): RedirectResponse
+    public function destroy(Submission $submission, DraftCleaner $drafts): RedirectResponse
     {
         Gate::authorize('delete', $submission);
 
-        $files = $submission->files()->get(['disk', 'storage_path']);
-
-        // Baris dihapus lebih dulu (penulis, berkas, dan log ikut terhapus lewat cascade); objek S3 sesudahnya
-        $submission->delete();
-
-        foreach ($files as $file) {
-            Storage::disk($file->disk)->delete($file->storage_path);
-        }
+        $drafts->discard($submission);
 
         return redirect()->route('submissions.index')->with('status', 'Draft dihapus.');
     }
