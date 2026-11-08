@@ -1,12 +1,12 @@
 {{-- components/select.blade.php
-     Props : name, label, options ([nilai => label]), value, placeholder, hint, size (md | sm | compact)
+     Props : name, label, options ([nilai => label]), value, placeholder, hint, size (md | sm | compact), standalone (true = abaikan error dan old input; untuk filter yang namanya sama dengan kolom form lain di halaman)
      Slot  : opsi tambahan (mis. <template x-for> untuk opsi dinamis Alpine) --}}
-@props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => null, 'hint' => null, 'size' => 'md'])
+@props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => null, 'hint' => null, 'size' => 'md', 'standalone' => false])
 
 @php
     $small       = $size === 'sm';
     $compact     = $size === 'compact';
-    $hasError    = $errors->has($name);
+    $hasError    = ! $standalone && $errors->has($name);
     $required    = $attributes->has('required');
     $describedBy = $hasError ? $name.'-error' : ($hint ? $name.'-hint' : null);
 
@@ -38,7 +38,7 @@
             @endif
 
             @foreach ($options as $key => $text)
-                <option value="{{ $key }}" @selected((string) old($name, $value) === (string) $key)>{{ $text }}</option>
+                <option value="{{ $key }}" @selected((string) ($standalone ? $value : old($name, $value)) === (string) $key)>{{ $text }}</option>
             @endforeach
 
             {{ $slot }}
@@ -51,10 +51,10 @@
         <p id="{{ $name }}-hint" class="{{ $small ? 'mt-1 text-[11px]' : 'mt-1.5 text-xs' }} text-muted">{{ $hint }}</p>
     @endif
 
-    @error($name)
+    @if (! $standalone) @error($name)
         <p id="{{ $name }}-error" class="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-bad">
             <svg class="mt-px h-3.5 w-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
             <span>{{ $message }}</span>
         </p>
-    @enderror
+    @enderror @endif
 </div>

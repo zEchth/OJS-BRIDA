@@ -106,3 +106,22 @@ describe('modal ubah seksi dan jenis', function () {
         expect($section->editors()->count())->toBe(0);
     });
 });
+
+it('menambah pengguna lewat tombol di kanan atas yang membuka modal', function () {
+    $this->actingAs($this->admin)->get(route('journal.manage.members.index', $this->journal))
+        ->assertOk()
+        ->assertSee('Tambah pengguna')
+        ->assertSee("\$dispatch('open-add-member')", false)
+        ->assertSee(route('journal.manage.members.store', $this->journal), false)
+        ->assertDontSee('Tambah anggota');
+});
+
+it('tidak membawa error atau isian tambah pengguna ke dropdown filter peran', function () {
+    $this->actingAs($this->admin)->from(route('journal.manage.members.index', $this->journal))
+        ->post(route('journal.manage.members.store', $this->journal), ['email' => 'tidak-ada@contoh.id', 'role' => ''])
+        ->assertSessionHasErrors();
+
+    $html = $this->actingAs($this->admin)->get(route('journal.manage.members.index', $this->journal))->assertOk()->getContent();
+
+    expect(substr_count($html, 'id="role-error"'))->toBeLessThanOrEqual(1);
+});

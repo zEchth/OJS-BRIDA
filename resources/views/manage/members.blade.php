@@ -1,5 +1,9 @@
 {{-- manage/members.blade.php --}}
 <x-layouts.app title="Pengguna & Peran" heading="Pengguna & Peran">
+    <x-slot:actions>
+        <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-add-member')">Tambah pengguna</x-button>
+    </x-slot:actions>
+
     @if ($pendingCount > 0 && request('status') !== 'pending')
         <x-alert type="warning" title="Ada permintaan peran yang menunggu" class="mb-6">
             Ada <strong>{{ $pendingCount }}</strong> permintaan peran yang menunggu persetujuan Anda.
@@ -12,10 +16,10 @@
     <form method="GET" action="{{ route('journal.manage.members.index', $journal) }}" class="flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari nama, email, atau afiliasi..." />
         <div class="w-full sm:w-48">
-            <x-select size="compact" name="role" aria-label="Peran" class="border-line-strong!" :value="request('role')" placeholder="Semua peran" :options="$filterRoles" />
+            <x-select size="compact" name="role" aria-label="Peran" standalone class="border-line-strong!" :value="request('role')" placeholder="Semua peran" :options="$filterRoles" />
         </div>
         <div class="w-full sm:w-52">
-            <x-select size="compact" name="status" aria-label="Status" class="border-line-strong!" :value="request('status')" placeholder="Semua status"
+            <x-select size="compact" name="status" aria-label="Status" standalone class="border-line-strong!" :value="request('status')" placeholder="Semua status"
                       :options="['pending' => 'Menunggu persetujuan', 'active' => 'Aktif', 'inactive' => 'Nonaktif']" />
         </div>
         @if ($hasFilter)
@@ -127,14 +131,12 @@
         @endif
     </x-panel>
 
-    <x-panel class="mt-6" title="Tambah anggota" subtitle="Peran Admin Jurnal hanya bisa ditetapkan oleh Admin Sistem.">
-        <form method="POST" action="{{ route('journal.manage.members.store', $journal) }}" class="grid gap-4 p-5 sm:grid-cols-3">
-            @csrf
+    <div x-data="{ addOpen: {{ $errors->hasAny(['email', 'role']) && old('email') !== null ? 'true' : 'false' }} }"
+         x-on:open-add-member.window="addOpen = true" x-on:keydown.escape.window="addOpen = false">
+        <x-form-modal model="addOpen" title="Tambah pengguna" :action="route('journal.manage.members.store', $journal)" submit="Tambahkan">
+            <p class="text-xs text-muted">Peran Admin Jurnal hanya bisa ditetapkan oleh Admin Sistem.</p>
             <x-input size="compact" name="email" type="email" label="Email pengguna" placeholder="nama@instansi.go.id" icon="mail" hint="Pengguna harus sudah punya akun." />
             <x-select size="compact" name="role" label="Peran" placeholder="Pilih peran" :options="$addRoles" />
-            <div class="flex items-start sm:pt-[26px]">
-                <x-button type="submit" variant="gold">Tambahkan</x-button>
-            </div>
-        </form>
-    </x-panel>
+        </x-form-modal>
+    </div>
 </x-layouts.app>
