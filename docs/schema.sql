@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.6  (Fase 8B: status DOI dan pengaturan Crossref)
+-- Versi   : 3.7  (Fase 8 selesai: penghentian naskah dan jenis log/notifikasi penerbitan)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,10 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.7  Komentar saja, tanpa migration (kolom VARCHAR): copyediting.status tambah `cancelled` (tugas dibatalkan karena
+--       naskah dihentikan EIC atau Admin Jurnal). submission_logs.action tambah terminated, production_galley_added,
+--       production_galley_removed, production_metadata_saved, issue_article_added, issue_article_removed, scheduled,
+--       unscheduled, doi_registered, doi_failed, doi_retry. user_notifications.type tambah submission_terminated.
 -- v3.6  journals: tambah crossref_username, crossref_password (terenkripsi di aplikasi, cast encrypted), crossref_mode
 --       (test | production), doi_sequence (nomor urut terakhir untuk sufiks DOI). article_metadata: tambah doi_status
 --       (none | pending | registered | failed), doi_deposited_at, doi_last_error.
@@ -536,7 +540,7 @@ CREATE TABLE `submission_logs` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `submission_id` BIGINT UNSIGNED NOT NULL,
   `user_id` BIGINT UNSIGNED NULL COMMENT 'NULL = aksi otomatis sistem',
-  `action` VARCHAR(50) NOT NULL COMMENT 'submitted, screening_passed, desk_rejected, editor_assigned, reviewer_invited, reviewer_accepted, reviewer_declined, reviewer_cancelled, review_submitted, review_updated, recommendation_sent, decision_made, revision_uploaded, deadline_extended, copyedit_assigned, copyedit_reassigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, published, withdrawn',
+  `action` VARCHAR(50) NOT NULL COMMENT 'submitted, screening_passed, desk_rejected, editor_assigned, reviewer_invited, reviewer_accepted, reviewer_declined, reviewer_cancelled, review_submitted, review_updated, recommendation_sent, decision_made, revision_uploaded, deadline_extended, copyedit_assigned, copyedit_reassigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, production_galley_added, production_galley_removed, production_metadata_saved, issue_article_added, issue_article_removed, scheduled, unscheduled, published, doi_registered, doi_failed, doi_retry, withdrawn, terminated',
   `from_status` VARCHAR(50) NULL,
   `to_status` VARCHAR(50) NULL,
   `description` TEXT NULL,
@@ -557,7 +561,7 @@ CREATE TABLE `copyediting` (
   `submission_id` BIGINT UNSIGNED NOT NULL COMMENT 'Satu copyediting per naskah',
   `copyeditor_id` BIGINT UNSIGNED NOT NULL,
   `assigned_by` BIGINT UNSIGNED NOT NULL COMMENT 'EIC / Section Editor / Admin Jurnal',
-  `status` VARCHAR(20) NOT NULL DEFAULT 'assigned' COMMENT 'assigned | in_progress | completed',
+  `status` VARCHAR(20) NOT NULL DEFAULT 'assigned' COMMENT 'assigned | in_progress | completed | cancelled',
   `due_date` TIMESTAMP NULL,
   `notes` TEXT NULL,
   `copyeditor_notes` TEXT NULL COMMENT 'Catatan Copy Editor untuk author',
@@ -617,7 +621,7 @@ CREATE TABLE `user_notifications` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL,
   `submission_id` BIGINT UNSIGNED NULL,
-  `type` VARCHAR(50) NOT NULL COMMENT 'reviewer_invited, review_accepted, review_declined, review_submitted, review_updated, editor_assigned, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, deadline_reminder, article_scheduled, published, role_assigned, role_approved, role_rejected',
+  `type` VARCHAR(50) NOT NULL COMMENT 'reviewer_invited, review_accepted, review_declined, review_submitted, review_updated, editor_assigned, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, deadline_reminder, article_scheduled, published, submission_terminated, role_assigned, role_approved, role_rejected',
   `title` VARCHAR(255) NOT NULL,
   `message` TEXT NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,
