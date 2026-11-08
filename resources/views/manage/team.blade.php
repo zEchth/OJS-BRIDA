@@ -35,14 +35,14 @@
                             <form method="POST" action="{{ route('journal.manage.team.roles.update', [$journal, $role]) }}" class="flex min-w-0 flex-1 basis-56 items-center gap-2">
                                 @csrf @method('PUT')
                                 <input type="text" name="name" value="{{ $role->name }}" maxlength="80" aria-label="Nama peran" class="min-w-0 flex-1 rounded-md border border-control bg-white px-3 py-1.5 text-sm font-semibold focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
-                                <x-button type="submit" size="sm">Simpan</x-button>
+                                <x-button type="submit" size="sm" variant="ghost" class="border border-gold hover:bg-gold-soft!">Simpan</x-button>
                             </form>
                             <form method="POST" action="{{ route('journal.manage.team.roles.move', [$journal, $role]) }}" class="flex gap-1">
                                 @csrf
                                 <button name="direction" value="up" class="{{ $iconBtn }}" title="Naikkan peran" aria-label="Naikkan peran" @disabled($loop->first)>↑</button>
                                 <button name="direction" value="down" class="{{ $iconBtn }}" title="Turunkan peran" aria-label="Turunkan peran" @disabled($loop->last)>↓</button>
                             </form>
-                            <x-button size="sm" :href="route('journal.manage.team.members.create', [$journal, 'role' => $role->id])">+ Anggota</x-button>
+                            <x-button size="sm" variant="ghost" class="border border-gold hover:bg-gold-soft!" :href="route('journal.manage.team.members.create', [$journal, 'role' => $role->id])">+ Anggota</x-button>
                             <form method="POST" action="{{ route('journal.manage.team.roles.destroy', [$journal, $role]) }}"
                                   data-confirm="Hapus peran {{ $role->name }} beserta {{ $role->members->count() }} anggotanya?">
                                 @csrf @method('DELETE')

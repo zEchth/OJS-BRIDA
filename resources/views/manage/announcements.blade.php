@@ -47,6 +47,14 @@
                                     @if ($journal->isActive() && $announcement->isVisible())
                                         <a href="{{ route('journal.announcements.show', [$journal, $announcement]) }}" target="_blank" rel="noopener" class="{{ $iconBtn }}" title="Lihat halaman publik" aria-label="Lihat halaman publik"><x-icon name="external-link" class="h-4 w-4" /></a>
                                     @endif
+                                    <form method="POST" action="{{ route('journal.manage.announcements.destroy', [$journal, $announcement]) }}"
+                                          data-confirm="Hapus pengumuman {{ $announcement->title }} secara permanen?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="{{ $iconBtn }} text-bad! hover:bg-bad-soft!" title="Hapus pengumuman" aria-label="Hapus pengumuman {{ $announcement->title }}">
+                                            <x-icon name="trash" class="h-4 w-4" />
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>

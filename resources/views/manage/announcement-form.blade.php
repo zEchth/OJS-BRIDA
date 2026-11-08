@@ -51,16 +51,5 @@
                 </div>
             </x-panel>
         </form>
-
-        @if ($announcement->exists)
-            <x-panel title="Hapus pengumuman">
-                <form method="POST" action="{{ route('journal.manage.announcements.destroy', [$journal, $announcement]) }}"
-                      data-confirm="Hapus pengumuman ini secara permanen?" class="flex flex-wrap items-center justify-between gap-4 p-5">
-                    @csrf @method('DELETE')
-                    <p class="max-w-md text-sm text-ink/80">Pengumuman dan sampulnya dihapus permanen.</p>
-                    <x-button type="submit" variant="danger" size="sm"><x-icon name="trash" class="h-4 w-4" /> Hapus pengumuman</x-button>
-                </form>
-            </x-panel>
-        @endif
     </div>
 </x-layouts.app>
