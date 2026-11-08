@@ -1,5 +1,5 @@
 {{-- components/layouts/public.blade.php (publik: header sticky + footer navy) --}}
-@props(['title' => null, 'showSubmit' => true, 'journal' => null])
+@props(['title' => null, 'journal' => null])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -59,17 +59,42 @@
             </nav>
 
             <div class="flex items-center gap-3">
-                @auth
-                    <span class="hidden sm:block">
-                        <x-button variant="outline" size="sm" :href="route('dashboard')">Dasbor</x-button>
-                    </span>
-                @endauth
+                @guest
+                    <x-button variant="ghost" size="sm" :href="route('register')">Daftar</x-button>
+                    <x-button variant="gold" size="sm" :href="route('login')">Masuk</x-button>
+                @else
+                    <div class="relative" x-data="{ profileOpen: false }" @keydown.escape.window="profileOpen = false" @click.outside="profileOpen = false">
+                        <button type="button" @click="profileOpen = !profileOpen" aria-haspopup="true" :aria-expanded="profileOpen" aria-label="Menu profil {{ auth()->user()->name }}"
+                                class="inline-flex max-w-48 items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-semibold text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold text-xs font-bold text-white">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name, 0, 1)) }}</span>
+                            <span class="truncate">{{ auth()->user()->name }}</span>
+                            <x-icon name="chevron-down" class="h-4 w-4 shrink-0 text-muted transition-transform" x-bind:class="profileOpen && 'rotate-180'" />
+                        </button>
 
-                @if ($showSubmit)
-                    <x-button variant="gold" size="sm" :href="auth()->check() ? route('dashboard') : route('login')">
-                        Kirim Naskah
-                    </x-button>
-                @endif
+                        <div x-show="profileOpen" x-cloak
+                             x-transition:enter="transition duration-150 ease-out"
+                             x-transition:enter-start="-translate-y-1 scale-95 opacity-0"
+                             x-transition:enter-end="translate-y-0 scale-100 opacity-100"
+                             x-transition:leave="transition duration-100 ease-in"
+                             x-transition:leave-start="translate-y-0 scale-100 opacity-100"
+                             x-transition:leave-end="-translate-y-1 scale-95 opacity-0"
+                             class="absolute right-0 top-full z-50 mt-2 w-56 origin-top-right rounded-xl border border-line-strong bg-white p-2 shadow-pop">
+                            <p class="truncate px-3 pb-2 pt-1 text-xs text-muted">Masuk sebagai <span class="font-semibold text-ink">{{ auth()->user()->name }}</span></p>
+                            <div class="mb-1 border-t border-line"></div>
+
+                            <a href="{{ route('dashboard') }}" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
+                                <x-icon name="home" class="h-4 w-4" /> Dashboard
+                            </a>
+
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-bad transition hover:bg-bad-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-bad/40">
+                                    <x-icon name="log-out" class="h-4 w-4" /> Keluar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endguest
 
                 <button type="button" class="rounded-md p-2 text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 lg:hidden"
                         @click="open = !open" :aria-expanded="open" aria-controls="menu-seluler" aria-label="Menu">
