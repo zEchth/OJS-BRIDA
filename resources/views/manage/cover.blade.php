@@ -18,15 +18,14 @@
         </x-panel>
 
         @if ($journal->cover_image)
-            <x-panel title="Hapus sampul">
-                <form method="POST" action="{{ route('journal.manage.cover.destroy', $journal) }}"
-                      data-confirm="Hapus sampul dan kembali ke gambar bawaan?"
-                      class="flex flex-wrap items-center justify-between gap-4 p-5">
-                    @csrf
-                    @method('DELETE')
-                    <p class="max-w-md text-sm text-ink/80">Berkas sampul dihapus dari penyimpanan.</p>
-                    <x-button type="submit" variant="danger" size="sm"><x-icon name="trash" class="h-4 w-4" /> Hapus sampul</x-button>
-                </form>
+            <x-panel title="Hapus sampul" note="dihapus dari penyimpanan">
+                <x-slot:actions>
+                    <form method="POST" action="{{ route('journal.manage.cover.destroy', $journal) }}" data-confirm="Hapus sampul dan kembali ke gambar bawaan?">
+                        @csrf
+                        @method('DELETE')
+                        <x-button type="submit" variant="danger" size="sm"><x-icon name="trash" class="h-4 w-4" /> Hapus sampul</x-button>
+                    </form>
+                </x-slot:actions>
             </x-panel>
         @endif
     </div>

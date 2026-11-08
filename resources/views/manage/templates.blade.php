@@ -40,10 +40,18 @@
                                 @if ($template->is_active) <x-badge tone="ok">Aktif</x-badge> @else <x-badge tone="neutral">Nonaktif</x-badge> @endif
                             </td>
                             <td class="px-5 py-4">
-                                <div class="flex justify-end">
+                                <div class="flex justify-end gap-2">
                                     <a href="{{ route('journal.manage.templates.edit', [$journal, $template]) }}" class="{{ $iconBtn }}" title="Ubah template" aria-label="Ubah template">
                                         <x-icon name="pen-line" class="h-4 w-4" />
                                     </a>
+                                    <form method="POST" action="{{ route('journal.manage.templates.destroy', [$journal, $template]) }}"
+                                          data-confirm="{{ $template->isLink() ? 'Hapus template '.$template->label.' secara permanen?' : 'Hapus template '.$template->label.' beserta berkasnya secara permanen?' }} Untuk menyembunyikan sementara, cukup nonaktifkan.">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="{{ $iconBtn }} text-bad! hover:bg-bad-soft!" title="Hapus template" aria-label="Hapus template {{ $template->label }}">
+                                            <x-icon name="trash" class="h-4 w-4" />
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>

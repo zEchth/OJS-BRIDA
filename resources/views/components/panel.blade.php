@@ -1,7 +1,7 @@
 {{-- components/panel.blade.php
-     Props : title, subtitle, icon (opsional, nama ikon x-icon), hover (kartu naik saat disorot; pakai hanya bila panel bisa diklik)
+     Props : title, subtitle, note (teks kecil di kanan judul), icon (opsional, nama ikon x-icon), hover (kartu naik saat disorot; pakai hanya bila panel bisa diklik)
      Slot  : default, actions (kanan judul), footer (bilah bawah) --}}
-@props(['title' => null, 'subtitle' => null, 'icon' => null, 'hover' => false])
+@props(['title' => null, 'subtitle' => null, 'note' => null, 'icon' => null, 'hover' => false])
 
 <section {{ $attributes->merge(['class' => 'overflow-hidden rounded-xl border border-line-strong bg-white shadow-card transition duration-300 '.($hover ? 'hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-0.5' : '')]) }}>
     @if ($title || isset($actions))
@@ -17,7 +17,7 @@
 
                 <div class="min-w-0">
                     @if ($title)
-                        <h2 class="truncate text-base font-bold tracking-tight text-ink">{{ $title }}</h2>
+                        <h2 class="truncate text-base font-bold tracking-tight text-ink">{{ $title }}@if ($note) <span class="ml-1 text-xs font-normal tracking-normal text-muted">{{ $note }}</span>@endif</h2>
                     @endif
                     @if ($subtitle)
                         <p class="mt-0.5 text-xs text-muted">{{ $subtitle }}</p>
