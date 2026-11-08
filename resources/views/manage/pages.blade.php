@@ -17,15 +17,6 @@
     </form>
 
     <x-panel title="Halaman Quick Menu" subtitle="Isi dari halaman seperti Author Guidelines dan Editorial Board. Hanya halaman aktif yang tampil di situs publik.">
-        <x-slot:actions>
-            @if ($missingStandard)
-                <form method="POST" action="{{ route('journal.manage.pages.defaults', $journal) }}">
-                    @csrf
-                    <x-button type="submit" variant="gold" size="sm">Buat halaman standar</x-button>
-                </form>
-            @endif
-        </x-slot:actions>
-
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
@@ -66,7 +57,7 @@
                                           data-confirm="Hapus halaman {{ $page->title }} secara permanen?">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="{{ $iconBtn }} hover:bg-bad-soft hover:text-bad" title="Hapus halaman" aria-label="Hapus halaman {{ $page->title }}">
+                                        <button type="submit" class="{{ $iconBtn }} text-bad! hover:bg-bad-soft!" title="Hapus halaman" aria-label="Hapus halaman {{ $page->title }}">
                                             <x-icon name="trash" class="h-4 w-4" />
                                         </button>
                                     </form>
@@ -83,5 +74,16 @@
                 </tbody>
             </table>
         </div>
+
+        @if ($missingStandard)
+            <div class="flex justify-end border-t border-line px-5 py-4">
+                <form method="POST" action="{{ route('journal.manage.pages.defaults', $journal) }}"
+                      data-confirm="Buat halaman standar yang belum ada? Halaman baru dibuat nonaktif dan halaman yang sudah ada tidak diubah."
+                      data-confirm-title="Buat halaman standar" data-confirm-ok="Ya, buat" data-confirm-tone="gold">
+                    @csrf
+                    <x-button type="submit" variant="gold" size="sm">Buat halaman standar</x-button>
+                </form>
+            </div>
+        @endif
     </x-panel>
 </x-layouts.app>

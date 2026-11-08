@@ -23,7 +23,7 @@
                                    :upload-url="route('journal.manage.pages.image', $journal)" />
 
                     <div class="grid gap-5 sm:grid-cols-2">
-                        <x-input size="compact" name="sort_order" type="number" label="Urutan di Quick Menu" :value="$page->sort_order" hint="Angka kecil tampil lebih dulu." />
+                        <x-input size="compact" name="sort_order" type="number" label="Urutan di Quick Menu" :value="$page->sort_order" />
 
                         <div class="sm:pt-[27px]">
                             <x-toggle name="is_active" value="1" :checked="$isActive" label="Halaman aktif" description="Tampil di situs publik. Konten tidak boleh kosong." />
@@ -34,12 +34,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between gap-3 border-t border-line px-5 py-4">
-                    @if ($journal->isActive() && $page->is_active)
-                        <a href="{{ route('journal.page', [$journal, $page->slug]) }}" target="_blank" rel="noopener" class="text-sm font-semibold text-gold hover:text-gold-dark">Lihat halaman publik →</a>
-                    @else
-                        <span></span>
-                    @endif
+                <div class="flex items-center justify-end gap-3 border-t border-line px-5 py-4">
                     <x-button type="submit" variant="gold">Simpan halaman</x-button>
                 </div>
             </x-panel>

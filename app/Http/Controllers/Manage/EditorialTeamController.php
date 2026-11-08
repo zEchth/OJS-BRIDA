@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\EditorialMember;
 use App\Models\EditorialRole;
 use App\Models\Journal;
+use App\Models\JournalPage;
 use App\Models\JournalTemplate;
 use App\Services\JournalProvisioner;
 use Illuminate\Database\Eloquent\Model;
@@ -22,12 +23,22 @@ class EditorialTeamController extends Controller
     public function index(Journal $journal, JournalProvisioner $provisioner): View
     {
         $provisioner->ensureEditorialRoles($journal);
-        $provisioner->ensurePages($journal);
 
         $roles = $journal->editorialRoles()->with('members')->get();
         $intro = $journal->pages()->where('slug', 'editorial-board')->first();
 
         return view('manage.team', compact('journal', 'roles', 'intro'));
+    }
+
+    /** Membuat hanya halaman pengantar (editorial-board) bila belum ada, lalu membukanya untuk disunting. */
+    public function createIntro(Journal $journal): RedirectResponse
+    {
+        $page = JournalPage::firstOrCreate(
+            ['journal_id' => $journal->id, 'slug' => 'editorial-board'],
+            ['title' => 'Editorial Board', 'sort_order' => (int) $journal->pages()->max('sort_order') + 1, 'is_active' => false]
+        );
+
+        return redirect()->route('journal.manage.pages.edit', [$journal, $page]);
     }
 
     public function storeRole(Request $request, Journal $journal): RedirectResponse

@@ -334,6 +334,7 @@ Route::prefix('j/{journal:slug}')
 
                 // Tim editorial
                 Route::get('team', [ManageEditorialTeamController::class, 'index'])->name('team.index');
+                Route::post('team/intro', [ManageEditorialTeamController::class, 'createIntro'])->name('team.intro.create');
                 Route::post('team/roles', [ManageEditorialTeamController::class, 'storeRole'])->name('team.roles.store');
                 Route::put('team/roles/{editorialRole}', [ManageEditorialTeamController::class, 'updateRole'])->name('team.roles.update');
                 Route::post('team/roles/{editorialRole}/move', [ManageEditorialTeamController::class, 'moveRole'])->name('team.roles.move');

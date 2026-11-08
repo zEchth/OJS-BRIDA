@@ -18,7 +18,7 @@ beforeEach(function () {
 });
 
 describe('kelola', function () {
-    it('membuka halaman kelola dan mengisi peran bawaan serta halaman pengantar bila belum ada', function () {
+    it('membuka halaman kelola dan mengisi peran bawaan tanpa membuat halaman apa pun', function () {
         $other = Journal::factory()->create();
 
         $this->actingAs(userWithRole(RoleSlug::JournalAdmin, $other))
@@ -27,7 +27,20 @@ describe('kelola', function () {
             ->assertSee('Editor in Chief')
             ->assertSee('Copy Editor');
 
-        expect(JournalPage::where('journal_id', $other->id)->where('slug', 'editorial-board')->exists())->toBeTrue();
+        expect(JournalPage::where('journal_id', $other->id)->count())->toBe(0);
+    });
+
+    it('membuat hanya halaman pengantar saat Ubah pengantar dipakai, tanpa halaman standar lain', function () {
+        $this->actingAs($this->admin)
+            ->post(route('journal.manage.team.intro.create', $this->journal))
+            ->assertRedirect();
+
+        expect(JournalPage::where('journal_id', $this->journal->id)->pluck('slug')->all())->toBe(['editorial-board'])
+            ->and(JournalPage::firstWhere('slug', 'editorial-board')->is_active)->toBeFalse();
+
+        $this->actingAs($this->admin)->post(route('journal.manage.team.intro.create', $this->journal));
+
+        expect(JournalPage::where('journal_id', $this->journal->id)->count())->toBe(1);
     });
 
     it('menambah peran dan menolak nama kembar', function () {

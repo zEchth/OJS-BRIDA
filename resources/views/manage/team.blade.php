@@ -7,18 +7,16 @@
 
     <div class="space-y-6">
         <x-panel title="Pengantar" subtitle="Teks pembuka di atas daftar anggota pada halaman Editorial Team publik.">
-            <div class="flex flex-wrap items-center justify-between gap-4 p-5">
-                <p class="max-w-md text-sm text-ink/80">
-                    @if ($intro && filled($intro->content))
-                        Pengantar sudah diisi{{ $intro->is_active ? ' dan tampil di publik.' : ', tetapi halamannya belum diaktifkan.' }}
-                    @else
-                        Pengantar belum diisi. Halaman Editorial Team tetap tampil tanpa pengantar.
-                    @endif
-                </p>
+            <x-slot:actions>
                 @if ($intro)
                     <x-button size="sm" :href="route('journal.manage.pages.edit', [$journal, $intro])">Ubah pengantar</x-button>
+                @else
+                    <form method="POST" action="{{ route('journal.manage.team.intro.create', $journal) }}">
+                        @csrf
+                        <x-button type="submit" size="sm">Ubah pengantar</x-button>
+                    </form>
                 @endif
-            </div>
+            </x-slot:actions>
         </x-panel>
 
         <x-panel title="Peran" subtitle="Anggota dikelompokkan per peran, sesuai urutan di bawah.">
@@ -48,7 +46,7 @@
                             <form method="POST" action="{{ route('journal.manage.team.roles.destroy', [$journal, $role]) }}"
                                   data-confirm="Hapus peran {{ $role->name }} beserta {{ $role->members->count() }} anggotanya?">
                                 @csrf @method('DELETE')
-                                <button class="{{ $iconBtn }} hover:text-bad" title="Hapus peran" aria-label="Hapus peran"><x-icon name="trash" class="h-4 w-4" /></button>
+                                <button class="{{ $iconBtn }} text-bad! hover:bg-bad-soft!" title="Hapus peran" aria-label="Hapus peran"><x-icon name="trash" class="h-4 w-4" /></button>
                             </form>
                         </div>
                         @error('name')
