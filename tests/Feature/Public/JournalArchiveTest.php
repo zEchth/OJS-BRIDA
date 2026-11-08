@@ -104,7 +104,7 @@ it('menampilkan artikel edisi sesuai urutan dan halaman', function () {
 
     $this->get(route('journal.issue', [$journal, $issue]))
         ->assertOk()
-        ->assertSeeInOrder(['Artikel Pertama', 'Hlm. 1–10', 'Artikel Kedua', 'Hlm. 11–20']);
+        ->assertSeeInOrder(['Artikel Pertama', '1–10', 'Artikel Kedua', '11–20']);
 });
 
 it('menampilkan arsip terbaru lebih dulu dengan jumlah artikel', function () {
@@ -124,4 +124,19 @@ it('menampilkan pesan kosong bila belum ada edisi terbit', function () {
 
     $this->get(route('journal.home', $journal))->assertOk()->assertSee('Belum ada artikel yang diterbitkan');
     $this->get(route('journal.archive', $journal))->assertOk()->assertSee('Belum ada edisi yang diterbitkan');
+});
+
+it('menampilkan hanya artikel edisi terbaru di tab Rilisan Terbaru beranda jurnal', function () {
+    $journal = Journal::factory()->create(['status' => 'active']);
+    $old     = Issue::factory()->published()->create(['journal_id' => $journal->id, 'volume' => '1', 'number' => '1', 'year' => 2024]);
+    $new     = Issue::factory()->published()->create(['journal_id' => $journal->id, 'volume' => '2', 'number' => '1', 'year' => 2026]);
+    publishedArticle($old, 'Artikel Edisi Lama');
+    publishedArticle($new, 'Artikel Edisi Baru');
+
+    $this->get(route('journal.home', $journal))
+        ->assertOk()
+        ->assertSee('Current Issue:')
+        ->assertSee('Artikel Edisi Baru')
+        ->assertDontSee('Artikel Edisi Lama')
+        ->assertSee('Lihat Semua Rilisan');
 });

@@ -4,126 +4,154 @@
         ->filter()
         ->values();
 
-    $accessLabels = ['open_access' => 'Open access', 'delayed_open_access' => 'Delayed open access', 'subscription' => 'Berlangganan'];
+    $dots = ['bg-info', 'bg-gold', 'bg-navy-soft'];
     $reviewLabels = ['double_blind' => 'Double blind', 'single_blind' => 'Single blind', 'open' => 'Open review'];
+    $accessLabels = ['open_access' => 'Open access', 'delayed_open_access' => 'Delayed open access', 'subscription' => 'Berlangganan'];
+
+    $steps = [
+        ['Pengajuan', 'Penulis mengirimkan manuskrip sesuai template dan fokus jurnal.', 'bg-info'],
+        ['Review', 'Manuskrip direview oleh editor dan reviewer sesuai bidang keilmuan.', 'bg-gold'],
+        ['Revisi', 'Penulis memperbaiki manuskrip berdasarkan masukan reviewer.', 'bg-navy-soft'],
+        ['Publikasi', 'Artikel dipublikasikan secara daring dan terindeks pada platform yang relevan.', 'bg-info'],
+    ];
 @endphp
 
 <x-layouts.public :title="$journal->name">
+    <x-journal-banner :journal="$journal" />
+
     <div class="mx-auto max-w-5xl px-6 py-10">
-        <nav class="mb-6 text-sm text-muted">
-            <a href="{{ route('home') }}" class="hover:text-ink">Beranda</a> / {{ $journal->abbreviation ?: $journal->name }}
-        </nav>
+        <section class="grid gap-6 rounded-2xl bg-navy p-8 text-white lg:grid-cols-3">
+            <div class="min-w-0 lg:col-span-2">
+                <span class="inline-block rounded-full bg-gold px-3 py-1 text-xs font-semibold text-white">{{ $journal->abbreviation ?: $journal->name }}</span>
+                <h1 class="mt-3 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">{{ $journal->name }}</h1>
 
-        <section class="rounded-2xl bg-navy p-8 text-white">
-            <div class="flex flex-col gap-6 sm:flex-row">
-                <x-journal-cover :journal="$journal" size="lg" />
-
-                <div class="min-w-0 flex-1">
-                    <h1 class="text-2xl font-bold leading-snug tracking-tight">{{ $journal->name }}</h1>
-
-                    @if ($journal->publisher)
-                        <p class="mt-2 text-sm text-white/70">{{ $journal->publisher }}</p>
-                    @endif
-
-                    <div class="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold">
-                        @if ($journal->accreditation)
-                            <span class="rounded-full bg-gold px-3 py-1 text-white">{{ $journal->accreditation }}</span>
-                        @endif
-                        @if ($journal->eissn)
-                            <span class="rounded-full border border-white/30 px-3 py-1">e-ISSN: {{ $journal->eissn }}</span>
-                        @endif
-                        @if ($journal->issn)
-                            <span class="rounded-full border border-white/30 px-3 py-1">p-ISSN: {{ $journal->issn }}</span>
-                        @endif
-                        <span class="rounded-full border border-white/30 px-3 py-1">{{ $accessLabels[$journal->access_policy] ?? $journal->access_policy }}</span>
-                        <span class="rounded-full border border-white/30 px-3 py-1">Peer-reviewed · {{ $reviewLabels[$journal->review_type] ?? $journal->review_type }}</span>
-                    </div>
-
-                    @if ($journal->description)
-                        <p class="mt-5 text-sm leading-relaxed text-white/85">{{ $journal->description }}</p>
-                    @endif
-                </div>
-            </div>
-        </section>
-
-        <div class="mt-8 grid gap-8 lg:grid-cols-3">
-            <div class="space-y-8 lg:col-span-2">
-                @if ($topics->isNotEmpty())
-                    <section class="rounded-xl border border-line-strong bg-white p-6">
-                        <h2 class="text-lg font-bold text-ink">Fokus dan ruang lingkup</h2>
-                        <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-ink/90">
-                            @foreach ($topics as $topic)
-                                <li>{{ $topic }}</li>
-                            @endforeach
-                        </ul>
-                    </section>
+                @if ($journal->publisher)
+                    <p class="mt-2 text-sm text-white/70">{{ $journal->publisher }}</p>
                 @endif
 
-                <section id="terbitan-terbaru" class="rounded-xl border border-line-strong bg-white p-6">
-                    <div class="flex flex-wrap items-end justify-between gap-2">
-                        <h2 class="text-lg font-bold text-ink">Rilisan terbaru</h2>
-                        <a href="{{ route('journal.archive', $journal) }}" class="text-sm font-semibold text-gold hover:text-gold-dark">Lihat arsip →</a>
+                @if ($journal->description)
+                    <p class="mt-4 text-sm leading-relaxed text-white/85">{{ $journal->description }}</p>
+                @endif
+
+                <div class="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
+                    @if ($journal->eissn)
+                        <span class="rounded-full border border-white/30 px-3 py-1">Online ISSN: {{ $journal->eissn }}</span>
+                    @endif
+                    @if ($journal->issn)
+                        <span class="rounded-full border border-white/30 px-3 py-1">Print ISSN: {{ $journal->issn }}</span>
+                    @endif
+                    <span class="rounded-full border border-white/30 px-3 py-1">Peer-reviewed · {{ $reviewLabels[$journal->review_type] ?? $journal->review_type }}</span>
+                    <span class="rounded-full border border-white/30 px-3 py-1">{{ $accessLabels[$journal->access_policy] ?? $journal->access_policy }}</span>
+                </div>
+            </div>
+
+            @if ($topics->isNotEmpty())
+                <div class="h-fit rounded-xl border border-white/15 bg-white/5 p-5">
+                    <h2 class="text-base font-bold">Fokus jurnal</h2>
+                    <ul class="mt-3 space-y-2 text-sm text-white/85">
+                        @foreach ($topics->take(5) as $topic)
+                            <li class="flex items-start gap-3">
+                                <span class="mt-1.5 size-2 shrink-0 rounded-full {{ $dots[$loop->index % 3] }}"></span>
+                                {{ $topic }}
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+        </section>
+
+        <div class="mt-8 grid gap-6 lg:grid-cols-3">
+            <div class="min-w-0 space-y-6 lg:col-span-2" x-data="{ tab: 'tentang' }">
+                <section class="rounded-xl border border-line-strong bg-white p-5 sm:p-6">
+                    <div class="flex w-fit gap-1 rounded-full border border-line bg-cream p-1" role="tablist">
+                        <button type="button" role="tab" :aria-selected="tab === 'tentang'" @click="tab = 'tentang'"
+                                :class="tab === 'tentang' ? 'bg-navy text-white' : 'text-muted hover:text-ink'"
+                                class="rounded-full px-4 py-1.5 text-sm font-semibold transition">Tentang Jurnal</button>
+                        <button type="button" role="tab" :aria-selected="tab === 'rilisan'" @click="tab = 'rilisan'"
+                                :class="tab === 'rilisan' ? 'bg-navy text-white' : 'text-muted hover:text-ink'"
+                                class="rounded-full px-4 py-1.5 text-sm font-semibold transition">Rilisan Terbaru</button>
                     </div>
 
-                    @if ($latestIssue)
-                        <p class="mt-2 text-sm text-muted">
-                            <a href="{{ route('journal.issue', [$journal, $latestIssue]) }}" class="font-semibold text-ink hover:underline">{{ $latestIssue->label() }}</a>
-                            @if ($latestIssue->title) · {{ $latestIssue->title }} @endif
-                        </p>
-                    @endif
+                    <div x-show="tab === 'tentang'" role="tabpanel" class="mt-6">
+                        @if ($journal->description)
+                            <p class="text-sm leading-relaxed text-ink/90">{{ $journal->description }}</p>
+                        @endif
 
-                    <div class="mt-4 space-y-3">
-                        @forelse ($articles as $article)
-                            <x-article-card :submission="$article" />
-                        @empty
+                        @if ($topics->isNotEmpty())
+                            <h2 class="mt-5 text-sm font-bold text-ink">Fokus dan ruang lingkup</h2>
+                            <ul class="mt-3 space-y-2 text-sm text-ink/90">
+                                @foreach ($topics as $topic)
+                                    <li class="flex items-start gap-3">
+                                        <span class="mt-1.5 size-2 shrink-0 rounded-full {{ $dots[$loop->index % 3] }}"></span>
+                                        {{ $topic }}
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @elseif (! $journal->description)
+                            <p class="text-sm text-muted">Informasi jurnal belum diisi.</p>
+                        @endif
+                    </div>
+
+                    <div x-show="tab === 'rilisan'" x-cloak role="tabpanel" class="mt-6" id="terbitan-terbaru">
+                        @if ($latestIssue)
+                            <div class="flex items-start justify-between gap-4">
+                                <div>
+                                    <p class="text-lg font-bold text-ink">
+                                        Current Issue:
+                                        <a href="{{ route('journal.issue', [$journal, $latestIssue]) }}" class="text-info hover:underline">{{ $latestIssue->label() }}</a>
+                                    </p>
+                                    @if ($latestIssue->title)
+                                        <p class="mt-1 text-sm text-ink/80">{{ $latestIssue->title }}</p>
+                                    @endif
+                                    @if ($latestIssue->published_at)
+                                        <p class="mt-2 text-sm text-ink/80"><span class="font-bold text-navy">Published:</span> {{ \App\Support\Wita::date($latestIssue->published_at, 'Y-m-d') }}</p>
+                                    @endif
+                                </div>
+                                <a href="{{ route('journal.issue', [$journal, $latestIssue]) }}" class="hidden sm:block">
+                                    <x-issue-cover :issue="$latestIssue" :journal="$journal" size="md" />
+                                </a>
+                            </div>
+
+                            <span class="mt-4 inline-block rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-white">Artikel</span>
+
+                            <div class="mt-3 space-y-3">
+                                @forelse ($issueArticles as $item)
+                                    <x-article-card :submission="$item->submission" in-journal
+                                                    :pages="$item->page_start ? $item->page_start.($item->page_end ? '–'.$item->page_end : '') : null" />
+                                @empty
+                                    <p class="rounded-lg border border-dashed border-line-strong px-4 py-8 text-center text-sm text-muted">Edisi ini belum memuat artikel.</p>
+                                @endforelse
+                            </div>
+
+                            <div class="mt-5">
+                                <a href="{{ route('journal.archive', $journal) }}" class="inline-block rounded-lg border border-line-strong px-4 py-2.5 text-sm font-semibold text-navy transition hover:border-gold">Lihat Semua Rilisan</a>
+                            </div>
+                        @else
                             <p class="rounded-lg border border-dashed border-line-strong px-4 py-8 text-center text-sm text-muted">Belum ada artikel yang diterbitkan.</p>
-                        @endforelse
+                        @endif
+                    </div>
+                </section>
+
+                <section class="rounded-xl border border-line-strong bg-white p-5 sm:p-6">
+                    <h2 class="text-xl font-bold text-ink">Diagram alur publikasi</h2>
+                    <p class="mt-1 text-sm text-ink/80">Visualisasi proses pengajuan, review, dan publikasi artikel di jurnal.</p>
+
+                    <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        @foreach ($steps as [$name, $text, $color])
+                            <div class="rounded-xl bg-cream p-4">
+                                <span class="flex size-9 items-center justify-center rounded-full text-sm font-bold text-white {{ $color }}">{{ $loop->iteration }}</span>
+                                <h3 class="mt-3 text-base font-bold text-ink">{{ $name }}</h3>
+                                <p class="mt-1 text-[13px] leading-relaxed text-ink/80">{{ $text }}</p>
+                            </div>
+                        @endforeach
                     </div>
                 </section>
             </div>
 
-            <aside class="h-fit rounded-xl border border-line-strong bg-white p-5">
-                <h2 class="text-base font-bold text-ink">Quick Menu</h2>
-
-                @if ($menu->isEmpty())
-                    <p class="mt-3 text-sm text-muted">Belum ada halaman.</p>
-                @else
-                    <ul class="mt-3 space-y-1">
-                        @foreach ($menu as $item)
-                            <li>
-                                <a href="{{ route('journal.page', [$journal, $item->slug]) }}"
-                                   class="block rounded-md px-3 py-2 text-sm font-medium text-ink/80 transition hover:bg-cream">
-                                    {{ $item->title }}
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-
-                @if ($templates->isNotEmpty())
-                    <h2 class="mt-5 border-t border-line pt-4 text-base font-bold text-ink">Template Manuskrip</h2>
-                    <ul class="mt-3 space-y-1">
-                        @foreach ($templates as $template)
-                            <li>
-                                <a href="{{ route('journal.template.download', [$journal, $template]) }}"
-                                   class="block rounded-md px-3 py-2 text-sm font-medium text-ink/80 transition hover:bg-cream">
-                                    {{ $template->label }}
-                                    <span class="block text-xs font-normal text-muted">{{ strtoupper(pathinfo($template->file_name, PATHINFO_EXTENSION)) }}</span>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-
-                <h2 class="mt-5 border-t border-line pt-4 text-base font-bold text-ink">Terbitan</h2>
-                <ul class="mt-3 space-y-1">
-                    <li>
-                        <a href="{{ route('journal.archive', $journal) }}" class="block rounded-md px-3 py-2 text-sm font-medium text-ink/80 transition hover:bg-cream">Arsip edisi</a>
-                    </li>
-                </ul>
-
-                <p class="mt-4 border-t border-line pt-4 text-xs text-muted">Kontak: {{ $journal->contact_email }}</p>
-            </aside>
+            <div>
+                <x-journal-sidebar :journal="$journal" />
+                <p class="mt-4 px-1 text-xs text-muted">Kontak: {{ $journal->contact_email }}</p>
+            </div>
         </div>
     </div>
 </x-layouts.public>

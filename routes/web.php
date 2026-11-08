@@ -195,14 +195,13 @@ Route::prefix('j/{journal:slug}')
 
         // Publik (hanya jurnal aktif)
         Route::get('/', function (Journal $journal) {
-            $catalog = app(PublicCatalog::class);
+            $catalog     = app(PublicCatalog::class);
+            $latestIssue = $catalog->latestIssue($journal);
 
             return view('public.journal-home', [
-                'journal'     => $journal,
-                'latestIssue' => $catalog->latestIssue($journal),
-                'articles'    => $catalog->latestArticles($journal, 5),
-                'menu'        => $journal->pages()->where('is_active', true)->get(['id', 'slug', 'title']),
-                'templates'   => $journal->templates()->where('is_active', true)->get(['id', 'label', 'file_name']),
+                'journal'       => $journal,
+                'latestIssue'   => $latestIssue,
+                'issueArticles' => $latestIssue ? $catalog->issueArticles($latestIssue) : collect(),
             ]);
         })->middleware('journal')->name('home');
 
