@@ -20,11 +20,11 @@ class CoverController extends Controller
     public function update(Request $request, Journal $journal): RedirectResponse
     {
         $request->validate(
-            ['cover' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=300,min_height=400']],
+            ['cover' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:min_width=300,min_height=400']],
             [
                 'cover.image'      => 'Berkas harus berupa gambar.',
                 'cover.mimes'      => 'Sampul harus berformat JPG, PNG, atau WEBP.',
-                'cover.max'        => 'Ukuran sampul maksimal 2 MB.',
+                'cover.max'        => 'Ukuran sampul maksimal 5 MB.',
                 'cover.dimensions' => 'Ukuran sampul minimal 300 × 400 piksel.',
             ],
             ['cover' => 'sampul']

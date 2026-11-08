@@ -10,7 +10,7 @@
                     @csrf
                     <div class="min-w-0 flex-1 basis-64">
                         <x-file-field name="cover" label="Unggah sampul baru" accept=".jpg,.jpeg,.png,.webp"
-                                      hint="JPG, PNG, atau WEBP. Maksimal 2 MB, minimal 300 × 400 piksel. Disarankan rasio 3:4 (potret); gambar dipotong otomatis agar pas." required />
+                                      hint="JPG, PNG, atau WEBP. Maksimal 5 MB, minimal 300 × 400 piksel. Disarankan rasio 3:4 (potret); gambar dipotong otomatis agar pas." required />
                     </div>
                     <x-button type="submit" variant="gold" class="sm:mt-[1.625rem]">Simpan sampul</x-button>
                 </form>

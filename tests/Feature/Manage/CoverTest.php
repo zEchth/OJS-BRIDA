@@ -50,9 +50,9 @@ describe('unggah', function () {
         'svg' => fn () => UploadedFile::fake()->create('a.svg', 10, 'image/svg+xml'),
     ]);
 
-    it('menolak gambar lebih dari 2 MB', function () {
+    it('menolak gambar lebih dari 5 MB', function () {
         $this->actingAs($this->admin)
-            ->post(route('journal.manage.cover.update', $this->journal), ['cover' => UploadedFile::fake()->image('a.jpg', 600, 800)->size(2049)])
+            ->post(route('journal.manage.cover.update', $this->journal), ['cover' => UploadedFile::fake()->image('a.jpg', 600, 800)->size(5121)])
             ->assertSessionHasErrors('cover');
     });
 
