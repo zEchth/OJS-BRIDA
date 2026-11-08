@@ -1,6 +1,6 @@
 # PROGRESS: OJS BRIDA (Multi-Jurnal)
 
-Terakhir diperbarui: 7 November 2026 · Skema database: v3.4 (`docs/schema.sql`)
+Terakhir diperbarui: 8 November 2026 · Skema database: v3.12 (`docs/schema.sql`)
 
 Aturan kerja:
 - Setiap perubahan migration wajib diikuti pembaruan `docs/schema.sql`.
@@ -72,7 +72,7 @@ Tambahan yang belum ada di diagram dan akan diimplementasikan: author menarik na
 | 8 | Copyediting, production (galley), edisi, Crossref/DOI, halaman jurnal publik (beranda, arsip, artikel), Unduh PDF, Kutip, pencarian artikel dan penulis, metadata mesin pencari ilmiah, penghentian naskah | ✅ Selesai |
 | 8.5 | Halaman jurnal dinamis: editor teks kaya (Tiptap) dengan sanitasi HTML, halaman About, Editorial Team terstruktur, Announcements, alur publikasi yang bisa diatur admin | ✅ Selesai (belum dilihat di browser) |
 | 8.6 | Halaman portal: Tentang, Legalitas, Akreditasi (diisi Admin Sistem dengan editor teks kaya; Akreditasi memuat daftar jurnal berakreditasi otomatis) | ✅ Selesai (belum dilihat di browser) |
-| 9 | Scheduler tenggat, pengingat, perpanjangan, notifikasi in-app dan email | ⏳ |
+| 9 | Scheduler tenggat, pengingat, perpanjangan, pergantian Section Editor, penerbitan otomatis edisi, notifikasi in-app dan email | ✅ Selesai (belum dilihat di browser) |
 | 10 | Deploy AWS: S3, EC2/ECS, RDS, ElastiCache, SES, HTTPS, backup | ⏳ |
 
 ---
@@ -269,6 +269,18 @@ Spec dan 2 tiket: `.scratch/fase-8-6-halaman-portal/`. Skema v3.11 (migration `c
 - **Akreditasi:** pengantar teks kaya ditambah daftar jurnal aktif berakreditasi dari `PublicCatalog::accreditedJournals()` (urut peringkat lalu nama; jurnal belum aktif, arsip, dan tanpa peringkat tidak tampil).
 - Navbar portal: Beranda, Tentang, Legalitas, Akreditasi, Kontak (Kontak tetap menuju footer).
 
+### Fase 9 (Scheduler tenggat, pengingat, perpanjangan, pergantian SE, email)
+Spec dan 9 tiket: `.scratch/fase-9-scheduler-tenggat-email/`. Skema v3.12 (migration `add_journal_id_to_user_notifications_table`, `add_auto_publish_error_to_issues_table`, `add_draft_warned_at_to_submissions_table`). Database dev: `php artisan migrate`, lalu `php artisan db:seed --class=DemoDataSeeder` (idempoten). Perintah terjadwal dijalankan container `scheduler`; email lewat container `queue` (Mailpit di lokal).
+- **Email (tiket 01):** `App\Mail\NotificationMail` diantrekan dari satu titik: event `created` pada `UserNotification` untuk jenis di `UserNotification::EMAIL_TYPES` (undangan reviewer, penugasan SE dan pergantiannya, penugasan Copy Editor, keputusan, permintaan revisi, terbit, permintaan peran, pengingat, perpanjangan, undangan kedaluwarsa, edisi gagal terbit otomatis, draft akan dihapus). Hanya akun aktif; kegagalan antre tidak menggagalkan aksi; isi email = isi notifikasi (judul, pesan, tautan `NotificationLink`). Admin Jurnal diberi tahu saat ada permintaan peran pending. `user_notifications.journal_id` untuk notifikasi tanpa naskah.
+- **Pengingat tenggat (tiket 02):** `reminders:send-deadline` tiap jam (`DeadlineReminderSender`). Memantau undangan dan review reviewer, revisi author, copyediting, dan tahap di naskah (screening, penugasan editor, evaluasi, keputusan, pemeriksaan revisi, production). Pemegang tindakan diingatkan `reminder_days_before` hari sebelum tenggat dan tiap `overdue_reminder_every_days` hari setelah terlambat; pengelola (SE, atau EIC bila pemegangnya SE) hanya saat terlambat. Dedup lewat `reminder_logs` berkunci naskah, penerima, tahap, `due_at`.
+- **Pembatalan otomatis undangan (tiket 03):** `reviews:cancel-expired-invitations` tiap jam (`ReviewInvitationManager::cancelExpired`): undangan `invited` yang lewat `response_due_at` dibatalkan atas nama Sistem (log `reviewer_invitation_expired`), reviewer dan SE diberi tahu. Tahap naskah tidak berubah.
+- **Perpanjangan tenggat (tiket 04):** SE bertugas atau EIC memperpanjang tenggat review (reviewer yang sudah menerima), revisi, copyediting, dan production lewat tombol "Perpanjang" (`DeadlineExtender`). Tanggal baru wajib lebih lambat dan dalam `max_extension_days` tahap, alasan wajib dan hanya terlihat staf; tercatat di `deadline_extensions` dan log `deadline_extended`.
+- **Pergantian Section Editor (tiket 05):** EIC (tombol Ganti di Ringkasan detail naskah) dan Admin Jurnal (halaman **Penugasan Editor**, `manage/editors`) mengganti SE naskah yang masih berjalan (`SectionEditorReassigner`). SE lama kehilangan akses; review berjalan utuh dan ditangani SE baru.
+- **Penerbitan otomatis edisi (tiket 06):** `issues:publish-due` tiap jam (`IssuePublisher::publishDue`, pelaku Sistem). Edisi yang gagal syarat tetap `scheduled`, EIC diberi tahu sekali per alasan (`issues.auto_publish_error`), dicoba lagi sampai berhasil.
+- **Kartu Terlambat (tiket 07):** kartu EIC menghitung semua tahap berbatas waktu dan menaut ke Semua Naskah (filter `terlambat`); kartu SE sudah lintas tahap.
+- **Pembersihan draft (tiket 08):** `drafts:cleanup` harian 02.00 (`DraftCleaner`, `config/drafts.php`: 90 hari idle, 14 hari masa peringatan). Peringatan sekali, hapus beserta berkas S3 setelah masa peringatan.
+- **Data demo:** undangan kedaluwarsa, review diterima yang terlambat, contoh perpanjangan, edisi terjadwal yang sudah jatuh tempo, dan draft idle 80 hari.
+
 ### Perbaikan setelah uji pengguna
 - Tombol X dipindah ke dalam kartu login/register (komponen baru `auth-card`).
 - Bug ukuran ikon: kelas `h-4 w-4` yang dikirim ke `<x-icon>` kalah oleh bawaan `h-5 w-5`. Diperbaiki, kelas dari pemanggil sekarang menggantikan bawaan.
@@ -336,6 +348,13 @@ Spec dan 2 tiket: `.scratch/fase-8-6-halaman-portal/`. Skema v3.11 (migration `c
 54. **Penghentian naskah (memperbarui keputusan 14 dan 16):** hanya EIC dan Admin Jurnal jurnal itu (bukan penulis naskah), hanya untuk naskah diterima yang belum terbit, alasan wajib (min 10 karakter). Hasilnya `withdrawn`; `Copyediting` yang belum selesai menjadi `cancelled`; artikel keluar dari edisi; log `terminated`; notifikasi ke author (dengan alasan), SE, dan Copy Editor. `SubmissionStatus::canBeWithdrawnByAuthor()` memisahkan penarikan author dari penghentian editor. Admin Jurnal tetap tanpa akses isi naskah; daftarnya (`/manage/accepted`) hanya memuat ID, judul, seksi, status, dan edisi. Retraksi artikel terbit di luar lingkup.
 55. **Konten halaman jurnal berformat HTML (memperbarui 3C-1):** isi halaman, pengantar, dan pengumuman disimpan sebagai HTML yang dibersihkan `RichText` (bukan Markdown); Markdown lama dikonversi satu kali oleh migration (tidak bisa dibalik). Rata teks memakai kelas `ta-*`, bukan atribut `style` (dibuang sanitizer).
 56. **Tanggal pengumuman dibatasi sebelum 2037-12-31** karena batas kolom TIMESTAMP MySQL (2038); isian `datetime-local` dibaca sebagai WITA dan disimpan UTC.
+57. **Email notifikasi:** semua email berasal dari notifikasi in-app (satu titik di model `UserNotification`), hanya jenis yang meminta tindakan; tanpa preferensi pengguna. Isi email tidak pernah lebih banyak daripada notifikasinya (alasan perpanjangan tidak ikut, reviewer tidak melihat identitas author).
+58. **Penegakan tenggat hanya satu:** hanya undangan reviewer yang lewat `response_due_at` yang dibatalkan otomatis. Tenggat lain hanya memicu pengingat dan label terlambat; naskah tidak pernah ditolak, dibatalkan, atau dimajukan otomatis, dan author tetap boleh mengirim revisi sesudah tenggat (melengkapi keputusan 42).
+59. **Pengingat:** `overdue_reminder_every_days = 0` berarti satu pengingat terlambat saja (tidak diulang); `reminder_days_before = 0` mematikan pengingat sebelum tenggat; tahap nonaktif tidak memicu pengingat. Perpanjangan memulai hitungan baru karena dedup berkunci pada `due_at`.
+60. **Perpanjangan tenggat:** SE bertugas atau EIC; `max_extension_days` tahap berlaku sebagai batas sekali perpanjang (kosong = tanpa batas, 0 = tidak boleh); tanggal diakhiri 23.59 menurut zona waktu aplikasi seperti penugasan copyediting. Perpanjangan review menggeser tenggat tahap naskah ke tenggat reviewer terdekat yang masih berjalan.
+61. **Pergantian Section Editor:** EIC dan Admin Jurnal (bukan penulis naskah), naskah punya SE dan belum berstatus akhir; kandidat dari `Section::assignableEditors()` minus SE sekarang dan penulis/co-author. Admin Jurnal tidak membuka isi naskah (halaman Penugasan Editor hanya identitas, status, SE).
+62. **Penerbitan otomatis (memperbarui keputusan 50):** scheduler menerbitkan edisi `scheduled` yang tanggalnya tiba lewat jalur `IssuePublisher::publish` yang sama dengan tombol manual, tanpa pelaku (Sistem); pemeriksaan "naskah tulisan EIC pelaku" dilewati karena sudah diperiksa saat penjadwalan.
+63. **Draft terbengkalai:** idle diukur dari perubahan data atau unggahan berkas terakhir; penghapusan selalu didahului peringatan penuh. Penanda peringatan (`draft_warned_at`) ditulis lewat query builder agar tidak menggeser `updated_at`.
 
 ---
 
@@ -364,6 +383,10 @@ docker compose exec app php artisan db:seed --class=DemoDataSeeder   # data demo
 docker compose exec app php artisan test --compact                    # semua tes (DB ojs_testing)
 docker compose exec app php artisan test --compact --filter=nama      # tes tertentu
 docker compose exec app vendor/bin/pint --dirty --format agent         # rapikan kode PHP yang diubah
+docker compose exec app php artisan reminders:send-deadline            # pengingat tenggat (terjadwal tiap jam)
+docker compose exec app php artisan reviews:cancel-expired-invitations # batalkan undangan kedaluwarsa (tiap jam)
+docker compose exec app php artisan issues:publish-due                  # terbitkan edisi terjadwal yang jatuh tempo (tiap jam)
+docker compose exec app php artisan drafts:cleanup                     # peringatan dan hapus draft terbengkalai (harian 02.00)
 docker compose exec app php artisan optimize:clear
 docker compose exec app composer dump-autoload
 docker compose logs --tail 30 node             # cek Vite
@@ -395,14 +418,12 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 - Halaman statis (Tentang, Legalitas, Akreditasi): konten dari mana? Sementara tautan `#`.
 - Logo asli: letakkan di `public/images/logo.svg`.
 - Pembayaran/APC: tidak ada di lingkup saat ini.
-- Kirim notifikasi ke Admin Jurnal saat ada permintaan peran baru (saat ini hanya muncul sebagai angka di dasbor).
 - Direktori Jurnal (Admin Sistem) belum punya tautan ke `/j/{slug}/manage`; saat ini URL diketik manual.
 - Di halaman Kelola, sidebar Admin Sistem masih menampilkan menu Admin Sistem, bukan menu Kelola.
 - Uji concurrency sungguhan untuk aturan Admin Sistem terakhir (saat ini disimulasikan di tes service).
 - Berkas S3 jurnal tidak dibersihkan bila jurnal dihapus (saat ini jurnal tidak bisa dihapus, hanya diarsipkan). Tambahkan pembersihan bila fitur hapus jurnal dibuat.
 - Foto profil pengguna bisa memakai pola unggah 3C-2 (belum dikerjakan).
-- Notifikasi in-app ke EIC/SE/author untuk screening sudah ada (Fase 5). Email, pengingat terjadwal, dan konfirmasi pengiriman ke author menunggu Fase 9.
-- Draft terbengkalai tidak dihapus otomatis dan jumlah draft tidak dibatasi; pertimbangkan pembersihan terjadwal di Fase 9.
+- Konfirmasi pengiriman naskah ke author lewat email belum ada (tidak termasuk jenis email yang disepakati di Fase 9).
 - Co-author hanya dicatat (tanpa akses, tanpa undangan, peran kontributor hanya `author`). Perlu akses atau peran translator/contributor di fase berikutnya?
 - Perkiraan waktu tahap di progres naskah author (setelah Fase 9). Saat ini author hanya melihat tenggat revisi dan tenggat screening di layar sukses; tenggat tahap internal (`submissions.due_at`) sengaja tidak ditampilkan karena target internal jurnal dan belum ditegakkan. Bila dibuat: hanya tahap berjalan yang ditunggu author (screening, keputusan), berlabel "perkiraan", tanpa badge terlambat, tidak untuk tahap review.
 - Peran contributor selain penulis, mis. **translator**: UI Metadata sudah memakai istilah "contributor" (tombol "Tambah contributor"), tetapi data masih hanya `author`. Perlu jenis/peran contributor per orang, tampilan di artikel/XML (Crossref), dan penyesuaian teks panel "Penulis".
@@ -411,27 +432,29 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 - Mengubah daftar penulis memuat ulang halaman Metadata sehingga isian yang belum disimpan hilang; pertimbangkan simpan otomatis.
 - Uji konkurensi sungguhan untuk kirim dan tarik naskah (saat ini dilindungi `lockForUpdate`, diuji berurutan).
 - Refaktor `DatabaseSeeder` agar memakai `JournalProvisioner` (logika bawaan jurnal masih duplikat).
-- Mengganti atau mengubah Section Editor sesudah ditugaskan (oleh EIC atau Admin Jurnal) belum ada; dikerjakan di Fase 9 bersama perpanjangan tenggat. Bila SE diganti, review dan undangan yang berjalan tetap atas nama undangan SE lama (`invited_by`).
-- Kartu dasbor EIC "Terlambat" kini hanya untuk tahap Screening; perluas ke tahap lain (mis. keputusan EIC dan pemeriksaan revisi) di Fase 9.
 - Tidak ada jalur untuk EIC tunggal yang menulis naskah di jurnalnya sendiri (naskah menunggu EIC lain). Perlu kebijakan darurat (mis. Admin Jurnal menambah EIC)?
 - Uji konkurensi sungguhan untuk keputusan screening (saat ini dilindungi `lockForUpdate`, diuji berurutan).
 - Tampilan halaman Fase 5, 6, dan 7 (antrean, detail, panel Reviewer, Menunggu Keputusan, form keputusan, blok Keputusan author, form kirim revisi, pemeriksaan revisi, ronde per Reviewer, Undangan, Review Berjalan, form kirim/ubah review, lampiran, riwayat versi, dasbor SE dan Reviewer) belum dilihat di browser; `docker compose restart node` bila CSS tidak terbentuk.
 - `single_blind` dan `open` belum diimplementasikan penuh (kini sama dengan `double_blind`, ada tes yang menyatakannya).
 - Anonimitas berkas: nama berkas, judul, atau abstrak bisa menyingkap author; metadata dokumen (properti file) tidak dibersihkan. Pertimbangkan penamaan berkas netral untuk reviewer dan pembersihan metadata.
 - Reviewer hanya dipilih dari akun yang sudah berperan Reviewer di jurnal; belum ada undangan lewat email untuk akun baru dan pencocokan keahlian.
-- Pembatalan otomatis undangan yang lewat `response_due_at`, perpanjangan tenggat, dan pengingat reviewer: Fase 9. Tahap naskah tidak kembali ke `reviewer_response` bila reviewer yang sudah menerima kemudian dibatalkan.
+- Tahap naskah tidak kembali ke `reviewer_response` bila reviewer yang sudah menerima kemudian dibatalkan.
 - Lampiran review diunggah satu berkas per permintaan (batas unggah 55 MB); unggah banyak berkas sekaligus belum ada.
 - Objek S3 lampiran review yang dihapus setelah review dikirim tidak pernah dibersihkan (sengaja, untuk riwayat); pertimbangkan kebijakan retensi.
 - Uji konkurensi sungguhan untuk undangan, jawaban, dan kirim/ubah review (saat ini dilindungi `lockForUpdate`, diuji berurutan).
 - Undangan otomatis ronde ulang langsung berstatus `invited` dan langsung dinotifikasi; SE belum bisa menyusun ulang reviewer sebelum mereka diberi tahu (perlu status "draf undangan").
 - Rekomendasi SE final; belum ada jalan bagi EIC untuk mengembalikan naskah ke SE bila rekomendasinya perlu diganti.
-- Fase 7: tenggat revisi hanya ditampilkan; penegakan, pengingat, dan perpanjangan di Fase 9. Kartu "Terlambat" belum mencakup tahap revisi dan keputusan.
 - Revisi hanya satu naskah utama per putaran; belum ada perbandingan otomatis antar versi (SE membandingkan sendiri).
 - Nama berkas revisi dari author terlihat reviewer ronde ulang; sama dengan catatan anonimitas berkas di atas.
 - Pergantian EIC/Admin Jurnal untuk keputusan yang salah (pembatalan keputusan, banding author) belum ada.
 - Uji konkurensi sungguhan untuk rekomendasi, keputusan, kirim revisi, dan pemeriksaan revisi (dilindungi `lockForUpdate`, diuji berurutan).
 - Berkas revisi pada data demo hanya berkas teks kecil; unduhan 404 bila S3 belum siap saat seeder dijalankan.
-- **Fase 8, ditunda ke fase atau pekerjaan berikutnya:** peran Layout Editor/Proofreader terpisah dan putaran copyediting lebih dari satu; polling hasil akhir deposit Crossref, DOI ke registrar lain, dan pembaruan metadata DOI setelah terdaftar; kebijakan akses `delayed_open_access` dan `subscription` untuk unduhan (cukup tambah cek di `ArticleController::download`); scheduler penerbitan otomatis edisi terjadwal, pengingat dan penegakan tenggat copyediting dan production (Fase 9); retraksi atau koreksi artikel terbit dan mengeluarkan artikel dari edisi terbit; mengganti Section Editor sesudah ditugaskan (Fase 9).
+- **Fase 8, ditunda ke fase atau pekerjaan berikutnya:** peran Layout Editor/Proofreader terpisah dan putaran copyediting lebih dari satu; polling hasil akhir deposit Crossref, DOI ke registrar lain, dan pembaruan metadata DOI setelah terdaftar; kebijakan akses `delayed_open_access` dan `subscription` untuk unduhan (cukup tambah cek di `ArticleController::download`); retraksi atau koreksi artikel terbit dan mengeluarkan artikel dari edisi terbit.
+- **Fase 9, ditunda:** preferensi email per pengguna (mematikan jenis tertentu), email konfirmasi pengiriman naskah, ringkasan (digest) email, perpanjangan `response_due_at` undangan reviewer, dan perkiraan waktu tahap di progres author.
+- Fase 9: dua reviewer dengan tenggat identik di naskah yang sama berbagi satu pengingat terlambat untuk SE (dedup berkunci naskah, penerima, tahap, tenggat); pengingat untuk fase copyediting "menunggu author" tidak ada.
+- Fase 9: produksi memakai AWS SES; verifikasi domain pengirim (SPF/DKIM) dan pantau bounce/komplain di Fase 10. Container `queue` dan `scheduler` wajib berjalan di produksi.
+- Tampilan Fase 9 (tombol Perpanjang, modal, halaman Penugasan Editor, peringatan edisi tertunda, filter terlambat, email) belum dilihat di browser; cek isi email di Mailpit (`localhost:8025`).
+- Uji konkurensi sungguhan untuk perpanjangan, pergantian SE, dan penerbitan otomatis (dilindungi `lockForUpdate`, diuji berurutan).
 - Publik, lanjutan: unggah sampul per edisi (kini digenerate); halaman "Lihat Semua Artikel" dan navbar mockup (Editorial Team, Issue, Announcements); halaman statis jurnal di luar Halaman Jurnal dan menu Kategori; pencarian fulltext atau mesin pencari eksternal (kini `LIKE`); OAI-PMH, RSS, sitemap, JSON-LD, dan `citation_reference` terstruktur; metrik unduhan dan sitasi.
 - Nama penulis disimpan sebagai satu kolom `author_name`: pemecahan nama keluarga (kata terakhir) salah untuk nama berkeluarga dua kata, di Crossref dan sitasi. Pertimbangkan kolom nama depan dan keluarga terpisah (satu paket dengan peran contributor).
 - Admin Jurnal hanya bisa menghentikan naskah; bila perlu mengawasi alur editorial, beri pandangan status dan tenggat tanpa isi naskah dan review.

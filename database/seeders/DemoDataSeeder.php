@@ -408,6 +408,53 @@ class DemoDataSeeder extends Seeder
             DB::table('issue_articles')->where('submission_id', $id)->update(['page_start' => $start, 'page_end' => $end]);
         }
 
+        // --- Fase 9: tenggat, pengingat, perpanjangan, penerbitan otomatis, dan draft terbengkalai ----
+        // Undangan reviewer yang sudah lewat batas jawab: dibatalkan otomatis oleh `reviews:cancel-expired-invitations`
+        $expired = $make('Pemantauan Kualitas Udara Perkotaan dengan Sensor Berbiaya Rendah', 'in_review', 'reviewer_response', now()->subDay(), true);
+        $review($expired, 'invited', ['response_due_at' => now()->subHours(6)]);
+
+        // Review diterima yang tenggatnya sudah lewat: pengingat terlambat ke reviewer dan Section Editor
+        $lateReview = $make('Optimasi Rute Pengangkutan Sampah Kota dengan Algoritma Genetika', 'in_review', 'review', now()->subDays(2), true);
+        $review($lateReview, 'accepted', ['responded_at' => now()->subDays(23), 'deadline' => now()->subDays(2)]);
+
+        // Contoh perpanjangan tenggat review (tenggat sekarang sudah hasil perpanjangan)
+        $extendedReviewId = DB::table('reviews')
+            ->join('review_rounds', 'review_rounds.id', '=', 'reviews.review_round_id')
+            ->where('review_rounds.submission_id', $s5)
+            ->value('reviews.id');
+        DB::table('deadline_extensions')->updateOrInsert(
+            ['submission_id' => $s5, 'review_id' => $extendedReviewId],
+            [
+                'stage'       => 'review', 'old_due_at' => now()->subDays(1), 'new_due_at' => now()->addDays(2),
+                'reason'      => 'Reviewer meminta tambahan waktu untuk memeriksa data lampiran. (Data contoh)',
+                'extended_by' => $editor->id, 'created_at' => now()->subDays(2),
+            ]
+        );
+        DB::table('submission_logs')->updateOrInsert(
+            ['submission_id' => $s5, 'action' => 'deadline_extended'],
+            ['user_id' => $editor->id, 'description' => 'Tenggat Review diperpanjang. Alasan: Reviewer meminta tambahan waktu. (Data contoh)', 'created_at' => now()->subDays(2)]
+        );
+
+        // Edisi terjadwal yang tanggalnya sudah tiba: diterbitkan otomatis oleh `issues:publish-due`
+        $dueArticle = $make('Pemanfaatan Citra Satelit untuk Pemantauan Tutupan Mangrove', 'scheduled', null, null, true);
+        DB::table('copyediting')->updateOrInsert(
+            ['submission_id' => $dueArticle],
+            [
+                'copyeditor_id'       => $copy->id, 'assigned_by' => $eic->id, 'status' => 'completed', 'due_date' => now()->subDays(20),
+                'assigned_at'         => now()->subDays(30), 'sent_to_author_at' => now()->subDays(25), 'author_response' => 'approved',
+                'author_responded_at' => now()->subDays(23), 'completed_at' => now()->subDays(21),
+            ]
+        );
+        $history($dueArticle, 'accept', 'accept', 'accept', 'Naskah diterima untuk diterbitkan.');
+        $galley($dueArticle, false);
+        $metadata($dueArticle, 'mangrove, citra satelit, pemantauan', null);
+        $dueIssue = $issue('3', '1', 2026, 'scheduled', now()->subHours(3)->format('Y-m-d H:i:s'), 'Edisi Pemantauan Lingkungan');
+        $place($dueIssue, $dueArticle, 1, null, null);
+
+        // Draft yang lama tidak disentuh: diperingatkan lalu dihapus oleh `drafts:cleanup`
+        $stale = $make('Rancangan Awal Sistem Informasi Arsip Digital Daerah', 'draft', null, null);
+        DB::table('submissions')->where('id', $stale)->update(['created_at' => now()->subDays(85), 'updated_at' => now()->subDays(80)]);
+
         // --- Permintaan peran menunggu persetujuan --------------------
         $candidate = User::updateOrCreate(
             ['email' => 'calon.reviewer@ojs.test'],

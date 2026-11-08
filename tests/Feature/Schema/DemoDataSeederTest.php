@@ -6,6 +6,7 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoDataSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -119,4 +120,28 @@ it('menampilkan data demo di halaman publik, pencarian, dan halaman Fase 8 tanpa
     $this->actingAs($eic)->get(route('journal.editorial.issues.index', $journal))->assertOk();
     $this->actingAs($eic)->get(route('journal.editorial.submissions.show', [$journal, demoSubmission('Integrasi Data Spasial untuk Perencanaan Tata Ruang Kota')]))->assertOk()->assertSee('Hentikan naskah');
     $this->actingAs($admin)->get(route('journal.manage.accepted.index', $journal))->assertOk()->assertSee('Evaluasi Efektivitas Sistem Informasi Perizinan Daerah');
+});
+
+it('menyiapkan data demo Fase 9 yang diproses perintah terjadwal', function () {
+    Mail::fake();
+
+    $expired = demoSubmission('Pemantauan Kualitas Udara Perkotaan dengan Sensor Berbiaya Rendah');
+    $late    = demoSubmission('Optimasi Rute Pengangkutan Sampah Kota dengan Algoritma Genetika');
+    $due     = demoSubmission('Pemanfaatan Citra Satelit untuk Pemantauan Tutupan Mangrove');
+    $stale   = demoSubmission('Rancangan Awal Sistem Informasi Arsip Digital Daerah');
+
+    expect(DB::table('deadline_extensions')->count())->toBe(1);
+
+    $this->artisan('reviews:cancel-expired-invitations')->assertSuccessful();
+    expect($expired->reviews()->first()->status)->toBe('cancelled');
+
+    $this->artisan('reminders:send-deadline')->assertSuccessful();
+    $reviewer = User::where('email', 'reviewer@ojs.test')->first();
+    expect(DB::table('reminder_logs')->where('submission_id', $late->id)->where('user_id', $reviewer->id)->where('reminder_type', 'overdue')->exists())->toBeTrue();
+
+    $this->artisan('issues:publish-due')->assertSuccessful();
+    expect($due->fresh()->status)->toBe(SubmissionStatus::Published);
+
+    $this->artisan('drafts:cleanup')->assertSuccessful();
+    expect($stale->fresh()->draft_warned_at)->not->toBeNull();
 });
