@@ -13,15 +13,15 @@
 
     <x-stat-grid :stats="$stats" />
 
-    <x-panel class="mt-6">
-        <form method="GET" action="{{ route('submissions.index') }}" class="flex flex-wrap items-end gap-3 border-b border-line p-5">
-            <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
-            <div class="w-full sm:w-52">
-                <x-select name="status" size="compact" aria-label="Status" :options="$statusOptions" :value="$status?->value" placeholder="Semua status" />
-            </div>
-            <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
-        </form>
+    <form method="GET" action="{{ route('submissions.index') }}" class="mt-6 mb-4 flex flex-wrap items-end gap-3">
+        <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
+        <div class="w-full sm:w-52">
+            <x-select name="status" size="compact" aria-label="Status" :options="$statusOptions" :value="$status?->value" placeholder="Semua status" />
+        </div>
+        <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
+    </form>
 
+    <x-panel>
         @if (count($chips) > 0)
             <x-filter-chips :chips="$chips" :clear-url="route('submissions.index')" class="border-b border-line px-5 py-3" />
         @endif

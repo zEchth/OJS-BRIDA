@@ -25,29 +25,27 @@ function manageRequest(string $case, Journal $urlJournal, Journal $owner): array
     $section = fn () => Section::factory()->for($owner)->create();
 
     [$method, $route, $target, $payload] = match ($case) {
-        'ubah seksi (form)'   => ['get', 'sections.edit', $section(), []],
         'ubah seksi'          => ['put', 'sections.update', $section(), ['name' => 'Diubah']],
         'hapus seksi'         => ['delete', 'sections.destroy', $section(), []],
         'tambah editor seksi' => ['post', 'sections.editors.store', $section(), [
             'user_id' => userWithRole(RoleSlug::SectionEditor, $owner)->id,
         ]],
-        'ubah jenis naskah (form)' => ['get', 'types.edit', ManuscriptType::factory()->for($owner)->create(), []],
-        'ubah jenis naskah'        => ['put', 'types.update', ManuscriptType::factory()->for($owner)->create(), ['name' => 'Diubah']],
-        'hapus jenis naskah'       => ['delete', 'types.destroy', ManuscriptType::factory()->for($owner)->create(), []],
-        'ubah halaman (form)'      => ['get', 'pages.edit', journalPage($owner), []],
-        'ubah halaman'             => ['put', 'pages.update', journalPage($owner), ['title' => 'Diubah', 'sort_order' => 1]],
-        'hapus halaman'            => ['delete', 'pages.destroy', journalPage($owner), []],
-        'ubah persyaratan (form)'  => ['get', 'requirements.edit', requirement($owner), []],
-        'ubah persyaratan'         => ['put', 'requirements.update', requirement($owner), ['content' => 'Diubah']],
-        'pindah persyaratan'       => ['post', 'requirements.move', requirement($owner), ['direction' => 'up']],
-        'hapus persyaratan'        => ['delete', 'requirements.destroy', requirement($owner), []],
-        'ubah template (form)'     => ['get', 'templates.edit', JournalTemplate::factory()->for($owner)->create(), []],
-        'ubah template'            => ['put', 'templates.update', JournalTemplate::factory()->for($owner)->create(), ['label' => 'Diubah']],
-        'hapus template'           => ['delete', 'templates.destroy', JournalTemplate::factory()->for($owner)->create(), []],
-        'setujui anggota'          => ['post', 'members.approve', assignment($owner, 'pending'), []],
-        'tolak anggota'            => ['post', 'members.reject', assignment($owner, 'pending'), []],
-        'aktif/nonaktif anggota'   => ['patch', 'members.toggle', assignment($owner, 'active'), []],
-        'hapus anggota'            => ['delete', 'members.destroy', assignment($owner, 'active'), []],
+        'ubah jenis naskah'       => ['put', 'types.update', ManuscriptType::factory()->for($owner)->create(), ['name' => 'Diubah']],
+        'hapus jenis naskah'      => ['delete', 'types.destroy', ManuscriptType::factory()->for($owner)->create(), []],
+        'ubah halaman (form)'     => ['get', 'pages.edit', journalPage($owner), []],
+        'ubah halaman'            => ['put', 'pages.update', journalPage($owner), ['title' => 'Diubah', 'sort_order' => 1]],
+        'hapus halaman'           => ['delete', 'pages.destroy', journalPage($owner), []],
+        'ubah persyaratan (form)' => ['get', 'requirements.edit', requirement($owner), []],
+        'ubah persyaratan'        => ['put', 'requirements.update', requirement($owner), ['content' => 'Diubah']],
+        'pindah persyaratan'      => ['post', 'requirements.move', requirement($owner), ['direction' => 'up']],
+        'hapus persyaratan'       => ['delete', 'requirements.destroy', requirement($owner), []],
+        'ubah template (form)'    => ['get', 'templates.edit', JournalTemplate::factory()->for($owner)->create(), []],
+        'ubah template'           => ['put', 'templates.update', JournalTemplate::factory()->for($owner)->create(), ['label' => 'Diubah']],
+        'hapus template'          => ['delete', 'templates.destroy', JournalTemplate::factory()->for($owner)->create(), []],
+        'setujui anggota'         => ['post', 'members.approve', assignment($owner, 'pending'), []],
+        'tolak anggota'           => ['post', 'members.reject', assignment($owner, 'pending'), []],
+        'aktif/nonaktif anggota'  => ['patch', 'members.toggle', assignment($owner, 'active'), []],
+        'hapus anggota'           => ['delete', 'members.destroy', assignment($owner, 'active'), []],
     };
 
     return [
@@ -84,8 +82,8 @@ beforeEach(function () {
 });
 
 dataset('route kelola ber-ID', [
-    'ubah seksi (form)', 'ubah seksi', 'hapus seksi', 'tambah editor seksi',
-    'ubah jenis naskah (form)', 'ubah jenis naskah', 'hapus jenis naskah',
+    'ubah seksi', 'hapus seksi', 'tambah editor seksi',
+    'ubah jenis naskah', 'hapus jenis naskah',
     'ubah halaman (form)', 'ubah halaman', 'hapus halaman',
     'ubah persyaratan (form)', 'ubah persyaratan', 'pindah persyaratan', 'hapus persyaratan',
     'ubah template (form)', 'ubah template', 'hapus template',

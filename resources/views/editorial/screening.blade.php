@@ -10,16 +10,16 @@
 <x-layouts.app title="Screening" heading="Screening">
     <x-stat-grid :stats="$stats" />
 
-    <x-panel class="mt-6">
-        <form method="GET" action="{{ route('journal.editorial.screening', $journal) }}" class="flex flex-wrap items-end gap-3 border-b border-line p-5">
-            <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
-            <div class="w-full sm:w-56">
-                <x-select size="compact" name="seksi" aria-label="Seksi" class="border-line-strong!" :options="$sections" :value="$section?->id" placeholder="Semua seksi" />
-            </div>
-            <x-filter-toggle name="terlambat" label="Hanya yang terlambat" :checked="$overdue" />
-            <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
-        </form>
+    <form method="GET" action="{{ route('journal.editorial.screening', $journal) }}" class="mt-6 mb-4 flex flex-wrap items-end gap-3">
+        <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
+        <div class="w-full sm:w-56">
+            <x-select size="compact" name="seksi" aria-label="Seksi" class="border-line-strong!" :options="$sections" :value="$section?->id" placeholder="Semua seksi" />
+        </div>
+        <x-filter-toggle name="terlambat" label="Hanya yang terlambat" :checked="$overdue" />
+        <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
+    </form>
 
+    <x-panel>
         @if (count($chips) > 0)
             <x-filter-chips :chips="$chips" :clear-url="route('journal.editorial.screening', $journal)" class="border-b border-line px-5 py-3" />
         @endif

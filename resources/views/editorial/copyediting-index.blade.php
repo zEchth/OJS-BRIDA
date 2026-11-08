@@ -1,11 +1,11 @@
 {{-- editorial/copyediting-index.blade.php -- Copyediting untuk EIC (seluruh jurnal) dan Section Editor (yang ditugaskan). --}}
 <x-layouts.app title="Copyediting" heading="Copyediting">
-    <x-panel>
-        <form method="GET" action="{{ route('journal.editorial.copyediting.index', $journal) }}" class="flex flex-wrap items-end gap-3 border-b border-line p-5">
-            <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
-            <x-button type="submit" variant="gold" size="sm">Cari</x-button>
-        </form>
+    <form method="GET" action="{{ route('journal.editorial.copyediting.index', $journal) }}" class="mb-4 flex flex-wrap items-end gap-3">
+        <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
+        <x-button type="submit" variant="gold" size="sm">Cari</x-button>
+    </form>
 
+    <x-panel>
         @if ($submissions->isEmpty())
             <div class="p-5">
                 @if ($search !== '')

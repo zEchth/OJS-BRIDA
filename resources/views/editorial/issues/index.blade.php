@@ -11,15 +11,15 @@
         <x-button variant="gold" size="sm" :href="route('journal.editorial.issues.create', $journal)"><x-icon name="plus" class="h-4 w-4" /> Edisi baru</x-button>
     </x-slot:actions>
 
-    <x-panel>
-        <form method="GET" action="{{ route('journal.editorial.issues.index', $journal) }}" class="flex flex-wrap items-end gap-3 border-b border-line p-4">
-            <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari volume, nomor, atau judul..." />
-            <div class="w-full sm:w-48">
-                <x-select size="compact" name="status" aria-label="Status" class="border-line-strong!" :options="$statuses" :value="$status" placeholder="Semua (tanpa arsip)" />
-            </div>
-            <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
-        </form>
+    <form method="GET" action="{{ route('journal.editorial.issues.index', $journal) }}" class="mb-4 flex flex-wrap items-end gap-3">
+        <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari volume, nomor, atau judul..." />
+        <div class="w-full sm:w-48">
+            <x-select size="compact" name="status" aria-label="Status" class="border-line-strong!" :options="$statuses" :value="$status" placeholder="Semua (tanpa arsip)" />
+        </div>
+        <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
+    </form>
 
+    <x-panel>
         @if (count($chips) > 0)
             <x-filter-chips :chips="$chips" :clear-url="route('journal.editorial.issues.index', $journal)" class="border-b border-line px-4 py-2" />
         @endif

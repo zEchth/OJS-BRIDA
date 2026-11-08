@@ -9,7 +9,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 
 class ManuscriptTypeController extends Controller
 {
@@ -32,11 +31,6 @@ class ManuscriptTypeController extends Controller
         ]);
 
         return redirect()->route('journal.manage.structure', $journal)->with('status', 'Jenis naskah ditambahkan.');
-    }
-
-    public function edit(Journal $journal, ManuscriptType $type): View
-    {
-        return view('manage.type-edit', compact('journal', 'type'));
     }
 
     public function update(Request $request, Journal $journal, ManuscriptType $type): RedirectResponse

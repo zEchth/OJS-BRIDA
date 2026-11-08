@@ -9,21 +9,19 @@
 
     @php $hasFilter = request()->filled('q') || request()->filled('role') || request()->filled('status'); @endphp
 
-    <form method="GET" action="{{ route('journal.manage.members.index', $journal) }}" class="rounded-xl border border-line-strong bg-white p-4 shadow-card">
-        <div class="grid gap-4 sm:grid-cols-3">
-            <div class="sm:col-span-3">
-                <x-search-field size="compact" placeholder="Cari berdasarkan nama, email, atau afiliasi..." />
-            </div>
-
-            <x-select size="compact" name="role" label="Peran" :value="request('role')" placeholder="Semua peran" :options="$filterRoles" />
-            <x-select size="compact" name="status" label="Status" :value="request('status')" placeholder="Semua status"
-                      :options="['pending' => 'Menunggu persetujuan', 'active' => 'Aktif', 'inactive' => 'Nonaktif']" />
-
-            <div class="flex items-end gap-3 pb-0.5">
-                <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
-                <x-button variant="ghost" size="sm" :href="route('journal.manage.members.index', $journal)">Reset</x-button>
-            </div>
+    <form method="GET" action="{{ route('journal.manage.members.index', $journal) }}" class="flex flex-wrap items-end gap-3">
+        <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari nama, email, atau afiliasi..." />
+        <div class="w-full sm:w-48">
+            <x-select size="compact" name="role" aria-label="Peran" class="border-line-strong!" :value="request('role')" placeholder="Semua peran" :options="$filterRoles" />
         </div>
+        <div class="w-full sm:w-52">
+            <x-select size="compact" name="status" aria-label="Status" class="border-line-strong!" :value="request('status')" placeholder="Semua status"
+                      :options="['pending' => 'Menunggu persetujuan', 'active' => 'Aktif', 'inactive' => 'Nonaktif']" />
+        </div>
+        @if ($hasFilter)
+            <x-button variant="ghost" size="sm" :href="route('journal.manage.members.index', $journal)">Reset</x-button>
+        @endif
+        <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
     </form>
 
     <x-panel class="mt-4">

@@ -235,14 +235,12 @@ Route::prefix('j/{journal:slug}')
                 Route::get('structure', [StructureController::class, 'index'])->name('structure');
 
                 Route::post('sections', [SectionController::class, 'store'])->name('sections.store');
-                Route::get('sections/{section}/edit', [SectionController::class, 'edit'])->name('sections.edit');
                 Route::put('sections/{section}', [SectionController::class, 'update'])->name('sections.update');
                 Route::delete('sections/{section}', [SectionController::class, 'destroy'])->name('sections.destroy');
                 Route::post('sections/{section}/editors', [SectionController::class, 'addEditor'])->name('sections.editors.store');
                 Route::delete('sections/{section}/editors/{editor}', [SectionController::class, 'removeEditor'])->name('sections.editors.destroy');
 
                 Route::post('types', [ManuscriptTypeController::class, 'store'])->name('types.store');
-                Route::get('types/{type}/edit', [ManuscriptTypeController::class, 'edit'])->name('types.edit');
                 Route::put('types/{type}', [ManuscriptTypeController::class, 'update'])->name('types.update');
                 Route::delete('types/{type}', [ManuscriptTypeController::class, 'destroy'])->name('types.destroy');
 

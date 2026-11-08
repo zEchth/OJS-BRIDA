@@ -12,7 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 
 class SectionController extends Controller
 {
@@ -35,20 +34,6 @@ class SectionController extends Controller
         ]);
 
         return redirect()->route('journal.manage.structure', $journal)->with('status', 'Seksi ditambahkan.');
-    }
-
-    public function edit(Journal $journal, Section $section): View
-    {
-        $section->load('editors');
-
-        // Kandidat: pengguna aktif ber-peran Section Editor aktif di jurnal ini yang belum menangani seksi ini
-        $candidates = $this->eligibleEditors($journal)
-            ->whereNotIn('id', $section->editors->pluck('id'))
-            ->orderBy('name')
-            ->pluck('name', 'id')
-            ->all();
-
-        return view('manage.section-edit', compact('journal', 'section', 'candidates'));
     }
 
     public function update(Request $request, Journal $journal, Section $section): RedirectResponse
