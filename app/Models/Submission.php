@@ -278,6 +278,15 @@ class Submission extends Model
         return $this->hasMany(ProductionFile::class)->orderBy('id');
     }
 
+    /** Galley PDF yang boleh diunduh pembaca (hanya berlaku bila artikel sudah terbit). */
+    public function publicGalleys(): HasMany
+    {
+        return $this->hasMany(ProductionFile::class)
+            ->where('is_public', true)
+            ->where('file_type', ProductionFile::TYPE_PDF)
+            ->orderBy('id');
+    }
+
     public function metadata(): HasOne
     {
         return $this->hasOne(ArticleMetadata::class);

@@ -4,11 +4,11 @@
 
 **Blocked by:** 14.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 
-- [ ] Artikel tak terbit: halaman dan unduhan 404.
-- [ ] Path S3 tidak pernah terbuka ke publik.
-- [ ] Hanya galley `is_public` yang diunduh.
-- [ ] Tes lulus.
+- [x] Artikel tak terbit: halaman dan unduhan 404.
+- [x] Path S3 tidak pernah terbuka ke publik.
+- [x] Hanya galley `is_public` yang diunduh.
+- [x] Tes lulus.

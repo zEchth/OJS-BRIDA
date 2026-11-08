@@ -8,7 +8,9 @@
 
 @if ($inJournal)
     <article class="rounded-xl border border-line bg-cream/60 p-4">
-        <h3 class="text-sm font-bold uppercase leading-snug text-navy">{{ $submission->title }}</h3>
+        <h3 class="text-sm font-bold uppercase leading-snug text-navy">
+            <a href="{{ route('journal.article', [$submission->journal, $submission->id]) }}" class="hover:underline">{{ $submission->title }}</a>
+        </h3>
 
         @if ($authors !== '')
             <p class="mt-2 text-[13px] text-ink/80">{{ $authors }}</p>
@@ -17,6 +19,11 @@
         @if ($submission->metadata?->doi)
             <p class="mt-2 text-xs text-ink/80"><span class="font-bold">DOI:</span> <span class="text-info">{{ $submission->metadata->doi }}</span></p>
         @endif
+
+        @foreach ($submission->publicGalleys as $galley)
+            <a href="{{ route('journal.article.download', [$submission->journal, $submission->id, $galley->id]) }}"
+               class="mt-3 inline-block rounded-md bg-bad px-4 py-1.5 text-xs font-bold text-white transition hover:opacity-90">{{ $galley->label ?: 'PDF' }}</a>
+        @endforeach
 
         @if ($pages)
             <p class="mt-3 text-right text-xs text-muted">{{ $pages }}</p>
@@ -37,7 +44,9 @@
             </span>
         </div>
 
-        <h3 class="mt-1.5 text-base font-bold leading-snug text-ink">{{ $submission->title }}</h3>
+        <h3 class="mt-1.5 text-base font-bold leading-snug text-ink">
+            <a href="{{ route('journal.article', [$submission->journal, $submission->id]) }}" class="hover:underline">{{ $submission->title }}</a>
+        </h3>
 
         @if ($authors !== '')
             <p class="mt-1 text-[13px] text-ink/80">{{ $authors }}</p>

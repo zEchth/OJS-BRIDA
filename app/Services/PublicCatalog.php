@@ -24,7 +24,13 @@ class PublicCatalog
             ->whereHas('journal', fn (Builder $q) => $q->active())
             ->whereHas('issueArticle.issue', fn (Builder $q) => $q->where('status', Issue::STATUS_PUBLISHED))
             ->when($journal, fn (Builder $q) => $q->where('journal_id', $journal->id))
-            ->with(['journal', 'metadata', 'contributors', 'issueArticle.issue']);
+            ->with(['journal', 'metadata', 'contributors', 'issueArticle.issue', 'publicGalleys']);
+    }
+
+    /** Satu artikel yang boleh tampil publik di jurnal ini, atau null (pemanggil menjawab 404). */
+    public function findArticle(Journal $journal, int $submissionId): ?Submission
+    {
+        return $this->articles($journal)->whereKey($submissionId)->first();
     }
 
     /** Artikel terbit terbaru, dari satu jurnal atau semua jurnal aktif. */
@@ -63,7 +69,7 @@ class PublicCatalog
         return IssueArticle::query()
             ->where('issue_id', $issue->id)
             ->whereHas('submission', fn (Builder $q) => $q->where('status', SubmissionStatus::Published))
-            ->with(['submission.metadata', 'submission.contributors'])
+            ->with(['submission.metadata', 'submission.contributors', 'submission.publicGalleys'])
             ->orderBy('sequence')
             ->orderBy('id')
             ->get();

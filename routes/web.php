@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AssignmentController;
 use App\Http\Controllers\Admin\JournalController as AdminJournalController;
 use App\Http\Controllers\Admin\RoleController as AdminRoleController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -212,6 +213,16 @@ Route::prefix('j/{journal:slug}')
         Route::get('edisi/{issue}', [JournalArchiveController::class, 'show'])
             ->middleware('journal')
             ->name('issue');
+
+        Route::get('artikel/{article}', [ArticleController::class, 'show'])
+            ->whereNumber('article')
+            ->middleware('journal')
+            ->name('article');
+
+        Route::get('artikel/{article}/unduh/{galley}', [ArticleController::class, 'download'])
+            ->whereNumber(['article', 'galley'])
+            ->middleware('journal')
+            ->name('article.download');
 
         Route::get('p/{slug}', [JournalPageController::class, 'show'])
             ->middleware('journal')
