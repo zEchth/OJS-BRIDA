@@ -65,7 +65,7 @@
                         <x-icon :name="$item['icon']" class="h-[18px] w-[18px] shrink-0 transition duration-200 {{ $item['active'] ? 'text-gold' : 'text-white/60 group-hover:text-white' }}" />
                         <span class="flex-1">{{ $item['label'] }}</span>
                         @if ($item['badge'])
-                            <span class="rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold tabular-nums text-white">
+                            <span class="rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold tabular-nums text-ink">
                                 {{ $item['badge'] > 99 ? '99+' : $item['badge'] }}
                             </span>
                         @endif
@@ -134,7 +134,7 @@
                     class="flex w-full min-w-0 items-center gap-3 rounded-lg p-2 text-left transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
                     :class="open && 'bg-white/10'"
                     aria-haspopup="true" :aria-expanded="open">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-white ring-2 ring-gold/40 ring-offset-2 ring-offset-navy">{{ $initial }}</span>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-ink ring-2 ring-gold/40 ring-offset-2 ring-offset-navy">{{ $initial }}</span>
                 <span class="min-w-0 flex-1 leading-tight">
                     <span class="block truncate text-sm font-semibold">{{ $user->name }}</span>
                     <span class="block truncate text-xs text-gold-soft/90">{{ $activeAssignment?->role->name ?? 'Belum ada peran' }}</span>

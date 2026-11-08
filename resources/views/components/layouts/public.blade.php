@@ -65,7 +65,7 @@
                     <div class="relative" x-data="{ profileOpen: false }" @keydown.escape.window="profileOpen = false" @click.outside="profileOpen = false">
                         <button type="button" @click="profileOpen = !profileOpen" aria-haspopup="true" :aria-expanded="profileOpen" aria-label="Menu profil {{ auth()->user()->name }}"
                                 class="inline-flex max-w-48 items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-semibold text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
-                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold text-xs font-bold text-white">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name, 0, 1)) }}</span>
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold text-xs font-bold text-ink">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name, 0, 1)) }}</span>
                             <span class="truncate">{{ auth()->user()->name }}</span>
                             <x-icon name="chevron-down" class="h-4 w-4 shrink-0 text-muted transition-transform" x-bind:class="profileOpen && 'rotate-180'" />
                         </button>

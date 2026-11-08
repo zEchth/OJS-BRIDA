@@ -15,7 +15,7 @@
     <div class="mx-auto max-w-5xl px-6 py-10">
         <section class="grid gap-6 rounded-2xl bg-navy p-8 text-white lg:grid-cols-3">
             <div class="min-w-0 lg:col-span-2">
-                <span class="inline-block rounded-full bg-gold px-3 py-1 text-xs font-semibold text-white">{{ $journal->abbreviation ?: $journal->name }}</span>
+                <span class="inline-block rounded-full bg-gold px-3 py-1 text-xs font-semibold text-ink">{{ $journal->abbreviation ?: $journal->name }}</span>
                 <h1 class="mt-3 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">{{ $journal->name }}</h1>
 
                 @if ($journal->publisher)

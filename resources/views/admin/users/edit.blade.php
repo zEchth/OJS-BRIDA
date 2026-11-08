@@ -20,7 +20,7 @@
                 <x-panel title="Data pengguna">
                     {{-- Ringkasan identitas: nama ikut berubah saat diketik --}}
                     <div class="flex items-center gap-4 border-b border-line-soft bg-linear-to-r from-gold-soft/70 to-transparent px-5 py-5">
-                        <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold text-xl font-bold text-white ring-4 ring-gold/15"
+                        <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold text-xl font-bold text-ink ring-4 ring-gold/15"
                               x-text="(name || '?').trim().charAt(0).toUpperCase() || '?'" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
                         <div class="min-w-0">
                             <p class="truncate text-base font-bold tracking-tight text-ink" x-text="name || 'Nama lengkap'">{{ $user->name }}</p>

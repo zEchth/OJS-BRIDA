@@ -45,7 +45,7 @@
                     };
                     $circle = match ($state) {
                         'done'      => 'bg-navy text-white',
-                        'current'   => 'bg-gold text-white ring-2 ring-gold/25',
+                        'current'   => 'bg-gold text-ink ring-2 ring-gold/25',
                         'abandoned' => 'border-2 border-dashed border-navy/45 bg-navy/10 text-navy/55',
                         'stopped'   => 'bg-bad text-white ring-2 ring-bad/20',
                         default     => 'border-2 border-line-strong bg-white text-muted',

@@ -25,7 +25,7 @@ Karakter: resmi, tenang, ramah pembaca jurnal. Latar krem hangat, struktur navy,
 | `ink` | `#0f1b33` | Teks utama |
 | `muted` | `#6b7280` | Teks sekunder, meta |
 | `navy` / `navy-soft` | `#0f1d36` / `#1b2b4d` | Sidebar, footer, tombol utama, tab aktif |
-| `gold` / `gold-dark` / `gold-soft` | `#c7811a` / `#a96a10` / `#fbf1e0` | Tombol aksi (Kirim Naskah, Save and Continue), tautan, langkah aktif |
+| `gold` / `gold-dark` / `gold-soft` | `#c7811a` / `#96600e` / `#fbf1e0` | Tombol aksi dengan teks `ink`, bukan putih (putih di atas emas hanya 3,19:1), tautan, langkah aktif |
 | `brand` | `#e63b2e` | Hanya logo |
 | `ok`, `warn`, `bad` (+ `-soft`) | hijau, kuning, merah | Status |
 
