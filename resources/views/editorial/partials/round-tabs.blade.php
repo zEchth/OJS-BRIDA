@@ -19,14 +19,6 @@
              pick(n) { this.tab = n; history.replaceState(null, '', '#ronde-' + n); },
          }" x-on:hashchange.window="fromHash()">
 
-    <div class="mb-3 flex items-center gap-2">
-        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-navy text-white" aria-hidden="true"><x-icon name="messages-square" class="h-[18px] w-[18px]" /></span>
-        <div>
-            <h2 class="text-base font-bold tracking-tight text-ink">Proses review</h2>
-            <p class="text-xs text-muted">Pilih ronde untuk melihat reviewer, diskusi, dan revisi pada ronde tersebut.</p>
-        </div>
-    </div>
-
     <div role="tablist" aria-label="Ronde review" class="mb-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line-strong">
         @forelse ($rounds as $item)
             @php $n = $item['round']->round_number; $done = $item['reviews']->where('status', 'completed')->count(); @endphp
