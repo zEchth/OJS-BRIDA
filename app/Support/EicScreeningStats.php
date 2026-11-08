@@ -19,10 +19,11 @@ class EicScreeningStats
         $submissions = fn () => DB::table('submissions')->where('journal_id', $journal->id);
         $status      = fn (SubmissionStatus $status) => $submissions()->where('status', $status->value)->count();
 
-        $late = $submissions()->where('status', SubmissionStatus::Submitted->value)->where('due_at', '<', now())->count();
+        // Semua tahap berbatas waktu; himpunan yang sama dengan daftar Semua Naskah dengan filter terlambat
+        $late = $journal->submissions()->reorder()->overdue()->count();
 
         return [
-            ['label' => 'Screening Terlambat', 'value' => $late, 'tone' => $late > 0 ? 'bad' : null, 'href' => route('journal.editorial.screening', [$journal, 'terlambat' => 1])],
+            ['label' => 'Terlambat', 'value' => $late, 'tone' => $late > 0 ? 'bad' : null, 'href' => route('journal.editorial.submissions.index', [$journal, 'terlambat' => 1])],
             ['label' => 'Dalam Review', 'value' => $status(SubmissionStatus::InReview), 'href' => route('journal.editorial.submissions.index', [$journal, 'status' => SubmissionStatus::InReview->value])],
             ['label' => 'Copyediting', 'value' => Submission::query()->where('journal_id', $journal->id)->inCopyeditingFor($user)->count(), 'href' => route('journal.editorial.copyediting.index', $journal)],
             ['label' => 'Production', 'value' => $status(SubmissionStatus::InProduction), 'href' => route('journal.editorial.submissions.index', [$journal, 'status' => SubmissionStatus::InProduction->value])],

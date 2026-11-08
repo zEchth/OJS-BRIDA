@@ -78,6 +78,18 @@ describe('review', function () {
         expect(DB::table('user_notifications')->where('user_id', $this->se->id)->where('type', 'deadline_extended')->count())->toBe(0);
     });
 
+    it('menggeser tenggat tahap review naskah ke tenggat reviewer terdekat', function () {
+        $submission = extensionSubmission($this, SubmissionStatus::InReview, ['current_stage' => 'review', 'due_at' => now()->subDay()]);
+        $late       = acceptedReviewFor($this, $submission);
+        $late->update(['deadline' => now()->subDay()]);
+        $other = Review::factory()->accepted()->create(['review_round_id' => $late->review_round_id, 'deadline' => now()->addDays(9)]);
+
+        extend($submission, $this->se, ['target' => 'review', 'review_id' => $late->id, 'new_due_date' => '2026-11-14', 'reason' => 'x'])->assertSessionHasNoErrors();
+
+        expect($submission->fresh()->due_at->toDateString())->toBe('2026-11-14')
+            ->and($other->fresh()->deadline->isFuture())->toBeTrue();
+    });
+
     it('memberi tahu Section Editor juga bila EIC yang memperpanjang', function () {
         $submission = extensionSubmission($this, SubmissionStatus::InReview);
         $review     = acceptedReviewFor($this, $submission);

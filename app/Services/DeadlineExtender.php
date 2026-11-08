@@ -168,6 +168,16 @@ class DeadlineExtender
             'production'  => null,
         };
 
+        // Tahap review: tenggat naskah = tenggat reviewer terdekat yang masih berjalan, agar label dan kartu "Terlambat" sejalan
+        if ($target === 'review' && $submission->current_stage === DeadlineStage::Review->value) {
+            $earliest = Review::query()
+                ->where('review_round_id', $record->review_round_id)
+                ->where('status', Review::STATUS_ACCEPTED)
+                ->min('deadline');
+
+            $submission->update(['due_at' => $earliest]);
+        }
+
         // Tenggat tahap di naskah mengikuti, agar label dan kartu "Terlambat" sejalan
         if (in_array($target, ['revision', 'copyediting', 'production'], true)) {
             $submission->update(['due_at' => $newDue]);

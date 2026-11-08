@@ -50,20 +50,23 @@ class SubmissionController extends Controller
         $status  = SubmissionStatus::tryFrom((string) $request->query('status'));
         $status  = $status === SubmissionStatus::Draft ? null : $status;
         $section = $journal->sections()->whereKey((int) $request->query('seksi'))->first();
+        $overdue = $request->boolean('terlambat');
 
         $submissions = $journal->submissions()
             ->reorder()
             ->where('status', '!=', SubmissionStatus::Draft->value)
+            ->when($overdue, fn ($query) => $query->overdue())
             ->when($search !== '', fn ($query) => $query->matchingSearch($search))
             ->when($status, fn ($query) => $query->where('status', $status->value))
             ->when($section, fn ($query) => $query->where('section_id', $section->id))
             ->with(['author:id,name', 'section:id,name', 'sectionEditor:id,name'])
-            ->orderByDesc('updated_at')
+            ->when($overdue, fn ($query) => $query->orderBy('due_at'), fn ($query) => $query->orderByDesc('updated_at'))
             ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
         return view('editorial.submissions-index', [
+            'overdue'       => $overdue,
             'journal'       => $journal,
             'submissions'   => $submissions,
             'search'        => $search,

@@ -156,21 +156,26 @@ describe('keputusan screening', function () {
 });
 
 describe('kartu EIC di halaman Screening', function () {
-    it('menghitung Screening Terlambat sama dengan antrean dan menautkannya', function () {
+    it('menghitung Terlambat di semua tahap sama dengan daftar Semua Naskah dan menautkannya', function () {
         Submission::factory()->submitted()->count(2)->create(['journal_id' => $this->journal->id]);
         Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'due_at' => now()->subDay()]);
-        Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'status' => 'in_review', 'due_at' => now()->subDay()]);
+        Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'status' => 'in_review', 'current_stage' => 'review', 'due_at' => now()->subDay()]);
+        Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'status' => 'in_production', 'current_stage' => 'production', 'due_at' => now()->subDays(2)]);
+        Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'status' => 'published', 'current_stage' => null, 'due_at' => now()->subDay()]);
         Submission::factory()->submitted()->create(['due_at' => now()->subDay()]);
 
         $response = $this->actingAs($this->eic)->get(route('journal.editorial.screening', $this->journal))->assertOk();
 
-        $response->assertSee(e(route('journal.editorial.screening', [$this->journal, 'terlambat' => 1])), false)
-            ->assertSee('Screening Terlambat')
+        $response->assertSee(e(route('journal.editorial.submissions.index', [$this->journal, 'terlambat' => 1])), false)
+            ->assertDontSee('Screening Terlambat')
             ->assertDontSee('Menunggu Screening')
             ->assertSee('Menampilkan 1–3 dari 3');
 
-        $this->actingAs($this->eic)->get(route('journal.editorial.screening', [$this->journal, 'terlambat' => 1]))
-            ->assertSee('Menampilkan 1–1 dari 1');
+        $card = collect($response->viewData('stats'))->firstWhere('label', 'Terlambat');
+        expect($card['value'])->toBe(3);
+
+        $this->actingAs($this->eic)->get(route('journal.editorial.submissions.index', [$this->journal, 'terlambat' => 1]))
+            ->assertSee('Menampilkan 1–3 dari 3');
     });
 
     it('mengarahkan /dashboard EIC ke Screening dan tidak menampilkan menu Dasbor', function () {

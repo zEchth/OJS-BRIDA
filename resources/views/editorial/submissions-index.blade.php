@@ -1,10 +1,11 @@
 {{-- editorial/submissions-index.blade.php -- Semua Naskah: daftar baca-saja untuk EIC. --}}
 @php
-    $url   = fn (array $except = []) => route('journal.editorial.submissions.index', [$journal] + array_diff_key(array_filter(['q' => $search, 'status' => $status?->value, 'seksi' => $section?->id]), array_flip($except)));
+    $url   = fn (array $except = []) => route('journal.editorial.submissions.index', [$journal] + array_diff_key(array_filter(['q' => $search, 'status' => $status?->value, 'seksi' => $section?->id, 'terlambat' => $overdue ? 1 : null]), array_flip($except)));
     $chips = array_values(array_filter([
         $search !== '' ? ['label' => 'Cari: '.$search, 'url' => $url(['q'])] : null,
         $status        ? ['label' => 'Status: '.$status->label(), 'url' => $url(['status'])] : null,
         $section       ? ['label' => 'Seksi: '.$section->name, 'url' => $url(['seksi'])] : null,
+        $overdue       ? ['label' => 'Terlambat', 'url' => $url(['terlambat'])] : null,
     ]));
 @endphp
 <x-layouts.app title="Semua Naskah" heading="Semua Naskah">
@@ -16,6 +17,7 @@
         <div class="w-full sm:w-52">
             <x-select size="compact" name="seksi" aria-label="Seksi" class="border-line-strong!" :options="$sections" :value="$section?->id" placeholder="Semua seksi" />
         </div>
+        <x-filter-toggle name="terlambat" label="Hanya yang terlambat" :checked="$overdue" />
         <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
     </form>
 
