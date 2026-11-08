@@ -4,11 +4,11 @@
 
 **Blocked by:** 10.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 
-- [ ] Draft, terjadwal, ditarik, jurnal `archived` (di pencarian umum), dan jurnal lain tidak tampil (tes negatif).
-- [ ] Beranda, arsip, dan halaman edisi memakai `<x-layouts.public>` dan responsif.
-- [ ] Urutan artikel dan halaman sesuai edisi.
-- [ ] Tes lulus.
+- [x] Draft, terjadwal, ditarik, jurnal `archived` (di pencarian umum), dan jurnal lain tidak tampil (tes negatif).
+- [x] Beranda, arsip, dan halaman edisi memakai `<x-layouts.public>` dan responsif.
+- [x] Urutan artikel dan halaman sesuai edisi.
+- [x] Tes lulus.

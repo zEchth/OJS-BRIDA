@@ -60,8 +60,25 @@
                 @endif
 
                 <section id="terbitan-terbaru" class="rounded-xl border border-line-strong bg-white p-6">
-                    <h2 class="text-lg font-bold text-ink">Rilisan terbaru</h2>
-                    <p class="mt-2 text-sm text-muted">Daftar edisi dan artikel terbit tampil di sini mulai Fase 8.</p>
+                    <div class="flex flex-wrap items-end justify-between gap-2">
+                        <h2 class="text-lg font-bold text-ink">Rilisan terbaru</h2>
+                        <a href="{{ route('journal.archive', $journal) }}" class="text-sm font-semibold text-gold hover:text-gold-dark">Lihat arsip →</a>
+                    </div>
+
+                    @if ($latestIssue)
+                        <p class="mt-2 text-sm text-muted">
+                            <a href="{{ route('journal.issue', [$journal, $latestIssue]) }}" class="font-semibold text-ink hover:underline">{{ $latestIssue->label() }}</a>
+                            @if ($latestIssue->title) · {{ $latestIssue->title }} @endif
+                        </p>
+                    @endif
+
+                    <div class="mt-4 space-y-3">
+                        @forelse ($articles as $article)
+                            <x-article-card :submission="$article" />
+                        @empty
+                            <p class="rounded-lg border border-dashed border-line-strong px-4 py-8 text-center text-sm text-muted">Belum ada artikel yang diterbitkan.</p>
+                        @endforelse
+                    </div>
                 </section>
             </div>
 
@@ -97,6 +114,13 @@
                         @endforeach
                     </ul>
                 @endif
+
+                <h2 class="mt-5 border-t border-line pt-4 text-base font-bold text-ink">Terbitan</h2>
+                <ul class="mt-3 space-y-1">
+                    <li>
+                        <a href="{{ route('journal.archive', $journal) }}" class="block rounded-md px-3 py-2 text-sm font-medium text-ink/80 transition hover:bg-cream">Arsip edisi</a>
+                    </li>
+                </ul>
 
                 <p class="mt-4 border-t border-line pt-4 text-xs text-muted">Kontak: {{ $journal->contact_email }}</p>
             </aside>

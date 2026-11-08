@@ -25,6 +25,7 @@ use App\Http\Controllers\Editorial\ProductionController;
 use App\Http\Controllers\Editorial\ScreeningController;
 use App\Http\Controllers\Editorial\SubmissionController as EditorialSubmissionController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\JournalArchiveController;
 use App\Http\Controllers\Manage\CoverController;
 use App\Http\Controllers\Manage\DeadlineController;
 use App\Http\Controllers\Manage\JournalSettingsController;
@@ -45,6 +46,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\Site\FileController;
 use App\Http\Controllers\Site\JournalPageController;
 use App\Models\Journal;
+use App\Services\PublicCatalog;
 use Illuminate\Support\Facades\Route;
 
 // ---------------------------------------------------------------
@@ -193,12 +195,24 @@ Route::prefix('j/{journal:slug}')
 
         // Publik (hanya jurnal aktif)
         Route::get('/', function (Journal $journal) {
+            $catalog = app(PublicCatalog::class);
+
             return view('public.journal-home', [
-                'journal'   => $journal,
-                'menu'      => $journal->pages()->where('is_active', true)->get(['id', 'slug', 'title']),
-                'templates' => $journal->templates()->where('is_active', true)->get(['id', 'label', 'file_name']),
+                'journal'     => $journal,
+                'latestIssue' => $catalog->latestIssue($journal),
+                'articles'    => $catalog->latestArticles($journal, 5),
+                'menu'        => $journal->pages()->where('is_active', true)->get(['id', 'slug', 'title']),
+                'templates'   => $journal->templates()->where('is_active', true)->get(['id', 'label', 'file_name']),
             ]);
         })->middleware('journal')->name('home');
+
+        Route::get('arsip', [JournalArchiveController::class, 'index'])
+            ->middleware('journal')
+            ->name('archive');
+
+        Route::get('edisi/{issue}', [JournalArchiveController::class, 'show'])
+            ->middleware('journal')
+            ->name('issue');
 
         Route::get('p/{slug}', [JournalPageController::class, 'show'])
             ->middleware('journal')

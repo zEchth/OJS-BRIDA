@@ -4,7 +4,7 @@
 
 **Blocked by:** 13, 16, 17.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 
