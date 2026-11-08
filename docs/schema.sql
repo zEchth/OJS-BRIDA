@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.10  (pengantar Editorial Team di journals)
+-- Versi   : 3.11  (halaman portal: Tentang, Legalitas, Akreditasi)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,8 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.11 Tabel baru site_pages (tiga baris tetap: tentang, legalitas, akreditasi; dibuat oleh migration; isi HTML
+--       hasil sanitasi, diatur Admin Sistem). Daftar jurnal di halaman Akreditasi diambil dari journals.accreditation.
 -- v3.10 journals: tambah editorial_intro (HTML hasil sanitasi; pengantar halaman Editorial Team). Halaman standar
 --       editorial-board tidak lagi dibuat otomatis (data lama disalin ke journals.editorial_intro oleh migration).
 -- v3.9  journal_templates: tambah url (tautan template, mis. Google Docs); file_name dan storage_path kini NULL untuk
@@ -370,6 +372,19 @@ CREATE TABLE `publication_flow_steps` (
   PRIMARY KEY (`id`),
   KEY `pflow_order_idx` (`journal_id`, `sort_order`),
   CONSTRAINT `pflow_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `site_pages` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `slug` VARCHAR(50) NOT NULL COMMENT 'tentang | legalitas | akreditasi (tetap)',
+  `title` VARCHAR(150) NOT NULL,
+  `content` LONGTEXT NULL COMMENT 'HTML hasil sanitasi',
+  `is_active` TINYINT(1) NOT NULL DEFAULT 0,
+  `sort_order` INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `spages_slug_unique` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `journal_templates` (

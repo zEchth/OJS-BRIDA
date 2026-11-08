@@ -449,6 +449,7 @@ class DemoDataSeeder extends Seeder
         $notify($editor, 'deadline_reminder', 'Tenggat terlewat', 'Evaluasi naskah "Pengembangan Dasbor Data Terbuka untuk Layanan Publik Daerah" telah melewati tenggat.', 12);
 
         $this->seedJournalPages($journal);
+        $this->seedSitePages();
     }
 
     /** Halaman publik dinamis Fase 8.5: About, tim editorial, pengumuman, dan alur publikasi. Idempoten. */
@@ -504,6 +505,21 @@ class DemoDataSeeder extends Seeder
                 'content'    => $content, 'is_published' => $published, 'published_at' => $publishedAt, 'expires_at' => $expiresAt,
                 'is_pinned'  => $pinned, 'created_at' => now(), 'updated_at' => now(),
             ]);
+        }
+    }
+
+    /** Halaman portal (Tentang, Legalitas, Akreditasi) dengan konten contoh; yang sudah diisi tidak ditimpa. */
+    private function seedSitePages(): void
+    {
+        $pages = [
+            'tentang'    => '<h2>Tentang Portal</h2><p>OJS BRIDA adalah portal <strong>multi-jurnal</strong> milik Badan Riset dan Inovasi Daerah Kota Makassar untuk menerbitkan dan menyebarluaskan hasil penelitian secara terbuka.</p><h3>Tujuan</h3><ul><li>Memudahkan pengelolaan naskah dari pengiriman sampai terbit.</li><li>Menjaga mutu lewat telaah sejawat.</li><li>Memperluas akses publik terhadap hasil riset daerah.</li></ul>',
+            'legalitas'  => '<h2>Dasar Hukum dan Kebijakan</h2><p>Portal ini dikelola sesuai ketentuan yang berlaku bagi penerbitan ilmiah berkala.</p><table><thead><tr><th>Dokumen</th><th>Keterangan</th></tr></thead><tbody><tr><td>Kebijakan akses terbuka</td><td>Artikel dapat dibaca dan diunduh tanpa biaya.</td></tr><tr><td>Etika publikasi</td><td>Mengikuti pedoman etika penerbitan ilmiah.</td></tr></tbody></table>',
+            'akreditasi' => '<p>Berikut jurnal yang dikelola di portal ini beserta peringkat akreditasinya. Daftar diperbarui otomatis mengikuti data jurnal.</p>',
+        ];
+
+        foreach ($pages as $slug => $content) {
+            DB::table('site_pages')->where('slug', $slug)->whereNull('content')
+                ->update(['content' => $content, 'is_active' => true, 'updated_at' => now()]);
         }
     }
 }

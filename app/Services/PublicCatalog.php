@@ -17,6 +17,22 @@ use Illuminate\Database\Eloquent\Collection;
  */
 class PublicCatalog
 {
+    /**
+     * Jurnal aktif yang punya peringkat akreditasi, peringkat terbaik (SINTA 1) lebih dulu lalu menurut nama.
+     *
+     * @return Collection<int, Journal>
+     */
+    public function accreditedJournals(): Collection
+    {
+        return Journal::query()
+            ->active()
+            ->whereNotNull('accreditation')
+            ->where('accreditation', '!=', '')
+            ->orderBy('accreditation')
+            ->orderBy('name')
+            ->get(['id', 'name', 'abbreviation', 'slug', 'issn', 'eissn', 'accreditation']);
+    }
+
     /** Naskah yang boleh tampil publik, dengan relasi untuk daftar artikel. */
     public function articles(?Journal $journal = null): Builder
     {

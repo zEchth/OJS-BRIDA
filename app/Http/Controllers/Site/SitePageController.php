@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use App\Models\JournalTemplate;
 use App\Models\SitePage;
+use App\Services\PublicCatalog;
 use App\Support\RichText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -14,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 class SitePageController extends Controller
 {
     /** Halaman portal selalu bisa dibuka; yang kosong atau nonaktif menampilkan pesan ramah. */
-    public function show(string $slug): View
+    public function show(string $slug, PublicCatalog $catalog): View
     {
         abort_unless(in_array($slug, SitePage::SLUGS, true), 404);
 
@@ -22,9 +23,10 @@ class SitePageController extends Controller
         $live = $page?->is_active ? $page : null;
 
         return view('public.site-page', [
-            'slug'  => $slug,
-            'title' => $page?->title ?? ucfirst($slug),
-            'html'  => RichText::render($live?->content),
+            'slug'     => $slug,
+            'title'    => $page?->title ?? ucfirst($slug),
+            'html'     => RichText::render($live?->content),
+            'journals' => $slug === 'akreditasi' ? $catalog->accreditedJournals() : null,
         ]);
     }
 

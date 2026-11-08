@@ -9,5 +9,40 @@
         @else
             <p class="mt-8 rounded-lg border border-dashed border-line-strong px-4 py-10 text-center text-sm text-muted">Halaman ini belum diisi.</p>
         @endif
+
+        @if ($journals !== null)
+            <section class="mt-12" aria-labelledby="daftar-akreditasi">
+                <h2 id="daftar-akreditasi" class="text-lg font-bold text-ink">Jurnal Terakreditasi</h2>
+
+                @if ($journals->isEmpty())
+                    <p class="mt-4 rounded-lg border border-dashed border-line-strong px-4 py-10 text-center text-sm text-muted">Belum ada jurnal dengan peringkat akreditasi.</p>
+                @else
+                    <div class="mt-4 overflow-x-auto border border-line-strong bg-white">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
+                                <tr>
+                                    <th scope="col" class="px-5 py-3">Jurnal</th>
+                                    <th scope="col" class="px-5 py-3">Akreditasi</th>
+                                    <th scope="col" class="px-5 py-3">ISSN</th>
+                                    <th scope="col" class="px-5 py-3">e-ISSN</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-line">
+                                @foreach ($journals as $journal)
+                                    <tr class="hover:bg-cream/60">
+                                        <td class="px-5 py-4">
+                                            <a href="{{ route('journal.home', $journal) }}" class="font-semibold text-ink underline decoration-gold decoration-2 underline-offset-4 hover:text-gold-dark">{{ $journal->name }}</a>
+                                        </td>
+                                        <td class="px-5 py-4"><x-badge tone="warn">{{ $journal->accreditation }}</x-badge></td>
+                                        <td class="px-5 py-4 text-ink/80">{{ $journal->issn ?: '—' }}</td>
+                                        <td class="px-5 py-4 text-ink/80">{{ $journal->eissn ?: '—' }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </section>
+        @endif
     </div>
 </x-layouts.public>

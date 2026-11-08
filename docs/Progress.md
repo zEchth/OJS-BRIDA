@@ -71,6 +71,7 @@ Tambahan yang belum ada di diagram dan akan diimplementasikan: author menarik na
 | 7 | SE mengirim rekomendasi. EIC memutuskan (terima, tolak, revisi minor/major) dan meneruskan komentar reviewer ke author. Author mengunggah dan mengirim revisi. SE memeriksa revisi: review ulang (ronde baru, reviewer lama diundang otomatis) atau rekomendasi baru ke EIC | ✅ Selesai |
 | 8 | Copyediting, production (galley), edisi, Crossref/DOI, halaman jurnal publik (beranda, arsip, artikel), Unduh PDF, Kutip, pencarian artikel dan penulis, metadata mesin pencari ilmiah, penghentian naskah | ✅ Selesai |
 | 8.5 | Halaman jurnal dinamis: editor teks kaya (Tiptap) dengan sanitasi HTML, halaman About, Editorial Team terstruktur, Announcements, alur publikasi yang bisa diatur admin | ✅ Selesai (belum dilihat di browser) |
+| 8.6 | Halaman portal: Tentang, Legalitas, Akreditasi (diisi Admin Sistem dengan editor teks kaya; Akreditasi memuat daftar jurnal berakreditasi otomatis) | ✅ Selesai (belum dilihat di browser) |
 | 9 | Scheduler tenggat, pengingat, perpanjangan, notifikasi in-app dan email | ⏳ |
 | 10 | Deploy AWS: S3, EC2/ECS, RDS, ElastiCache, SES, HTTPS, backup | ⏳ |
 
@@ -260,6 +261,13 @@ Spec dan 3 tiket: `.scratch/fase-8-5-halaman-jurnal-dinamis/`. Skema v3.8 (migra
 - **Alur publikasi:** `publication_flow_steps` (1 sampai 8 langkah; ikon dari `PublicationFlowStep::ICONS`, warna dari token palet) dan `journals.show_publication_flow`. Jurnal tanpa data memakai empat langkah bawaan saat render (`Journal::publicationFlow()`). Komponen `<x-publication-flow>` dengan animasi yang hormat `prefers-reduced-motion`.
 - **Navbar jurnal:** Home, Editorial Team, Issue, Announcements, About; semua bertujuan nyata.
 - **Pengelolaan:** tab baru di Atur Jurnal (Tim Editorial, Pengumuman, Alur Publikasi), hanya Admin Jurnal jurnal itu.
+
+### Fase 8.6 (Halaman portal)
+Spec dan 2 tiket: `.scratch/fase-8-6-halaman-portal/`. Skema v3.11 (migration `create_site_pages_table`). Database dev: `php artisan migrate`, lalu `php artisan db:seed --class=DemoDataSeeder` (idempoten; mengisi ketiga halaman bila masih kosong).
+- **Halaman portal:** tabel `site_pages` dengan tiga baris tetap (`tentang`, `legalitas`, `akreditasi`) dari migration, tanpa rute hapus. Publik `/tentang`, `/legalitas`, `/akreditasi` selalu bisa dibuka; yang kosong atau nonaktif menampilkan pesan ramah.
+- **Pengelolaan:** menu "Halaman Portal" di sidebar Admin Sistem (`admin.site-pages.*`), editor teks kaya dan unggah gambar 5 MB (disimpan di `site/page-images`, disajikan `site.media`). Hanya `system_admin`.
+- **Akreditasi:** pengantar teks kaya ditambah daftar jurnal aktif berakreditasi dari `PublicCatalog::accreditedJournals()` (urut peringkat lalu nama; jurnal belum aktif, arsip, dan tanpa peringkat tidak tampil).
+- Navbar portal: Beranda, Tentang, Legalitas, Akreditasi, Kontak (Kontak tetap menuju footer).
 
 ### Perbaikan setelah uji pengguna
 - Tombol X dipindah ke dalam kartu login/register (komponen baru `auth-card`).

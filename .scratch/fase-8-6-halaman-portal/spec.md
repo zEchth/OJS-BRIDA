@@ -1,6 +1,6 @@
 # Spec: Fase 8.6 — Halaman Portal (Tentang, Legalitas, Akreditasi)
 
-Status: ready-for-agent
+Status: done
 
 Dikerjakan setelah Fase 8.5 (sudah di `main`) dan sebelum Fase 9. Memakai fondasi Fase 8.5: komponen editor teks kaya `<x-rich-editor>`, `App\Support\RichText` (sanitasi HTML), unggah gambar lewat controller terotorisasi, kelas tipografi `.rich-content`, pola aksi hapus di kolom Aksi, dan layout publik `components/layouts/public`. Pola area Admin Sistem mengikuti `Admin\*Controller` dan menu `Navigation` peran `system_admin`.
 

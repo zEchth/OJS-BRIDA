@@ -68,6 +68,7 @@ Route::get('/cari', [PortalController::class, 'index'])->name('portal');
 // Halaman portal (Tentang, Legalitas, Akreditasi); isi diatur Admin Sistem
 Route::get('/tentang', [SitePageController::class, 'show'])->defaults('slug', 'tentang')->name('site.tentang');
 Route::get('/legalitas', [SitePageController::class, 'show'])->defaults('slug', 'legalitas')->name('site.legalitas');
+Route::get('/akreditasi', [SitePageController::class, 'show'])->defaults('slug', 'akreditasi')->name('site.akreditasi');
 Route::get('/media/{file}', [SitePageController::class, 'media'])
     ->where('file', '[A-Za-z0-9\-]+\.(jpg|jpeg|png|webp)')
     ->name('site.media');

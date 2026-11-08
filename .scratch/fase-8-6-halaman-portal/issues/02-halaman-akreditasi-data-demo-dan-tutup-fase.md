@@ -4,12 +4,16 @@
 
 **Blocked by:** 01 (tabel halaman portal, editor, dan pengelolaan)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `/akreditasi` menampilkan pengantar halaman dan daftar jurnal ber-akreditasi; halaman nonaktif atau kosong tetap menampilkan pesan ramah
-- [ ] Daftar hanya memuat jurnal aktif dengan akreditasi terisi; jurnal arsip, belum aktif, dan tanpa akreditasi tidak pernah tampil
-- [ ] Urutan menurut peringkat akreditasi lalu nama jurnal; tiap baris menaut ke halaman jurnalnya
-- [ ] Menu Akreditasi di navbar portal menuju `/akreditasi` dengan penanda aktif
-- [ ] Data demo mengisi ketiga halaman portal dengan konten contoh (seeder idempoten)
-- [ ] `docs/Progress.md` dan `docs/schema.sql` diperbarui (versi naik)
-- [ ] Tes fitur Pest (daftar otomatis, filter status, urutan, tautan, kosong, navbar) hijau; seluruh rangkaian tes hijau; Pint dijalankan
+- [x] `/akreditasi` menampilkan pengantar halaman dan daftar jurnal ber-akreditasi; halaman nonaktif atau kosong tetap menampilkan pesan ramah
+- [x] Daftar hanya memuat jurnal aktif dengan akreditasi terisi; jurnal arsip, belum aktif, dan tanpa akreditasi tidak pernah tampil
+- [x] Urutan menurut peringkat akreditasi lalu nama jurnal; tiap baris menaut ke halaman jurnalnya
+- [x] Menu Akreditasi di navbar portal menuju `/akreditasi` dengan penanda aktif
+- [x] Data demo mengisi ketiga halaman portal dengan konten contoh (seeder idempoten)
+- [x] `docs/Progress.md` dan `docs/schema.sql` diperbarui (versi naik)
+- [x] Tes fitur Pest (daftar otomatis, filter status, urutan, tautan, kosong, navbar) hijau; seluruh rangkaian tes hijau; Pint dijalankan
+
+## Comments
+
+Selesai. Seeder diuji idempoten di database tes. Tampilan belum dicoba di browser. Urutan peringkat memakai urutan teks kolom akreditasi (SINTA 1 sampai 6 benar; peringkat bernomor dua digit atau format lain akan urut menurut abjad).
