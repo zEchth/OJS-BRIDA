@@ -7,7 +7,7 @@
         'lg' => 'h-52 w-40 text-sm',
         'xl' => 'h-96 w-72 text-base',
         'card' => 'w-40 min-h-52 self-stretch text-sm',
-        'banner' => 'h-60 w-auto min-w-48 max-w-sm text-base',
+        'banner' => 'h-60 w-48 text-base',
     ];
 
     // Dua variasi warna sampul agar daftar tidak monoton
