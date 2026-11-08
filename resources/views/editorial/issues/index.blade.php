@@ -8,7 +8,7 @@
 @endphp
 <x-layouts.app title="Edisi" heading="Edisi">
     <x-slot:actions>
-        <x-button variant="gold" size="sm" :href="route('journal.editorial.issues.create', $journal)"><x-icon name="plus" class="h-4 w-4" /> Edisi baru</x-button>
+        <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('issue-modal', { mode: 'new' })"><x-icon name="plus" class="h-4 w-4" /> Edisi baru</x-button>
     </x-slot:actions>
 
     <form method="GET" action="{{ route('journal.editorial.issues.index', $journal) }}" class="mb-4 flex flex-wrap items-end gap-3">
@@ -50,13 +50,14 @@
                         <td class="whitespace-nowrap px-5 py-3 font-semibold text-ink"><a href="{{ route('journal.editorial.issues.show', [$journal, $issue]) }}" class="hover:underline">{{ $issue->label() }}</a></td>
                         <td class="hidden md:table-cell max-w-xs truncate px-5 py-3 text-ink/80" title="{{ $issue->title }}">{{ $issue->title ?: '-' }}</td>
                         <td class="px-5 py-3 tabular-nums text-ink/80">{{ $issue->articles_count }}</td>
-                        <td class="px-5 py-3"><x-badge :tone="$issue->statusTone()" :dot="true">{{ $issue->statusLabel() }}</x-badge></td>
+                        <td class="px-5 py-3"><x-badge :tone="$issue->statusTone()">{{ $issue->statusLabel() }}</x-badge></td>
                         <td class="hidden md:table-cell whitespace-nowrap px-5 py-3 text-ink/80">{{ $issue->published_at ? \App\Support\Wita::format($issue->published_at) : '-' }}</td>
                         <td class="px-5 py-3">
                             <div class="flex items-center justify-end gap-1.5">
                                 @can('update', $issue)
-                                    <a href="{{ route('journal.editorial.issues.edit', [$journal, $issue]) }}" title="Ubah edisi" aria-label="Ubah {{ $issue->label() }}"
-                                       class="flex h-8 w-8 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"><x-icon name="pen-line" class="h-4 w-4" /></a>
+                                    <button type="button" title="Ubah edisi" aria-label="Ubah {{ $issue->label() }}"
+                                            x-on:click="$dispatch('issue-modal', @js(['mode' => 'edit', 'action' => route('journal.editorial.issues.update', [$journal, $issue]), 'volume' => (string) $issue->volume, 'number' => (string) $issue->number, 'year' => (string) $issue->year, 'title' => (string) $issue->title, 'description' => (string) $issue->description]))"
+                                            class="flex h-8 w-8 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"><x-icon name="pen-line" class="h-4 w-4" /></button>
                                 @endcan
                                 @can('archive', $issue)
                                     <form method="POST" action="{{ route('journal.editorial.issues.archive', [$journal, $issue]) }}" data-confirm="Arsipkan {{ $issue->label() }}? Edisi arsip disembunyikan dari daftar utama.">
@@ -84,4 +85,6 @@
             </div>
         @endif
     </x-panel>
+
+    @include('editorial.issues.partials.issue-modal')
 </x-layouts.app>

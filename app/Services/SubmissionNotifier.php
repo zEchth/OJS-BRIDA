@@ -338,6 +338,31 @@ class SubmissionNotifier
         );
     }
 
+    /** Galley final dikirim: ke author, untuk diperiksa. Catatan dan berkas dibaca di detail naskah. */
+    public function proofSent(Submission $submission): void
+    {
+        $this->notify(
+            $submission->author,
+            $submission,
+            'proof_sent',
+            'Galley artikel Anda siap diperiksa',
+            "{$submission->display_id}: {$submission->display_title}. Periksa berkas final yang akan terbit, lalu setujui atau minta perbaikan."
+        );
+    }
+
+    /** Author menjawab pemeriksaan galley: ke Section Editor naskah. Catatan dibaca di tab Produksi. */
+    public function proofResponded(Submission $submission, string $response): void
+    {
+        $text = $response === 'approved' ? 'menyetujui galley' : 'meminta perbaikan galley';
+
+        $this->notifyEditor(
+            $submission,
+            'proof_responded',
+            'Author menjawab pemeriksaan galley',
+            "Author {$text} {$submission->display_id}: {$submission->display_title}."
+        );
+    }
+
     /** Edisi dijadwalkan: ke author artikel. */
     public function articleScheduled(Submission $submission, Issue $issue): void
     {

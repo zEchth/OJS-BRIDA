@@ -7,6 +7,7 @@ use App\Models\Issue;
 use App\Models\IssueArticle;
 use App\Models\Journal;
 use App\Models\ProductionFile;
+use App\Models\ProductionProof;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
 use App\Support\ProductionPanel;
@@ -17,14 +18,22 @@ beforeEach(function () {
     $this->issue   = Issue::factory()->create(['journal_id' => $this->journal->id]);
 });
 
-/** Artikel di production yang siap dijadwalkan (galley PDF, bahasa, dan lisensi terisi). */
-function readyArticle(object $test, array $attributes = [], bool $galley = true, bool $metadata = true): Submission
+/** Artikel di production yang siap dijadwalkan (galley PDF, bahasa, lisensi, dan galley disetujui author). */
+/** $proof: approved | none | pending (belum dijawab) | changes (perbaikan diminta, belum dikerjakan) | revised (perbaikan dikerjakan). */
+function readyArticle(object $test, array $attributes = [], bool $galley = true, bool $metadata = true, string $proof = 'approved'): Submission
 {
     $submission = Submission::factory()->submitted()->create($attributes + [
         'journal_id' => $test->journal->id,
         'status'     => SubmissionStatus::InProduction,
     ]);
     $galley && ProductionFile::factory()->create(['submission_id' => $submission->id]);
+    match ($proof) {
+        'approved' => ProductionProof::factory()->approved()->create(['submission_id' => $submission->id]),
+        'pending'  => ProductionProof::factory()->create(['submission_id' => $submission->id]),
+        'changes'  => ProductionProof::factory()->changesRequested()->create(['submission_id' => $submission->id]),
+        'revised'  => ProductionProof::factory()->revised()->create(['submission_id' => $submission->id]),
+        default    => null,
+    };
     $metadata && ArticleMetadata::factory()->create(['submission_id' => $submission->id]);
 
     return $submission;
@@ -43,6 +52,10 @@ it('menyamakan scope siap dijadwalkan dengan kesiapan di tab Produksi', function
         'tanpa bahasa'     => tap(readyArticle($this), fn ($s) => $s->metadata->update(['language' => null])),
         'lisensi kosong'   => tap(readyArticle($this), fn ($s) => $s->metadata->update(['license_url' => ''])),
         'belum production' => readyArticle($this, ['status' => SubmissionStatus::InCopyediting]),
+        'galley belum dikirim ke author' => readyArticle($this, proof: 'none'),
+        'author belum menjawab'          => readyArticle($this, proof: 'pending'),
+        'perbaikan belum dikerjakan'     => readyArticle($this, proof: 'changes'),
+        'perbaikan sudah dikerjakan'     => readyArticle($this, proof: 'revised'),
     ];
     $inIssue = readyArticle($this);
     IssueArticle::factory()->create(['issue_id' => $this->issue->id, 'submission_id' => $inIssue->id]);
@@ -64,6 +77,7 @@ it('menampilkan susunan edisi dan hanya artikel siap yang belum masuk edisi seba
     IssueArticle::factory()->create(['issue_id' => Issue::factory()->create(['journal_id' => $this->journal->id])->id, 'submission_id' => $placed->id]);
     $foreign = Submission::factory()->submitted()->create(['status' => SubmissionStatus::InProduction, 'title' => 'Jurnal Lain']);
     ProductionFile::factory()->create(['submission_id' => $foreign->id]);
+    ProductionProof::factory()->approved()->create(['submission_id' => $foreign->id]);
     ArticleMetadata::factory()->create(['submission_id' => $foreign->id]);
     $own = readyArticle($this, ['author_id' => $this->eic->id, 'title' => 'Tulisan EIC']);
 
@@ -93,6 +107,7 @@ it('menolak artikel yang belum siap, bukan milik jurnal ini, atau sudah di edisi
         'belum siap'  => readyArticle($this, [], galley: false),
         'jurnal lain' => tap(Submission::factory()->submitted()->create(['status' => SubmissionStatus::InProduction]), function ($s) {
             ProductionFile::factory()->create(['submission_id' => $s->id]);
+            ProductionProof::factory()->approved()->create(['submission_id' => $s->id]);
             ArticleMetadata::factory()->create(['submission_id' => $s->id]);
         }),
         'edisi lain' => tap(readyArticle($this), fn ($s) => IssueArticle::factory()->create(['issue_id' => Issue::factory()->create(['journal_id' => $this->journal->id])->id, 'submission_id' => $s->id])),
@@ -240,7 +255,7 @@ it('menolak semua perubahan pada edisi terbit atau diarsipkan tetapi tetap bisa 
     $another = readyArticle($this);
     $url     = fn (string $name, mixed ...$extra) => route("journal.editorial.issues.{$name}", [$this->journal, $issue, ...$extra]);
 
-    $this->actingAs($this->eic)->get($url('show'))->assertOk()->assertSee('susunannya tidak dapat diubah')->assertSee('Buat edisi baru')->assertSee(route('journal.editorial.issues.create', $this->journal))->assertDontSee('Simpan halaman');
+    $this->actingAs($this->eic)->get($url('show'))->assertOk()->assertSee('susunannya tidak dapat diubah')->assertSee('Buat edisi baru')->assertSee(route('journal.editorial.issues.store', $this->journal), false)->assertDontSee('Simpan halaman');
     $this->actingAs($this->eic)->post($url('articles.store'), ['submission_id' => $another->id])->assertForbidden();
     $this->actingAs($this->eic)->delete($url('articles.destroy', $placed))->assertForbidden();
     $this->actingAs($this->eic)->post($url('articles.move', $placed), ['direction' => 'up'])->assertForbidden();

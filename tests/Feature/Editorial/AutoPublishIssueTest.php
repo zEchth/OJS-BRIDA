@@ -9,6 +9,7 @@ use App\Models\Issue;
 use App\Models\IssueArticle;
 use App\Models\Journal;
 use App\Models\ProductionFile;
+use App\Models\ProductionProof;
 use App\Models\Submission;
 use App\Models\SubmissionLog;
 use Illuminate\Support\Carbon;
@@ -37,6 +38,7 @@ function autoArticle(object $test, Issue $issue, bool $galley = true, array $att
         'journal_id' => $test->journal->id, 'status' => SubmissionStatus::Scheduled,
     ]);
     $galley && ProductionFile::factory()->create(['submission_id' => $submission->id]);
+    ProductionProof::factory()->approved()->create(['submission_id' => $submission->id]);
     ArticleMetadata::factory()->create(['submission_id' => $submission->id]);
     IssueArticle::factory()->create(['issue_id' => $issue->id, 'submission_id' => $submission->id, 'sequence' => $issue->articles()->count() + 1]);
 

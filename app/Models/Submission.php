@@ -84,13 +84,17 @@ class Submission extends Model
 
     /**
      * Artikel siap dijadwalkan: sedang di production, belum masuk edisi mana pun, punya galley PDF, serta
-     * bahasa dan lisensi terisi. Definisi yang sama dengan App\Support\ProductionPanel::readiness().
+     * bahasa dan lisensi terisi, dan pemeriksaan galley oleh author tuntas. Definisi yang sama dengan App\Support\ProductionPanel::readiness().
      */
     public function scopeReadyToSchedule(Builder $query): Builder
     {
         return $query->where('status', SubmissionStatus::InProduction->value)
             ->whereDoesntHave('issueArticle')
             ->whereHas('productionFiles', fn (Builder $files) => $files->where('file_type', 'pdf'))
+            ->whereHas('productionProof', fn (Builder $proof) => $proof
+                ->where(fn (Builder $resolved) => $resolved
+                    ->where('response', ProductionProof::RESPONSE_APPROVED)
+                    ->orWhere(fn (Builder $revised) => $revised->where('response', ProductionProof::RESPONSE_CHANGES_REQUESTED)->whereNotNull('revised_at'))))
             ->whereHas('metadata', fn (Builder $metadata) => $metadata
                 ->whereNotNull('language')->where('language', '!=', '')
                 ->whereNotNull('license_url')->where('license_url', '!=', ''));
@@ -307,6 +311,11 @@ class Submission extends Model
     public function copyediting(): HasOne
     {
         return $this->hasOne(Copyediting::class);
+    }
+
+    public function productionProof(): HasOne
+    {
+        return $this->hasOne(ProductionProof::class);
     }
 
     public function sectionEditor(): BelongsTo

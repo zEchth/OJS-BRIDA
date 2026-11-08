@@ -5,6 +5,7 @@ use App\Enums\SubmissionStatus;
 use App\Models\ArticleMetadata;
 use App\Models\Journal;
 use App\Models\ProductionFile;
+use App\Models\ProductionProof;
 use App\Models\ReviewRound;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
@@ -291,6 +292,9 @@ it('menurunkan kesiapan dijadwalkan dari data tanpa status baru', function () {
     expect(ProductionPanel::readiness($this->submission)['ready'])->toBeFalse();
 
     $this->actingAs($this->sectionEd)->put(galleyUrl($this, 'metadata.update'), validMetadata(['doi' => '']));
+    expect(ProductionPanel::readiness($this->submission->fresh())['ready'])->toBeFalse();
+
+    ProductionProof::factory()->approved()->create(['submission_id' => $this->submission->id]);
     $readiness = ProductionPanel::readiness($this->submission->fresh());
 
     expect($readiness['ready'])->toBeTrue()
@@ -308,6 +312,9 @@ it('tidak menganggap siap bila galley dihapus atau metadata wajib kosong', funct
     expect(ProductionPanel::readiness($this->submission->fresh())['ready'])->toBeFalse();
 
     $this->actingAs($this->sectionEd)->put(galleyUrl($this, 'metadata.update'), validMetadata());
+    expect(ProductionPanel::readiness($this->submission->fresh())['ready'])->toBeFalse();
+
+    ProductionProof::factory()->revised()->create(['submission_id' => $this->submission->id]);
     expect(ProductionPanel::readiness($this->submission->fresh())['ready'])->toBeTrue();
 
     $this->actingAs($this->sectionEd)->delete(galleyUrl($this, 'galleys.destroy', $galley));

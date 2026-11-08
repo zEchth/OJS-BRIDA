@@ -6,11 +6,12 @@
     </x-slot:actions>
 
     <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-        <x-badge :tone="$issue->statusTone()" :dot="true">{{ $issue->statusLabel() }}</x-badge>
+        <x-badge :tone="$issue->statusTone()">{{ $issue->statusLabel() }}</x-badge>
         @if ($issue->title)<span class="font-semibold text-ink">{{ $issue->title }}</span>@endif
         @if ($issue->published_at)<span class="text-muted">{{ $issue->isPublished() ? 'Terbit '.\App\Support\Wita::format($issue->published_at) : 'Dijadwalkan '.\App\Support\Wita::date($issue->published_at) }}</span>@endif
         @can('update', $issue)
-            <a href="{{ route('journal.editorial.issues.edit', [$journal, $issue]) }}" class="font-semibold text-gold-dark hover:underline">Ubah data edisi</a>
+            <button type="button" class="font-semibold text-gold-dark hover:underline"
+                    x-on:click="$dispatch('issue-modal', @js(['mode' => 'edit', 'action' => route('journal.editorial.issues.update', [$journal, $issue]), 'volume' => (string) $issue->volume, 'number' => (string) $issue->number, 'year' => (string) $issue->year, 'title' => (string) $issue->title, 'description' => (string) $issue->description]))">Ubah data edisi</button>
         @endcan
     </div>
 
@@ -55,7 +56,7 @@
         <x-alert type="info" class="mb-3">
             Edisi ini {{ $issue->isPublished() ? 'sudah terbit' : 'diarsipkan' }} sehingga susunannya tidak dapat diubah. Untuk menerbitkan artikel lain, buat edisi baru lalu masukkan artikelnya di sana.
             @can('create', [\App\Models\Issue::class, $journal])
-                <a href="{{ route('journal.editorial.issues.create', $journal) }}" class="ml-1 font-semibold underline">Buat edisi baru</a>
+                <button type="button" class="ml-1 font-semibold underline" x-on:click="$dispatch('issue-modal', { mode: 'new' })">Buat edisi baru</button>
             @endcan
         </x-alert>
     @endif
@@ -157,4 +158,6 @@
             </x-panel>
         @endif
     </div>
+
+    @include('editorial.issues.partials.issue-modal')
 </x-layouts.app>

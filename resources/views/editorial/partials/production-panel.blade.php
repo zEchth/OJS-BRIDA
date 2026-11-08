@@ -2,9 +2,10 @@
      Isi tab Produksi di halaman detail naskah: galley PDF, metadata artikel, dan kesiapan dijadwalkan.
      Butuh: $productionPanel (App\Support\ProductionPanel::for), $journal, $submission. --}}
 @php
-    ['files' => $galleys, 'metadata' => $meta, 'canEdit' => $canEditProduction, 'readiness' => $readiness, 'defaultKeywords' => $defaultKeywords, 'languages' => $languages, 'licenses' => $licenses] = $productionPanel;
+    ['files' => $galleys, 'metadata' => $meta, 'canEdit' => $canEditProduction, 'proof' => $proof, 'canSendProof' => $canSendProof, 'readiness' => $readiness, 'defaultKeywords' => $defaultKeywords, 'languages' => $languages, 'licenses' => $licenses] = $productionPanel;
     $psize  = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
     $plabel = 'text-[10px] font-semibold uppercase tracking-wide text-muted';
+    $galleysLocked = $proof?->locksGalleys() ?? false;
     $doiLocked = $meta?->isDoiLocked() ?? false;
     $doiStatus = ['none' => 'Belum didaftarkan', 'pending' => 'Menunggu', 'registered' => 'Terdaftar', 'failed' => 'Gagal'];
 @endphp
@@ -25,7 +26,7 @@
                                 <a href="{{ route('journal.editorial.production.galleys.download', [$journal, $submission, $galley]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $galley->file_name }}</a>
                                 <span class="text-[11px] text-muted">{{ $galley->label }} · {{ $psize($galley->file_size ?? 0) }}</span>
                             </span>
-                            @if ($canEditProduction)
+                            @if ($canEditProduction && ! $galleysLocked)
                                 <form method="POST" action="{{ route('journal.editorial.production.galleys.destroy', [$journal, $submission, $galley]) }}" data-confirm="Hapus galley ini?">
                                     @csrf
                                     @method('DELETE')
@@ -37,7 +38,9 @@
                 </ul>
             @endif
 
-            @if ($canEditProduction)
+            @if ($canEditProduction && $galleysLocked)
+                <p class="bg-sand/40 px-3 py-2 text-[11px] text-muted">{{ $proof->isApproved() ? 'Galley sudah disetujui author dan dikunci.' : 'Galley sedang diperiksa author dan dikunci sampai author menjawab.' }}</p>
+            @elseif ($canEditProduction)
                 <form method="POST" action="{{ route('journal.editorial.production.galleys.store', [$journal, $submission]) }}" enctype="multipart/form-data" class="space-y-2 bg-sand/40 px-3 py-2.5">
                     @csrf
                     <div class="grid gap-2 sm:grid-cols-3">
@@ -52,6 +55,47 @@
                         <span class="text-[11px] text-muted">PDF, maksimal 20 MB, hingga {{ \App\Models\SubmissionFile::GALLEY_MAX_COUNT }} galley.</span>
                     </div>
                 </form>
+            @endif
+        </x-panel>
+
+        <x-panel title="Pemeriksaan author" icon="users" subtitle="Author memeriksa galley final sekali sebelum artikel dijadwalkan.">
+            @if ($proof === null)
+                <div class="space-y-2 px-3 py-2.5 text-xs">
+                    <p class="text-muted">Galley belum dikirim ke author. Artikel baru siap dijadwalkan setelah author menjawab.</p>
+                    @if ($canSendProof)
+                        <form method="POST" action="{{ route('journal.editorial.production.proof.send', [$journal, $submission]) }}" class="space-y-2" data-confirm="Kirim galley ke author? Pengiriman hanya bisa dilakukan sekali dan galley dikunci sampai author menjawab.">
+                            @csrf
+                            <x-textarea size="sm" name="sent_notes" label="Catatan untuk author (opsional)" rows="2" maxlength="5000" :value="old('sent_notes')" />
+                            <x-button type="submit" variant="gold" size="sm">Kirim ke author</x-button>
+                        </form>
+                    @endif
+                </div>
+            @else
+                <dl class="grid gap-x-3 gap-y-1.5 px-3 py-2.5 text-xs sm:grid-cols-3">
+                    <div><dt class="{{ $plabel }}">Dikirim</dt><dd class="text-ink/80">{{ \App\Support\Wita::format($proof->sent_at) }}</dd></div>
+                    <div>
+                        <dt class="{{ $plabel }}">Jawaban author</dt>
+                        <dd>
+                            @if ($proof->response === null)
+                                <x-badge tone="warn">Menunggu author</x-badge>
+                            @elseif ($proof->isApproved())
+                                <x-badge tone="ok">Disetujui</x-badge>
+                            @else
+                                <x-badge :tone="$proof->revised_at ? 'ok' : 'bad'">{{ $proof->revised_at ? 'Perbaikan dikerjakan' : 'Perbaikan diminta' }}</x-badge>
+                            @endif
+                        </dd>
+                    </div>
+                    <div><dt class="{{ $plabel }}">Dijawab</dt><dd class="text-ink/80">{{ $proof->responded_at ? \App\Support\Wita::format($proof->responded_at) : '-' }}</dd></div>
+                </dl>
+                @if ($proof->sent_notes)
+                    <div class="mx-3 mb-2 rounded-md bg-sand/70 px-2.5 py-1.5 text-xs"><p class="{{ $plabel }}">Catatan Anda</p><p class="whitespace-pre-line text-ink/80">{{ $proof->sent_notes }}</p></div>
+                @endif
+                @if ($proof->response_notes)
+                    <div class="mx-3 mb-2 rounded-md bg-sand/70 px-2.5 py-1.5 text-xs"><p class="{{ $plabel }}">Catatan author</p><p class="whitespace-pre-line text-ink/80">{{ $proof->response_notes }}</p></div>
+                @endif
+                @if ($proof->needsCorrection())
+                    <p class="border-t border-line bg-sand/40 px-3 py-2 text-[11px] text-muted">Ganti galley sesuai catatan author di bagian Galley (pakai "Ganti galley yang ada"). Setelah galley diperbarui, artikel dianggap siap.</p>
+                @endif
             @endif
         </x-panel>
 
@@ -124,9 +168,9 @@
         </ul>
         <div class="border-t border-line bg-sand/40 px-3 py-2 text-xs">
             @if ($readiness['ready'])
-                <x-badge tone="ok" :dot="true">Siap dijadwalkan</x-badge>
+                <x-badge tone="ok">Siap dijadwalkan</x-badge>
             @else
-                <x-badge tone="warn" :dot="true">Belum siap dijadwalkan</x-badge>
+                <x-badge tone="warn">Belum siap dijadwalkan</x-badge>
             @endif
         </div>
     </x-panel>

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.12  (Fase 9: email, pengingat tenggat, penerbitan otomatis, pembersihan draft)
+-- Versi   : 3.13  (Fase 9: email, pengingat tenggat, penerbitan otomatis, pembersihan draft; pemeriksaan galley oleh author)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,9 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.13 Tabel baru production_proofs (pemeriksaan galley final oleh author, satu per naskah). user_notifications.type: tambah
+--       proof_sent, proof_responded; submission_logs.action: tambah production_proof_sent, production_proof_responded
+--       (komentar saja untuk jenis dan aksi).
 -- v3.12 submissions: tambah draft_warned_at (kapan author diperingatkan draft terbengkalai akan dihapus; NULL = belum).
 --       issues: tambah auto_publish_error (alasan terakhir penerbitan otomatis edisi terjadwal gagal; NULL bila tidak ada).
 --       user_notifications: tambah journal_id (FK nullable ke journals; notifikasi tanpa naskah, mis. permintaan peran,
@@ -753,6 +756,24 @@ CREATE TABLE `production_files` (
   PRIMARY KEY (`id`),
   CONSTRAINT `pfiles_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
   CONSTRAINT `pfiles_uploader_fk` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `production_proofs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `submission_id` BIGINT UNSIGNED NOT NULL COMMENT 'Satu pemeriksaan galley per naskah',
+  `sent_by` BIGINT UNSIGNED NOT NULL,
+  `sent_notes` TEXT NULL COMMENT 'Catatan editor untuk author',
+  `sent_at` TIMESTAMP NOT NULL,
+  `response` VARCHAR(20) NULL COMMENT 'approved | changes_requested',
+  `response_notes` TEXT NULL,
+  `responded_at` TIMESTAMP NULL,
+  `revised_at` TIMESTAMP NULL COMMENT 'Galley diperbarui setelah author meminta perbaikan',
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `production_proofs_submission_unique` (`submission_id`),
+  CONSTRAINT `pproofs_submission_fk` FOREIGN KEY (`submission_id`) REFERENCES `submissions` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `pproofs_sender_fk` FOREIGN KEY (`sent_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `article_metadata` (

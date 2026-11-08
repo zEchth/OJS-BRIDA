@@ -6,6 +6,7 @@ use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
 use App\Models\ArticleMetadata;
 use App\Models\ProductionFile;
+use App\Models\ProductionProof;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
@@ -34,6 +35,7 @@ class ProductionManager
         try {
             $galley = DB::transaction(function () use ($submission, $actor, $upload, $label, $replaceId, &$stored, &$replace): ProductionFile {
                 $locked = $this->lock($submission, $actor);
+                $proof  = $this->guardGalleysUnlocked($locked);
 
                 $existing = $locked->productionFiles()->lockForUpdate()->get();
                 $target   = $replaceId !== null ? $existing->firstWhere('id', $replaceId) : null;
@@ -70,6 +72,11 @@ class ProductionManager
                     ]);
                 }
 
+                // Perbaikan yang diminta author dianggap dikerjakan saat galley diperbarui
+                if ($proof?->needsCorrection()) {
+                    $proof->update(['revised_at' => now()]);
+                }
+
                 $this->log($locked, $actor, 'production_galley_added', $galley->label.' · '.$galley->file_name, ['production_file_id' => $galley->id, 'replaced' => $target !== null]);
 
                 return $galley;
@@ -97,6 +104,7 @@ class ProductionManager
     {
         $removed = DB::transaction(function () use ($submission, $actor, $galley): ProductionFile {
             $locked  = $this->lock($submission, $actor);
+            $this->guardGalleysUnlocked($locked);
             $current = $locked->productionFiles()->whereKey($galley->id)->lockForUpdate()->first();
 
             if ($current === null) {
@@ -142,6 +150,27 @@ class ProductionManager
 
             return $metadata;
         });
+    }
+
+    /**
+     * Galley tidak boleh berubah selagi author memeriksanya atau setelah disetujui, supaya yang disetujui
+     * sama dengan yang terbit. Mengembalikan proof (atau null bila belum dikirim).
+     *
+     * @throws ProductionBlockedException
+     */
+    private function guardGalleysUnlocked(Submission $locked): ?ProductionProof
+    {
+        $proof = ProductionProof::where('submission_id', $locked->id)->lockForUpdate()->first();
+
+        if ($proof?->isAwaitingAuthor()) {
+            throw new ProductionBlockedException('Galley sedang diperiksa author dan tidak dapat diubah sampai author menjawab.');
+        }
+
+        if ($proof?->isApproved()) {
+            throw new ProductionBlockedException('Galley sudah disetujui author dan tidak dapat diubah lagi.');
+        }
+
+        return $proof;
     }
 
     /**

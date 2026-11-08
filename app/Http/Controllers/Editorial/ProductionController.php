@@ -13,6 +13,7 @@ use App\Services\DoiGenerationException;
 use App\Services\DoiGenerator;
 use App\Services\ProductionBlockedException;
 use App\Services\ProductionManager;
+use App\Services\ProductionProofManager;
 use App\Support\ArticleOptions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,6 +55,26 @@ class ProductionController extends Controller
         }
 
         return $this->back($request, $journal, $submission)->with('status', 'Galley dihapus.');
+    }
+
+    /** Mengirim galley ke author untuk diperiksa (sekali). */
+    public function sendProof(Request $request, Journal $journal, Submission $submission, ProductionProofManager $proofs): RedirectResponse
+    {
+        Gate::authorize('sendProof', $submission);
+
+        $data = $request->validate(
+            ['sent_notes' => ['nullable', 'string', 'max:5000']],
+            ['sent_notes.max' => 'Catatan maksimal 5000 karakter.'],
+            ['sent_notes' => 'catatan']
+        );
+
+        try {
+            $proofs->send($submission, $request->user(), $data['sent_notes'] ?? null);
+        } catch (ProductionBlockedException $e) {
+            return $this->back($request, $journal, $submission)->withErrors([$e->field ?? 'production' => $e->getMessage()]);
+        }
+
+        return $this->back($request, $journal, $submission)->with('status', 'Galley dikirim ke author untuk diperiksa.');
     }
 
     public function downloadGalley(Journal $journal, Submission $submission, ProductionFile $productionFile): StreamedResponse

@@ -174,6 +174,32 @@ class SubmissionPolicy
             && in_array($submission->status, [SubmissionStatus::InProduction, SubmissionStatus::Scheduled], true);
     }
 
+    /**
+     * Mengirim galley ke author untuk diperiksa (sekali): sama dengan hak mengubah produksi, hanya saat naskah
+     * di production dan belum pernah dikirim.
+     */
+    public function sendProof(User $user, Submission $submission): bool
+    {
+        return $this->editProduction($user, $submission)
+            && $submission->status === SubmissionStatus::InProduction
+            && $submission->productionProof === null;
+    }
+
+    /** Melihat dan mengunduh galley yang dikirim untuk diperiksa: pemilik naskah, setelah galley dikirim kepadanya. */
+    public function viewProof(User $user, Submission $submission): bool
+    {
+        return $this->isOwner($user, $submission)
+            && $submission->productionProof !== null;
+    }
+
+    /** Menjawab pemeriksaan galley (setuju atau minta perbaikan, sekali): pemilik naskah, selama di production dan belum dijawab. */
+    public function answerProof(User $user, Submission $submission): bool
+    {
+        return $this->viewProof($user, $submission)
+            && $submission->status === SubmissionStatus::InProduction
+            && $submission->productionProof->response === null;
+    }
+
     /** Melihat XML deposit Crossref (tanpa mengirimnya): EIC jurnal, untuk artikel yang sudah di tahap production atau sesudahnya. */
     public function previewCrossrefXml(User $user, Submission $submission): bool
     {

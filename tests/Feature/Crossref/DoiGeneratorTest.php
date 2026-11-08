@@ -6,6 +6,7 @@ use App\Models\ArticleMetadata;
 use App\Models\Issue;
 use App\Models\Journal;
 use App\Models\ProductionFile;
+use App\Models\ProductionProof;
 use App\Models\Submission;
 use App\Services\DoiGenerator;
 use App\Support\Wita;
@@ -21,6 +22,7 @@ function productionArticle(Journal $journal, bool $ready = true): Submission
     $submission = Submission::factory()->submitted()->create(['journal_id' => $journal->id, 'status' => SubmissionStatus::InProduction]);
     if ($ready) {
         ProductionFile::factory()->create(['submission_id' => $submission->id]);
+        ProductionProof::factory()->approved()->create(['submission_id' => $submission->id]);
         ArticleMetadata::factory()->create(['submission_id' => $submission->id]);
     }
 

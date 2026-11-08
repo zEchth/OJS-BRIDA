@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Author\ContributorController;
 use App\Http\Controllers\Author\CopyeditController as AuthorCopyeditController;
+use App\Http\Controllers\Author\ProofController as AuthorProofController;
 use App\Http\Controllers\Author\MySubmissionController;
 use App\Http\Controllers\Author\RevisionController;
 use App\Http\Controllers\Author\SubmissionFileController;
@@ -152,6 +153,10 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
     // Hasil copyediting: jawaban author dan unduhan hasil sunting yang sudah dikirim kepadanya
     Route::post('/submissions/{submission}/copyedit/respond', [AuthorCopyeditController::class, 'respond'])->name('submissions.copyedit.respond');
     Route::get('/submissions/{submission}/copyedit-files/{file}', [AuthorCopyeditController::class, 'download'])->scopeBindings()->name('submissions.copyedit-files.download');
+
+    // Pemeriksaan galley final: jawaban author dan unduhan galley yang dikirim kepadanya
+    Route::post('/submissions/{submission}/proof/respond', [AuthorProofController::class, 'respond'])->name('submissions.proof.respond');
+    Route::get('/submissions/{submission}/proof-files/{productionFile}', [AuthorProofController::class, 'download'])->scopeBindings()->name('submissions.proof-files.download');
 
     // Unduh berkas naskah milik sendiri (juga dipakai Naskah Saya)
     Route::get('/submissions/{submission}/files/{file}', [SubmissionFileController::class, 'download'])
@@ -418,10 +423,8 @@ Route::prefix('j/{journal:slug}')
                     Route::post('submissions/{submission}/send-to-review', [EditorialSubmissionController::class, 'sendToReview'])->name('submissions.send-to-review');
                     Route::get('decisions', [DecisionController::class, 'index'])->name('decisions');
                     Route::get('issues', [IssueController::class, 'index'])->name('issues.index');
-                    Route::get('issues/create', [IssueController::class, 'create'])->name('issues.create');
                     Route::post('issues', [IssueController::class, 'store'])->name('issues.store');
                     Route::get('issues/{issue}', [IssueController::class, 'show'])->name('issues.show');
-                    Route::get('issues/{issue}/edit', [IssueController::class, 'edit'])->name('issues.edit');
                     Route::post('issues/{issue}/schedule', [IssueController::class, 'schedule'])->name('issues.schedule');
                     Route::post('issues/{issue}/publish', [IssueController::class, 'publish'])->name('issues.publish');
                     Route::post('issues/{issue}/unschedule', [IssueController::class, 'unschedule'])->name('issues.unschedule');
@@ -455,6 +458,7 @@ Route::prefix('j/{journal:slug}')
                     Route::post('{submission}/galleys', [ProductionController::class, 'storeGalley'])->name('galleys.store');
                     Route::delete('{submission}/galleys/{productionFile}', [ProductionController::class, 'destroyGalley'])->scopeBindings()->name('galleys.destroy');
                     Route::get('{submission}/galleys/{productionFile}', [ProductionController::class, 'downloadGalley'])->scopeBindings()->name('galleys.download');
+                    Route::post('{submission}/proof', [ProductionController::class, 'sendProof'])->name('proof.send');
                     Route::put('{submission}/metadata', [ProductionController::class, 'updateMetadata'])->name('metadata.update');
                     Route::post('{submission}/doi', [ProductionController::class, 'generateDoi'])->name('doi.generate');
                     Route::get('{submission}/crossref-xml', [ProductionController::class, 'crossrefXml'])->name('crossref-xml');

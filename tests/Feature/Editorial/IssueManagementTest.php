@@ -4,6 +4,7 @@ use App\Enums\RoleSlug;
 use App\Models\Issue;
 use App\Models\IssueArticle;
 use App\Models\Journal;
+use Illuminate\Support\Facades\Route;
 
 beforeEach(function () {
     $this->journal = Journal::factory()->create();
@@ -92,7 +93,6 @@ it('menolak mengubah identitas edisi menjadi kombinasi edisi lain', function () 
 it('mengunci edisi yang sudah terbit atau diarsipkan', function (string $state) {
     $issue = Issue::factory()->{$state}()->create(['journal_id' => $this->journal->id, 'title' => 'Asli']);
 
-    $this->actingAs($this->eic)->get(route('journal.editorial.issues.edit', [$this->journal, $issue]))->assertForbidden();
     $this->actingAs($this->eic)->put(route('journal.editorial.issues.update', [$this->journal, $issue]), issuePayload())->assertForbidden();
     $this->actingAs($this->eic)->post(route('journal.editorial.issues.archive', [$this->journal, $issue]))->assertForbidden();
 
@@ -132,9 +132,7 @@ it('menolak peran lain dan EIC jurnal lain untuk semua aksi edisi', function (st
     };
 
     $this->actingAs($user)->get(route('journal.editorial.issues.index', $this->journal))->assertForbidden();
-    $this->actingAs($user)->get(route('journal.editorial.issues.create', $this->journal))->assertForbidden();
     $this->actingAs($user)->post(route('journal.editorial.issues.store', $this->journal), issuePayload())->assertForbidden();
-    $this->actingAs($user)->get(route('journal.editorial.issues.edit', [$this->journal, $issue]))->assertForbidden();
     $this->actingAs($user)->put(route('journal.editorial.issues.update', [$this->journal, $issue]), issuePayload())->assertForbidden();
     $this->actingAs($user)->post(route('journal.editorial.issues.archive', [$this->journal, $issue]))->assertForbidden();
 
@@ -144,7 +142,6 @@ it('menolak peran lain dan EIC jurnal lain untuk semua aksi edisi', function (st
 it('tidak menyentuh edisi jurnal lain lewat URL jurnal ini', function () {
     $foreign = Issue::factory()->create();
 
-    $this->actingAs($this->eic)->get(route('journal.editorial.issues.edit', [$this->journal, $foreign]))->assertNotFound();
     $this->actingAs($this->eic)->put(route('journal.editorial.issues.update', [$this->journal, $foreign]), issuePayload())->assertNotFound();
     $this->actingAs($this->eic)->post(route('journal.editorial.issues.archive', [$this->journal, $foreign]))->assertNotFound();
 });
@@ -180,9 +177,9 @@ it('menampilkan jumlah artikel dan menyembunyikan aksi yang tidak diizinkan', fu
     $page = $this->actingAs($this->eic)->get(route('journal.editorial.issues.index', $this->journal))->assertOk();
 
     $page->assertSee('Vol. 9 No. 1')
-        ->assertSee(route('journal.editorial.issues.edit', [$this->journal, $issue]), false)
+        ->assertSee(route('journal.editorial.issues.update', [$this->journal, $issue]), false)
         ->assertDontSee(route('journal.editorial.issues.archive', [$this->journal, $issue]), false)
-        ->assertDontSee(route('journal.editorial.issues.edit', [$this->journal, $published]), false);
+        ->assertDontSee(route('journal.editorial.issues.update', [$this->journal, $published]), false);
     expect($page->viewData('issues')->firstWhere('id', $issue->id)->articles_count)->toBe(2);
 });
 
@@ -193,11 +190,12 @@ it('menampilkan menu Edisi hanya di sidebar EIC', function () {
     $this->actingAs($sectionEditor)->get(route('dashboard'))->assertDontSee(route('journal.editorial.issues.index', $this->journal), false);
 });
 
-it('menampilkan formulir buat dan ubah', function () {
-    $issue = Issue::factory()->create(['journal_id' => $this->journal->id, 'volume' => '7']);
+it('menyediakan modal buat dan ubah di daftar edisi, tanpa halaman formulir terpisah', function () {
+    Issue::factory()->create(['journal_id' => $this->journal->id, 'volume' => '7']);
 
-    $this->actingAs($this->eic)->get(route('journal.editorial.issues.create', $this->journal))->assertOk()->assertSee('Buat edisi')->assertSee((string) now()->year);
-    $this->actingAs($this->eic)->get(route('journal.editorial.issues.edit', [$this->journal, $issue]))->assertOk()->assertSee('Simpan perubahan');
+    $this->actingAs($this->eic)->get(route('journal.editorial.issues.index', $this->journal))->assertOk()
+        ->assertSee('Buat edisi')->assertSee('Simpan perubahan')->assertSee(route('journal.editorial.issues.store', $this->journal), false);
+    expect(Route::has('journal.editorial.issues.create'))->toBeFalse()->and(Route::has('journal.editorial.issues.edit'))->toBeFalse();
 });
 
 it('memulihkan edisi dari arsip sebagai draf', function () {

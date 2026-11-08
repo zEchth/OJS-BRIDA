@@ -332,7 +332,7 @@ class DemoDataSeeder extends Seeder
             ]
         );
 
-        // Production: satu siap (galley + metadata, masuk edisi draf), satu belum siap (tanpa galley)
+        // Production: satu siap (galley disetujui author + metadata, masuk edisi draf), satu belum siap (tanpa galley)
         $ready    = $make('Integrasi Data Spasial untuk Perencanaan Tata Ruang Kota', 'in_production', 'production', now()->addDays(8), true);
         $notReady = $make('Pemodelan Genangan Banjir Perkotaan Berbasis Data Satelit', 'in_production', 'production', now()->addDays(10), true);
         foreach ([$ready, $notReady] as $id) {
@@ -347,6 +347,10 @@ class DemoDataSeeder extends Seeder
             $history($id, 'accept', 'accept', 'accept', 'Naskah diterima untuk diterbitkan.');
         }
         $galley($ready, false);
+        DB::table('production_proofs')->updateOrInsert(
+            ['submission_id' => $ready],
+            ['sent_by' => $eic->id, 'sent_at' => now()->subDays(4), 'response' => 'approved', 'responded_at' => now()->subDays(3), 'created_at' => now(), 'updated_at' => now()]
+        );
         $metadata($ready, 'data spasial, tata ruang, perencanaan kota', '10.0000/contoh.101', 'none');
         $metadata($notReady, 'banjir, citra satelit', null);
         $draftIssue = $issue('2', '1', 2026, 'draft', null, 'Edisi Perencanaan Kota');
@@ -447,6 +451,10 @@ class DemoDataSeeder extends Seeder
         );
         $history($dueArticle, 'accept', 'accept', 'accept', 'Naskah diterima untuk diterbitkan.');
         $galley($dueArticle, false);
+        DB::table('production_proofs')->updateOrInsert(
+            ['submission_id' => $dueArticle],
+            ['sent_by' => $eic->id, 'sent_at' => now()->subDays(6), 'response' => 'approved', 'responded_at' => now()->subDays(5), 'created_at' => now(), 'updated_at' => now()]
+        );
         $metadata($dueArticle, 'mangrove, citra satelit, pemantauan', null);
         $dueIssue = $issue('3', '1', 2026, 'scheduled', now()->subHours(3)->format('Y-m-d H:i:s'), 'Edisi Pemantauan Lingkungan');
         $place($dueIssue, $dueArticle, 1, null, null);

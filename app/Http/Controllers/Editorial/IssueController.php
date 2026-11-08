@@ -217,25 +217,11 @@ class IssueController extends Controller
         return redirect()->route('journal.editorial.issues.show', [$journal, $issue]);
     }
 
-    public function create(Journal $journal): View
-    {
-        Gate::authorize('create', [Issue::class, $journal]);
-
-        return view('editorial.issues.form', ['journal' => $journal, 'issue' => new Issue(['year' => now()->year])]);
-    }
-
     public function store(IssueRequest $request, Journal $journal): RedirectResponse
     {
         $issue = $journal->issues()->create($request->validated() + ['status' => Issue::STATUS_DRAFT]);
 
         return redirect()->route('journal.editorial.issues.index', $journal)->with('status', "{$issue->label()} dibuat sebagai draf.");
-    }
-
-    public function edit(Journal $journal, Issue $issue): View
-    {
-        Gate::authorize('update', $issue);
-
-        return view('editorial.issues.form', ['journal' => $journal, 'issue' => $issue]);
     }
 
     public function update(IssueRequest $request, Journal $journal, Issue $issue): RedirectResponse

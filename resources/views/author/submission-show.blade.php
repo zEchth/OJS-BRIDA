@@ -28,6 +28,10 @@
         @include('author.partials.copyediting')
     @endif
 
+    @if ($proof)
+        @include('author.partials.proofing')
+    @endif
+
     @include('author.partials.decision-letters')
 
     @if ($canRevise && $activeRevision)

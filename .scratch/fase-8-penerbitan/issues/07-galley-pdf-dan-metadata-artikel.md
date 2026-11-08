@@ -23,3 +23,4 @@ Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 - "Siap dijadwalkan" = `ProductionPanel::readiness()`: minimal satu galley PDF, bahasa, dan lisensi terisi; DOI tidak wajib. Turunan dari data, bukan status baru. Daftar centang tampil di panel "Kesiapan terbit".
 - Aksi log baru: `production_galley_added`, `production_galley_removed`, `production_metadata_saved` (label editorial).
 - Tes: `tests/Feature/Editorial/ProductionTest.php`.
+- **Diperbarui oleh tiket 23:** "siap dijadwalkan" kini juga butuh pemeriksaan galley oleh author yang tuntas, dan galley terkunci selagi diperiksa author dan setelah disetujui (lihat `23-pemeriksaan-galley-oleh-author.md`).

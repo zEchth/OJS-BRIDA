@@ -17,7 +17,7 @@ Setelah EIC menerima naskah (Fase 7), naskah berhenti di `in_copyediting`. Belum
 
 ## Solution
 
-Naskah yang diterima melewati rantai terstruktur. **Copyediting:** SE yang ditugaskan menugaskan seorang Copy Editor. Copy Editor mengunggah berkas hasil sunting, author memeriksa dan menyetujui atau meminta perbaikan (satu putaran), lalu SE menandai copyediting selesai dan naskah masuk `in_production`. **Production:** SE mengunggah galley PDF dan melengkapi metadata artikel (DOI, bahasa, lisensi, halaman). EIC menyusun **edisi** (volume, nomor, tahun), memasukkan artikel, menjadwalkan, lalu menerbitkan edisi. Saat terbit, artikel menjadi `published` dan DOI-nya didaftarkan ke **Crossref** lewat antrean. **Halaman publik:** pembaca melihat beranda jurnal, daftar edisi, halaman artikel dengan tombol Unduh PDF dan Kutip (APA, BibTeX, RIS), serta mencari artikel dan penulis. EIC atau Admin Jurnal bisa **menghentikan** naskah yang sudah diterima dengan alasan tercatat.
+Naskah yang diterima melewati rantai terstruktur. **Copyediting:** SE yang ditugaskan menugaskan seorang Copy Editor. Copy Editor mengunggah berkas hasil sunting, author memeriksa dan menyetujui atau meminta perbaikan (satu putaran), lalu SE menandai copyediting selesai dan naskah masuk `in_production`. **Production:** SE mengunggah galley PDF dan melengkapi metadata artikel (DOI, bahasa, lisensi, halaman), lalu mengirim galley final ke author untuk **diperiksa sekali** (setuju, atau minta perbaikan yang dikerjakan SE). Artikel baru siap dijadwalkan setelah pemeriksaan author tuntas. EIC menyusun **edisi** (volume, nomor, tahun), memasukkan artikel, menjadwalkan, lalu menerbitkan edisi. Saat terbit, artikel menjadi `published` dan DOI-nya didaftarkan ke **Crossref** lewat antrean. **Halaman publik:** pembaca melihat beranda jurnal, daftar edisi, halaman artikel dengan tombol Unduh PDF dan Kutip (APA, BibTeX, RIS), serta mencari artikel dan penulis. EIC atau Admin Jurnal bisa **menghentikan** naskah yang sudah diterima dengan alasan tercatat.
 
 ## User Stories
 
@@ -58,6 +58,12 @@ Naskah yang diterima melewati rantai terstruktur. **Copyediting:** SE yang ditug
 30. Sebagai Section Editor, saya ingin melengkapi metadata artikel: kata kunci, bahasa, lisensi, daftar pustaka, dan DOI.
 31. Sebagai Section Editor, saya ingin DOI terisi otomatis dari prefix jurnal dan pola sufiks, dengan opsi mengubahnya manual sebelum terbit.
 32. Sebagai Section Editor, saya ingin menandai artikel "siap dijadwalkan" hanya bila ada minimal satu galley PDF dan metadata wajib terisi, supaya tidak ada artikel tanpa berkas.
+32a. Sebagai Section Editor, saya ingin mengirim galley final ke author untuk diperiksa (sekali, dengan catatan opsional), supaya kesalahan terakhir tertangkap sebelum terbit.
+32b. Sebagai author, saya ingin notifikasi dan panel "Pemeriksaan galley" di detail Naskah Saya dengan unduhan galley, supaya saya bisa memeriksa berkas yang akan terbit.
+32c. Sebagai author, saya ingin menyetujui galley (tidak ada perbaikan) atau meminta perbaikan dengan catatan wajib; jawaban hanya sekali dan final.
+32d. Sebagai Section Editor, saya ingin galley terkunci selagi author memeriksa dan setelah disetujui, supaya yang disetujui sama dengan yang terbit.
+32e. Sebagai Section Editor, saya ingin bila author meminta perbaikan galley terbuka lagi dan saya mengganti galley (tanpa putaran kedua ke author); artikel dianggap siap setelah galley diperbarui.
+32f. Sebagai EIC, saya ingin artikel hanya muncul sebagai kandidat edisi dan hanya bisa diterbitkan bila pemeriksaan galley oleh author tuntas, supaya tidak ada artikel terbit tanpa persetujuan author.
 33. Sebagai EIC, saya ingin membuat edisi (volume, nomor, tahun, judul, deskripsi) berstatus `draft`, dengan kombinasi unik per jurnal.
 34. Sebagai EIC, saya ingin mengubah dan mengarsipkan edisi.
 35. Sebagai EIC, saya ingin memasukkan artikel yang siap ke sebuah edisi, mengatur urutan, dan mengisi halaman awal dan akhir.
@@ -133,9 +139,13 @@ Production dan metadata (8B):
 
 - Galley memakai tabel `production_files` yang ada (tipe `pdf`; `html`, `xml`, `epub` ditunda). `is_public` menandai galley yang boleh diunduh publik; baru bernilai efektif setelah artikel terbit. Validasi berkas mengikuti berkas naskah (tipe dari isi, batas ukuran) dan hanya PDF.
 - Metadata artikel memakai `article_metadata` (satu per naskah). Halaman awal dan akhir ada di `issue_articles`.
-- "Siap dijadwalkan" turunan dari data: minimal satu galley PDF dan metadata wajib (bahasa, lisensi) terisi. Bukan status baru.
+- "Siap dijadwalkan" turunan dari data: minimal satu galley PDF, metadata wajib (bahasa, lisensi) terisi, **dan pemeriksaan galley oleh author tuntas**. Bukan status baru.
 - Edisi memakai tabel `issues` dan `issue_articles` yang ada. Status edisi `draft | scheduled | published | archived`. Satu artikel satu edisi (sudah dijaga unique). Edisi `published` tidak bisa diubah isinya selain koreksi halaman; mengeluarkan artikel dari edisi terbit di luar lingkup.
 - Penerbitan edisi mengubah status edisi dan semua artikelnya dalam satu transaksi. Penjadwalan dengan tanggal mendatang hanya mengubah status ke `scheduled`; perpindahan otomatis ke `published` saat tanggalnya tiba memerlukan scheduler (Fase 9). Sampai itu ada, EIC menerbitkan manual dan tombolnya aktif untuk edisi `scheduled` maupun `draft`.
+- **Pemeriksaan galley oleh author (proof, ditambahkan setelah 8B selesai):** tabel baru `production_proofs` (satu per naskah: `sent_by`, `sent_notes`, `sent_at`, `response` `approved|changes_requested`, `response_notes`, `responded_at`, `revised_at`). SE bertugas atau EIC mengirim sekali saat naskah `in_production` dan galley PDF sudah ada (`ProductionProofManager::send`, ability `sendProof`). Author pemilik naskah mengunduh galley (`viewProof`) dan menjawab sekali, final (`answerProof`, `respond`); catatan wajib bila meminta perbaikan. Tidak ada putaran kedua ke author dan tidak ada peran baru.
+- **Penguncian galley:** selagi author belum menjawab dan setelah disetujui, tambah, ganti, dan hapus galley ditolak (`ProductionManager`). Bila author meminta perbaikan, galley terbuka; saat SE menambah atau mengganti galley, `revised_at` terisi dan pemeriksaan dianggap tuntas (`ProductionProof::isResolved()`: disetujui, atau diminta perbaikan dan sudah dikerjakan). Author tidak mengunggah berkas sendiri.
+- **Gerbang kesiapan:** `ProductionPanel::readiness()` dan scope `Submission::readyToSchedule()` menambah syarat "Galley sudah diperiksa author"; `IssuePublisher` memakai definisi yang sama sehingga edisi tidak terbit bila ada artikel yang belum tuntas diperiksa.
+- Notifikasi baru `proof_sent` (ke author) dan `proof_responded` (ke SE naskah; EIC bila tanpa SE). Aksi log baru `production_proof_sent` dan `production_proof_responded`.
 
 Crossref (8B):
 

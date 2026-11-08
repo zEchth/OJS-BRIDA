@@ -112,6 +112,13 @@ class MySubmissionController extends Controller
                     'canAnswer'   => request()->user()->can('answerCopyedit', $submission),
                 ]
                 : null,
+            'proof' => request()->user()->can('viewProof', $submission)
+                ? [
+                    'proof'     => $submission->productionProof,
+                    'files'     => $submission->productionFiles()->get(),
+                    'canAnswer' => request()->user()->can('answerProof', $submission),
+                ]
+                : null,
             'historyLabels' => SubmissionLog::AUTHOR_VISIBLE,
             'ownActions'    => SubmissionLog::AUTHOR_OWN_ACTIONS,
         ]);

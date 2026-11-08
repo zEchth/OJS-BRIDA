@@ -7,6 +7,7 @@ use App\Models\Issue;
 use App\Models\IssueArticle;
 use App\Models\Journal;
 use App\Models\ProductionFile;
+use App\Models\ProductionProof;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
 use App\Models\SubmissionLog;
@@ -31,6 +32,7 @@ function placedArticle(object $test, ?Issue $issue = null, array $attributes = [
         'status'     => $issue->status === Issue::STATUS_SCHEDULED ? SubmissionStatus::Scheduled : SubmissionStatus::InProduction,
     ]);
     $galley && ProductionFile::factory()->create(['submission_id' => $submission->id]);
+    ProductionProof::factory()->approved()->create(['submission_id' => $submission->id]);
     ArticleMetadata::factory()->create(['submission_id' => $submission->id]);
     IssueArticle::factory()->create(['issue_id' => $issue->id, 'submission_id' => $submission->id, 'sequence' => $issue->articles()->count() + 1]);
 

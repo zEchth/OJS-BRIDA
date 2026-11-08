@@ -22,3 +22,4 @@ Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 - `SubmissionStatus::InProduction` kini boleh langsung ke `Published` (terbit dari edisi draf tanpa penjadwalan).
 - Tautan notifikasi `published` sementara ke detail naskah author; tiket 15 mengarahkannya ke halaman artikel publik. Hook deposit Crossref saat terbit ditambahkan di tiket 12.
 - Tes: `tests/Feature/Editorial/IssuePublishTest.php`.
+- **Diperbarui oleh tiket 23:** pemeriksaan kesiapan saat jadwalkan dan terbit memakai `ProductionPanel::readiness()`, yang kini mencakup pemeriksaan galley oleh author. Artikel tanpa persetujuan author (atau perbaikan yang belum dikerjakan) ditolak dengan pesan "Galley sudah diperiksa author".

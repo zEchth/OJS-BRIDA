@@ -53,6 +53,8 @@ class SubmissionLog extends Model
         'production_galley_added'     => 'Galley diunggah',
         'production_galley_removed'   => 'Galley dihapus',
         'production_metadata_saved'   => 'Metadata artikel disimpan',
+        'production_proof_sent'       => 'Galley dikirim ke author untuk diperiksa',
+        'production_proof_responded'  => 'Author menjawab pemeriksaan galley',
         'issue_article_added'         => 'Dimasukkan ke edisi',
         'issue_article_removed'       => 'Dikeluarkan dari edisi',
         'unscheduled'                 => 'Jadwal terbit dibatalkan',

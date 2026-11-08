@@ -1,0 +1,65 @@
+{{-- author/partials/proofing.blade.php -- Author memeriksa galley final yang akan terbit: unduh, lalu setuju atau minta perbaikan (sekali). --}}
+@php
+    $galleyProof = $proof['proof'];
+    $answered    = $galleyProof->response !== null;
+    $approved    = $galleyProof->response === 'approved';
+    $label       = 'text-[10px] font-semibold uppercase tracking-wide text-muted';
+@endphp
+<x-panel class="mb-4 {{ $proof['canAnswer'] ? 'border-gold/50' : '' }}" icon="file-text" title="Pemeriksaan galley" subtitle="Dikirim {{ \App\Support\Wita::format($galleyProof->sent_at) }}. Periksa berkas final yang akan terbit. Jawaban hanya bisa diberikan sekali.">
+    <div class="space-y-1.5 px-3 py-2 text-xs">
+        <ul class="divide-y divide-line rounded-md border border-line">
+            @foreach ($proof['files'] as $galley)
+                <li class="flex items-center justify-between gap-3 px-2.5 py-1">
+                    <a href="{{ route('submissions.proof-files.download', [$submission, $galley]) }}" class="min-w-0 truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $galley->label }} · {{ $galley->file_name }}</a>
+                    <span class="shrink-0 text-muted">{{ $size($galley->file_size ?? 0) }}</span>
+                </li>
+            @endforeach
+        </ul>
+
+        @if ($galleyProof->sent_notes)
+            <div class="rounded-md bg-sand/70 px-2.5 py-1.5">
+                <p class="{{ $label }}">Catatan editor</p>
+                <p class="whitespace-pre-line text-ink/80">{{ $galleyProof->sent_notes }}</p>
+            </div>
+        @endif
+
+        @if ($errors->has('proof'))
+            <x-alert type="error">{{ $errors->first('proof') }}</x-alert>
+        @endif
+    </div>
+
+    @if ($proof['canAnswer'])
+        <form method="POST" action="{{ route('submissions.proof.respond', $submission) }}" class="space-y-1.5 border-t border-line bg-sand/40 px-3 py-2"
+              x-data="{ response: '{{ old('proof_response') }}' }">
+            @csrf
+            <fieldset>
+                <legend class="mb-1 text-xs font-semibold text-ink">Jawaban Anda</legend>
+                <div class="flex flex-wrap gap-4 text-xs">
+                    <label class="flex items-center gap-1.5"><input type="radio" name="proof_response" value="approved" x-model="response" class="text-gold focus:ring-gold/30"> Setuju, tidak ada perbaikan</label>
+                    <label class="flex items-center gap-1.5"><input type="radio" name="proof_response" value="changes_requested" x-model="response" class="text-gold focus:ring-gold/30"> Minta perbaikan</label>
+                </div>
+                @error('proof_response')<p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p>@enderror
+            </fieldset>
+            <x-textarea size="sm" name="proof_response_notes" label="Catatan" rows="2" maxlength="5000" :value="old('proof_response_notes')"
+                        hint="Wajib diisi bila meminta perbaikan." />
+            <x-button type="submit" variant="gold" size="sm" x-bind:disabled="response === ''" data-confirm="Kirim jawaban? Jawaban tidak dapat diubah setelah dikirim.">Kirim jawaban</x-button>
+        </form>
+    @elseif ($answered)
+        <div class="border-t border-line px-3 py-2 text-xs">
+            <p class="{{ $label }}">Jawaban Anda · {{ \App\Support\Wita::format($galleyProof->responded_at) }}</p>
+            <p class="font-semibold {{ $approved ? 'text-ok' : 'text-warn' }}">{{ $approved ? 'Anda menyetujui galley' : 'Anda meminta perbaikan' }}</p>
+            @if ($galleyProof->response_notes)
+                <p class="whitespace-pre-line text-ink/80">{{ $galleyProof->response_notes }}</p>
+            @endif
+            <p class="mt-1 text-muted">
+                @if ($approved)
+                    Galley disetujui. Artikel Anda menunggu dijadwalkan terbit.
+                @elseif ($galleyProof->revised_at === null)
+                    Section Editor sedang memperbaiki galley sesuai permintaan Anda.
+                @else
+                    Galley sudah diperbarui oleh Section Editor. Artikel Anda menunggu dijadwalkan terbit.
+                @endif
+            </p>
+        </div>
+    @endif
+</x-panel>
