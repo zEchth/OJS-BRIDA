@@ -78,9 +78,9 @@
                         <template x-for="(step, i) in steps" :key="i">
                             <li class="rounded-xl bg-cream p-4">
                                 <div class="flex items-center gap-3">
-                                    <span class="relative flex size-12 shrink-0 items-center justify-center rounded-full text-white shadow-sm" :class="colors[step.color]">
+                                    <span class="relative flex size-7 shrink-0 items-center justify-center rounded-full text-white shadow-sm" :class="colors[step.color]">
                                         <span x-html="icons[step.icon]"></span>
-                                        <span class="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-white text-[11px] font-bold text-ink ring-1 ring-line-strong" x-text="i + 1"></span>
+                                        <span class="absolute -right-1.5 -top-1.5 flex size-3.5 items-center justify-center rounded-full bg-white text-[9px] font-bold text-ink ring-1 ring-line-strong" x-text="i + 1"></span>
                                     </span>
                                     <h3 class="text-base font-bold leading-tight text-ink" x-text="step.title || 'Judul langkah'"></h3>
                                 </div>

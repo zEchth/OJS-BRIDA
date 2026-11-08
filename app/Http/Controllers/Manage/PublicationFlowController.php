@@ -22,7 +22,7 @@ class PublicationFlowController extends Controller
         $steps = $journal->publicationFlowSteps()->get(['title', 'description', 'icon', 'color'])->values()->all();
 
         $iconSvgs = collect(PublicationFlowStep::ICONS)
-            ->mapWithKeys(fn ($label, $name) => [$name => Blade::render('<x-icon name="'.$name.'" class="h-5 w-5" />')])
+            ->mapWithKeys(fn ($label, $name) => [$name => Blade::render('<x-icon name="'.$name.'" class="h-3.5 w-3.5" />')])
             ->all();
 
         return view('manage.publication-flow', compact('journal', 'steps', 'iconSvgs'));
