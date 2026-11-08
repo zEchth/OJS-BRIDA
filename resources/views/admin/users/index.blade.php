@@ -28,45 +28,29 @@
         $hasQuery    = $filterCount > 0 || request()->filled('q');
     @endphp
 
-    <form method="GET" action="{{ route('admin.users.index') }}" class="rounded-xl border border-line-strong bg-white p-3 shadow-card" x-data="{ filters: false }">
-        <div class="flex flex-wrap items-center gap-3">
-            <x-search-field size="compact" class="flex-1 basis-64" placeholder="Cari berdasarkan nama, email, atau afiliasi..." />
+    <form method="GET" action="{{ route('admin.users.index') }}" class="space-y-3">
+        <x-search-field size="compact" class="border-line-strong!" placeholder="Cari nama, email, atau afiliasi..." />
 
-            <x-button variant="outline" size="sm" x-on:click="filters = ! filters" x-bind:class="filters && 'bg-sand'"
-                      x-bind:aria-expanded="filters" aria-controls="panel-filter-pengguna">
-                <x-icon name="sliders" class="h-4 w-4" /> Filter
-                @if ($filterCount > 0)
-                    <span class="rounded-full bg-gold px-1.5 text-[11px] font-bold tabular-nums text-white">{{ $filterCount }}</span>
-                @endif
-            </x-button>
-
-            <x-button type="submit" size="sm">Cari</x-button>
-        </div>
-
-        <x-filter-chips :chips="$chips" :clear-url="route('admin.users.index', array_filter(['q' => request('q')]))" class="mt-3 border-t border-line pt-3" />
-
-        <div id="panel-filter-pengguna" x-show="filters" x-cloak
-             x-transition:enter="transition duration-200 ease-out"
-             x-transition:enter-start="-translate-y-1 opacity-0"
-             x-transition:enter-end="translate-y-0 opacity-100"
-             class="mt-3 border-t border-line pt-4">
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <x-select size="compact" name="role" label="Peran" :value="request('role')" placeholder="Semua peran" :options="$roleOptions" />
-                <x-select size="compact" name="journal" label="Jurnal" :value="request('journal')" placeholder="Semua jurnal" :options="$journalOptions" />
-                <x-select size="compact" name="status" label="Status akun" :value="request('status')" placeholder="Semua"
+        <div class="flex flex-wrap items-end gap-3">
+            <div class="w-full sm:w-44">
+                <x-select size="compact" name="role" aria-label="Peran" standalone class="border-line-strong!" :value="request('role')" placeholder="Semua peran" :options="$roleOptions" />
+            </div>
+            <div class="w-full sm:w-52">
+                <x-select size="compact" name="journal" aria-label="Jurnal" standalone class="border-line-strong!" :value="request('journal')" placeholder="Semua jurnal" :options="$journalOptions" />
+            </div>
+            <div class="w-full sm:w-44">
+                <x-select size="compact" name="status" aria-label="Status akun" standalone class="border-line-strong!" :value="request('status')" placeholder="Semua status"
                           :options="['active' => 'Aktif', 'inactive' => 'Nonaktif']" />
-
-                <div class="flex items-end pb-3">
-                    <x-checkbox name="pending" value="1" :checked="request()->boolean('pending')" label="Ada permintaan peran pending" />
-                </div>
             </div>
-
-            <div class="mt-4 flex gap-3">
-                <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
-                <x-button variant="ghost" size="sm" :href="route('admin.users.index')">Reset</x-button>
-            </div>
+            <x-filter-toggle name="pending" label="Ada permintaan peran pending" :checked="request()->boolean('pending')" />
+            @if ($hasQuery)
+                <x-button variant="ghost" size="sm" class="ml-auto" :href="route('admin.users.index')">Reset</x-button>
+            @endif
+            <x-button type="submit" variant="gold" size="sm" class="{{ $hasQuery ? '' : 'ml-auto' }}">Terapkan</x-button>
         </div>
     </form>
+
+    <x-filter-chips :chips="$chips" :clear-url="route('admin.users.index', array_filter(['q' => request('q')]))" class="mt-3" />
 
     <x-panel class="mt-4">
         @if ($users->isEmpty())

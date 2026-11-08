@@ -30,7 +30,7 @@ class JournalController extends Controller
 
         $stats = [
             ['label' => 'Total Jurnal',     'value' => Journal::count()],
-            ['label' => 'Pengguna Aktif',   'value' => DB::table('users')->where('is_active', true)->count()],
+            ['label' => 'Pengguna Aktif',   'value' => DB::table('users')->where('is_active', true)->count(), 'href' => route('admin.users.index', ['status' => 'active'])],
             ['label' => 'Submisi Tertunda', 'value' => DB::table('submissions')->whereIn('status', SubmissionStatus::pipeline())->count()],
             ['label' => 'Artikel Terbit',   'value' => DB::table('submissions')->where('status', 'published')->count()],
         ];

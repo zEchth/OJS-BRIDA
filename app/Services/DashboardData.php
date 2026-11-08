@@ -2,9 +2,7 @@
 
 namespace App\Services;
 
-use App\Enums\SubmissionStatus;
 use App\Models\Copyediting;
-use App\Models\Journal;
 use App\Models\Review;
 use App\Models\User;
 use App\Models\UserJournalRole;
@@ -22,10 +20,8 @@ class DashboardData
     public function build(): array
     {
         return match ($this->assignment->role->slug) {
-            'system_admin'  => ['dashboard.system-admin', $this->systemAdmin()],
-            'journal_admin' => ['dashboard.journal-admin', $this->journalAdmin()],
-            'reviewer'      => ['dashboard.reviewer', $this->reviewer()],
-            'copy_editor'   => ['dashboard.copy-editor', $this->copyEditor()],
+            'reviewer'    => ['dashboard.reviewer', $this->reviewer()],
+            'copy_editor' => ['dashboard.copy-editor', $this->copyEditor()],
         };
     }
 
@@ -45,49 +41,6 @@ class DashboardData
         return $count > 0 ? $tone : null;
     }
 
-    // -----------------------------------------------------------------
-    // Admin Sistem (global)
-    // -----------------------------------------------------------------
-    private function systemAdmin(): array
-    {
-        $stats = [
-            ['label' => 'Total Jurnal',      'value' => DB::table('journals')->count(), 'href' => route('admin.journals.index')],
-            ['label' => 'Pengguna Aktif',    'value' => DB::table('users')->where('is_active', true)->count(), 'href' => route('admin.users.index', ['status' => 'active'])],
-            ['label' => 'Submisi Tertunda',  'value' => DB::table('submissions')->whereIn('status', SubmissionStatus::pipeline())->count()],
-            ['label' => 'Artikel Terbit',    'value' => DB::table('submissions')->where('status', 'published')->count()],
-        ];
-
-        $journals = Journal::orderBy('name')->limit(8)->get();
-        $ids      = $journals->pluck('id');
-
-        $staff = DB::table('user_journal_roles as ujr')
-            ->join('roles as r', 'r.id', '=', 'ujr.role_id')
-            ->join('users as u', 'u.id', '=', 'ujr.user_id')
-            ->whereIn('r.slug', ['eic', 'journal_admin'])
-            ->where('ujr.status', 'active')
-            ->whereIn('ujr.journal_id', $ids)
-            ->get(['ujr.journal_id', 'r.slug', 'u.name'])
-            ->groupBy('journal_id');
-
-        $published = DB::table('submissions')
-            ->where('status', 'published')
-            ->whereIn('journal_id', $ids)
-            ->groupBy('journal_id')
-            ->selectRaw('journal_id, count(*) as total')
-            ->pluck('total', 'journal_id');
-
-        return [
-            'stats'         => $stats,
-            'journals'      => $journals,
-            'staff'         => $staff,
-            'published'     => $published,
-            'totalJournals' => DB::table('journals')->count(),
-        ];
-    }
-
-    // -----------------------------------------------------------------
-    // Admin Jurnal
-    // -----------------------------------------------------------------
     // -----------------------------------------------------------------
     // Reviewer (tidak menampilkan nama penulis: double-blind).
     // Definisi kartu sama dengan halaman Undangan, Review Berjalan, dan Riwayat.

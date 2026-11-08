@@ -33,76 +33,34 @@
     @endphp
 
     <div class="mt-6 space-y-4"
-         x-data="{ filters: false, q: @js((string) request('q')), selected: [], ids: @js($journals->pluck('id')->map(fn ($i) => (string) $i)->values()) }"
-         @keydown.slash.window="if (! ['INPUT', 'TEXTAREA', 'SELECT'].includes($event.target.tagName)) { $event.preventDefault(); $refs.q.focus() }">
+         x-data="{ selected: [], ids: @js($journals->pluck('id')->map(fn ($i) => (string) $i)->values()) }">
 
         {{-- Pencarian dan filter --}}
-        <form method="GET" action="{{ route('admin.journals.index') }}" class="rounded-xl border border-line-strong bg-white p-3 shadow-card">
-            <div class="flex flex-wrap items-center gap-3">
-                <label class="group flex min-w-0 flex-1 basis-64 items-center gap-2 rounded-md border border-control bg-white px-3 transition duration-200 focus-within:border-gold focus-within:ring-4 focus-within:ring-gold/20 hover:border-ink/30 focus-within:hover:border-gold">
-                    <span class="sr-only">Cari jurnal</span>
-                    <x-icon name="search" class="h-4 w-4 shrink-0 text-muted transition-colors group-focus-within:text-gold" />
-                    <input type="text" name="q" x-ref="q" x-model="q" autocomplete="off"
-                           placeholder="Cari berdasarkan nama jurnal, editor, atau nomor ISSN..."
-                           class="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0">
-                    <button type="button" x-show="q" x-cloak @click="q = ''; $refs.q.focus()"
-                            class="rounded p-1 text-muted transition hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
-                            aria-label="Hapus kata kunci">
-                        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                    </button>
-                    <kbd x-show="! q" class="hidden rounded border border-line bg-sand px-1.5 py-0.5 text-[11px] font-semibold text-muted md:inline" title="Tekan / untuk mencari">/</kbd>
-                </label>
+        <form method="GET" action="{{ route('admin.journals.index') }}" class="space-y-3">
+            <x-search-field size="compact" class="border-line-strong!" placeholder="Cari nama jurnal, editor, atau nomor ISSN..." />
 
-                <x-button variant="outline" size="sm" x-on:click="filters = ! filters" x-bind:class="filters && 'bg-sand'"
-                          x-bind:aria-expanded="filters" aria-controls="panel-filter">
-                    <x-icon name="sliders" class="h-4 w-4" /> Filter
-                    @if ($filterCount > 0)
-                        <span class="rounded-full bg-gold px-1.5 text-[11px] font-bold tabular-nums text-white">{{ $filterCount }}</span>
-                    @endif
-                </x-button>
-
-                <x-button type="submit" size="sm">Cari</x-button>
-            </div>
-
-            @if ($chips->isNotEmpty())
-                <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
-                    <span class="text-xs font-semibold text-muted">Filter aktif:</span>
-                    @foreach ($chips as $chip)
-                        <a href="{{ $chip['url'] }}" title="Hapus filter ini" aria-label="Hapus filter {{ $chip['label'] }}"
-                           class="inline-flex items-center gap-1.5 rounded-full bg-gold-soft py-1 pl-3 pr-2 text-xs font-semibold text-gold-dark ring-1 ring-inset ring-gold/25 transition hover:bg-gold/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60">
-                            {{ $chip['label'] }}
-                            <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                        </a>
-                    @endforeach
-                    <a href="{{ route('admin.journals.index', array_filter(['q' => request('q')])) }}"
-                       class="ml-1 text-xs font-semibold text-muted underline-offset-4 transition hover:text-ink hover:underline">Hapus semua</a>
+            <div class="flex flex-wrap items-end gap-3">
+                <div class="w-full sm:w-44">
+                    <x-select size="compact" name="status" aria-label="Status" standalone class="border-line-strong!" :value="request('status')" placeholder="Semua status"
+                              :options="['active' => 'Aktif', 'pending_config' => 'Pending config', 'archived' => 'Archived']" />
                 </div>
-            @endif
-
-            <div id="panel-filter" x-show="filters" x-cloak
-                 x-transition:enter="transition duration-200 ease-out"
-                 x-transition:enter-start="-translate-y-1 opacity-0"
-                 x-transition:enter-end="translate-y-0 opacity-100"
-                 class="mt-3 grid gap-4 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
-                <x-select size="compact" name="status" label="Status" :value="request('status')" placeholder="Semua status"
-                          :options="['active' => 'Aktif', 'pending_config' => 'Pending config', 'archived' => 'Archived']" />
-
-                <x-select size="compact" name="accreditation" label="Akreditasi" :value="request('accreditation')" placeholder="Semua"
-                          :options="$accreditations->combine($accreditations)->all()" />
-
-                <x-select size="compact" name="staff" label="Kelengkapan staf" :value="request('staff')" placeholder="Semua"
-                          :options="['no_eic' => 'Tanpa Editor in Chief', 'no_manager' => 'Tanpa Journal Manager']" />
-
-                <div class="flex items-end pb-3">
-                    <x-checkbox name="featured" value="1" :checked="request()->boolean('featured')" label="Hanya jurnal unggulan" />
+                <div class="w-full sm:w-48">
+                    <x-select size="compact" name="accreditation" aria-label="Akreditasi" standalone class="border-line-strong!" :value="request('accreditation')" placeholder="Semua akreditasi"
+                              :options="$accreditations->combine($accreditations)->all()" />
                 </div>
-
-                <div class="flex gap-3 sm:col-span-2 lg:col-span-4">
-                    <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
-                    <x-button variant="ghost" size="sm" :href="route('admin.journals.index')">Reset</x-button>
+                <div class="w-full sm:w-56">
+                    <x-select size="compact" name="staff" aria-label="Kelengkapan staf" standalone class="border-line-strong!" :value="request('staff')" placeholder="Semua kelengkapan staf"
+                              :options="['no_eic' => 'Tanpa Editor in Chief', 'no_manager' => 'Tanpa Journal Manager']" />
                 </div>
+                <x-filter-toggle name="featured" label="Hanya jurnal unggulan" :checked="request()->boolean('featured')" />
+                @if ($hasQuery)
+                    <x-button variant="ghost" size="sm" class="ml-auto" :href="route('admin.journals.index')">Reset</x-button>
+                @endif
+                <x-button type="submit" variant="gold" size="sm" class="{{ $hasQuery ? '' : 'ml-auto' }}">Terapkan</x-button>
             </div>
         </form>
+
+        <x-filter-chips :chips="$chips" :clear-url="route('admin.journals.index', array_filter(['q' => request('q')]))" />
 
         @if ($journals->isEmpty())
             @if ($hasQuery)

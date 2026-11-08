@@ -19,7 +19,6 @@ class Navigation
     {
         $items = match ($assignment?->role->slug) {
             'system_admin' => [
-                ['Dasbor',   'home',      'dashboard'],
                 ['Jurnal',   'book-open', 'admin.journals.index', 'admin.journals.*'],
                 ['Pengguna', 'users',     'admin.users.index',    'admin.users.*'],
                 ['Kategori', 'folder',    null],

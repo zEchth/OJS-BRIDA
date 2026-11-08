@@ -4,21 +4,17 @@ use App\Enums\RoleSlug;
 use App\Models\Journal;
 use App\Support\JournalAdminStats;
 
-it('menaut kartu dasbor Admin Sistem ke halaman yang sesuai', function () {
+it('mengalihkan dasbor Admin Sistem ke Jurnal, tempat kartu ringkasannya, tanpa menu Dasbor', function () {
     $admin = userWithRole(RoleSlug::SystemAdmin);
 
-    $response = $this->actingAs($admin)->get(route('dashboard'));
+    $this->actingAs($admin)->get(route('dashboard'))->assertRedirect(route('admin.journals.index'));
+
+    $response = $this->actingAs($admin)->get(route('admin.journals.index'));
 
     $response->assertOk()
-        ->assertSee(route('admin.journals.index'), false)
-        ->assertSee(route('admin.users.index', ['status' => 'active']), false);
-
-    $stats = collect($response->viewData('stats'))->keyBy('label');
-
-    expect($stats['Total Jurnal']['href'])->toBe(route('admin.journals.index'))
-        ->and($stats['Pengguna Aktif']['href'])->toBe(route('admin.users.index', ['status' => 'active']))
-        ->and($stats['Submisi Tertunda'])->not->toHaveKey('href')
-        ->and($stats['Artikel Terbit'])->not->toHaveKey('href');
+        ->assertSee('Total Jurnal')
+        ->assertSee(route('admin.users.index', ['status' => 'active']), false)
+        ->assertDontSee('href="'.route('dashboard').'"', false);
 });
 
 it('menaut kartu Admin Jurnal di halaman Atur Jurnal ke daftar anggota jurnalnya, tanpa menaut ke naskah', function () {
