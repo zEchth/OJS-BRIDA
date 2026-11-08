@@ -79,6 +79,18 @@ class SubmissionNotifier
         );
     }
 
+    /** Section Editor diganti: ke Section Editor baru (penugasan) dan ke yang lama (tidak lagi bertugas). */
+    public function sectionEditorReassigned(Submission $submission, User $new, ?User $previous): void
+    {
+        $subject = "{$submission->display_id}: {$submission->display_title}";
+
+        $this->notify($new, $submission, 'editor_assigned', 'Anda ditugaskan pada sebuah naskah', "{$subject}. Anda menggantikan Section Editor sebelumnya; review yang berjalan kini Anda tangani.");
+
+        if ($previous !== null) {
+            $this->notify($previous, $submission, 'editor_reassigned', 'Penugasan naskah dialihkan', "{$subject} kini ditangani Section Editor lain. Anda tidak perlu mengerjakannya lagi.");
+        }
+    }
+
     /** Undangan lewat batas jawab dibatalkan otomatis: ke reviewer dan Section Editor naskah. */
     public function invitationExpired(Submission $submission, User $reviewer): void
     {

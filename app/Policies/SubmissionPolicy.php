@@ -198,6 +198,19 @@ class SubmissionPolicy
             && in_array($submission->status->value, SubmissionStatus::active(), true);
     }
 
+    /**
+     * Mengganti Section Editor: EIC aktif atau Admin Jurnal aktif di jurnal naskah (bukan penulis naskah),
+     * pada naskah yang sudah punya Section Editor dan masih berjalan.
+     */
+    public function reassignSectionEditor(User $user, Submission $submission): bool
+    {
+        $isAdmin = $user->hasRole(RoleSlug::JournalAdmin, $submission->journal) && ! $submission->isWrittenBy($user);
+
+        return ($this->screen($user, $submission) || $isAdmin)
+            && $submission->section_editor_id !== null
+            && in_array($submission->status->value, SubmissionStatus::active(), true);
+    }
+
     /** Menugaskan atau mengganti Copy Editor: sama dengan hak melihat, tetapi hanya selama naskah di copyediting. */
     public function assignCopyEditor(User $user, Submission $submission): bool
     {

@@ -17,6 +17,7 @@ use App\Services\EditorialDecider;
 use App\Services\ReviewBlockedException;
 use App\Services\ScreeningBlockedException;
 use App\Services\ScreeningDecider;
+use App\Services\SectionEditorReassigner;
 use App\Services\StageDueDate;
 use App\Services\SubmissionTerminationBlockedException;
 use App\Services\SubmissionTerminator;
@@ -100,31 +101,32 @@ class SubmissionController extends Controller
             'decisionReviews'  => $canDecide && $latest !== null
                 ? $reviews->filter(fn (Review $review) => $review->review_round_id === $latest->id && $review->status === Review::STATUS_COMPLETED)->values()
                 : collect(),
-            'hasRecommendation'  => $latest !== null && $latest->recommendations()->exists(),
-            'decisions'          => EditorialDecision::where('submission_id', $submission->id)->where('decision_stage', EditorialDecision::STAGE_REVIEW)->with(['editor:id,name', 'revision'])->latest('id')->get(),
-            'revisionDueDefault' => StageDueDate::for($journal->id, DeadlineStage::Revision, now())?->toDateString(),
-            'reviewPanel'        => $reviews->isNotEmpty(),
-            'copyeditingPanel'   => CopyeditingPanel::for($submission, request()->user(), app(CopyeditingAssigner::class)),
-            'productionPanel'    => ProductionPanel::for($submission, request()->user()),
-            'rounds'             => ReviewTimeline::build($submission, $reviews, true),
-            'reviews'            => $reviews,
-            'currentRoundId'     => $latest?->id,
-            'canManage'          => false,
-            'reviewerQuery'      => '',
-            'reviewerHits'       => collect(),
-            'reviewFileRoute'    => 'journal.editorial.submissions.reviews.files.download',
-            'ready'              => $submission->isReadyForEvaluation(),
-            'journal'            => $journal,
-            'submission'         => $submission,
-            'files'              => $submission->files()->whereIn('file_stage', self::FILE_STAGES)->orderBy('file_type')->orderBy('id')->get(),
-            'history'            => $submission->logs()->with('user:id,name')->get(),
-            'manuscript'         => SubmissionFile::TYPE_MANUSCRIPT,
-            'countries'          => Countries::all(),
-            'actions'            => SubmissionLog::EDITORIAL_LABELS,
-            'canTerminate'       => request()->user()->can('terminate', $submission),
-            'canScreen'          => $submission->status === SubmissionStatus::Submitted && request()->user()->can('screen', $submission),
-            'conflict'           => $submission->status === SubmissionStatus::Submitted && $submission->isWrittenBy(request()->user()),
-            'candidates'         => $submission->section->assignableEditors()->get(['users.id', 'users.name']),
+            'hasRecommendation'       => $latest !== null && $latest->recommendations()->exists(),
+            'decisions'               => EditorialDecision::where('submission_id', $submission->id)->where('decision_stage', EditorialDecision::STAGE_REVIEW)->with(['editor:id,name', 'revision'])->latest('id')->get(),
+            'revisionDueDefault'      => StageDueDate::for($journal->id, DeadlineStage::Revision, now())?->toDateString(),
+            'reviewPanel'             => $reviews->isNotEmpty(),
+            'copyeditingPanel'        => CopyeditingPanel::for($submission, request()->user(), app(CopyeditingAssigner::class)),
+            'productionPanel'         => ProductionPanel::for($submission, request()->user()),
+            'rounds'                  => ReviewTimeline::build($submission, $reviews, true),
+            'reviews'                 => $reviews,
+            'currentRoundId'          => $latest?->id,
+            'canManage'               => false,
+            'reviewerQuery'           => '',
+            'reviewerHits'            => collect(),
+            'reviewFileRoute'         => 'journal.editorial.submissions.reviews.files.download',
+            'ready'                   => $submission->isReadyForEvaluation(),
+            'journal'                 => $journal,
+            'submission'              => $submission,
+            'files'                   => $submission->files()->whereIn('file_stage', self::FILE_STAGES)->orderBy('file_type')->orderBy('id')->get(),
+            'history'                 => $submission->logs()->with('user:id,name')->get(),
+            'manuscript'              => SubmissionFile::TYPE_MANUSCRIPT,
+            'countries'               => Countries::all(),
+            'actions'                 => SubmissionLog::EDITORIAL_LABELS,
+            'sectionEditorCandidates' => request()->user()->can('reassignSectionEditor', $submission) ? app(SectionEditorReassigner::class)->candidates($submission) : collect(),
+            'canTerminate'            => request()->user()->can('terminate', $submission),
+            'canScreen'               => $submission->status === SubmissionStatus::Submitted && request()->user()->can('screen', $submission),
+            'conflict'                => $submission->status === SubmissionStatus::Submitted && $submission->isWrittenBy(request()->user()),
+            'candidates'              => $submission->section->assignableEditors()->get(['users.id', 'users.name']),
         ]);
     }
 

@@ -281,6 +281,23 @@
                 <dl class="divide-y divide-line text-xs">
                     <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Author (pengirim)</dt><dd>{{ $submission->author->name }}<span class="block text-[11px] text-muted">{{ $submission->author->email }}</span></dd></div>
                     <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
+                    @if ($submission->sectionEditor)
+                        <div class="px-4 py-2" x-data="{ reassignOpen: {{ $errors->has('section_editor_id') ? 'true' : 'false' }} }" x-on:keydown.escape.window="reassignOpen = false">
+                            <dt class="text-[11px] font-semibold text-ink/70">Section Editor</dt>
+                            <dd class="flex flex-wrap items-center justify-between gap-2">
+                                <span>{{ $submission->sectionEditor->name }}</span>
+                                @if (($sectionEditorCandidates ?? collect())->isNotEmpty())
+                                    <x-button type="button" variant="outline" size="sm" x-on:click="reassignOpen = true">Ganti</x-button>
+                                    <x-form-modal model="reassignOpen" title="Ganti Section Editor"
+                                                  :action="route('journal.editorial.submissions.section-editor', [$journal, $submission])" submit="Ganti Section Editor"
+                                                  confirm="Ganti Section Editor naskah ini? Section Editor sekarang kehilangan akses.">
+                                        <p class="text-left text-xs text-muted">Saat ini: {{ $submission->sectionEditor->name }}. Review yang berjalan ditangani Section Editor baru.</p>
+                                        <x-select size="compact" name="section_editor_id" label="Section Editor pengganti" required :options="$sectionEditorCandidates->pluck('name', 'id')->all()" placeholder="Pilih Section Editor" />
+                                    </x-form-modal>
+                                @endif
+                            </dd>
+                        </div>
+                    @endif
                     <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
                     <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Dikirim</dt><dd>{{ \App\Support\Wita::format($submission->submitted_at) ?? '-' }}</dd></div>
                 </dl>

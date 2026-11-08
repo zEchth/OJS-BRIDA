@@ -39,6 +39,7 @@ class SubmissionLog extends Model
         'review_submitted'            => 'Review dikirim',
         'review_updated'              => 'Review diperbarui',
         'deadline_extended'           => 'Tenggat diperpanjang',
+        'editor_reassigned'           => 'Section Editor diganti',
         'reviewer_cancelled'          => 'Undangan reviewer dibatalkan',
         'reviewer_invitation_expired' => 'Undangan reviewer dibatalkan otomatis (lewat batas jawab)',
         'recommendation_sent'         => 'Rekomendasi dikirim ke EIC',
