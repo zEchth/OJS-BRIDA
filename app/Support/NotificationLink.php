@@ -23,6 +23,14 @@ class NotificationLink
                 : null;
         }
 
+        if ($notification->type === 'issue_publish_failed') {
+            $journal = $notification->journal;
+
+            return $journal !== null && $user->hasRole(RoleSlug::Eic, $journal)
+                ? route('journal.editorial.issues.index', $journal)
+                : null;
+        }
+
         $submission = $notification->submission;
 
         if ($submission === null || $submission->journal === null) {

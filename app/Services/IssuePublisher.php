@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
 use App\Models\Issue;
+use App\Models\Journal;
 use App\Models\Submission;
 use App\Models\SubmissionLog;
 use App\Models\User;
@@ -12,11 +13,13 @@ use App\Support\ProductionPanel;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Penjadwalan dan penerbitan edisi oleh EIC. Edisi dan semua artikelnya berubah status dalam satu
  * transaksi dengan baris edisi dan artikel terkunci, sehingga dua klik atau dua tab tidak menerbitkan dua kali.
- * Penerbitan otomatis pada tanggal terjadwal menunggu scheduler (Fase 9); sampai itu ada, EIC menerbitkan manual.
+ * Penerbitan otomatis pada tanggal terjadwal dijalankan scheduler lewat publishDue() atas nama Sistem
+ * (tanpa pelaku); tombol terbit manual EIC tetap ada.
  * Pendaftaran DOI ke Crossref diantrekan setelah transaksi berhasil dan tidak pernah menggagalkan penerbitan.
  */
 class IssuePublisher
@@ -36,7 +39,7 @@ class IssuePublisher
         return DB::transaction(function () use ($issue, $eic, $at): Issue {
             [$locked, $articles] = $this->lockForRelease($issue, $eic, [Issue::STATUS_DRAFT], 'Edisi ini tidak berstatus draf sehingga tidak dapat dijadwalkan.');
 
-            $locked->update(['status' => Issue::STATUS_SCHEDULED, 'published_at' => $at]);
+            $locked->update(['status' => Issue::STATUS_SCHEDULED, 'published_at' => $at, 'auto_publish_error' => null]);
 
             foreach ($articles as $submission) {
                 $this->move($submission, $eic, SubmissionStatus::Scheduled, 'scheduled', $locked);
@@ -52,13 +55,13 @@ class IssuePublisher
      *
      * @throws IssueBlockedException
      */
-    public function publish(Issue $issue, User $eic): Issue
+    public function publish(Issue $issue, ?User $eic): Issue
     {
         return DB::transaction(function () use ($issue, $eic): Issue {
             [$locked, $articles] = $this->lockForRelease($issue, $eic, [Issue::STATUS_DRAFT, Issue::STATUS_SCHEDULED], 'Edisi ini sudah terbit atau diarsipkan.');
 
             $now = now();
-            $locked->update(['status' => Issue::STATUS_PUBLISHED, 'published_at' => $now]);
+            $locked->update(['status' => Issue::STATUS_PUBLISHED, 'published_at' => $now, 'auto_publish_error' => null]);
 
             foreach ($articles as $submission) {
                 $this->move($submission, $eic, SubmissionStatus::Published, 'published', $locked, [
@@ -71,6 +74,56 @@ class IssuePublisher
             }
 
             return $locked;
+        });
+    }
+
+    /**
+     * Menerbitkan semua edisi terjadwal yang tanggalnya sudah tiba, atas nama Sistem. Edisi yang gagal
+     * memenuhi syarat dibiarkan terjadwal; EIC diberi tahu sekali untuk tiap alasan baru, dan edisi dicoba
+     * lagi pada putaran berikutnya (sehingga terbit sendiri begitu masalahnya diperbaiki).
+     *
+     * @return array{published: int, failed: int}
+     */
+    public function publishDue(?Carbon $now = null): array
+    {
+        $now ??= now();
+
+        $issues = Issue::query()
+            ->where('status', Issue::STATUS_SCHEDULED)
+            ->where('published_at', '<=', $now)
+            ->whereHas('journal', fn ($journal) => $journal->where('status', Journal::STATUS_ACTIVE))
+            ->orderBy('id')
+            ->get();
+
+        $result = ['published' => 0, 'failed' => 0];
+
+        foreach ($issues as $issue) {
+            try {
+                $this->publish($issue, null);
+                $result['published']++;
+            } catch (IssueBlockedException $e) {
+                $result['failed']++;
+                $this->recordFailure($issue, $e->getMessage());
+            }
+        }
+
+        return $result;
+    }
+
+    /** Menyimpan alasan gagal dan memberi tahu EIC hanya bila alasannya berbeda dari yang terakhir diberitahukan. */
+    private function recordFailure(Issue $issue, string $reason): void
+    {
+        $reason = Str::limit($reason, 480);
+
+        DB::transaction(function () use ($issue, $reason): void {
+            $locked = Issue::whereKey($issue->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status !== Issue::STATUS_SCHEDULED || $locked->auto_publish_error === $reason) {
+                return;
+            }
+
+            $locked->update(['auto_publish_error' => $reason]);
+            $this->notifier->issuePublishFailed($locked, $reason);
         });
     }
 
@@ -88,7 +141,7 @@ class IssuePublisher
                 throw new IssueBlockedException('Edisi ini tidak sedang terjadwal.');
             }
 
-            $locked->update(['status' => Issue::STATUS_DRAFT, 'published_at' => null]);
+            $locked->update(['status' => Issue::STATUS_DRAFT, 'published_at' => null, 'auto_publish_error' => null]);
 
             foreach ($this->lockArticles($locked) as $submission) {
                 if ($submission->status === SubmissionStatus::Scheduled) {
@@ -110,7 +163,7 @@ class IssuePublisher
      *
      * @throws IssueBlockedException
      */
-    private function lockForRelease(Issue $issue, User $eic, array $allowed, string $wrongStatus): array
+    private function lockForRelease(Issue $issue, ?User $eic, array $allowed, string $wrongStatus): array
     {
         $locked = $this->lockIssue($issue, $eic);
 
@@ -125,7 +178,7 @@ class IssuePublisher
         }
 
         foreach ($articles as $submission) {
-            if ($submission->isWrittenBy($eic)) {
+            if ($eic !== null && $submission->isWrittenBy($eic)) {
                 throw new IssueBlockedException("Edisi memuat naskah yang Anda tulis ({$submission->display_id}). EIC lain harus menjadwalkan atau menerbitkannya.");
             }
 
@@ -148,11 +201,11 @@ class IssuePublisher
     /**
      * @throws IssueBlockedException
      */
-    private function lockIssue(Issue $issue, User $eic): Issue
+    private function lockIssue(Issue $issue, ?User $eic): Issue
     {
         $locked = Issue::whereKey($issue->id)->lockForUpdate()->firstOrFail();
 
-        if (! ($eic->fresh()?->hasRole(RoleSlug::Eic, $locked->journal) ?? false)) {
+        if ($eic !== null && ! ($eic->fresh()?->hasRole(RoleSlug::Eic, $locked->journal) ?? false)) {
             throw new IssueBlockedException('Anda bukan EIC jurnal ini.');
         }
 
@@ -174,14 +227,14 @@ class IssuePublisher
     /**
      * @param  array<string, mixed>  $extra
      */
-    private function move(Submission $submission, User $eic, SubmissionStatus $to, string $action, Issue $issue, array $extra = []): void
+    private function move(Submission $submission, ?User $eic, SubmissionStatus $to, string $action, Issue $issue, array $extra = []): void
     {
         $from = $submission->status;
         $submission->update(['status' => $to] + $extra);
 
         SubmissionLog::create([
             'submission_id' => $submission->id,
-            'user_id'       => $eic->id,
+            'user_id'       => $eic?->id,
             'action'        => $action,
             'description'   => $issue->label(),
             'from_status'   => $from->value,

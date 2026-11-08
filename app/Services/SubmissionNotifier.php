@@ -350,6 +350,28 @@ class SubmissionNotifier
         );
     }
 
+    /** Penerbitan otomatis edisi terjadwal gagal: ke semua EIC aktif jurnal, dengan alasannya. */
+    public function issuePublishFailed(Issue $issue, string $reason): void
+    {
+        $eics = User::query()
+            ->where('is_active', true)
+            ->whereHas('journalRoles', fn ($query) => $query
+                ->where('journal_id', $issue->journal_id)
+                ->where('status', 'active')
+                ->whereHas('role', fn ($role) => $role->where('slug', 'eic')))
+            ->get();
+
+        foreach ($eics as $eic) {
+            UserNotification::create([
+                'user_id'    => $eic->id,
+                'journal_id' => $issue->journal_id,
+                'type'       => 'issue_publish_failed',
+                'title'      => 'Edisi terjadwal gagal terbit otomatis',
+                'message'    => "{$issue->label()} belum terbit pada jadwalnya. {$reason} Perbaiki lalu terbitkan manual, atau biarkan terbit otomatis pada pemeriksaan berikutnya.",
+            ]);
+        }
+    }
+
     /** Edisi terbit: ke author artikel. */
     public function articlePublished(Submission $submission, Issue $issue): void
     {

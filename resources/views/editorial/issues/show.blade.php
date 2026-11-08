@@ -14,6 +14,9 @@
         @endcan
     </div>
 
+    @if ($issue->status === 'scheduled' && $issue->auto_publish_error)
+        <x-alert type="warning" class="mb-3">Penerbitan otomatis edisi ini tertunda. {{ $issue->auto_publish_error }} Perbaiki masalahnya, edisi terbit otomatis pada pemeriksaan berikutnya, atau terbitkan manual.</x-alert>
+    @endif
     @if ($errors->has('scheduled_for'))
         <x-alert type="error" class="mb-3">{{ $errors->first('scheduled_for') }}</x-alert>
     @endif

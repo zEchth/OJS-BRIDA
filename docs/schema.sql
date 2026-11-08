@@ -9,7 +9,8 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
--- v3.12 user_notifications: tambah journal_id (FK nullable ke journals; notifikasi tanpa naskah, mis. permintaan peran,
+-- v3.12 issues: tambah auto_publish_error (alasan terakhir penerbitan otomatis edisi terjadwal gagal; NULL bila tidak ada).
+--       user_notifications: tambah journal_id (FK nullable ke journals; notifikasi tanpa naskah, mis. permintaan peran,
 --       menautkan ke halaman jurnalnya). user_notifications.type tambah role_requested, editor_reassigned, invitation_expired,
 --       deadline_extended; submission_logs.action tambah reviewer_invitation_expired, deadline_extended (komentar saja). Jenis yang juga dikirim lewat email didefinisikan di aplikasi (UserNotification::EMAIL_TYPES).
 -- v3.11 Tabel baru site_pages (tiga baris tetap: tentang, legalitas, akreditasi; dibuat oleh migration; isi HTML
@@ -716,7 +717,7 @@ CREATE TABLE `user_notifications` (
   `user_id` BIGINT UNSIGNED NOT NULL,
   `submission_id` BIGINT UNSIGNED NULL,
   `journal_id` BIGINT UNSIGNED NULL,
-  `type` VARCHAR(50) NOT NULL COMMENT 'reviewer_invited, review_accepted, review_declined, review_submitted, review_updated, editor_assigned, editor_reassigned, role_requested, invitation_expired, deadline_extended, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, deadline_reminder, article_scheduled, published, submission_terminated, role_assigned, role_approved, role_rejected',
+  `type` VARCHAR(50) NOT NULL COMMENT 'reviewer_invited, review_accepted, review_declined, review_submitted, review_updated, editor_assigned, editor_reassigned, role_requested, invitation_expired, deadline_extended, issue_publish_failed, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, deadline_reminder, article_scheduled, published, submission_terminated, role_assigned, role_approved, role_rejected',
   `title` VARCHAR(255) NOT NULL,
   `message` TEXT NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,
@@ -781,6 +782,7 @@ CREATE TABLE `issues` (
   `description` TEXT NULL,
   `status` VARCHAR(50) NOT NULL DEFAULT 'draft' COMMENT 'draft | scheduled | published | archived',
   `published_at` TIMESTAMP NULL,
+  `auto_publish_error` VARCHAR(500) NULL COMMENT 'Alasan terakhir penerbitan otomatis gagal; NULL bila tidak ada',
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),

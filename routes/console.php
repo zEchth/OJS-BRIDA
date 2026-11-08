@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('reminders:send-deadline')->hourly()->withoutOverlapping();
 Schedule::command('reviews:cancel-expired-invitations')->hourly()->withoutOverlapping();
+Schedule::command('issues:publish-due')->hourly()->withoutOverlapping();
