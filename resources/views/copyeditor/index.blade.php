@@ -11,11 +11,11 @@
 <x-layouts.app :title="$filter === 'completed' ? 'Selesai' : 'Penugasan'" :heading="$filter === 'completed' ? 'Copyediting Selesai' : 'Penugasan Copyediting'">
     <x-panel>
         <form method="GET" action="{{ route('journal.copyediting.index', $journal) }}" class="flex flex-wrap items-end gap-3 border-b border-line p-4">
-            <x-search-field class="flex-1 basis-64" placeholder="Cari judul atau ID (mis. BR-12)..." />
+            <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
             <div class="w-full sm:w-48">
-                <x-select size="sm" name="filter" label="Filter" :options="$filters" :value="$filter" placeholder="Semua yang berjalan" />
+                <x-select size="compact" name="filter" aria-label="Filter" class="border-line-strong!" :options="$filters" :value="$filter" placeholder="Semua yang berjalan" />
             </div>
-            <x-button type="submit" variant="outline" size="sm">Terapkan</x-button>
+            <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
         </form>
 
         @if (count($chips) > 0)

@@ -15,7 +15,7 @@
 
     <x-panel class="mt-6">
         <form method="GET" action="{{ route('submissions.index') }}" class="flex flex-wrap items-end gap-3 border-b border-line p-5">
-            <x-search-field size="compact" class="flex-1 basis-64" placeholder="Cari judul atau ID (mis. BR-12)..." />
+            <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
             <div class="w-full sm:w-52">
                 <x-select name="status" size="compact" aria-label="Status" :options="$statusOptions" :value="$status?->value" placeholder="Semua status" />
             </div>

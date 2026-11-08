@@ -10,14 +10,14 @@
 <x-layouts.app title="Semua Naskah" heading="Semua Naskah">
     <x-panel>
         <form method="GET" action="{{ route('journal.editorial.submissions.index', $journal) }}" class="flex flex-wrap items-end gap-3 border-b border-line p-5">
-            <x-search-field class="flex-1 basis-64" placeholder="Cari judul atau ID (mis. BR-12)..." />
+            <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
             <div class="w-full sm:w-52">
-                <x-select name="status" label="Status" :options="$statusOptions" :value="$status?->value" placeholder="Semua status" />
+                <x-select size="compact" name="status" aria-label="Status" class="border-line-strong!" :options="$statusOptions" :value="$status?->value" placeholder="Semua status" />
             </div>
             <div class="w-full sm:w-52">
-                <x-select name="seksi" label="Seksi" :options="$sections" :value="$section?->id" placeholder="Semua seksi" />
+                <x-select size="compact" name="seksi" aria-label="Seksi" class="border-line-strong!" :options="$sections" :value="$section?->id" placeholder="Semua seksi" />
             </div>
-            <x-button type="submit" variant="outline">Terapkan</x-button>
+            <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
         </form>
 
         @if (count($chips) > 0)

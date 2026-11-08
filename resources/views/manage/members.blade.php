@@ -12,15 +12,15 @@
     <form method="GET" action="{{ route('journal.manage.members.index', $journal) }}" class="rounded-xl border border-line-strong bg-white p-4 shadow-card">
         <div class="grid gap-4 sm:grid-cols-3">
             <div class="sm:col-span-3">
-                <x-search-field placeholder="Cari berdasarkan nama, email, atau afiliasi..." />
+                <x-search-field size="compact" placeholder="Cari berdasarkan nama, email, atau afiliasi..." />
             </div>
 
-            <x-select name="role" label="Peran" :value="request('role')" placeholder="Semua peran" :options="$filterRoles" />
-            <x-select name="status" label="Status" :value="request('status')" placeholder="Semua status"
+            <x-select size="compact" name="role" label="Peran" :value="request('role')" placeholder="Semua peran" :options="$filterRoles" />
+            <x-select size="compact" name="status" label="Status" :value="request('status')" placeholder="Semua status"
                       :options="['pending' => 'Menunggu persetujuan', 'active' => 'Aktif', 'inactive' => 'Nonaktif']" />
 
             <div class="flex items-end gap-3 pb-0.5">
-                <x-button type="submit" size="sm">Terapkan</x-button>
+                <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
                 <x-button variant="ghost" size="sm" :href="route('journal.manage.members.index', $journal)">Reset</x-button>
             </div>
         </div>
@@ -133,7 +133,7 @@
         <form method="POST" action="{{ route('journal.manage.members.store', $journal) }}" class="grid gap-4 p-5 sm:grid-cols-3">
             @csrf
             <x-input name="email" type="email" label="Email pengguna" placeholder="nama@instansi.go.id" icon="mail" hint="Pengguna harus sudah punya akun." />
-            <x-select name="role" label="Peran" placeholder="Pilih peran" :options="$addRoles" />
+            <x-select size="compact" name="role" label="Peran" placeholder="Pilih peran" :options="$addRoles" />
             <div class="flex items-start sm:pt-[26px]">
                 <x-button type="submit" variant="gold">Tambahkan</x-button>
             </div>

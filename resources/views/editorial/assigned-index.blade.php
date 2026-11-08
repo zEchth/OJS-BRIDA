@@ -9,11 +9,11 @@
 <x-layouts.app title="Naskah" heading="Naskah">
     <x-panel>
         <form method="GET" action="{{ route('journal.editorial.assigned.index', $journal) }}" class="flex flex-wrap items-end gap-3 border-b border-line p-5">
-            <x-search-field class="flex-1 basis-64" placeholder="Cari judul atau ID (mis. BR-12)..." />
+            <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
             <div class="w-full sm:w-52">
-                <x-select name="filter" label="Filter" :options="$filters" :value="$filter" placeholder="Semua naskah" />
+                <x-select size="compact" name="filter" aria-label="Filter" class="border-line-strong!" :options="$filters" :value="$filter" placeholder="Semua naskah" />
             </div>
-            <x-button type="submit" variant="outline">Terapkan</x-button>
+            <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
         </form>
 
         @if (count($chips) > 0)

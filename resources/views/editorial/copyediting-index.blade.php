@@ -2,8 +2,8 @@
 <x-layouts.app title="Copyediting" heading="Copyediting">
     <x-panel>
         <form method="GET" action="{{ route('journal.editorial.copyediting.index', $journal) }}" class="flex flex-wrap items-end gap-3 border-b border-line p-5">
-            <x-search-field class="flex-1 basis-64" placeholder="Cari judul atau ID (mis. BR-12)..." />
-            <x-button type="submit" variant="outline">Cari</x-button>
+            <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
+            <x-button type="submit" variant="gold" size="sm">Cari</x-button>
         </form>
 
         @if ($submissions->isEmpty())

@@ -10,15 +10,12 @@
 <x-layouts.app title="Menunggu Keputusan" heading="Menunggu Keputusan">
     <x-panel>
         <form method="GET" action="{{ route('journal.editorial.decisions', $journal) }}" class="flex flex-wrap items-end gap-3 border-b border-line p-5">
-            <x-search-field class="flex-1 basis-64" placeholder="Cari judul atau ID (mis. BR-12)..." />
+            <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
             <div class="w-full sm:w-56">
-                <x-select name="seksi" label="Seksi" :options="$sections" :value="$section?->id" placeholder="Semua seksi" />
+                <x-select size="compact" name="seksi" aria-label="Seksi" class="border-line-strong!" :options="$sections" :value="$section?->id" placeholder="Semua seksi" />
             </div>
-            <label class="flex items-center gap-2 pb-2.5 text-sm font-semibold text-ink">
-                <input type="checkbox" name="terlambat" value="1" @checked($overdue) class="rounded border-control text-gold focus:ring-gold/30">
-                Hanya yang terlambat
-            </label>
-            <x-button type="submit" variant="outline">Terapkan</x-button>
+            <x-filter-toggle name="terlambat" label="Hanya yang terlambat" :checked="$overdue" />
+            <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
         </form>
 
         @if (count($chips) > 0)

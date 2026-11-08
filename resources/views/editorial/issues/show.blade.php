@@ -57,8 +57,8 @@
         </x-alert>
     @endif
 
-    <div class="grid items-start gap-3 xl:grid-cols-3">
-        <x-panel class="xl:col-span-2" title="Artikel dalam edisi" icon="layers" subtitle="Urutan tampil sesuai nomor. Halaman diisi lalu disimpan sekaligus.">
+    <div class="space-y-3">
+        <x-panel title="Artikel dalam edisi" icon="layers" subtitle="Urutan tampil sesuai nomor. Halaman diisi lalu disimpan sekaligus.">
             @if ($articles->isEmpty())
                 <p class="px-3 py-3 text-xs text-muted">Belum ada artikel. Masukkan artikel siap dijadwalkan dari daftar di samping.</p>
             @else

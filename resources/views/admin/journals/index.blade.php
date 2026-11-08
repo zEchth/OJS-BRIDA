@@ -84,13 +84,13 @@
                  x-transition:enter-start="-translate-y-1 opacity-0"
                  x-transition:enter-end="translate-y-0 opacity-100"
                  class="mt-3 grid gap-4 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-4">
-                <x-select name="status" label="Status" :value="request('status')" placeholder="Semua status"
+                <x-select size="compact" name="status" label="Status" :value="request('status')" placeholder="Semua status"
                           :options="['active' => 'Aktif', 'pending_config' => 'Pending config', 'archived' => 'Archived']" />
 
-                <x-select name="accreditation" label="Akreditasi" :value="request('accreditation')" placeholder="Semua"
+                <x-select size="compact" name="accreditation" label="Akreditasi" :value="request('accreditation')" placeholder="Semua"
                           :options="$accreditations->combine($accreditations)->all()" />
 
-                <x-select name="staff" label="Kelengkapan staf" :value="request('staff')" placeholder="Semua"
+                <x-select size="compact" name="staff" label="Kelengkapan staf" :value="request('staff')" placeholder="Semua"
                           :options="['no_eic' => 'Tanpa Editor in Chief', 'no_manager' => 'Tanpa Journal Manager']" />
 
                 <div class="flex items-end pb-3">
@@ -98,7 +98,7 @@
                 </div>
 
                 <div class="flex gap-3 sm:col-span-2 lg:col-span-4">
-                    <x-button type="submit" size="sm">Terapkan</x-button>
+                    <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
                     <x-button variant="ghost" size="sm" :href="route('admin.journals.index')">Reset</x-button>
                 </div>
             </div>

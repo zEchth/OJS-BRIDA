@@ -13,11 +13,11 @@
 
     <x-panel>
         <form method="GET" action="{{ route('journal.editorial.issues.index', $journal) }}" class="flex flex-wrap items-end gap-3 border-b border-line p-4">
-            <x-search-field class="flex-1 basis-64" placeholder="Cari volume, nomor, atau judul..." />
+            <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari volume, nomor, atau judul..." />
             <div class="w-full sm:w-48">
-                <x-select size="sm" name="status" label="Status" :options="$statuses" :value="$status" placeholder="Semua (tanpa arsip)" />
+                <x-select size="compact" name="status" aria-label="Status" class="border-line-strong!" :options="$statuses" :value="$status" placeholder="Semua (tanpa arsip)" />
             </div>
-            <x-button type="submit" variant="outline" size="sm">Terapkan</x-button>
+            <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
         </form>
 
         @if (count($chips) > 0)

@@ -30,7 +30,7 @@
 
     <form method="GET" action="{{ route('admin.users.index') }}" class="rounded-xl border border-line-strong bg-white p-3 shadow-card" x-data="{ filters: false }">
         <div class="flex flex-wrap items-center gap-3">
-            <x-search-field class="flex-1 basis-64" placeholder="Cari berdasarkan nama, email, atau afiliasi..." />
+            <x-search-field size="compact" class="flex-1 basis-64" placeholder="Cari berdasarkan nama, email, atau afiliasi..." />
 
             <x-button variant="outline" size="sm" x-on:click="filters = ! filters" x-bind:class="filters && 'bg-sand'"
                       x-bind:aria-expanded="filters" aria-controls="panel-filter-pengguna">
@@ -51,9 +51,9 @@
              x-transition:enter-end="translate-y-0 opacity-100"
              class="mt-3 border-t border-line pt-4">
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <x-select name="role" label="Peran" :value="request('role')" placeholder="Semua peran" :options="$roleOptions" />
-                <x-select name="journal" label="Jurnal" :value="request('journal')" placeholder="Semua jurnal" :options="$journalOptions" />
-                <x-select name="status" label="Status akun" :value="request('status')" placeholder="Semua"
+                <x-select size="compact" name="role" label="Peran" :value="request('role')" placeholder="Semua peran" :options="$roleOptions" />
+                <x-select size="compact" name="journal" label="Jurnal" :value="request('journal')" placeholder="Semua jurnal" :options="$journalOptions" />
+                <x-select size="compact" name="status" label="Status akun" :value="request('status')" placeholder="Semua"
                           :options="['active' => 'Aktif', 'inactive' => 'Nonaktif']" />
 
                 <div class="flex items-end pb-3">
@@ -62,7 +62,7 @@
             </div>
 
             <div class="mt-4 flex gap-3">
-                <x-button type="submit" size="sm">Terapkan</x-button>
+                <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
                 <x-button variant="ghost" size="sm" :href="route('admin.users.index')">Reset</x-button>
             </div>
         </div>
