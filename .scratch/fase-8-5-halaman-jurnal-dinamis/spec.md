@@ -1,6 +1,6 @@
 # Spec: Fase 8.5 — Halaman Jurnal Dinamis (Editorial Team, Announcements, About, Alur Publikasi, Editor Teks)
 
-Status: ready-for-agent
+Status: done
 
 Dikerjakan setelah Fase 8 (sudah di `main`) dan sebelum Fase 9. Memakai pola yang sudah ada: scoped bindings `j/{journal:slug}`, controller di area `manage` dengan otorisasi sebelum validasi, `JournalProvisioner` untuk data awal jurnal, tampilan mengikuti `docs/UI.md`, unggah berkas ke disk jurnal lewat controller + Policy.
 

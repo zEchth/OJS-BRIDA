@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class Journal extends Model
@@ -30,6 +31,7 @@ class Journal extends Model
         return [
             'allow_author_self_register' => 'boolean',
             'is_featured'                => 'boolean',
+            'show_publication_flow'      => 'boolean',
             'crossref_password'          => 'encrypted',
         ];
     }
@@ -89,6 +91,25 @@ class Journal extends Model
     public function editorialMembers(): HasMany
     {
         return $this->hasMany(EditorialMember::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function publicationFlowSteps(): HasMany
+    {
+        return $this->hasMany(PublicationFlowStep::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
+     * Langkah alur publikasi untuk tampilan publik; jurnal yang belum mengaturnya memakai alur bawaan.
+     *
+     * @return Collection<int, PublicationFlowStep>
+     */
+    public function publicationFlow(): Collection
+    {
+        $steps = $this->publicationFlowSteps()->get();
+
+        return $steps->isNotEmpty()
+            ? $steps
+            : collect(PublicationFlowStep::defaults())->map(fn (array $row) => new PublicationFlowStep($row));
     }
 
     public function announcements(): HasMany

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.7  (Fase 8 selesai: penghentian naskah dan jenis log/notifikasi penerbitan)
+-- Versi   : 3.8  (Fase 8.5 selesai: tim editorial, pengumuman, alur publikasi, konten halaman berformat HTML)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,10 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.8  Tabel baru editorial_roles, editorial_members (tim editorial per jurnal), journal_announcements (pengumuman),
+--       publication_flow_steps (langkah alur publikasi). journals: tambah show_publication_flow (default 1).
+--       journal_pages.content kini HTML hasil sanitasi (bukan Markdown); data lama dikonversi oleh migration.
+--       Halaman standar baru dengan slug `about`.
 -- v3.7  Komentar saja, tanpa migration (kolom VARCHAR): copyediting.status tambah `cancelled` (tugas dibatalkan karena
 --       naskah dihentikan EIC atau Admin Jurnal). submission_logs.action tambah terminated, production_galley_added,
 --       production_galley_removed, production_metadata_saved, issue_article_added, issue_article_removed, scheduled,
@@ -197,6 +201,7 @@ CREATE TABLE `journals` (
   `allow_author_self_register` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1 = pengguna boleh daftar Author sendiri (langsung aktif); 0 = butuh persetujuan Admin Jurnal',
   `status` VARCHAR(20) NOT NULL DEFAULT 'pending_config' COMMENT 'pending_config | active | archived',
   `is_featured` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 = tampil di Jurnal Unggulan (beranda)',
+  `show_publication_flow` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1 = diagram alur publikasi tampil di beranda jurnal',
   `created_at` TIMESTAMP NULL,
   `updated_at` TIMESTAMP NULL,
   PRIMARY KEY (`id`),
@@ -285,9 +290,9 @@ CREATE TABLE `journal_stage_deadlines` (
 CREATE TABLE `journal_pages` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `journal_id` BIGINT UNSIGNED NOT NULL,
-  `slug` VARCHAR(100) NOT NULL COMMENT 'author-guidelines, focus-scope, editorial-board, reviewers, open-access-policy, publication-ethics, plagiarism-check, ...',
+  `slug` VARCHAR(100) NOT NULL COMMENT 'author-guidelines, focus-scope, editorial-board, reviewers, open-access-policy, publication-ethics, plagiarism-check, about, ...',
   `title` VARCHAR(150) NOT NULL,
-  `content` LONGTEXT NULL,
+  `content` LONGTEXT NULL COMMENT 'HTML hasil sanitasi (editor teks kaya)',
   `sort_order` INT UNSIGNED NOT NULL DEFAULT 0,
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `created_at` TIMESTAMP NULL,
@@ -295,6 +300,71 @@ CREATE TABLE `journal_pages` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `jpages_journal_slug_unique` (`journal_id`, `slug`),
   CONSTRAINT `jpages_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `editorial_roles` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `name` VARCHAR(80) NOT NULL,
+  `sort_order` INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `eroles_journal_name_unique` (`journal_id`, `name`),
+  CONSTRAINT `eroles_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `editorial_members` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `editorial_role_id` BIGINT UNSIGNED NOT NULL,
+  `name` VARCHAR(150) NOT NULL,
+  `affiliation` VARCHAR(200) NULL,
+  `orcid` VARCHAR(19) NULL,
+  `email` VARCHAR(150) NULL,
+  `show_email` TINYINT(1) NOT NULL DEFAULT 0,
+  `photo_path` VARCHAR(255) NULL,
+  `sort_order` INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  KEY `emembers_order_idx` (`journal_id`, `editorial_role_id`, `sort_order`),
+  CONSTRAINT `emembers_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `emembers_role_fk` FOREIGN KEY (`editorial_role_id`) REFERENCES `editorial_roles` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `journal_announcements` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `title` VARCHAR(200) NOT NULL,
+  `slug` VARCHAR(120) NOT NULL,
+  `content` LONGTEXT NULL COMMENT 'HTML hasil sanitasi',
+  `cover_image` VARCHAR(255) NULL,
+  `is_published` TINYINT(1) NOT NULL DEFAULT 0,
+  `published_at` TIMESTAMP NULL COMMENT 'Tampil publik bila is_published, published_at <= sekarang, dan belum expires_at',
+  `expires_at` TIMESTAMP NULL,
+  `is_pinned` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `jann_journal_slug_unique` (`journal_id`, `slug`),
+  KEY `jann_visible_idx` (`journal_id`, `is_published`, `published_at`),
+  CONSTRAINT `jann_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `publication_flow_steps` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `title` VARCHAR(80) NOT NULL,
+  `description` VARCHAR(300) NULL,
+  `icon` VARCHAR(30) NOT NULL DEFAULT 'file-text',
+  `color` VARCHAR(20) NOT NULL DEFAULT 'gold' COMMENT 'gold | navy | info | ok',
+  `sort_order` INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  KEY `pflow_order_idx` (`journal_id`, `sort_order`),
+  CONSTRAINT `pflow_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `journal_templates` (

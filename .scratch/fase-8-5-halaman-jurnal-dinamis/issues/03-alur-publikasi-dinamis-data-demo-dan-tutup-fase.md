@@ -4,14 +4,18 @@
 
 **Blocked by:** 01 (editor teks dan halaman About untuk data demo), 02 (tim editorial dan pengumuman untuk data demo)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Admin Jurnal mengelola langkah alur (tambah, ubah, hapus, urut, ikon, warna) dengan batas 1–8 ditegakkan di server
-- [ ] Pratinjau langsung tampil saat mengedit; "Kembalikan ke bawaan" memulihkan empat langkah awal
-- [ ] Saklar sembunyikan menghilangkan bagian alur dari beranda jurnal
-- [ ] Jurnal tanpa data langkah menampilkan empat langkah bawaan
-- [ ] Timeline publik horizontal di desktop, vertikal di HP, animasi hormat pada `prefers-reduced-motion`
-- [ ] Hanya Admin Jurnal jurnal itu yang bisa mengubah; peran lain dan jurnal lain ditolak
-- [ ] Data demo mengisi tim editorial, pengumuman (tersemat, draf, kedaluwarsa), About, dan alur publikasi untuk jurnal demo
-- [ ] `docs/Progress.md` dan `docs/schema.sql` diperbarui (versi naik) dan keputusan Markdown ke HTML dicatat
-- [ ] Tes fitur Pest (batas langkah, urutan, pulihkan, saklar, fallback, otorisasi) hijau; seluruh rangkaian tes hijau; Pint dijalankan
+- [x] Admin Jurnal mengelola langkah alur (tambah, ubah, hapus, urut, ikon, warna) dengan batas 1–8 ditegakkan di server
+- [x] Pratinjau langsung tampil saat mengedit; "Kembalikan ke bawaan" memulihkan empat langkah awal
+- [x] Saklar sembunyikan menghilangkan bagian alur dari beranda jurnal
+- [x] Jurnal tanpa data langkah menampilkan empat langkah bawaan
+- [x] Timeline publik horizontal di desktop, vertikal di HP, animasi hormat pada `prefers-reduced-motion`
+- [x] Hanya Admin Jurnal jurnal itu yang bisa mengubah; peran lain dan jurnal lain ditolak
+- [x] Data demo mengisi tim editorial, pengumuman (tersemat, draf, kedaluwarsa), About, dan alur publikasi untuk jurnal demo
+- [x] `docs/Progress.md` dan `docs/schema.sql` diperbarui (versi naik) dan keputusan Markdown ke HTML dicatat
+- [x] Tes fitur Pest (batas langkah, urutan, pulihkan, saklar, fallback, otorisasi) hijau; seluruh rangkaian tes hijau; Pint dijalankan
+
+## Comments
+
+Selesai. Tes otomatis hijau (1462). Seeder diuji idempoten di database tes; database dev belum memiliki jurnal demo sehingga seeder belum dijalankan di sana. Tampilan (pratinjau langsung, timeline, animasi) belum dicoba di browser.

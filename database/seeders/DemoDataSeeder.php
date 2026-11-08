@@ -2,10 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\Announcement;
 use App\Models\Journal;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserJournalRole;
+use App\Services\JournalProvisioner;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -445,5 +447,63 @@ class DemoDataSeeder extends Seeder
         $notify($reviewer, 'review_invitation', 'Undangan review', 'Anda diundang mereview naskah "Analisis Konsumsi Energi Gedung Pemerintah Kota dengan Smart Meter".', 3);
         $notify($eic, 'recommendation_sent', 'Rekomendasi editor', 'Naskah "Evaluasi Jaringan Sensor Lingkungan Kota Pesisir" menunggu keputusan Anda.', 8);
         $notify($editor, 'deadline_reminder', 'Tenggat terlewat', 'Evaluasi naskah "Pengembangan Dasbor Data Terbuka untuk Layanan Publik Daerah" telah melewati tenggat.', 12);
+
+        $this->seedJournalPages($journal);
+    }
+
+    /** Halaman publik dinamis Fase 8.5: About, tim editorial, pengumuman, dan alur publikasi. Idempoten. */
+    private function seedJournalPages(Journal $journal): void
+    {
+        $provisioner = app(JournalProvisioner::class);
+        $provisioner->ensurePages($journal);
+        $provisioner->ensureEditorialRoles($journal);
+        $provisioner->resetPublicationFlow($journal, onlyIfEmpty: true);
+
+        $about = '<h2>Tentang Jurnal</h2><p>Jurnal Riset Teknologi Daerah memuat <strong>hasil penelitian</strong> dan studi kasus tentang pemanfaatan teknologi untuk pembangunan daerah.</p>'
+            .'<h3>Cakupan</h3><ul><li>Sistem informasi pemerintahan</li><li>Kota cerdas dan data terbuka</li><li>Energi dan lingkungan</li></ul>'
+            .'<blockquote>Terbit berkala dan dapat diakses terbuka oleh siapa saja.</blockquote>';
+
+        DB::table('journal_pages')->where(['journal_id' => $journal->id, 'slug' => 'about'])->whereNull('content')
+            ->update(['content' => $about, 'is_active' => true, 'updated_at' => now()]);
+
+        DB::table('journal_pages')->where(['journal_id' => $journal->id, 'slug' => 'editorial-board'])->whereNull('content')
+            ->update(['content' => '<p>Dewan redaksi terdiri atas akademisi dan praktisi yang berpengalaman di bidang teknologi dan tata kelola daerah.</p>', 'is_active' => true, 'updated_at' => now()]);
+
+        $members = [
+            'Editor in Chief' => [['Dr. Rahmat Hidayat, M.T.', 'Badan Riset dan Inovasi Daerah Kota Makassar', '0000-0002-1825-0097']],
+            'Managing Editor' => [['Siti Nurhaliza, S.Kom.', 'Badan Riset dan Inovasi Daerah Kota Makassar', null]],
+            'Section Editor'  => [['Andi Pratama, M.Kom.', 'Universitas Hasanuddin', null], ['Dewi Anggraini, Ph.D.', 'Institut Teknologi Bandung', '0000-0001-5109-3700']],
+            'Editorial Board' => [['Prof. Budi Santoso', 'Universitas Gadjah Mada', null]],
+        ];
+
+        foreach ($members as $roleName => $people) {
+            $roleId = DB::table('editorial_roles')->where(['journal_id' => $journal->id, 'name' => $roleName])->value('id');
+
+            foreach ($people as $i => [$name, $affiliation, $orcid]) {
+                DB::table('editorial_members')->updateOrInsert(
+                    ['journal_id' => $journal->id, 'editorial_role_id' => $roleId, 'name' => $name],
+                    ['affiliation' => $affiliation, 'orcid' => $orcid, 'show_email' => false, 'sort_order' => $i + 1, 'created_at' => now(), 'updated_at' => now()]
+                );
+            }
+        }
+
+        $announcements = [
+            ['Call for Papers Edisi Mendatang', '<p>Kami membuka pengiriman naskah untuk edisi berikutnya dengan tema <strong>teknologi untuk layanan publik</strong>.</p>', true, now()->subDays(2), null, true],
+            ['Perubahan Pedoman Penulisan', '<p>Pedoman penulisan telah diperbarui. Mohon periksa <em>Author Guidelines</em> sebelum mengirim naskah.</p>', true, now()->subDays(20), null, false],
+            ['Draf: Jadwal Terbit', '<p>Jadwal terbit sedang disusun.</p>', false, null, null, false],
+            ['Pengumuman Lama (Kedaluwarsa)', '<p>Pengumuman ini sudah tidak berlaku.</p>', true, now()->subDays(60), now()->subDays(30), false],
+        ];
+
+        foreach ($announcements as [$title, $content, $published, $publishedAt, $expiresAt, $pinned]) {
+            if (DB::table('journal_announcements')->where(['journal_id' => $journal->id, 'title' => $title])->exists()) {
+                continue;
+            }
+
+            DB::table('journal_announcements')->insert([
+                'journal_id' => $journal->id, 'title' => $title, 'slug' => Announcement::uniqueSlug($journal->id, $title),
+                'content'    => $content, 'is_published' => $published, 'published_at' => $publishedAt, 'expires_at' => $expiresAt,
+                'is_pinned'  => $pinned, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
     }
 }

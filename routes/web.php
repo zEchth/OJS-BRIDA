@@ -36,6 +36,7 @@ use App\Http\Controllers\Manage\JournalSettingsController;
 use App\Http\Controllers\Manage\ManuscriptTypeController;
 use App\Http\Controllers\Manage\MemberController;
 use App\Http\Controllers\Manage\PageController;
+use App\Http\Controllers\Manage\PublicationFlowController;
 use App\Http\Controllers\Manage\RequirementController;
 use App\Http\Controllers\Manage\SectionController;
 use App\Http\Controllers\Manage\StructureController;
@@ -343,6 +344,11 @@ Route::prefix('j/{journal:slug}')
                 Route::put('team/members/{editorialMember}', [ManageEditorialTeamController::class, 'updateMember'])->name('team.members.update');
                 Route::post('team/members/{editorialMember}/move', [ManageEditorialTeamController::class, 'moveMember'])->name('team.members.move');
                 Route::delete('team/members/{editorialMember}', [ManageEditorialTeamController::class, 'destroyMember'])->name('team.members.destroy');
+
+                // Alur publikasi
+                Route::get('flow', [PublicationFlowController::class, 'edit'])->name('flow.edit');
+                Route::put('flow', [PublicationFlowController::class, 'update'])->name('flow.update');
+                Route::post('flow/reset', [PublicationFlowController::class, 'reset'])->name('flow.reset');
 
                 // Pengumuman
                 Route::get('announcements', [ManageAnnouncementController::class, 'index'])->name('announcements.index');

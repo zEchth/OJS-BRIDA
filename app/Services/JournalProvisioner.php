@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\DeadlineStage;
 use App\Models\Journal;
+use App\Models\PublicationFlowStep;
 use Illuminate\Support\Facades\DB;
 
 class JournalProvisioner
@@ -92,6 +93,27 @@ class JournalProvisioner
 
             $this->ensurePages($journal);
             $this->ensureEditorialRoles($journal);
+            $this->resetPublicationFlow($journal, onlyIfEmpty: true);
+        });
+    }
+
+    /** Mengisi (atau memulihkan) alur publikasi bawaan. Dengan onlyIfEmpty, langkah yang sudah ada tidak disentuh. */
+    public function resetPublicationFlow(Journal $journal, bool $onlyIfEmpty = false): void
+    {
+        $exists = DB::table('publication_flow_steps')->where('journal_id', $journal->id)->exists();
+
+        if ($onlyIfEmpty && $exists) {
+            return;
+        }
+
+        DB::transaction(function () use ($journal) {
+            DB::table('publication_flow_steps')->where('journal_id', $journal->id)->delete();
+
+            foreach (PublicationFlowStep::defaults() as $i => $row) {
+                DB::table('publication_flow_steps')->insert($row + [
+                    'journal_id' => $journal->id, 'sort_order' => $i + 1, 'created_at' => now(), 'updated_at' => now(),
+                ]);
+            }
         });
     }
 

@@ -25,7 +25,7 @@ class Navigation
                 ['Peran',    'shield',    'admin.roles.index',    'admin.roles.*'],
             ],
             'journal_admin' => [
-                ['Atur Jurnal',          'book-open',  'journal.manage.settings.edit',  ['journal.manage.settings.*', 'journal.manage.pages.*', 'journal.manage.team.*', 'journal.manage.announcements.*', 'journal.manage.requirements.*', 'journal.manage.templates.*', 'journal.manage.cover.*']],
+                ['Atur Jurnal',          'book-open',  'journal.manage.settings.edit',  ['journal.manage.settings.*', 'journal.manage.pages.*', 'journal.manage.team.*', 'journal.manage.announcements.*', 'journal.manage.flow.*', 'journal.manage.requirements.*', 'journal.manage.templates.*', 'journal.manage.cover.*']],
                 ['Seksi & Jenis Naskah', 'layers',    'journal.manage.structure',      ['journal.manage.structure', 'journal.manage.sections.*', 'journal.manage.types.*']],
                 ['Naskah Diterima',      'file-text', 'journal.manage.accepted.index', 'journal.manage.accepted.*'],
                 ['Tenggat Tahap',        'clock',     'journal.manage.deadlines.edit', 'journal.manage.deadlines.*'],

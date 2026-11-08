@@ -7,13 +7,6 @@
     $dots = ['bg-info', 'bg-gold', 'bg-navy-soft'];
     $reviewLabels = ['double_blind' => 'Double blind', 'single_blind' => 'Single blind', 'open' => 'Open review'];
     $accessLabels = ['open_access' => 'Open access', 'delayed_open_access' => 'Delayed open access', 'subscription' => 'Berlangganan'];
-
-    $steps = [
-        ['Pengajuan', 'Penulis mengirimkan manuskrip sesuai template dan fokus jurnal.', 'bg-info'],
-        ['Review', 'Manuskrip direview oleh editor dan reviewer sesuai bidang keilmuan.', 'bg-gold'],
-        ['Revisi', 'Penulis memperbaiki manuskrip berdasarkan masukan reviewer.', 'bg-navy-soft'],
-        ['Publikasi', 'Artikel dipublikasikan secara daring dan terindeks pada platform yang relevan.', 'bg-info'],
-    ];
 @endphp
 
 <x-layouts.public :title="$journal->name" :journal="$journal">
@@ -132,20 +125,16 @@
                     </div>
                 </section>
 
-                <section class="rounded-xl border border-line-strong bg-white p-5 sm:p-6">
-                    <h2 class="text-xl font-bold text-ink">Diagram alur publikasi</h2>
-                    <p class="mt-1 text-sm text-ink/80">Visualisasi proses pengajuan, review, dan publikasi artikel di jurnal.</p>
+                @if ($journal->show_publication_flow)
+                    <section class="rounded-xl border border-line-strong bg-white p-5 sm:p-6">
+                        <h2 class="text-xl font-bold text-ink">Diagram alur publikasi</h2>
+                        <p class="mt-1 text-sm text-ink/80">Visualisasi proses pengajuan, review, dan publikasi artikel di jurnal.</p>
 
-                    <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                        @foreach ($steps as [$name, $text, $color])
-                            <div class="rounded-xl bg-cream p-4">
-                                <span class="flex size-9 items-center justify-center rounded-full text-sm font-bold text-white {{ $color }}">{{ $loop->iteration }}</span>
-                                <h3 class="mt-3 text-base font-bold text-ink">{{ $name }}</h3>
-                                <p class="mt-1 text-[13px] leading-relaxed text-ink/80">{{ $text }}</p>
-                            </div>
-                        @endforeach
-                    </div>
-                </section>
+                        <div class="mt-5">
+                            <x-publication-flow :steps="$journal->publicationFlow()" />
+                        </div>
+                    </section>
+                @endif
             </div>
 
             <div>
