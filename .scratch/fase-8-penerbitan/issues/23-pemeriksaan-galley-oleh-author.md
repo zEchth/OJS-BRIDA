@@ -24,4 +24,4 @@ Spec induk: `.scratch/fase-8-penerbitan/spec.md` (cerita 32a–32f, bagian Imple
 - "Perbaikan sudah dikerjakan" diturunkan dari `revised_at` yang terisi otomatis saat SE menambah atau mengganti galley setelah author meminta perbaikan; tidak ada verifikasi isi.
 - Berkas: `ProductionProofManager`, `Author\ProofController`, `ProductionController::sendProof`, `author/partials/proofing.blade.php`, `editorial/partials/production-panel.blade.php`.
 - Tes: `tests/Feature/Editorial/ProductionProofTest.php`; helper "siap" di tes edisi, auto-publish, DOI, dan produksi disesuaikan.
-- Belum dijalankan di sini: `php` 8.4 tidak tersedia di lingkungan penulis tiket ini, jadi suite dan Pint perlu dijalankan sebelum dianggap hijau.
+- Suite penuh dijalankan di container `app` (PHP 8.4): **1612 tes hijau** (5726 assertion); Pint bersih. Helper deposit Crossref dan tes daftar edisi ikut disesuaikan.

@@ -8,6 +8,7 @@ use App\Models\Issue;
 use App\Models\IssueArticle;
 use App\Models\Journal;
 use App\Models\ProductionFile;
+use App\Models\ProductionProof;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
 use App\Models\SubmissionLog;
@@ -40,6 +41,7 @@ function depositArticle(object $test, string $doi = '10.12345/jti.2026.0001'): S
     ]);
     SubmissionAuthor::factory()->create(['submission_id' => $submission->id, 'author_name' => 'Budi Santoso', 'affiliation' => 'Universitas Contoh', 'author_order' => 1]);
     ProductionFile::factory()->create(['submission_id' => $submission->id]);
+    ProductionProof::factory()->approved()->create(['submission_id' => $submission->id]);
     ArticleMetadata::factory()->create(['submission_id' => $submission->id, 'doi' => $doi]);
     IssueArticle::factory()->create(['issue_id' => $test->issue->id, 'submission_id' => $submission->id, 'sequence' => 1, 'page_start' => '10', 'page_end' => '20']);
 

@@ -177,9 +177,9 @@ it('menampilkan jumlah artikel dan menyembunyikan aksi yang tidak diizinkan', fu
     $page = $this->actingAs($this->eic)->get(route('journal.editorial.issues.index', $this->journal))->assertOk();
 
     $page->assertSee('Vol. 9 No. 1')
-        ->assertSee(route('journal.editorial.issues.update', [$this->journal, $issue]), false)
+        ->assertSee('aria-label="Ubah '.$issue->label().'"', false)
         ->assertDontSee(route('journal.editorial.issues.archive', [$this->journal, $issue]), false)
-        ->assertDontSee(route('journal.editorial.issues.update', [$this->journal, $published]), false);
+        ->assertDontSee('aria-label="Ubah '.$published->label().'"', false);
     expect($page->viewData('issues')->firstWhere('id', $issue->id)->articles_count)->toBe(2);
 });
 
