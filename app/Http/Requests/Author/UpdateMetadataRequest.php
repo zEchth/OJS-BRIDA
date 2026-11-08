@@ -28,10 +28,14 @@ class UpdateMetadataRequest extends FormRequest
             && $submission->files()->where('file_type', SubmissionFile::TYPE_MANUSCRIPT)->exists();
     }
 
-    /** Kata kunci diketik sebagai satu isian (dipisah koma, titik koma, atau baris baru) lalu dijadikan array tanpa duplikat. */
+    /** Kata kunci dikirim sebagai array tag atau satu isian (dipisah koma, titik koma, atau baris baru), lalu dijadikan array tanpa duplikat. */
     protected function prepareForValidation(): void
     {
         $raw = $this->input('keywords');
+
+        if (is_array($raw)) {
+            $raw = implode(',', array_filter($raw, 'is_string'));
+        }
 
         if (! is_string($raw)) {
             return;

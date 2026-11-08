@@ -21,13 +21,13 @@
             <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-ink/80">
                 <li>Editor in Chief memeriksa kelengkapan dan kesesuaian naskah dengan jurnal (screening){{ $submission->due_at ? ' paling lambat '.$submission->due_at->translatedFormat('j F Y') : '' }}.</li>
                 <li>Naskah yang lolos ditugaskan kepada Section Editor, yang mengundang reviewer.</li>
-                <li>Anda akan menerima keputusan setelah proses review selesai. Status naskah dapat dipantau kapan saja di Naskah Saya.</li>
+                <li>Anda akan menerima keputusan setelah proses review selesai. Status naskah dapat dipantau kapan saja di menu Naskah.</li>
             </ol>
             <p class="mt-4 text-xs text-muted">Naskah yang sudah dikirim tidak dapat diubah, tetapi dapat ditarik selama belum diterima.</p>
         </div>
 
         <div class="flex justify-end border-t border-line px-6 py-4">
-            <x-button variant="gold" :href="$hasList ? route('submissions.index') : route('dashboard')">{{ $hasList ? 'Ke Naskah Saya' : 'Ke Dasbor' }}</x-button>
+            <x-button variant="gold" :href="$hasList ? route('submissions.index') : route('dashboard')">{{ $hasList ? 'Ke Naskah' : 'Ke Dasbor' }}</x-button>
         </div>
     </x-panel>
 </x-layouts.app>

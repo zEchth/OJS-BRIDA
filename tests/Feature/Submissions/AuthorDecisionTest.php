@@ -219,7 +219,7 @@ describe('keputusan revisi untuk author', function () {
         $author = $this->submission->author;
         grantRole($author, RoleSlug::Author, $this->journal);
 
-        $this->actingAs($author)->get(route('dashboard'))
+        $this->actingAs($author)->get(route('submissions.index'))
             ->assertOk()
             ->assertSee('Perlu Revisi')
             ->assertSee(route('submissions.index', ['status' => 'revision_required']), false);

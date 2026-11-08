@@ -5,9 +5,9 @@
     $statusLabel = fn (?string $value) => \App\Enums\SubmissionStatus::tryFrom((string) $value)?->label() ?? $value;
 @endphp
 
-<x-layouts.app :title="$submission->display_id" heading="Naskah Saya">
+<x-layouts.app :title="$submission->display_id" heading="Naskah">
     <x-slot:actions>
-        <x-button variant="outline" size="sm" :href="route('submissions.index')">&larr; Naskah Saya</x-button>
+        <x-button variant="outline" size="sm" :href="route('submissions.index')">&larr; Naskah</x-button>
     </x-slot:actions>
 
     <x-progress-tracker :submission="$submission" class="mb-4" />
@@ -37,11 +37,16 @@
     @include('author.partials.revisions')
 
     @if ($submission->isDraft())
-        <x-panel class="mb-6" title="Draft belum dikirim" subtitle="Lanjutkan pengisian di langkah yang belum lengkap, lalu kirim naskah.">
-            <div class="flex justify-end p-5">
-                <x-button variant="gold" :href="route($submission->resumeRoute(), $submission)">Lanjutkan</x-button>
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line-strong bg-white px-5 py-4 shadow-card">
+            <div class="flex min-w-0 items-center gap-3">
+                <span class="h-6 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
+                <div class="min-w-0">
+                    <h2 class="text-base font-bold tracking-tight text-ink">Draft belum dikirim</h2>
+                    <p class="mt-0.5 text-xs text-muted">Lanjutkan pengisian di langkah yang belum lengkap, lalu kirim naskah.</p>
+                </div>
             </div>
-        </x-panel>
+            <x-button variant="gold" :href="route($submission->resumeRoute(), $submission)">Lanjutkan</x-button>
+        </div>
     @endif
 
     @can('withdraw', $submission)

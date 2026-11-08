@@ -1,10 +1,11 @@
 {{-- components/textarea.blade.php
-     Props : name, label, value, rows, hint, size (md | sm)
+     Props : name, label, value, rows, hint, size (md | sm | compact)
      Bila atribut maxlength diisi, penghitung karakter tampil di kanan bawah dan berubah kuning mendekati batas. --}}
 @props(['name', 'label' => null, 'value' => null, 'rows' => 4, 'hint' => null, 'size' => 'md'])
 
 @php
     $small       = $size === 'sm';
+    $compact     = $size === 'compact';
     $hasError    = $errors->has($name);
     $required    = $attributes->has('required');
     $max         = $attributes->get('maxlength');
@@ -33,7 +34,7 @@
         @if ($max) x-on:input="n = $el.value.length" @endif
         @if ($hasError) aria-invalid="true" @endif
         @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
-        {{ $attributes->merge(['class' => 'block w-full resize-y rounded-md border bg-white '.($small ? 'px-2.5 py-1.5 text-xs' : 'px-4 py-3 text-sm').' leading-relaxed text-ink shadow-xs transition duration-200 placeholder:text-muted focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$state]) }}
+        {{ $attributes->merge(['class' => 'block w-full resize-y rounded-md border bg-white '.($small ? 'px-2.5 py-1.5 text-xs' : ($compact ? 'px-3 py-2 text-sm' : 'px-4 py-3 text-sm')).' leading-relaxed text-ink shadow-xs transition duration-200 placeholder:text-muted focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$state]) }}
     >{{ $current }}</textarea>
 
     @if (($hint && ! $hasError) || $max)

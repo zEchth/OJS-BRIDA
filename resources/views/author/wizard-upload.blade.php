@@ -19,11 +19,13 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('wizard.files.manuscript', $submission) }}" enctype="multipart/form-data" class="space-y-4 p-5">
+        <form method="POST" action="{{ route('wizard.files.manuscript', $submission) }}" enctype="multipart/form-data" class="flex flex-wrap items-start gap-3 p-5">
             @csrf
-            <x-file-field name="file" :label="$manuscript ? 'Ganti berkas naskah' : 'Pilih berkas naskah'" accept=".docx,.doc,.odt,.rtf,.pdf"
-                          :hint="$manuscript ? 'Berkas lama dihapus saat berkas baru tersimpan.' : null" required />
-            <x-button type="submit" variant="gold" size="sm">{{ $manuscript ? 'Ganti berkas' : 'Unggah naskah' }}</x-button>
+            <div class="min-w-0 flex-1 basis-64">
+                <x-file-field name="file" :label="$manuscript ? 'Ganti berkas naskah' : 'Pilih berkas naskah'" accept=".docx,.doc,.odt,.rtf,.pdf"
+                              :hint="$manuscript ? 'Berkas lama dihapus saat berkas baru tersimpan.' : null" required />
+            </div>
+            <x-button type="submit" variant="gold" size="sm" class="sm:mt-[1.625rem]">{{ $manuscript ? 'Ganti berkas' : 'Unggah naskah' }}</x-button>
         </form>
     </x-panel>
 
@@ -47,10 +49,12 @@
         @endif
 
         @if ($supplementary->count() < $max)
-            <form method="POST" action="{{ route('wizard.files.supplementary', $submission) }}" enctype="multipart/form-data" class="space-y-4 {{ $supplementary->isNotEmpty() ? 'border-t border-line' : '' }} p-5">
+            <form method="POST" action="{{ route('wizard.files.supplementary', $submission) }}" enctype="multipart/form-data" class="flex flex-wrap items-start gap-3 {{ $supplementary->isNotEmpty() ? 'border-t border-line' : '' }} p-5">
                 @csrf
-                <x-file-field name="file" label="Tambah berkas pendukung" />
-                <x-button type="submit" variant="outline" size="sm">Tambah berkas</x-button>
+                <div class="min-w-0 flex-1 basis-64">
+                    <x-file-field name="file" label="Tambah berkas pendukung" />
+                </div>
+                <x-button type="submit" variant="outline" size="sm" class="sm:mt-[1.625rem]">Tambah berkas</x-button>
             </form>
         @else
             <p class="border-t border-line px-5 py-4 text-sm text-muted">Batas {{ $max }} berkas pendukung tercapai. Hapus salah satu untuk menambah yang baru.</p>

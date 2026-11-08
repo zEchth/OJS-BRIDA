@@ -364,6 +364,7 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 - Notifikasi in-app ke EIC/SE/author untuk screening sudah ada (Fase 5). Email, pengingat terjadwal, dan konfirmasi pengiriman ke author menunggu Fase 9.
 - Draft terbengkalai tidak dihapus otomatis dan jumlah draft tidak dibatasi; pertimbangkan pembersihan terjadwal di Fase 9.
 - Co-author hanya dicatat (tanpa akses, tanpa undangan, peran kontributor hanya `author`). Perlu akses atau peran translator/contributor di fase berikutnya?
+- Peran contributor selain penulis, mis. **translator**: UI Metadata sudah memakai istilah "contributor" (tombol "Tambah contributor"), tetapi data masih hanya `author`. Perlu jenis/peran contributor per orang, tampilan di artikel/XML (Crossref), dan penyesuaian teks panel "Penulis".
 - `DemoDataSeeder` belum mengisi penulis, berkas, kata kunci, dan log untuk naskah demo (detail naskah demo tampil "Belum ada penulis/berkas").
 - `JournalTemplate::storeUpload` (3C-2) masih memakai ekstensi dari klien untuk nama berkas S3, sedangkan berkas naskah memakai ekstensi hasil deteksi isi; seragamkan.
 - Mengubah daftar penulis memuat ulang halaman Metadata sehingga isian yang belum disimpan hilang; pertimbangkan simpan otomatis.

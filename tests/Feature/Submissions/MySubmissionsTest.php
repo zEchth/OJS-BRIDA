@@ -63,7 +63,7 @@ describe('daftar', function () {
 
         mine($this);
         $this->actingAs($this->author)->get(route('submissions.index', ['status' => 'published']))
-            ->assertSee('Tidak ada naskah dengan status ini');
+            ->assertSee('Tidak ada naskah yang cocok');
     });
 
     it('membagi halaman per 10 naskah dan mempertahankan filter di tautan halaman', function () {
@@ -75,8 +75,8 @@ describe('daftar', function () {
             ->assertSee('status=submitted&amp;page=2', false);
     });
 
-    it('mengaktifkan menu Naskah Saya dan mengarahkan tamu ke login', function () {
-        $this->actingAs($this->author)->get(route('dashboard'))->assertSee(route('submissions.index'), false);
+    it('mengaktifkan menu Naskah dan mengarahkan tamu ke login', function () {
+        $this->actingAs($this->author)->get(route('settings.profile'))->assertSee(route('submissions.index'), false);
 
         auth()->logout();
         $this->get(route('submissions.index'))->assertRedirect(route('login'));
@@ -207,11 +207,78 @@ describe('riwayat untuk author', function () {
     });
 });
 
-it('menautkan layar sukses ke Naskah Saya', function () {
+it('menautkan layar sukses ke Naskah', function () {
     $submitted = mine($this, ['status' => SubmissionStatus::Submitted]);
 
     $this->actingAs($this->author)
         ->get(route('wizard.done', $submitted))
-        ->assertSee('Ke Naskah Saya')
+        ->assertSee('Ke Naskah')
         ->assertSee(route('submissions.index'), false);
+});
+
+it('tidak menampilkan nama jurnal di header halaman Author, tetapi tetap untuk peran lain', function () {
+    $this->actingAs($this->author)
+        ->get(route('submissions.index'))
+        ->assertSee('Naskah')
+        ->assertDontSee('Naskah Saya')
+        ->assertDontSee('Jurnal Alfa');
+
+    $editor = userWithRole(RoleSlug::SectionEditor, $this->journal);
+
+    $this->actingAs($editor)
+        ->get(route('dashboard'))
+        ->assertSee('Jurnal Alfa');
+});
+
+it('mengarahkan dasbor author ke Naskah dan tidak menampilkan menu Dasbor', function () {
+    $this->actingAs($this->author)->get(route('dashboard'))->assertRedirect(route('submissions.index'));
+
+    $this->actingAs($this->author)
+        ->get(route('submissions.index'))
+        ->assertDontSee(route('dashboard'), false);
+});
+
+it('menampilkan kartu ringkasan naskah di halaman Naskah', function () {
+    mine($this, ['status' => SubmissionStatus::InReview]);
+    mine($this, ['status' => SubmissionStatus::RevisionRequired]);
+    mine($this, ['status' => SubmissionStatus::Published]);
+    Submission::factory()->create(['status' => SubmissionStatus::Published]);
+
+    $response = $this->actingAs($this->author)->get(route('submissions.index'))->assertOk();
+    $stats    = collect($response->viewData('stats'))->keyBy('label');
+
+    expect($stats['Total Naskah']['value'])->toBe(3)
+        ->and($stats['Dalam Review']['value'])->toBe(1)
+        ->and($stats['Perlu Revisi']['value'])->toBe(1)
+        ->and($stats['Terbit']['value'])->toBe(1);
+});
+
+describe('pencarian', function () {
+    it('mencari naskah sendiri berdasarkan judul atau ID', function () {
+        $alfa = mine($this, ['title' => 'Kajian Irigasi Sawah']);
+        mine($this, ['title' => 'Analisis Tenun Ikat']);
+        Submission::factory()->create(['title' => 'Irigasi Milik Orang Lain']);
+
+        $this->actingAs($this->author)
+            ->get(route('submissions.index', ['q' => 'irigasi']))
+            ->assertOk()
+            ->assertSee('Kajian Irigasi Sawah')
+            ->assertDontSee('Analisis Tenun Ikat')
+            ->assertDontSee('Irigasi Milik Orang Lain');
+
+        $this->actingAs($this->author)
+            ->get(route('submissions.index', ['q' => 'BR-'.$alfa->id]))
+            ->assertSee('Kajian Irigasi Sawah')
+            ->assertDontSee('Analisis Tenun Ikat');
+    });
+
+    it('menggabungkan pencarian dengan filter status dan menampilkan pesan bila tidak ada hasil', function () {
+        mine($this, ['title' => 'Kajian Irigasi Sawah', 'status' => SubmissionStatus::Submitted]);
+
+        $this->actingAs($this->author)
+            ->get(route('submissions.index', ['q' => 'irigasi', 'status' => 'published']))
+            ->assertOk()
+            ->assertSee('Tidak ada naskah yang cocok')
+            ->assertDontSee('Kajian Irigasi Sawah');
+    });
 });

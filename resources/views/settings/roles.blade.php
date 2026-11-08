@@ -50,7 +50,7 @@
 
             <x-panel title="Daftar peran baru" subtitle="Pilih jurnal, lalu peran yang Anda inginkan.">
                 <div class="space-y-5 p-5">
-                    <x-select name="journal_id" label="Jurnal" :options="$journals->pluck('name', 'id')->all()" placeholder="Pilih jurnal" x-model="journal" />
+                    <x-select size="compact" name="journal_id" label="Jurnal" :options="$journals->pluck('name', 'id')->all()" placeholder="Pilih jurnal" x-model="journal" />
 
                     <fieldset>
                         <legend class="text-sm font-semibold text-ink">Peran</legend>
@@ -67,11 +67,6 @@
                             <p class="mt-2 text-xs font-medium text-bad">{{ $message }}</p>
                         @enderror
                     </fieldset>
-
-                    <p class="flex items-start gap-2 text-xs leading-relaxed text-ink/70">
-                        <svg class="mt-px h-3.5 w-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                        Peran Editor, Copy Editor, dan Admin ditetapkan oleh admin.
-                    </p>
                 </div>
 
                 <x-slot:footer>

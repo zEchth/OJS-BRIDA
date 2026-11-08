@@ -82,8 +82,8 @@ describe('menu sidebar Section Editor', function () {
 
         expect($active)->toBe([$expected]);
     })->with([
-        'tanpa filter'     => [null, 'Naskah Saya'],
-        'filter aktif'     => ['aktif', 'Naskah Saya'],
+        'tanpa filter'     => [null, 'Naskah'],
+        'filter aktif'     => ['aktif', 'Naskah'],
         'siap dievaluasi'  => ['siap_dievaluasi', 'Evaluasi Review'],
         'revisi diperiksa' => ['revisi_diperiksa', 'Periksa Revisi'],
     ]);

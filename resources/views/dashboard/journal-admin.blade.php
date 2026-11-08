@@ -48,7 +48,7 @@
                         <td class="whitespace-nowrap px-5 py-4 tabular-nums text-ink/80">{{ \App\Support\Wita::date($row->assigned_at, 'd M Y') }}</td>
                         <td class="px-5 py-4 text-right">
                             @if ($journal)
-                                <x-button variant="soft" size="xs" :href="route('journal.manage.members.index', [$journal, 'status' => 'pending'])">Tinjau</x-button>
+                                <x-button variant="soft" size="sm" :href="route('journal.manage.members.index', [$journal, 'status' => 'pending'])">Tinjau</x-button>
                             @endif
                         </td>
                     </tr>

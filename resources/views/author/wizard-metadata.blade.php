@@ -8,7 +8,11 @@
 <x-layouts.app title="Kirim Naskah" heading="Kirim Naskah">
     <x-wizard-stepper :current="3" :journal="$journal" />
 
-    <x-panel id="penulis" title="Penulis" subtitle="Anda otomatis menjadi penulis pertama. Tambahkan co-author sesuai urutan di artikel dan tandai satu penulis korespondensi. Co-author hanya dicatat; mereka tidak menerima email dan tidak memiliki akses ke naskah ini.">
+    <x-panel id="penulis" x-data="{ addOpen: {{ $errors->hasAny(['author_name', 'email', 'affiliation', 'country', 'orcid']) && old('editing_id') === null ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false" title="Penulis" subtitle="Anda otomatis menjadi penulis pertama. Tambahkan co-author sesuai urutan di artikel dan tandai satu penulis korespondensi. Co-author hanya dicatat; mereka tidak menerima email dan tidak memiliki akses ke naskah ini.">
+        <x-slot:actions>
+            <x-button type="button" variant="gold" x-on:click="addOpen = true">Tambah contributor</x-button>
+        </x-slot:actions>
+
         @error('contributors')
             <p class="border-b border-line bg-bad/5 px-5 py-3 text-xs font-medium text-bad">{{ $message }}</p>
         @enderror
@@ -42,7 +46,7 @@
                                 @csrf <input type="hidden" name="direction" value="down">
                                 <button type="submit" class="{{ $iconBtn }}" @disabled($loop->last) aria-label="Turunkan">↓</button>
                             </form>
-                            <button type="button" class="{{ $iconBtn }}" x-on:click="editing = ! editing" title="Ubah penulis" aria-label="Ubah penulis">
+                            <button type="button" class="{{ $iconBtn }}" x-on:click="editing = ! editing" title="Ubah contributor" aria-label="Ubah contributor">
                                 <x-icon name="pen-line" class="h-4 w-4" />
                             </button>
                         </div>
@@ -69,21 +73,36 @@
                         @include('author.partials.contributor-fields', ['contributor' => $contributor, 'countries' => $countries, 'prefix' => 'edit'.$contributor->id])
                         <div class="flex justify-end gap-2">
                             <x-button variant="outline" size="sm" x-on:click="editing = false">Batal</x-button>
-                            <x-button type="submit" variant="gold" size="sm">Simpan penulis</x-button>
+                            <x-button type="submit" variant="gold" size="sm">Simpan contributor</x-button>
                         </div>
                     </form>
                 </li>
             @endforeach
         </ul>
 
-        <form method="POST" action="{{ route('wizard.contributors.store', $submission) }}" class="space-y-4 border-t border-line p-5">
-            @csrf
-            <p class="text-sm font-semibold text-ink">Tambah co-author</p>
-            @include('author.partials.contributor-fields', ['contributor' => null, 'countries' => $countries, 'prefix' => 'new'])
-            <div class="flex justify-end">
-                <x-button type="submit" variant="outline" size="sm">Tambah penulis</x-button>
-            </div>
-        </form>
+        <div x-show="addOpen" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="add-contributor-title">
+            <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" x-show="addOpen" x-transition.opacity.duration.150ms x-on:click="addOpen = false" aria-hidden="true"></div>
+
+            <form method="POST" action="{{ route('wizard.contributors.store', $submission) }}"
+                  x-show="addOpen" x-transition.duration.150ms
+                  class="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-line-strong bg-white shadow-pop">
+                @csrf
+
+                <header class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+                    <h2 id="add-contributor-title" class="text-sm font-bold tracking-tight text-ink">Tambah contributor</h2>
+                    <button type="button" class="rounded-md p-1.5 text-muted transition hover:bg-sand hover:text-ink" x-on:click="addOpen = false" aria-label="Tutup"><x-icon name="x" class="h-5 w-5" /></button>
+                </header>
+
+                <div class="overflow-y-auto px-5 py-4">
+                    @include('author.partials.contributor-fields', ['contributor' => null, 'countries' => $countries, 'prefix' => 'new'])
+                </div>
+
+                <footer class="flex justify-end gap-2 border-t border-line bg-sand/60 px-5 py-3">
+                    <x-button type="button" variant="outline" x-on:click="addOpen = false">Batal</x-button>
+                    <x-button type="submit" variant="gold">Tambah contributor</x-button>
+                </footer>
+            </form>
+        </div>
     </x-panel>
 
     <div class="h-6"></div>
@@ -95,28 +114,31 @@
         <x-panel title="Judul dan abstrak" subtitle="Hanya judul yang wajib untuk menyimpan. Abstrak dan kata kunci wajib diisi sebelum naskah dikirim.">
             <div class="space-y-5 p-5">
                 <div class="grid gap-4 md:grid-cols-4">
-                    <x-input name="prefix" label="Prefix" :value="$submission->prefix" maxlength="50" hint="Mis. The, A" />
+                    <x-input size="compact" name="prefix" label="Prefix" :value="$submission->prefix" maxlength="50" hint="Mis. The, A" />
                     <div class="md:col-span-3">
-                        <x-input name="title" label="Judul" :value="$submission->title" maxlength="255" required />
+                        <x-input size="compact" name="title" label="Judul" :value="$submission->title" maxlength="255" required />
                     </div>
                 </div>
 
-                <x-input name="subtitle" label="Subjudul" :value="$submission->subtitle" maxlength="255" />
+                <x-input size="compact" name="subtitle" label="Subjudul" :value="$submission->subtitle" maxlength="255" />
 
-                <x-textarea name="abstract" label="Abstrak" rows="9" :value="$submission->abstract" maxlength="3000"
+                <x-textarea size="compact" name="abstract" label="Abstrak" rows="9" :value="$submission->abstract" maxlength="3000"
                             hint="Maksimal 3000 karakter, teks biasa." />
 
-                <x-input name="keywords" label="Kata kunci" :value="$keywords"
-                         hint="3 sampai 8 kata kunci, dipisah koma. Contoh: energi surya, desa, mikrohidro." />
-                @error('keywords.*')
-                    <p class="-mt-3 text-xs font-medium text-bad">{{ $message }}</p>
-                @enderror
+                @php
+                    $oldKeywords  = old('keywords');
+                    $initialTags  = is_array($oldKeywords)
+                        ? $oldKeywords
+                        : array_filter(array_map('trim', explode(',', (string) ($oldKeywords ?? $keywords))));
+                @endphp
+                <x-tag-input name="keywords" label="Kata kunci" :tags="$initialTags" :max="\App\Http\Requests\Author\UpdateMetadataRequest::MAX_KEYWORDS"
+                             hint="Ketik satu kata kunci lalu tekan Enter. Isi 3 sampai 8 kata kunci. Klik x untuk menghapus." />
             </div>
         </x-panel>
 
         <x-panel class="mt-6" title="Komentar untuk editor" subtitle="Opsional. Tidak ditampilkan kepada reviewer.">
             <div class="p-5">
-                <x-textarea name="comments_for_editor" rows="4" :value="$submission->comments_for_editor" maxlength="5000" />
+                <x-textarea size="compact" name="comments_for_editor" rows="4" :value="$submission->comments_for_editor" maxlength="5000" />
             </div>
         </x-panel>
 

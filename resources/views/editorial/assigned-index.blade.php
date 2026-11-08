@@ -6,7 +6,7 @@
         $filter        ? ['label' => 'Filter: '.$filters[$filter], 'url' => $url(['filter'])] : null,
     ]));
 @endphp
-<x-layouts.app title="Naskah Saya" heading="Naskah Saya">
+<x-layouts.app title="Naskah" heading="Naskah">
     <x-panel>
         <form method="GET" action="{{ route('journal.editorial.assigned.index', $journal) }}" class="flex flex-wrap items-end gap-3 border-b border-line p-5">
             <x-search-field class="flex-1 basis-64" placeholder="Cari judul atau ID (mis. BR-12)..." />

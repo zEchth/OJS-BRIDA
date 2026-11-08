@@ -23,7 +23,7 @@
             </div>
             <div class="flex items-center gap-2">
                 @if ($roundNumber)
-                    <x-button variant="outline" size="xs" href="#ronde-{{ $roundNumber }}">Lihat komentar reviewer</x-button>
+                    <x-button variant="outline" size="sm" href="#ronde-{{ $roundNumber }}">Lihat komentar reviewer</x-button>
                 @endif
                 <x-button type="button" variant="gold" size="sm" x-on:click="open = true">Periksa revisi</x-button>
             </div>

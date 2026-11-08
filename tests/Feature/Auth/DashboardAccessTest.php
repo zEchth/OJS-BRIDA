@@ -7,7 +7,7 @@ it('mengarahkan tamu ke halaman login', function () {
     $this->get('/dashboard')->assertRedirect(route('login'));
 });
 
-it('menampilkan dasbor setelah author aktif login', function () {
+it('mengarahkan author ke halaman Naskah karena tidak punya dasbor', function () {
     $author = userWithRole(RoleSlug::Author);
 
     $this->post(route('login.store'), [
@@ -17,7 +17,7 @@ it('menampilkan dasbor setelah author aktif login', function () {
 
     $this->assertAuthenticatedAs($author);
 
-    $this->get('/dashboard')->assertOk();
+    $this->get('/dashboard')->assertRedirect(route('submissions.index'));
 });
 
 it('menolak login akun yang dinonaktifkan', function () {

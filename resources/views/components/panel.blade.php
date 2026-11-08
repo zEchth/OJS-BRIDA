@@ -6,7 +6,7 @@
 <section {{ $attributes->merge(['class' => 'overflow-hidden rounded-xl border border-line-strong bg-white shadow-card transition duration-300 '.($hover ? 'hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-0.5' : '')]) }}>
     @if ($title || isset($actions))
         <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-linear-to-b from-white to-cream/70 px-5 py-4">
-            <div class="flex min-w-0 items-center gap-3">
+            <div class="flex min-w-0 flex-1 items-center gap-3">
                 @if ($icon)
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gold-soft text-gold-dark">
                         <x-icon :name="$icon" class="h-[18px] w-[18px]" />
@@ -26,7 +26,7 @@
             </div>
 
             @isset($actions)
-                <div class="flex flex-wrap items-center gap-2">{{ $actions }}</div>
+                <div class="flex shrink-0 flex-wrap items-center gap-2">{{ $actions }}</div>
             @endisset
         </header>
     @endif

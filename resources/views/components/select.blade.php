@@ -1,9 +1,11 @@
 {{-- components/select.blade.php
-     Props : name, label, options ([nilai => label]), value, placeholder, hint, size (md | sm) --}}
+     Props : name, label, options ([nilai => label]), value, placeholder, hint, size (md | sm | compact)
+     Slot  : opsi tambahan (mis. <template x-for> untuk opsi dinamis Alpine) --}}
 @props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => null, 'hint' => null, 'size' => 'md'])
 
 @php
     $small       = $size === 'sm';
+    $compact     = $size === 'compact';
     $hasError    = $errors->has($name);
     $required    = $attributes->has('required');
     $describedBy = $hasError ? $name.'-error' : ($hint ? $name.'-hint' : null);
@@ -29,7 +31,7 @@
             name="{{ $name }}"
             @if ($hasError) aria-invalid="true" @endif
             @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
-            {{ $attributes->merge(['class' => 'block w-full cursor-pointer appearance-none rounded-md border bg-white '.($small ? 'py-1.5 pl-2.5 pr-8 text-xs' : 'py-3 pl-4 pr-10 text-sm').' text-ink shadow-xs transition duration-200 focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$state]) }}
+            {{ $attributes->merge(['class' => 'block w-full cursor-pointer appearance-none rounded-md border bg-white '.($small ? 'py-1.5 pl-2.5 pr-8 text-xs' : ($compact ? 'py-2 pl-3 pr-9 text-sm' : 'py-3 pl-4 pr-10 text-sm')).' text-ink shadow-xs transition duration-200 focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$state]) }}
         >
             @if ($placeholder)
                 <option value="">{{ $placeholder }}</option>
@@ -38,6 +40,8 @@
             @foreach ($options as $key => $text)
                 <option value="{{ $key }}" @selected((string) old($name, $value) === (string) $key)>{{ $text }}</option>
             @endforeach
+
+            {{ $slot }}
         </select>
 
         <svg class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted transition-colors group-focus-within:text-gold" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>

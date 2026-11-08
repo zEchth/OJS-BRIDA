@@ -1,5 +1,5 @@
 {{-- components/input.blade.php
-     Props : name, label, type, value, hint, icon (opsional, nama ikon x-icon di sisi kiri), size (md | sm, sm = kolom ringkas)
+     Props : name, label, type, value, hint, icon (opsional, nama ikon x-icon di sisi kiri), size (md | sm | compact; sm = kolom ringkas bertulisan kecil, compact = lebih rendah dengan text-sm)
      Otomatis : tanda * bila atribut required, tombol lihat/sembunyikan untuk type=password,
                 label berubah emas saat kolom difokus, pesan error ditautkan lewat aria-describedby. --}}
 @props(['name', 'label' => null, 'type' => 'text', 'value' => null, 'hint' => null, 'icon' => null, 'size' => 'md'])
@@ -11,8 +11,9 @@
     $describedBy = $hasError ? $name.'-error' : ($hint ? $name.'-hint' : null);
 
     $small   = $size === 'sm';
-    $padding = ($icon ? 'pl-10' : ($small ? 'pl-2.5' : 'pl-4')).' '.($isPassword ? 'pr-11' : ($small ? 'pr-2.5' : 'pr-4'));
-    $box     = $small ? 'py-1.5 text-xs' : 'py-3 text-sm';
+    $compact = $size === 'compact';
+    $padding = ($icon ? 'pl-10' : ($small ? 'pl-2.5' : ($compact ? 'pl-3' : 'pl-4'))).' '.($isPassword ? 'pr-11' : ($small ? 'pr-2.5' : ($compact ? 'pr-3' : 'pr-4')));
+    $box     = $small ? 'py-1.5 text-xs' : ($compact ? 'py-2 text-sm' : 'py-3 text-sm');
     $state   = $hasError
         ? 'border-bad focus:border-bad focus:ring-bad/15'
         : 'border-control hover:border-ink/60 focus:border-gold focus:ring-gold/20';

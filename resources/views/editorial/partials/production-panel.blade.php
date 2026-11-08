@@ -78,7 +78,7 @@
                 @if (blank($meta?->doi) && filled($journal->doi_prefix))
                     <form method="POST" action="{{ route('journal.editorial.production.doi.generate', [$journal, $submission]) }}" class="border-t border-line bg-sand/40 px-3 py-2">
                         @csrf
-                        <x-button type="submit" variant="outline" size="xs">Buat DOI otomatis</x-button>
+                        <x-button type="submit" variant="outline" size="sm">Buat DOI otomatis</x-button>
                         <span class="ml-2 text-[11px] text-muted">Pola {{ $journal->doi_prefix }}/singkatan.tahun.nomor urut. DOI juga dibuat otomatis saat artikel dimasukkan ke edisi.</span>
                     </form>
                 @endif
@@ -96,7 +96,7 @@
                     @if ($meta?->doi_status === 'failed')
                         <form method="POST" action="{{ route('journal.editorial.production.doi.retry', [$journal, $submission]) }}" class="border-t border-line bg-sand/40 px-3 py-2">
                             @csrf
-                            <x-button type="submit" variant="outline" size="xs">Coba lagi</x-button>
+                            <x-button type="submit" variant="outline" size="sm">Coba lagi</x-button>
                             <span class="ml-2 text-[11px] text-muted">Mengirim ulang deposit DOI ke Crossref lewat antrean.</span>
                         </form>
                     @endif

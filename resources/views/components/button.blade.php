@@ -1,8 +1,8 @@
 {{-- components/button.blade.php
      variant : primary | gold | outline | ghost | danger | soft
-     size    : xs | sm | md | lg | icon (kotak 36px, 44px di layar sentuh untuk aksi baris tabel)
+     size    : sm (bawaan, untuk semua tombol) | icon (kotak 36px, 44px di layar sentuh untuk aksi baris tabel)
      spin    : tombol submit otomatis menampilkan spinner setelah form dikirim (matikan dengan :spin="false") --}}
-@props(['variant' => 'primary', 'href' => null, 'type' => 'button', 'size' => 'md', 'spin' => true])
+@props(['variant' => 'primary', 'href' => null, 'type' => 'button', 'size' => 'sm', 'spin' => true])
 
 @php
     $base = 'relative inline-flex items-center justify-center gap-2 whitespace-nowrap select-none rounded-md font-semibold transition duration-200 ease-out '
@@ -11,10 +11,7 @@
           .'disabled:pointer-events-none disabled:translate-y-0 disabled:opacity-50 disabled:shadow-none';
 
     $sizes = [
-        'xs'   => 'px-3 py-1.5 text-xs',
         'sm'   => 'px-4 py-2 text-sm',
-        'md'   => 'px-5 py-3 text-sm',
-        'lg'   => 'px-6 py-3.5 text-base',
         'icon' => 'h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 text-sm',
     ];
 
@@ -27,7 +24,7 @@
         'danger'  => 'bg-bad text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_1px_2px_rgb(192_57_43/0.35)] hover:bg-bad/90 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_6px_16px_-4px_rgb(192_57_43/0.5)]',
     ];
 
-    $classes  = $base.' '.($sizes[$size] ?? $sizes['md']).' '.($variants[$variant] ?? $variants['primary']);
+    $classes  = $base.' '.($sizes[$size] ?? $sizes['sm']).' '.($variants[$variant] ?? $variants['primary']);
     $isSubmit = ! $href && $type === 'submit' && $spin;
 @endphp
 

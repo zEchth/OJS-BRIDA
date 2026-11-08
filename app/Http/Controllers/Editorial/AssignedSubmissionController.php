@@ -123,9 +123,9 @@ class AssignedSubmissionController extends Controller
             'canScreen'     => false,
             'conflict'      => false,
             'candidates'    => collect(),
-            'heading'       => 'Naskah Saya',
+            'heading'       => 'Naskah',
             'backUrl'       => route('journal.editorial.assigned.index', $journal),
-            'backLabel'     => 'Naskah Saya',
+            'backLabel'     => 'Naskah',
             'downloadRoute' => 'journal.editorial.assigned.files.download',
         ]);
     }

@@ -29,51 +29,24 @@
             @if ($locked) @method('PUT') @endif
 
             <x-panel title="Pilih jurnal tujuan" subtitle="{{ $locked ? 'Jurnal tidak dapat diganti setelah draft dibuat. Untuk pindah jurnal, hapus draft lalu mulai yang baru.' : 'Naskah dikirim ke satu jurnal tempat Anda terdaftar sebagai Author.' }}">
-                <div class="grid gap-3 p-5 md:grid-cols-2">
-                    @foreach ($journals as $journal)
-                        <x-radio-card name="journal_id" :value="$journal->id" :label="$journal->name"
-                                      :description="$journal->abbreviation"
-                                      :checked="(string) old('journal_id', $submission?->journal_id ?? ($journals->count() === 1 ? $journal->id : '')) === (string) $journal->id"
-                                      :disabled="$locked"
-                                      x-on:change="pickJournal({{ $journal->id }})" />
-                    @endforeach
+                <div class="p-5">
+                    <x-dropdown-field name="journal_id" label="Jurnal" placeholder="Pilih jurnal"
+                                      :options="$journals->mapWithKeys(fn ($journal) => [$journal->id => $journal->name.($journal->abbreviation ? ' ('.$journal->abbreviation.')' : '')])->all()"
+                                      :value="old('journal_id', $submission?->journal_id ?? ($journals->count() === 1 ? $journals->first()->id : null))"
+                                      x-model="journalId" x-on:change="pickJournal($event.target.value)" :disabled="$locked" required />
                 </div>
-                @error('journal_id')
-                    <p class="px-5 pb-4 text-xs font-medium text-bad">{{ $message }}</p>
-                @enderror
             </x-panel>
 
             <x-panel class="mt-6" title="Seksi dan jenis naskah" subtitle="Menentukan persyaratan dan template yang ditampilkan pada langkah berikutnya.">
                 <div class="grid gap-4 p-5 md:grid-cols-2" x-show="journal" x-cloak>
-                    <div>
-                        <label for="section_id" class="mb-1.5 block text-sm font-semibold text-ink">Seksi <span class="text-bad">*</span></label>
-                        <select id="section_id" name="section_id" x-model="sectionId" required
-                                class="block w-full rounded-md border border-control bg-white px-4 py-3 text-sm text-ink shadow-xs focus:border-gold focus:outline-none focus:ring-4 focus:ring-gold/20">
-                            <option value="">Pilih seksi</option>
-                            <template x-for="section in (journal?.sections ?? [])" :key="section.id">
-                                <option :value="section.id" x-text="section.name" :selected="String(section.id) === String(sectionId)"></option>
-                            </template>
-                        </select>
-                        @error('section_id') <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label for="manuscript_type_id" class="mb-1.5 block text-sm font-semibold text-ink">Jenis naskah <span class="text-bad">*</span></label>
-                        <select id="manuscript_type_id" name="manuscript_type_id" x-model="typeId" required
-                                class="block w-full rounded-md border border-control bg-white px-4 py-3 text-sm text-ink shadow-xs focus:border-gold focus:outline-none focus:ring-4 focus:ring-gold/20">
-                            <option value="">Pilih jenis naskah</option>
-                            <template x-for="type in (journal?.types ?? [])" :key="type.id">
-                                <option :value="type.id" x-text="type.name" :selected="String(type.id) === String(typeId)"></option>
-                            </template>
-                        </select>
-                        @error('manuscript_type_id') <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p> @enderror
-                    </div>
+                    <x-dropdown-field name="section_id" label="Seksi" placeholder="Pilih seksi" items="journal?.sections ?? []" x-model="sectionId" required />
+                    <x-dropdown-field name="manuscript_type_id" label="Jenis naskah" placeholder="Pilih jenis naskah" items="journal?.types ?? []" x-model="typeId" required />
                 </div>
                 <p class="p-5 text-sm text-muted" x-show="! journal">Pilih jurnal terlebih dahulu.</p>
             </x-panel>
 
             <div class="mt-6 flex items-center justify-between">
-                <x-button variant="outline" :href="route('dashboard')">Batal</x-button>
+                <x-button variant="outline" :href="route('submissions.index')">Batal</x-button>
                 <x-button type="submit" variant="gold" x-bind:disabled="! journal || ! sectionId || ! typeId">Save and Continue</x-button>
             </div>
         </form>

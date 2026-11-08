@@ -154,7 +154,7 @@
 
             <div class="min-w-0 flex-1">
                 <h1 class="truncate text-xl font-bold tracking-tight sm:text-2xl">{{ $heading ?? $title }}</h1>
-                @if ($activeAssignment?->journal)
+                @if ($activeAssignment?->journal && $activeAssignment->role->slug !== 'author')
                     <p class="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
                         <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
                         <span class="truncate">{{ $activeAssignment->journal->name }}</span>

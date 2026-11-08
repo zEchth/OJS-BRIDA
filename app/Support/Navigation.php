@@ -45,7 +45,7 @@ class Navigation
             ],
             'section_editor' => [
                 ['Dasbor',          'home',            'dashboard'],
-                ['Naskah Saya',     'file-text',       'journal.editorial.assigned.index', 'journal.editorial.assigned.*', null],
+                ['Naskah',          'file-text',       'journal.editorial.assigned.index', 'journal.editorial.assigned.*', null],
                 ['Evaluasi Review', 'clipboard-check', 'journal.editorial.assigned.index', 'journal.editorial.assigned.index', 'siap_dievaluasi'],
                 ['Periksa Revisi',  'pen-line',        'journal.editorial.assigned.index', 'journal.editorial.assigned.index', 'revisi_diperiksa'],
                 ['Copyediting',     'file-pen',        'journal.editorial.copyediting.index', 'journal.editorial.copyediting.*'],
@@ -63,9 +63,8 @@ class Navigation
                 ['Selesai',   'check-circle', 'journal.copyediting.index', 'journal.copyediting.index', 'completed'],
             ],
             'author' => [
-                ['Dasbor',       'home',      'dashboard'],
                 ['Kirim Naskah', 'send',      'wizard.create', 'wizard.*'],
-                ['Naskah Saya',  'file-text', 'submissions.index', 'submissions.*'],
+                ['Naskah',       'file-text', 'submissions.index', 'submissions.*'],
             ],
             default => [
                 ['Dasbor', 'home', 'dashboard'],
@@ -106,7 +105,7 @@ class Navigation
                 ];
             }
 
-            // Item berfilter hanya aktif untuk filternya; "Naskah Saya" tidak aktif saat salah satu filter itu dipakai
+            // Item berfilter hanya aktif untuk filternya; "Naskah" tidak aktif saat salah satu filter itu dipakai
             $active = $enabled && request()->routeIs(...(array) ($pattern ?? $routeName));
             if ($active && $routeName === 'journal.editorial.assigned.index') {
                 $active = $filter !== null

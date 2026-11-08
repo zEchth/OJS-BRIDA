@@ -74,7 +74,7 @@ it('menampilkan kartu tahap penerbitan author dan menaut ke daftar Terbit', func
     stage($this, SubmissionStatus::InProduction, ['author_id' => $author->id]);
     stage($this, SubmissionStatus::Published, ['author_id' => $author->id, 'title' => 'Artikel Saya Terbit']);
 
-    $stats = cards($this, $author);
+    $stats = collect($this->actingAs($author)->get(route('submissions.index'))->viewData('stats'))->keyBy('label');
 
     expect($stats['Copyediting dan Produksi']['value'])->toBe(2)
         ->and($stats['Terbit']['value'])->toBe(1);

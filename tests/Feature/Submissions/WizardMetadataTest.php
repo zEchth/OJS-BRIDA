@@ -115,7 +115,7 @@ describe('batas panjang', function () {
 });
 
 describe('tampilan', function () {
-    it('mengisi ulang data yang sudah tersimpan, kata kunci sebagai teks dipisah koma', function () {
+    it('mengisi ulang data yang sudah tersimpan, kata kunci sebagai tag', function () {
         saveMetadata($this, $this->draft, ['title' => 'Judul Tersimpan', 'abstract' => 'Abstrak tersimpan', 'keywords' => 'energi, desa']);
 
         $this->actingAs($this->author)
@@ -123,7 +123,22 @@ describe('tampilan', function () {
             ->assertOk()
             ->assertSee('value="Judul Tersimpan"', false)
             ->assertSee('Abstrak tersimpan')
-            ->assertSee('value="energi, desa"', false);
+            ->assertSee('energi', false)->assertSee('desa', false)->assertSee('tags: JSON.parse', false)
+            ->assertSee('Ketik satu kata kunci lalu tekan Enter');
+    });
+
+    it('menerima kata kunci sebagai array tag dan membersihkan duplikatnya', function () {
+        saveMetadata($this, $this->draft, ['title' => 'J', 'keywords' => ['energi', ' Desa ', 'ENERGI']])->assertSessionHasNoErrors();
+
+        expect($this->draft->fresh()->keywords)->toBe(['energi', 'Desa']);
+    });
+
+    it('menyediakan tombol Tambah contributor yang membuka modal', function () {
+        $this->actingAs($this->author)
+            ->get(route('wizard.metadata', $this->draft))
+            ->assertSee('Tambah contributor')
+            ->assertSee('add-contributor-title', false)
+            ->assertSee('addOpen', false);
     });
 
     it('menampilkan di Konfirmasi bahwa judul belum diisi sampai metadata disimpan', function () {

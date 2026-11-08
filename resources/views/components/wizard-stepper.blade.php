@@ -14,7 +14,7 @@
                 $done   = $index < $current;
                 $active = $index === $current;
             @endphp
-            <li class="flex flex-1 flex-col items-center text-center {{ $loop->last ? 'flex-none' : '' }} relative" @if ($active) aria-current="step" @endif>
+            <li class="relative flex flex-1 flex-col items-center text-center" @if ($active) aria-current="step" @endif>
                 @unless ($loop->last)
                     <span class="absolute left-1/2 top-4 -z-0 h-0.5 w-full {{ $done ? 'bg-gold' : 'bg-line' }}" aria-hidden="true"></span>
                 @endunless
@@ -31,6 +31,6 @@
     </ol>
 
     @if ($journal)
-        <p class="mt-4 text-center text-sm text-ink/70">Jurnal: <span class="font-semibold text-ink">{{ $journal->name }}</span></p>
+        <p class="mt-8 text-left text-sm text-ink/70">Jurnal: <span class="font-semibold text-ink">{{ $journal->name }}</span></p>
     @endif
 </nav>

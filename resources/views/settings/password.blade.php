@@ -30,12 +30,12 @@
         <x-panel title="Ubah password" subtitle="Gunakan password yang panjang dan tidak dipakai di layanan lain.">
             <div class="grid gap-x-10 gap-y-5 p-5 lg:grid-cols-2">
                 <div class="space-y-5">
-                    <x-input name="current_password" type="password" label="Password saat ini" required autocomplete="current-password" x-model="current" />
+                    <x-input size="compact" name="current_password" type="password" label="Password saat ini" required autocomplete="current-password" x-model="current" />
 
-                    <x-input name="password" type="password" label="Password baru" required autocomplete="new-password" x-model="pw" />
+                    <x-input size="compact" name="password" type="password" label="Password baru" required autocomplete="new-password" x-model="pw" />
 
                     <div>
-                        <x-input name="password_confirmation" type="password" label="Konfirmasi password baru" required autocomplete="new-password" x-model="confirm" />
+                        <x-input size="compact" name="password_confirmation" type="password" label="Konfirmasi password baru" required autocomplete="new-password" x-model="confirm" />
                         <p x-show="confirm.length" x-cloak class="mt-1.5 text-xs font-medium" :class="matches ? 'text-ok' : 'text-bad'"
                            x-text="matches ? 'Password cocok.' : 'Password belum cocok.'" aria-live="polite"></p>
                     </div>

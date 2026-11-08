@@ -28,20 +28,20 @@
             </div>
 
             <div class="grid gap-5 p-5 md:grid-cols-2">
-                <x-input name="name" label="Nama lengkap" :value="$user->name" required autocomplete="name" x-model="name" />
+                <x-input size="compact" name="name" label="Nama lengkap" :value="$user->name" required autocomplete="name" x-model="name" />
 
-                <x-input name="email" type="email" label="Email" :value="$user->email" disabled
+                <x-input size="compact" name="email" type="email" label="Email" :value="$user->email" disabled
                          hint="Email dipakai untuk masuk dan belum dapat diubah di sini." />
 
-                <x-input name="affiliation" label="Afiliasi / instansi" :value="$user->affiliation" autocomplete="organization" />
+                <x-input size="compact" name="affiliation" label="Afiliasi / instansi" :value="$user->affiliation" autocomplete="organization" />
 
-                <x-select name="country" label="Negara" :options="$countries" :value="$user->country" placeholder="Pilih negara" />
+                <x-select size="compact" name="country" label="Negara" :options="$countries" :value="$user->country" placeholder="Pilih negara" />
 
-                <x-input name="orcid" label="ORCID iD" :value="$user->orcid" placeholder="0000-0002-1825-0097" maxlength="19"
+                <x-input size="compact" name="orcid" label="ORCID iD" :value="$user->orcid" placeholder="0000-0002-1825-0097" maxlength="19"
                          hint="Opsional. Format 0000-0000-0000-0000." />
 
                 <div class="md:col-span-2">
-                    <x-textarea name="interests" label="Bidang keahlian / minat riset" rows="3" :value="$user->interests" x-model="interests"
+                    <x-textarea size="compact" name="interests" label="Bidang keahlian / minat riset" rows="3" :value="$user->interests" x-model="interests"
                                 hint="Pisahkan dengan koma. Dipakai editor untuk memilih reviewer." />
 
                     {{-- Pratinjau: setiap bidang tampil sebagai label --}}
@@ -52,7 +52,7 @@
                     </div>
                 </div>
 
-                <div class="md:col-span-2"><x-textarea name="bio" label="Biografi singkat" rows="4" :value="$user->bio" /></div>
+                <div class="md:col-span-2"><x-textarea size="compact" name="bio" label="Biografi singkat" rows="4" :value="$user->bio" /></div>
             </div>
 
             <x-slot:footer>

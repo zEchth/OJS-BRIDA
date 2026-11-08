@@ -26,7 +26,7 @@ function startPayload(Journal $journal, ?Section $section = null, ?ManuscriptTyp
 describe('daftar jurnal', function () {
     it('hanya menampilkan jurnal aktif tempat pengguna Author aktif', function () {
         // Diperiksa pada pilihan jurnal di form; sidebar boleh menampilkan semua penugasan peran
-        $radio = fn (Journal $journal) => 'name="journal_id" value="'.$journal->id.'"';
+        $radio = fn (Journal $journal) => '<option value="'.$journal->id.'"';
 
         $pending  = Journal::factory()->pending()->create();
         $archived = Journal::factory()->archived()->create();
@@ -249,6 +249,6 @@ describe('mengubah draft', function () {
 
 it('mengaktifkan menu Kirim Naskah di sidebar Author', function () {
     $this->actingAs($this->author)
-        ->get(route('dashboard'))
+        ->get(route('submissions.index'))
         ->assertSee(route('wizard.create'), false);
 });

@@ -29,7 +29,6 @@ class DashboardData
             'section_editor' => ['dashboard.section-editor', $this->sectionEditor()],
             'reviewer'       => ['dashboard.reviewer', $this->reviewer()],
             'copy_editor'    => ['dashboard.copy-editor', $this->copyEditor()],
-            'author'         => ['dashboard.author', $this->author()],
         };
     }
 
@@ -186,7 +185,7 @@ class DashboardData
         $late           = $mine()->overdue()->count();
 
         $stats = [
-            ['label' => 'Naskah Saya',    'value' => $mine()->active()->count(), 'href' => $list('aktif')],
+            ['label' => 'Naskah',         'value' => $mine()->active()->count(), 'href' => $list('aktif')],
             ['label' => 'Perlu Reviewer', 'value' => $needReviewer, 'tone' => $this->tone($needReviewer, 'warn'), 'href' => $list('perlu_reviewer')],
             ['label' => 'Perlu Evaluasi', 'value' => $needEvaluation, 'tone' => $this->tone($needEvaluation, 'warn'), 'href' => $list('siap_dievaluasi')],
             ['label' => 'Revisi Menunggu Diperiksa', 'value' => $revisionCheck, 'tone' => $this->tone($revisionCheck, 'warn'), 'href' => $list('revisi_diperiksa')],
@@ -269,34 +268,6 @@ class DashboardData
             ->orderByRaw('c.due_date IS NULL, c.due_date ASC')
             ->limit(10)
             ->get(['c.id', 'c.status', 'c.due_date', 's.id as submission_id', 's.title']);
-
-        return compact('stats', 'rows');
-    }
-
-    // -----------------------------------------------------------------
-    // Author (lintas jurnal)
-    // -----------------------------------------------------------------
-    private function author(): array
-    {
-        $mine = fn () => DB::table('submissions')->where('author_id', $this->user->id);
-
-        $stats = [
-            ['label' => 'Total Naskah',  'value' => $mine()->count()],
-            ['label' => 'Dalam Review',  'value' => $mine()->whereIn('status', ['in_review', 'awaiting_decision'])->count()],
-            ['label'   => 'Perlu Revisi',  'value' => $mine()->where('status', 'revision_required')->count(),
-                'tone' => $this->tone($mine()->where('status', 'revision_required')->count(), 'warn'),
-                'href' => route('submissions.index', ['status' => SubmissionStatus::RevisionRequired->value])],
-            ['label' => 'Copyediting dan Produksi', 'value' => $mine()->whereIn('status', ['in_copyediting', 'in_production', 'scheduled'])->count()],
-            ['label'   => 'Terbit',        'value' => $mine()->where('status', 'published')->count(),
-                'href' => route('submissions.index', ['status' => SubmissionStatus::Published->value])],
-        ];
-
-        $rows = DB::table('submissions as s')
-            ->join('journals as j', 'j.id', '=', 's.journal_id')
-            ->where('s.author_id', $this->user->id)
-            ->orderByDesc('s.updated_at')
-            ->limit(8)
-            ->get(['s.id', 's.title', 's.status', 's.updated_at', 'j.name as journal_name']);
 
         return compact('stats', 'rows');
     }

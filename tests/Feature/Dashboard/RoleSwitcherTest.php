@@ -8,7 +8,7 @@ it('menggabungkan peran Author di beberapa jurnal menjadi satu pilihan di pemili
     grantRole($user, RoleSlug::Author, Journal::factory()->create());
     grantRole($user, RoleSlug::Reviewer, Journal::factory()->create());
 
-    $response = $this->actingAs($user)->get(route('dashboard'));
+    $response = $this->actingAs($user)->get(route('submissions.index'));
 
     $options = $response->viewData('myAssignments');
 
@@ -20,7 +20,7 @@ it('tidak menampilkan pemilih peran bila pengguna hanya Author di beberapa jurna
     $user = userWithRole(RoleSlug::Author, Journal::factory()->create());
     grantRole($user, RoleSlug::Author, Journal::factory()->create());
 
-    $response = $this->actingAs($user)->get(route('dashboard'));
+    $response = $this->actingAs($user)->get(route('submissions.index'));
 
     expect($response->viewData('myAssignments'))->toHaveCount(1);
     $response->assertDontSee('Ganti peran');

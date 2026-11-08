@@ -50,7 +50,7 @@
                             @endif
                         </span>
                         @if ($manuscript)
-                            <x-button variant="outline" size="xs" :href="route('journal.copyediting.files.download', [$journal, $submission, $manuscript])"><x-icon name="download" class="h-3.5 w-3.5" /> Unduh</x-button>
+                            <x-button variant="outline" size="sm" :href="route('journal.copyediting.files.download', [$journal, $submission, $manuscript])"><x-icon name="download" class="h-3.5 w-3.5" /> Unduh</x-button>
                         @endif
                     </div>
                 </div>

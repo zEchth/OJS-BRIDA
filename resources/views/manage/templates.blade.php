@@ -55,11 +55,12 @@
                 <x-select name="language" label="Bahasa" :options="$languages" placeholder="Tidak ditentukan" />
             </div>
 
-            <x-file-field name="file" label="Berkas template" accept=".docx,.doc,.odt,.rtf,.pdf"
-                          hint="DOCX, DOC, ODT, RTF, atau PDF. Maksimal 10 MB." required />
-
-            <div class="flex justify-end">
-                <x-button type="submit" variant="gold">Unggah template</x-button>
+            <div class="flex flex-wrap items-start gap-3">
+                <div class="min-w-0 flex-1 basis-64">
+                    <x-file-field name="file" label="Berkas template" accept=".docx,.doc,.odt,.rtf,.pdf"
+                                  hint="DOCX, DOC, ODT, RTF, atau PDF. Maksimal 10 MB." required />
+                </div>
+                <x-button type="submit" variant="gold" class="sm:mt-[1.625rem]">Unggah template</x-button>
             </div>
         </form>
     </x-panel>

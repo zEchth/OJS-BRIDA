@@ -145,7 +145,7 @@
                                 <form method="POST" action="{{ route('journal.editorial.issues.articles.store', [$journal, $issue]) }}">
                                     @csrf
                                     <input type="hidden" name="submission_id" value="{{ $candidate->id }}">
-                                    <x-button type="submit" variant="outline" size="xs">Masukkan</x-button>
+                                    <x-button type="submit" variant="outline" size="sm">Masukkan</x-button>
                                 </form>
                             </li>
                         @endforeach

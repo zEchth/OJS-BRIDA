@@ -6,11 +6,13 @@
             <div class="flex flex-col gap-6 p-5 sm:flex-row">
                 <x-journal-cover :journal="$journal" size="lg" />
 
-                <form method="POST" action="{{ route('journal.manage.cover.update', $journal) }}" enctype="multipart/form-data" class="min-w-0 flex-1 space-y-4">
+                <form method="POST" action="{{ route('journal.manage.cover.update', $journal) }}" enctype="multipart/form-data" class="flex min-w-0 flex-1 flex-wrap items-start gap-3">
                     @csrf
-                    <x-file-field name="cover" label="Unggah sampul baru" accept=".jpg,.jpeg,.png,.webp"
-                                  hint="JPG, PNG, atau WEBP. Maksimal 2 MB, minimal 300 × 400 piksel. Disarankan rasio 3:4 (potret); gambar dipotong otomatis agar pas." required />
-                    <x-button type="submit" variant="gold">Simpan sampul</x-button>
+                    <div class="min-w-0 flex-1 basis-64">
+                        <x-file-field name="cover" label="Unggah sampul baru" accept=".jpg,.jpeg,.png,.webp"
+                                      hint="JPG, PNG, atau WEBP. Maksimal 2 MB, minimal 300 × 400 piksel. Disarankan rasio 3:4 (potret); gambar dipotong otomatis agar pas." required />
+                    </div>
+                    <x-button type="submit" variant="gold" class="sm:mt-[1.625rem]">Simpan sampul</x-button>
                 </form>
             </div>
         </x-panel>

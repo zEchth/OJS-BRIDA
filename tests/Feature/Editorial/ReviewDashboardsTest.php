@@ -47,7 +47,7 @@ describe('dasbor Section Editor', function () {
 
         $stats = dashboardStats($this->actingAs($this->editor)->get(route('dashboard')));
 
-        expect($stats['Naskah Saya'])->toBe(4)
+        expect($stats['Naskah'])->toBe(4)
             ->and($stats['Perlu Reviewer'])->toBe(2)
             ->and($stats['Perlu Evaluasi'])->toBe(1)
             ->and($stats['Terlambat'])->toBe(1);
@@ -82,7 +82,7 @@ describe('dasbor Section Editor', function () {
 
         $stats = dashboardStats($this->actingAs($this->editor)->get(route('dashboard')));
 
-        expect($stats['Naskah Saya'])->toBe(1)->and($stats['Perlu Reviewer'])->toBe(1);
+        expect($stats['Naskah'])->toBe(1)->and($stats['Perlu Reviewer'])->toBe(1);
     });
 
     it('tidak menghitung ronde yang sudah ditutup sebagai reviewer yang ada', function () {

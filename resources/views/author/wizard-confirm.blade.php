@@ -92,7 +92,8 @@
         @endif
     </x-panel>
 
-    <form method="POST" action="{{ route('wizard.submit', $submission) }}" class="mt-6 flex items-center justify-between">
+    <form method="POST" action="{{ route('wizard.submit', $submission) }}" class="mt-6 flex items-center justify-between"
+          data-confirm="Kirim naskah ini sekarang? Setelah dikirim, naskah tidak dapat diubah." data-confirm-title="Kirim naskah" data-confirm-ok="Ya, kirim naskah" data-confirm-tone="gold">
         @csrf
         <x-button variant="outline" :href="route('wizard.metadata', $submission)">Back</x-button>
         <x-button type="submit" variant="gold" :disabled="! $ready">Finish Submission</x-button>

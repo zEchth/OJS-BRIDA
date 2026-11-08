@@ -11,6 +11,7 @@ use App\Models\SubmissionLog;
 use App\Models\SubmissionRevision;
 use App\Services\SubmissionWithdrawer;
 use App\Support\AuthorDecisionLetters;
+use App\Support\AuthorSubmissionStats;
 use App\Support\Countries;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/** Naskah Saya: daftar dan detail naskah milik author yang login. */
+/** Naskah: daftar dan detail naskah milik author yang login. */
 class MySubmissionController extends Controller
 {
     /** Tahap berkas yang boleh dilihat author. Tahap lain (mis. lampiran review) tersembunyi secara bawaan. */
@@ -28,10 +29,12 @@ class MySubmissionController extends Controller
     public function index(Request $request): View
     {
         $status = SubmissionStatus::tryFrom((string) $request->query('status'));
+        $search = trim((string) $request->query('q'));
 
         $submissions = Submission::query()
             ->where('author_id', $request->user()->id)
             ->when($status, fn ($query) => $query->where('status', $status->value))
+            ->when($search !== '', fn ($query) => $query->matchingSearch($search))
             ->with('journal:id,name')
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
@@ -41,6 +44,8 @@ class MySubmissionController extends Controller
         return view('author.submissions-index', [
             'submissions'   => $submissions,
             'status'        => $status,
+            'search'        => $search,
+            'stats'         => AuthorSubmissionStats::for($request->user()),
             'statusOptions' => collect(SubmissionStatus::cases())->mapWithKeys(fn (SubmissionStatus $case) => [$case->value => $case->label()])->all(),
         ]);
     }

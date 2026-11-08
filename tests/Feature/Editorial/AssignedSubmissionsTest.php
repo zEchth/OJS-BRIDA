@@ -174,7 +174,7 @@ describe('unduh berkas', function () {
     });
 });
 
-it('mengaktifkan menu Naskah Saya di sidebar Section Editor', function () {
+it('mengaktifkan menu Naskah di sidebar Section Editor', function () {
     $this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal))
         ->assertSee(route('journal.editorial.assigned.index', $this->journal), false);
 });

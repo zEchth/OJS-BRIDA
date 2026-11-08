@@ -1,25 +1,36 @@
-{{-- author/submissions-index.blade.php -- Naskah Saya: daftar naskah milik author. --}}
-<x-layouts.app title="Naskah Saya" heading="Naskah Saya">
+{{-- author/submissions-index.blade.php -- Naskah: daftar naskah milik author. --}}
+@php
+    $url   = fn (array $except = []) => route('submissions.index', array_diff_key(array_filter(['q' => $search, 'status' => $status?->value]), array_flip($except)));
+    $chips = array_values(array_filter([
+        $search !== '' ? ['label' => 'Cari: '.$search, 'url' => $url(['q'])] : null,
+        $status        ? ['label' => 'Status: '.$status->label(), 'url' => $url(['status'])] : null,
+    ]));
+@endphp
+<x-layouts.app title="Naskah" heading="Naskah">
     <x-slot:actions>
         <x-button variant="gold" size="sm" :href="route('wizard.create')">Kirim Naskah</x-button>
     </x-slot:actions>
 
-    <x-panel>
+    <x-stat-grid :stats="$stats" />
+
+    <x-panel class="mt-6">
         <form method="GET" action="{{ route('submissions.index') }}" class="flex flex-wrap items-end gap-3 border-b border-line p-5">
-            <div class="w-full sm:w-64">
-                <x-select name="status" label="Status" :options="$statusOptions" :value="$status?->value" placeholder="Semua status" />
+            <x-search-field size="compact" class="flex-1 basis-64" placeholder="Cari judul atau ID (mis. BR-12)..." />
+            <div class="w-full sm:w-52">
+                <x-select name="status" size="compact" aria-label="Status" :options="$statusOptions" :value="$status?->value" placeholder="Semua status" />
             </div>
-            <x-button type="submit" variant="outline">Terapkan</x-button>
-            @if ($status)
-                <a href="{{ route('submissions.index') }}" class="pb-2 text-xs font-semibold text-gold-dark hover:underline">Hapus filter</a>
-            @endif
+            <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
         </form>
+
+        @if (count($chips) > 0)
+            <x-filter-chips :chips="$chips" :clear-url="route('submissions.index')" class="border-b border-line px-5 py-3" />
+        @endif
 
         @if ($submissions->isEmpty())
             <div class="p-5">
-                @if ($status)
-                    <x-empty-state title="Tidak ada naskah dengan status ini" icon="search-x">
-                        Coba ubah atau hapus filter status.
+                @if (count($chips) > 0)
+                    <x-empty-state title="Tidak ada naskah yang cocok" icon="search-x">
+                        Coba ubah atau hapus pencarian dan filter.
                     </x-empty-state>
                 @else
                     <x-empty-state title="Belum ada naskah" icon="file-text">
