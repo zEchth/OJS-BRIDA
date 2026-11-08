@@ -1,6 +1,6 @@
 <x-layouts.app title="Ubah Template" heading="Ubah Template">
     <x-slot:actions>
-        <x-button variant="outline" size="sm" :href="route('journal.manage.templates.index', $journal)">&larr; Template Manuskrip</x-button>
+        <x-button size="sm" :href="route('journal.manage.templates.index', $journal)">&larr; Template Manuskrip</x-button>
     </x-slot:actions>
 
     @php
@@ -15,11 +15,11 @@
 
             <x-panel title="Data template">
                 <div class="space-y-5 p-5">
-                    <x-input name="label" label="Label template" :value="$template->label" required />
+                    <x-input size="compact" name="label" label="Label template" :value="$template->label" required />
 
                     <div class="grid gap-4 md:grid-cols-2">
-                        <x-select name="manuscript_type_id" label="Jenis naskah" :options="$types" :value="$template->manuscript_type_id" placeholder="Semua jenis" />
-                        <x-select name="language" label="Bahasa" :options="$languages" :value="$template->language" placeholder="Tidak ditentukan" />
+                        <x-select size="compact" name="manuscript_type_id" label="Jenis naskah" :options="$types" :value="$template->manuscript_type_id" placeholder="Semua jenis" />
+                        <x-select size="compact" name="language" label="Bahasa" :options="$languages" :value="$template->language" placeholder="Tidak ditentukan" />
                     </div>
 
                     <div>

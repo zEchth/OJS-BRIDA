@@ -149,8 +149,8 @@ it('mengizinkan pengaturan untuk jurnal yang belum aktif', function () {
 });
 
 it('menampilkan menu Crossref & DOI di sidebar Admin Jurnal dan EIC saja', function () {
-    $this->actingAs($this->admin)->get(route('dashboard'))->assertSee(crossrefUrl($this), false);
+    $this->actingAs($this->admin)->get(route('journal.manage.settings.edit', $this->journal))->assertSee(crossrefUrl($this), false);
     $this->actingAs($this->eic)->get(route('journal.editorial.screening', $this->journal))->assertSee(crossrefUrl($this), false);
 
-    $this->actingAs(userWithRole(RoleSlug::SectionEditor, $this->journal))->get(route('dashboard'))->assertDontSee(crossrefUrl($this), false);
+    $this->actingAs(userWithRole(RoleSlug::SectionEditor, $this->journal))->get(route('journal.editorial.assigned.index', $this->journal))->assertOk()->assertDontSee(crossrefUrl($this), false);
 });

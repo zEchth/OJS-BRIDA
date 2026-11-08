@@ -98,10 +98,10 @@
                     <x-alert type="warning">Belum ada Copy Editor aktif di jurnal ini. Admin Jurnal dapat menambahkannya di Pengguna &amp; Peran.</x-alert>
                 @endif
                 <div class="grid gap-2 sm:grid-cols-2">
-                    <x-select size="sm" name="copyeditor_id" label="Copy Editor" required :options="$copyEditors" :value="old('copyeditor_id', $copyediting?->copyeditor_id)" placeholder="Pilih Copy Editor" />
-                    <x-input size="sm" type="date" name="due_date" label="Tenggat" :value="old('due_date', $copyediting?->due_date?->format('Y-m-d'))" hint="Kosong = bawaan tahap." />
+                    <x-select size="compact" name="copyeditor_id" label="Copy Editor" required :options="$copyEditors" :value="old('copyeditor_id', $copyediting?->copyeditor_id)" placeholder="Pilih Copy Editor" />
+                    <x-input size="compact" type="date" name="due_date" label="Tenggat" :value="old('due_date', $copyediting?->due_date?->format('Y-m-d'))" hint="Kosong = bawaan tahap." />
                 </div>
-                <x-textarea size="sm" name="notes" label="Catatan untuk Copy Editor" rows="1" maxlength="2000" :value="old('notes', $copyediting?->notes)" />
+                <x-textarea size="compact" name="notes" label="Catatan untuk Copy Editor" rows="1" maxlength="2000" :value="old('notes', $copyediting?->notes)" />
                 <x-button type="submit" variant="gold" size="sm" :disabled="count($copyEditors) === 0">{{ $copyediting ? 'Simpan penugasan' : 'Tugaskan' }}</x-button>
             </form>
         @endif

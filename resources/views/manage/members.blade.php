@@ -132,7 +132,7 @@
     <x-panel class="mt-6" title="Tambah anggota" subtitle="Peran Admin Jurnal hanya bisa ditetapkan oleh Admin Sistem.">
         <form method="POST" action="{{ route('journal.manage.members.store', $journal) }}" class="grid gap-4 p-5 sm:grid-cols-3">
             @csrf
-            <x-input name="email" type="email" label="Email pengguna" placeholder="nama@instansi.go.id" icon="mail" hint="Pengguna harus sudah punya akun." />
+            <x-input size="compact" name="email" type="email" label="Email pengguna" placeholder="nama@instansi.go.id" icon="mail" hint="Pengguna harus sudah punya akun." />
             <x-select size="compact" name="role" label="Peran" placeholder="Pilih peran" :options="$addRoles" />
             <div class="flex items-start sm:pt-[26px]">
                 <x-button type="submit" variant="gold">Tambahkan</x-button>

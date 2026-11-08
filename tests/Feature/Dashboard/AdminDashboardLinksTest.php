@@ -20,11 +20,13 @@ it('menaut kartu dasbor Admin Sistem ke halaman yang sesuai', function () {
         ->and($stats['Artikel Terbit'])->not->toHaveKey('href');
 });
 
-it('menaut kartu dasbor Admin Jurnal ke daftar anggota jurnalnya, tanpa menaut ke naskah', function () {
+it('menaut kartu Admin Jurnal di halaman Atur Jurnal ke daftar anggota jurnalnya, tanpa menaut ke naskah', function () {
     $journal = Journal::factory()->create();
     $admin   = userWithRole(RoleSlug::JournalAdmin, $journal);
 
-    $response = $this->actingAs($admin)->get(route('dashboard'));
+    $this->actingAs($admin)->get(route('dashboard'))->assertRedirect(route('journal.manage.settings.edit', $journal));
+
+    $response = $this->actingAs($admin)->get(route('journal.manage.settings.edit', $journal));
 
     $response->assertOk()
         ->assertSee(route('journal.manage.members.index', [$journal, 'status' => 'pending']), false)

@@ -40,14 +40,6 @@ class DashboardData
         return DB::table('submissions')->where('journal_id', $this->jid());
     }
 
-    private function late(Builder $query): int
-    {
-        return $query
-            ->whereIn('status', SubmissionStatus::active())
-            ->where('due_at', '<', now())
-            ->count();
-    }
-
     private function tone(int $count, string $tone): ?string
     {
         return $count > 0 ? $tone : null;
@@ -96,34 +88,6 @@ class DashboardData
     // -----------------------------------------------------------------
     // Admin Jurnal
     // -----------------------------------------------------------------
-    private function journalAdmin(): array
-    {
-        $pendingQuery = fn () => DB::table('user_journal_roles as ujr')
-            ->join('roles as r', 'r.id', '=', 'ujr.role_id')
-            ->join('users as u', 'u.id', '=', 'ujr.user_id')
-            ->where('ujr.journal_id', $this->jid())
-            ->where('ujr.status', 'pending');
-
-        $pendingCount = $pendingQuery()->count();
-        $late         = $this->late($this->journalSubmissions());
-
-        $stats = [
-            ['label' => 'Permintaan Peran', 'value' => $pendingCount, 'tone' => $this->tone($pendingCount, 'warn'), 'href' => route('journal.manage.members.index', [$this->assignment->journal, 'status' => 'pending'])],
-            ['label' => 'Naskah Aktif',     'value' => $this->journalSubmissions()->whereIn('status', SubmissionStatus::active())->count()],
-            ['label' => 'Terlambat',        'value' => $late, 'tone' => $this->tone($late, 'bad')],
-            ['label' => 'Pengguna Aktif',   'value' => DB::table('user_journal_roles')
-                ->where('journal_id', $this->jid())->where('status', 'active')->distinct()->count('user_id'),
-                'href' => route('journal.manage.members.index', [$this->assignment->journal, 'status' => 'active'])],
-        ];
-
-        $pending = $pendingQuery()
-            ->orderBy('ujr.assigned_at')
-            ->limit(10)
-            ->get(['u.name', 'u.email', 'r.name as role_name', 'ujr.assigned_at']);
-
-        return compact('stats', 'pending');
-    }
-
     // -----------------------------------------------------------------
     // Reviewer (tidak menampilkan nama penulis: double-blind).
     // Definisi kartu sama dengan halaman Undangan, Review Berjalan, dan Riwayat.

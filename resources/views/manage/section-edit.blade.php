@@ -16,8 +16,8 @@
 
             <x-panel title="Data seksi">
                 <div class="space-y-5 p-5">
-                    <x-input name="name" label="Nama seksi" :value="$section->name" required />
-                    <x-textarea name="description" label="Deskripsi" rows="3" :value="$section->description" />
+                    <x-input size="compact" name="name" label="Nama seksi" :value="$section->name" required />
+                    <x-textarea size="compact" name="description" label="Deskripsi" rows="3" :value="$section->description" />
 
                     <x-toggle name="is_active" value="1" :checked="$isActive"
                               label="Seksi aktif"
@@ -66,7 +66,7 @@
                     <form method="POST" action="{{ route('journal.manage.sections.editors.store', [$journal, $section]) }}" class="grid gap-4 py-1 sm:grid-cols-3">
                         @csrf
                         <div class="sm:col-span-2">
-                            <x-select name="user_id" label="Tambah Section Editor" placeholder="Pilih pengguna" :options="$candidates" />
+                            <x-select size="compact" name="user_id" label="Tambah Section Editor" placeholder="Pilih pengguna" :options="$candidates" />
                         </div>
                         <div class="flex items-start sm:pt-[26px]">
                             <x-button type="submit" variant="gold">Tambahkan</x-button>

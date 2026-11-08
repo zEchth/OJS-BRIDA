@@ -53,9 +53,9 @@
 
         <form method="POST" action="{{ route('admin.journals.staff.store', $journal) }}" class="grid gap-4 border-t border-line p-5 sm:grid-cols-3">
             @csrf
-            <x-input name="email" type="email" label="Email pengguna" placeholder="nama@instansi.go.id"
+            <x-input size="compact" name="email" type="email" label="Email pengguna" placeholder="nama@instansi.go.id"
                      hint="Pengguna harus sudah punya akun." />
-            <x-select name="role" label="Peran" placeholder="Pilih peran" :options="$roleOptions" />
+            <x-select size="compact" name="role" label="Peran" placeholder="Pilih peran" :options="$roleOptions" />
             <div class="flex items-start sm:pt-7">
                 <x-button type="submit" variant="gold">Tambah staf</x-button>
             </div>

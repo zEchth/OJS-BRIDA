@@ -16,8 +16,8 @@
 
             <x-panel title="Data jenis naskah">
                 <div class="space-y-5 p-5">
-                    <x-input name="name" label="Nama jenis naskah" :value="$type->name" required />
-                    <x-textarea name="description" label="Deskripsi" rows="3" :value="$type->description" />
+                    <x-input size="compact" name="name" label="Nama jenis naskah" :value="$type->name" required />
+                    <x-textarea size="compact" name="description" label="Deskripsi" rows="3" :value="$type->description" />
 
                     <x-toggle name="is_active" value="1" :checked="$isActive"
                               label="Jenis naskah aktif"

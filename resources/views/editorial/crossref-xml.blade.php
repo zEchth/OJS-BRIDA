@@ -1,7 +1,7 @@
 {{-- editorial/crossref-xml.blade.php -- Pratinjau XML deposit Crossref satu artikel (tidak dikirim ke mana pun). --}}
 <x-layouts.app title="XML Crossref" heading="XML Crossref">
     <x-slot:actions>
-        <x-button variant="outline" size="sm" :href="route('journal.editorial.submissions.show', [$journal, $submission])">&larr; Kembali ke naskah</x-button>
+        <x-button size="sm" :href="route('journal.editorial.submissions.show', [$journal, $submission])">&larr; Kembali ke naskah</x-button>
     </x-slot:actions>
 
     <x-panel title="{{ $submission->display_id }} · {{ $submission->display_title }}" icon="file-text" subtitle="Ini isi yang dikirim ke Crossref saat edisi terbit. Halaman ini hanya pratinjau dan tidak mengirim apa pun.">

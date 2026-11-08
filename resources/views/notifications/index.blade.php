@@ -3,7 +3,7 @@
         @if ($unreadCount > 0)
             <form method="POST" action="{{ route('notifications.read') }}">
                 @csrf
-                <x-button type="submit" variant="outline" size="sm">Tandai semua dibaca</x-button>
+                <x-button type="submit" size="sm">Tandai semua dibaca</x-button>
             </form>
         @endif
     </x-slot:actions>
@@ -31,12 +31,14 @@
                         <p class="mt-1 text-xs text-muted">{{ $n->created_at->diffForHumans() }}</p>
                     </div>
 
-                    @unless ($n->is_read)
-                        <form method="POST" action="{{ route('notifications.read-one', $n) }}" class="shrink-0">
-                            @csrf
-                            <button type="submit" class="text-xs font-semibold text-gold hover:text-gold-dark">Tandai dibaca</button>
-                        </form>
-                    @endunless
+                    <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                        @unless ($n->is_read)
+                            <form method="POST" action="{{ route('notifications.read-one', $n) }}">
+                                @csrf
+                                <x-button type="submit" variant="soft" size="sm">Tandai dibaca</x-button>
+                            </form>
+                        @endunless
+                    </div>
                 </div>
             @endforeach
         </x-panel>

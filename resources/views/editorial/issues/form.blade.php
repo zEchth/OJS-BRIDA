@@ -2,7 +2,7 @@
 @php $editing = $issue->exists; @endphp
 <x-layouts.app :title="$editing ? 'Ubah Edisi' : 'Edisi Baru'" :heading="$editing ? 'Ubah '.$issue->label() : 'Edisi Baru'">
     <x-slot:actions>
-        <x-button variant="outline" size="sm" :href="route('journal.editorial.issues.index', $journal)">&larr; Edisi</x-button>
+        <x-button size="sm" :href="route('journal.editorial.issues.index', $journal)">&larr; Edisi</x-button>
     </x-slot:actions>
 
     <x-panel :title="$editing ? 'Data edisi' : 'Edisi baru'" icon="book-open" subtitle="Edisi baru berstatus draf. Volume, nomor, dan tahun harus unik dalam jurnal ini, termasuk terhadap edisi yang diarsipkan (pulihkan dari filter Diarsipkan bila perlu).">

@@ -20,7 +20,7 @@
         'max_extension_days'          => ['label' => 'Batas perpanjangan',   'min' => 0, 'max' => 365],
     ];
 
-    $inputBase = 'w-20 rounded-md border bg-white px-2 py-1.5 text-right text-sm tabular-nums text-ink shadow-xs transition duration-200 focus:outline-none focus:ring-4';
+    $inputBase = 'w-20 rounded-md border bg-white px-2 py-2 text-right text-sm tabular-nums text-ink shadow-xs transition duration-200 focus:outline-none focus:ring-4';
     $inputOk   = 'border-control hover:border-ink/60 focus:border-gold focus:ring-gold/20';
     $inputBad  = 'border-bad focus:border-bad focus:ring-bad/15';
 @endphp

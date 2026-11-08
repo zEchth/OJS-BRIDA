@@ -1,4 +1,4 @@
-<x-layouts.app title="Template Manuskrip" heading="Halaman Jurnal">
+<x-layouts.app title="Template Manuskrip" heading="Atur Jurnal">
     @php
         $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
     @endphp
@@ -50,9 +50,9 @@
         <form method="POST" action="{{ route('journal.manage.templates.store', $journal) }}" enctype="multipart/form-data" class="space-y-4 border-t border-line p-5">
             @csrf
             <div class="grid gap-4 md:grid-cols-3">
-                <x-input name="label" label="Label template" placeholder="Template Artikel Bahasa Indonesia" required />
-                <x-select name="manuscript_type_id" label="Jenis naskah" :options="$types" placeholder="Semua jenis" />
-                <x-select name="language" label="Bahasa" :options="$languages" placeholder="Tidak ditentukan" />
+                <x-input size="compact" name="label" label="Label template" placeholder="Template Artikel Bahasa Indonesia" required />
+                <x-select size="compact" name="manuscript_type_id" label="Jenis naskah" :options="$types" placeholder="Semua jenis" />
+                <x-select size="compact" name="language" label="Bahasa" :options="$languages" placeholder="Tidak ditentukan" />
             </div>
 
             <div class="flex flex-wrap items-start gap-3">

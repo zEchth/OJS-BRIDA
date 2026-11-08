@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -59,12 +60,20 @@ class SectionController extends Controller
                 'name'        => ['required', 'string', 'max:100', Rule::unique('sections', 'name')->where('journal_id', $journal->id)->ignore($section->id)],
                 'description' => ['nullable', 'string', 'max:1000'],
                 'is_active'   => ['boolean'],
+                'editors'     => ['nullable', 'array'],
+                'editors.*'   => ['integer'],
             ],
             [],
             ['name' => 'nama seksi', 'description' => 'deskripsi seksi']
         );
 
-        $section->update($data);
+        $section->update(Arr::only($data, ['name', 'description', 'is_active']));
+
+        // Modal ubah seksi mengirim `sync_editors`: daftar Section Editor diganti sesuai centang. Form ubah lama tidak mengirimnya.
+        if ($request->has('sync_editors')) {
+            $allowed = $this->eligibleEditors($journal)->pluck('id')->merge($section->editors()->pluck('users.id'));
+            $section->editors()->sync(collect($data['editors'] ?? [])->intersect($allowed)->values()->all());
+        }
 
         return redirect()->route('journal.manage.structure', $journal)->with('status', 'Seksi diperbarui.');
     }

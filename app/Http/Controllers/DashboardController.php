@@ -10,7 +10,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    /** Author, EIC, dan Section Editor tidak punya dasbor: ringkasannya ada di halaman Naskah (Author, Section Editor) dan Screening (EIC). */
+    /** Author, EIC, Section Editor, dan Admin Jurnal tidak punya dasbor: ringkasannya ada di halaman Naskah (Author, Section Editor), Screening (EIC), dan Atur Jurnal (Admin Jurnal). */
     public function __invoke(Request $request): View|RedirectResponse
     {
         $user       = $request->user();
@@ -30,6 +30,10 @@ class DashboardController extends Controller
 
         if ($assignment->role->slug === 'section_editor') {
             return redirect()->route('journal.editorial.assigned.index', $assignment->journal);
+        }
+
+        if ($assignment->role->slug === 'journal_admin') {
+            return redirect()->route('journal.manage.settings.edit', $assignment->journal);
         }
 
         [$view, $data] = (new DashboardData($user, $assignment))->build();

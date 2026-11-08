@@ -2,7 +2,7 @@
 @php $label = 'text-[10px] font-semibold uppercase tracking-wide text-muted'; @endphp
 <x-layouts.app :title="$issue->label()" :heading="$issue->label()">
     <x-slot:actions>
-        <x-button variant="outline" size="sm" :href="route('journal.editorial.issues.index', $journal)">&larr; Edisi</x-button>
+        <x-button size="sm" :href="route('journal.editorial.issues.index', $journal)">&larr; Edisi</x-button>
     </x-slot:actions>
 
     <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">

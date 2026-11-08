@@ -8,7 +8,7 @@
 
 <x-layouts.app :title="$submission->display_id" :heading="$heading ?? 'Screening'">
     <x-slot:actions>
-        <x-button variant="outline" size="sm" :href="$backUrl ?? route('journal.editorial.screening', $journal)">&larr; {{ $backLabel ?? 'Screening' }}</x-button>
+        <x-button size="sm" :href="$backUrl ?? route('journal.editorial.screening', $journal)">&larr; {{ $backLabel ?? 'Screening' }}</x-button>
     </x-slot:actions>
 
     <x-progress-tracker :submission="$submission" class="mb-4" />
@@ -19,6 +19,10 @@
         @if ($ready ?? false)
             <x-badge tone="ok" :dot="true">Siap dievaluasi</x-badge>
         @endif
+        <span class="ml-auto flex items-center gap-2 text-xs">
+            <span class="font-semibold text-ink/70">Tenggat tahap</span>
+            <x-due-badge :at="$submission->due_at" />
+        </span>
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
 
@@ -244,7 +248,6 @@
                     <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
                     <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
                     <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Dikirim</dt><dd>{{ \App\Support\Wita::format($submission->submitted_at) ?? '-' }}</dd></div>
-                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Tenggat tahap</dt><dd><x-due-badge :at="$submission->due_at" /></dd></div>
                 </dl>
             </x-panel>
 

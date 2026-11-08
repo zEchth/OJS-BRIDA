@@ -32,37 +32,37 @@
     <x-panel title="Identitas jurnal" subtitle="Nama, nomor ISSN, akreditasi, dan penerbit.">
         <div class="grid gap-5 p-5 sm:grid-cols-2">
             <div class="sm:col-span-2">
-                <x-input name="name" label="Nama jurnal" :value="$journal->name" required />
+                <x-input size="compact" name="name" label="Nama jurnal" :value="$journal->name" required />
             </div>
-            <x-input name="abbreviation" label="Singkatan" :value="$journal->abbreviation" />
-            <x-input name="slug" label="Alamat jurnal (slug)" :value="$journal->slug"
+            <x-input size="compact" name="abbreviation" label="Singkatan" :value="$journal->abbreviation" />
+            <x-input size="compact" name="slug" label="Alamat jurnal (slug)" :value="$journal->slug"
                      hint="Dipakai pada URL: /j/alamat-jurnal. Kosongkan untuk dibuat otomatis dari nama." />
-            <x-input name="issn" label="p-ISSN (cetak)" :value="$journal->issn" />
-            <x-input name="eissn" label="e-ISSN (online)" :value="$journal->eissn" />
-            <x-select name="accreditation" label="Akreditasi" :value="$journal->accreditation" placeholder="Belum terakreditasi"
+            <x-input size="compact" name="issn" label="p-ISSN (cetak)" :value="$journal->issn" />
+            <x-input size="compact" name="eissn" label="e-ISSN (online)" :value="$journal->eissn" />
+            <x-select size="compact" name="accreditation" label="Akreditasi" :value="$journal->accreditation" placeholder="Belum terakreditasi"
                       :options="['SINTA 1' => 'SINTA 1', 'SINTA 2' => 'SINTA 2', 'SINTA 3' => 'SINTA 3', 'SINTA 4' => 'SINTA 4', 'SINTA 5' => 'SINTA 5', 'SINTA 6' => 'SINTA 6']" />
-            <x-input name="publisher" label="Penerbit" :value="$journal->publisher" />
+            <x-input size="compact" name="publisher" label="Penerbit" :value="$journal->publisher" />
         </div>
     </x-panel>
 
     <x-panel title="Konten dan kontak" subtitle="Ditampilkan pada halaman publik jurnal.">
         <div class="space-y-5 p-5">
-            <x-textarea name="description" label="Deskripsi jurnal" rows="4" :value="$journal->description" />
-            <x-textarea name="focus_scope" label="Fokus dan ruang lingkup" rows="4" :value="$journal->focus_scope"
+            <x-textarea size="compact" name="description" label="Deskripsi jurnal" rows="4" :value="$journal->description" />
+            <x-textarea size="compact" name="focus_scope" label="Fokus dan ruang lingkup" rows="4" :value="$journal->focus_scope"
                         hint="Satu topik per baris. Ditampilkan pada halaman jurnal." />
             <div class="grid gap-5 sm:grid-cols-3">
-                <x-input name="contact_email" type="email" label="Email kontak" :value="$journal->contact_email" required />
-                <x-input name="website" type="url" label="Situs web" :value="$journal->website" placeholder="https://" />
-                <x-input name="doi_prefix" label="Prefix DOI" :value="$journal->doi_prefix" placeholder="10.12345" />
+                <x-input size="compact" name="contact_email" type="email" label="Email kontak" :value="$journal->contact_email" required />
+                <x-input size="compact" name="website" type="url" label="Situs web" :value="$journal->website" placeholder="https://" />
+                <x-input size="compact" name="doi_prefix" label="Prefix DOI" :value="$journal->doi_prefix" placeholder="10.12345" />
             </div>
         </div>
     </x-panel>
 
     <x-panel title="Kebijakan" subtitle="Akses, peer review, dan pendaftaran Author.">
         <div class="grid gap-5 p-5 sm:grid-cols-2">
-            <x-select name="access_policy" label="Kebijakan akses" :value="$journal->access_policy"
+            <x-select size="compact" name="access_policy" label="Kebijakan akses" :value="$journal->access_policy"
                       :options="['open_access' => 'Open access', 'delayed_open_access' => 'Delayed open access', 'subscription' => 'Berlangganan']" />
-            <x-select name="review_type" label="Jenis peer review" :value="$journal->review_type"
+            <x-select size="compact" name="review_type" label="Jenis peer review" :value="$journal->review_type"
                       :options="['double_blind' => 'Double blind', 'single_blind' => 'Single blind', 'open' => 'Open review']" />
 
             <div class="sm:col-span-2">

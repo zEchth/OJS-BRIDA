@@ -5,7 +5,7 @@
 
 <x-layouts.app :title="$submission->display_id" heading="Review Berjalan">
     <x-slot:actions>
-        <x-button variant="outline" size="sm" :href="route('journal.review.active', $journal)">&larr; Review Berjalan</x-button>
+        <x-button size="sm" :href="route('journal.review.active', $journal)">&larr; Review Berjalan</x-button>
     </x-slot:actions>
 
     <div class="mb-4 flex flex-col items-start gap-2">

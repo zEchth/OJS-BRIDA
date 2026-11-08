@@ -1,0 +1,108 @@
+<?php
+
+use App\Enums\RoleSlug;
+use App\Models\Journal;
+use App\Models\ManuscriptType;
+use App\Models\Section;
+use App\Support\Navigation;
+
+beforeEach(function () {
+    $this->journal = Journal::factory()->create();
+    $this->admin   = userWithRole(RoleSlug::JournalAdmin, $this->journal);
+});
+
+it('menampilkan tab Umum, Halaman, Persyaratan, Template, dan Sampul di Atur Jurnal', function () {
+    $response = $this->actingAs($this->admin)->get(route('journal.manage.settings.edit', $this->journal))->assertOk();
+
+    foreach (['journal.manage.pages.index', 'journal.manage.requirements.index', 'journal.manage.templates.index', 'journal.manage.cover.edit'] as $route) {
+        $response->assertSee(route($route, $this->journal), false);
+    }
+
+    $response->assertSee('Umum')->assertSee('Persyaratan Pengiriman')->assertSee('Template Manuskrip')->assertSee('Sampul');
+});
+
+it('tidak lagi punya menu Halaman Jurnal, dan Atur Jurnal aktif di semua tab', function (string $route) {
+    $this->actingAs($this->admin)->get(route($route, $this->journal))->assertOk();
+
+    $assignment = $this->admin->journalRoles()->with(['role', 'journal'])->first();
+    $items      = collect(Navigation::for($assignment));
+
+    expect($items->pluck('label')->all())->not->toContain('Halaman Jurnal')
+        ->and($items->where('active', true)->pluck('label')->all())->toBe(['Atur Jurnal']);
+})->with([
+    'journal.manage.settings.edit',
+    'journal.manage.pages.index',
+    'journal.manage.requirements.index',
+    'journal.manage.templates.index',
+    'journal.manage.cover.edit',
+]);
+
+it('menambah seksi dan jenis naskah lewat modal di halaman Seksi & Jenis Naskah', function () {
+    $this->actingAs($this->admin)->get(route('journal.manage.structure', $this->journal))
+        ->assertOk()
+        ->assertSee('Tambah seksi')
+        ->assertSee('Tambah jenis')
+        ->assertSee('addOpen = true', false)
+        ->assertSee(route('journal.manage.sections.store', $this->journal), false)
+        ->assertSee(route('journal.manage.types.store', $this->journal), false);
+
+    $this->actingAs($this->admin)->post(route('journal.manage.sections.store', $this->journal), ['section_name' => 'Artikel Riset'])->assertSessionHasNoErrors();
+    $this->actingAs($this->admin)->post(route('journal.manage.types.store', $this->journal), ['type_name' => 'Studi Kasus'])->assertSessionHasNoErrors();
+
+    expect($this->journal->sections()->where('name', 'Artikel Riset')->exists())->toBeTrue()
+        ->and($this->journal->manuscriptTypes()->where('name', 'Studi Kasus')->exists())->toBeTrue();
+});
+
+it('membuka kembali modal tambah seksi bila validasi gagal', function () {
+    $this->actingAs($this->admin)->from(route('journal.manage.structure', $this->journal))
+        ->post(route('journal.manage.sections.store', $this->journal), ['section_name' => ''])
+        ->assertSessionHasErrors('section_name');
+
+    $this->actingAs($this->admin)->get(route('journal.manage.structure', $this->journal))->assertOk();
+});
+
+describe('modal ubah seksi dan jenis', function () {
+    it('menampilkan tombol ubah (modal) dan hapus (ikon) per baris', function () {
+        $section = Section::factory()->for($this->journal)->create(['name' => 'Seksi Uji']);
+        $type    = ManuscriptType::factory()->for($this->journal)->create(['name' => 'Jenis Uji']);
+
+        $this->actingAs($this->admin)->get(route('journal.manage.structure', $this->journal))
+            ->assertOk()
+            ->assertSee('editOpen = true', false)
+            ->assertSee(route('journal.manage.sections.update', [$this->journal, $section]), false)
+            ->assertSee(route('journal.manage.sections.destroy', [$this->journal, $section]), false)
+            ->assertSee(route('journal.manage.types.update', [$this->journal, $type]), false)
+            ->assertSee(route('journal.manage.types.destroy', [$this->journal, $type]), false)
+            ->assertSee('Hapus seksi Seksi Uji', false);
+    });
+
+    it('menyimpan nama, deskripsi, status, dan daftar Section Editor dari modal', function () {
+        $section = Section::factory()->for($this->journal)->create(['name' => 'Lama', 'is_active' => true]);
+        $keep    = userWithRole(RoleSlug::SectionEditor, $this->journal);
+        $drop    = userWithRole(RoleSlug::SectionEditor, $this->journal);
+        $outside = userWithRole(RoleSlug::SectionEditor, Journal::factory()->create());
+        $section->editors()->attach([$drop->id]);
+
+        $this->actingAs($this->admin)->put(route('journal.manage.sections.update', [$this->journal, $section]), [
+            'name' => 'Baru', 'description' => 'Deskripsi baru', 'sync_editors' => 1, 'editors' => [$keep->id, $outside->id],
+        ])->assertSessionHasNoErrors();
+
+        $section->refresh();
+        expect($section->name)->toBe('Baru')
+            ->and($section->description)->toBe('Deskripsi baru')
+            ->and($section->is_active)->toBeFalse()
+            ->and($section->editors()->pluck('users.id')->all())->toBe([$keep->id]);
+    });
+
+    it('mengosongkan Section Editor bila semua dicentang lepas, tetapi tidak menyentuhnya tanpa sync_editors', function () {
+        $section = Section::factory()->for($this->journal)->create();
+        $editor  = userWithRole(RoleSlug::SectionEditor, $this->journal);
+        $section->editors()->attach($editor);
+
+        $this->actingAs($this->admin)->put(route('journal.manage.sections.update', [$this->journal, $section]), ['name' => 'Tanpa sync', 'is_active' => 1]);
+        expect($section->editors()->count())->toBe(1);
+
+        $this->actingAs($this->admin)->put(route('journal.manage.sections.update', [$this->journal, $section]), ['name' => 'Dengan sync', 'is_active' => 1, 'sync_editors' => 1]);
+        expect($section->editors()->count())->toBe(0);
+    });
+});

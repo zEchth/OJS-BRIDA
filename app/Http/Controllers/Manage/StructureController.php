@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Journal;
 use App\Models\ManuscriptType;
 use App\Models\Section;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -29,6 +30,18 @@ class StructureController extends Controller
             ->selectRaw('manuscript_type_id, count(*) as total')
             ->pluck('total', 'manuscript_type_id');
 
-        return view('manage.structure', compact('journal', 'sections', 'types', 'sectionUsage', 'typeUsage'));
+        // Pilihan Section Editor di modal ubah seksi: pengguna aktif berperan Section Editor aktif, ditambah editor yang sudah terpasang
+        $eligible = User::query()
+            ->where('is_active', true)
+            ->whereHas('journalRoles', fn ($q) => $q
+                ->where('journal_id', $journal->id)
+                ->where('status', 'active')
+                ->whereHas('role', fn ($r) => $r->where('slug', 'section_editor')))
+            ->orderBy('name')
+            ->pluck('name', 'id');
+
+        $editorOptions = fn (Section $section) => $eligible->union($section->editors->pluck('name', 'id'))->all();
+
+        return view('manage.structure', compact('journal', 'sections', 'types', 'sectionUsage', 'typeUsage', 'editorOptions'));
     }
 }

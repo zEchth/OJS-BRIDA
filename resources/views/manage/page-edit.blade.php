@@ -1,6 +1,6 @@
 <x-layouts.app title="Ubah Halaman" heading="Ubah Halaman">
     <x-slot:actions>
-        <x-button variant="outline" size="sm" :href="route('journal.manage.pages.index', $journal)">&larr; Halaman Jurnal</x-button>
+        <x-button size="sm" :href="route('journal.manage.pages.index', $journal)">&larr; Halaman</x-button>
     </x-slot:actions>
 
     @php $isActive = session()->hasOldInput() ? (bool) old('is_active') : (bool) $page->is_active; @endphp
@@ -12,18 +12,18 @@
 
             <x-panel title="Isi halaman">
                 <div class="space-y-5 p-5">
-                    <x-input name="title" label="Judul halaman" :value="$page->title" required />
+                    <x-input size="compact" name="title" label="Judul halaman" :value="$page->title" required />
 
                     <div class="rounded-md bg-sand px-4 py-3 text-xs text-ink/80">
                         Alamat halaman: <strong>/j/{{ $journal->slug }}/p/{{ $page->slug }}</strong>
                         <span class="text-muted">(tidak dapat diubah)</span>
                     </div>
 
-                    <x-textarea name="content" label="Konten" rows="18" :value="$page->content" class="font-mono text-[13px]"
+                    <x-textarea size="compact" name="content" label="Konten" rows="18" :value="$page->content" class="font-mono text-[13px]"
                                 hint="Mendukung Markdown: ## Judul bagian, **tebal**, *miring*, daftar dengan tanda - atau 1., dan tautan [teks](https://alamat). HTML mentah tidak dipakai." />
 
                     <div class="grid gap-5 sm:grid-cols-2">
-                        <x-input name="sort_order" type="number" label="Urutan di Quick Menu" :value="$page->sort_order" hint="Angka kecil tampil lebih dulu." />
+                        <x-input size="compact" name="sort_order" type="number" label="Urutan di Quick Menu" :value="$page->sort_order" hint="Angka kecil tampil lebih dulu." />
 
                         <div class="flex items-center">
                             <div>

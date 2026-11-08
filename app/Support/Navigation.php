@@ -26,12 +26,10 @@ class Navigation
                 ['Peran',    'shield',    'admin.roles.index',    'admin.roles.*'],
             ],
             'journal_admin' => [
-                ['Dasbor',               'home',      'dashboard'],
-                ['Pengaturan Jurnal',    'sliders',   'journal.manage.settings.edit',  'journal.manage.settings.*'],
+                ['Atur Jurnal',          'book-open',  'journal.manage.settings.edit',  ['journal.manage.settings.*', 'journal.manage.pages.*', 'journal.manage.requirements.*', 'journal.manage.templates.*', 'journal.manage.cover.*']],
                 ['Seksi & Jenis Naskah', 'layers',    'journal.manage.structure',      ['journal.manage.structure', 'journal.manage.sections.*', 'journal.manage.types.*']],
                 ['Tenggat Tahap',        'clock',     'journal.manage.deadlines.edit', 'journal.manage.deadlines.*'],
                 ['Pengguna & Peran',     'users',     'journal.manage.members.index',  'journal.manage.members.*'],
-                ['Halaman Jurnal',       'file-text', 'journal.manage.pages.index',    ['journal.manage.pages.*', 'journal.manage.requirements.*', 'journal.manage.templates.*', 'journal.manage.cover.*']],
                 ['Crossref & DOI',       'lock',      'journal.crossref.edit',         'journal.crossref.*'],
             ],
             'eic' => [

@@ -1,4 +1,4 @@
-<x-layouts.app title="Persyaratan Pengiriman" heading="Halaman Jurnal">
+<x-layouts.app title="Persyaratan Pengiriman" heading="Atur Jurnal">
     @php
         $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
     @endphp
@@ -60,7 +60,7 @@
 
         <form method="POST" action="{{ route('journal.manage.requirements.store', $journal) }}" class="space-y-4 border-t border-line p-5">
             @csrf
-            <x-textarea name="content" label="Persyaratan baru" rows="3" />
+            <x-textarea size="compact" name="content" label="Persyaratan baru" rows="3" />
 
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <label class="flex items-center gap-2 text-sm text-ink">

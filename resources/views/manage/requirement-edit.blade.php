@@ -1,6 +1,6 @@
 <x-layouts.app title="Ubah Persyaratan" heading="Ubah Persyaratan">
     <x-slot:actions>
-        <x-button variant="outline" size="sm" :href="route('journal.manage.requirements.index', $journal)">&larr; Persyaratan Pengiriman</x-button>
+        <x-button size="sm" :href="route('journal.manage.requirements.index', $journal)">&larr; Persyaratan Pengiriman</x-button>
     </x-slot:actions>
 
     @php
@@ -16,7 +16,7 @@
 
             <x-panel title="Data persyaratan">
                 <div class="space-y-5 p-5">
-                    <x-textarea name="content" label="Isi persyaratan" rows="5" :value="$requirement->content" required />
+                    <x-textarea size="compact" name="content" label="Isi persyaratan" rows="5" :value="$requirement->content" required />
 
                     <label class="flex items-start gap-3 text-sm text-ink">
                         <input type="checkbox" name="is_required" value="1" @checked($isRequired) class="mt-0.5 h-4 w-4 rounded border-control accent-gold">

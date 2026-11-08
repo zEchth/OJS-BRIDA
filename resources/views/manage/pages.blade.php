@@ -1,4 +1,4 @@
-<x-layouts.app title="Halaman Jurnal" heading="Halaman Jurnal">
+<x-layouts.app title="Halaman" heading="Atur Jurnal">
     @php
         $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
     @endphp
@@ -67,8 +67,8 @@
 
         <form method="POST" action="{{ route('journal.manage.pages.store', $journal) }}" class="grid gap-4 border-t border-line p-5 sm:grid-cols-3">
             @csrf
-            <x-input name="title" label="Judul halaman kustom" placeholder="Contoh: Kebijakan Privasi" />
-            <x-input name="slug" label="Alamat (opsional)" hint="Kosongkan untuk dibuat otomatis dari judul." />
+            <x-input size="compact" name="title" label="Judul halaman kustom" placeholder="Contoh: Kebijakan Privasi" />
+            <x-input size="compact" name="slug" label="Alamat (opsional)" hint="Kosongkan untuk dibuat otomatis dari judul." />
             <div class="flex items-start sm:pt-7">
                 <x-button type="submit" variant="gold">Tambah halaman</x-button>
             </div>

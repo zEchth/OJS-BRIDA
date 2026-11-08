@@ -7,7 +7,7 @@
 
 <x-layouts.app :title="$submission->display_id" heading="Naskah">
     <x-slot:actions>
-        <x-button variant="outline" size="sm" :href="route('submissions.index')">&larr; Naskah</x-button>
+        <x-button size="sm" :href="route('submissions.index')">&larr; Naskah</x-button>
     </x-slot:actions>
 
     <x-progress-tracker :submission="$submission" class="mb-4" />

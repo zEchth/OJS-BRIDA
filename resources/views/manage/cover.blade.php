@@ -1,4 +1,4 @@
-<x-layouts.app title="Sampul Jurnal" heading="Halaman Jurnal">
+<x-layouts.app title="Sampul Jurnal" heading="Atur Jurnal">
     <x-content-tabs :journal="$journal" active="cover" />
 
     <div class="space-y-6">
