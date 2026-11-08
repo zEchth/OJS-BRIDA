@@ -24,6 +24,15 @@ Naskah (daftar naskah yang ditugaskan kepadanya) dan filter di sidebar.
   yang dihapus. Definisi tiap kartu tetap sama dengan filter daftar yang ditautnya.
 - `AssignedSubmissionController::index` mengirim `stats` ke view.
 
+### Penyesuaian lanjutan
+
+- Menu sidebar **Evaluasi Review** dan **Periksa Revisi** dihapus (hanya halaman Naskah berfilter). Kartu
+  "Perlu Evaluasi" dan "Revisi Menunggu Diperiksa" tetap menaut ke halaman Naskah dengan filter aktif, seperti kartu
+  "Perlu Reviewer". Saat filter itu dipakai, menu "Naskah" yang menyala.
+- Kartu ringkasan disembunyikan di halaman Production (Naskah dengan filter `production`).
+- Kolom cari reviewer di panel Undang reviewer memakai `x-search-field` ukuran `compact`, dengan tombol "Cari"
+  emas `sm`.
+
 ## Pengujian
 
 - Redirect `/dashboard` Section Editor, tidak ada menu Dasbor, kartu di halaman Naskah. Tes lama yang membuka

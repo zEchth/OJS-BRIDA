@@ -32,39 +32,79 @@
     @if ($conflict)
         <x-alert type="warning" class="mb-6">Anda adalah penulis naskah ini sehingga tidak dapat memutuskannya. EIC lain harus memprosesnya.</x-alert>
     @elseif ($canScreen)
-        <x-panel class="mb-6 border-gold/50" title="Keputusan screening" subtitle="Teruskan naskah ke review dengan memilih Section Editor, atau tolak (desk reject).">
-            <div class="grid divide-y divide-line lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-                <div class="p-5">
-                    <h3 class="mb-3 text-sm font-bold text-ink">Teruskan ke review</h3>
+        <div class="mb-6"
+             x-data="{ forwardOpen: {{ $errors->hasAny(['section_editor_id', 'internal_notes']) ? 'true' : 'false' }}, rejectOpen: {{ $errors->hasAny(['comments_to_author', 'reject_notes']) ? 'true' : 'false' }} }"
+             x-on:keydown.escape.window="forwardOpen = false; rejectOpen = false">
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/50 bg-white px-5 py-4 shadow-card">
+                <div class="flex min-w-0 items-center gap-3">
+                    <span class="h-6 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
+                    <div class="min-w-0">
+                        <h2 class="text-base font-bold tracking-tight text-ink">Keputusan screening</h2>
+                        <p class="mt-0.5 text-xs text-muted">Teruskan naskah ke review dengan memilih Section Editor, atau tolak (desk reject).</p>
+                    </div>
+                </div>
+                <div class="flex shrink-0 flex-wrap items-center gap-2">
+                    <x-button type="button" variant="gold" x-on:click="forwardOpen = true">Teruskan ke review</x-button>
+                    <x-button type="button" variant="danger" x-on:click="rejectOpen = true">Tolak naskah</x-button>
+                </div>
+            </div>
+
+            <div x-show="forwardOpen" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="forward-modal-title">
+                <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" x-show="forwardOpen" x-transition.opacity.duration.150ms x-on:click="forwardOpen = false" aria-hidden="true"></div>
+
+                <div x-show="forwardOpen" x-transition.duration.150ms class="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line-strong bg-white shadow-pop">
+                    <header class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+                        <h2 id="forward-modal-title" class="text-sm font-bold tracking-tight text-ink">Teruskan ke review</h2>
+                        <button type="button" class="rounded-md p-1.5 text-muted transition hover:bg-sand hover:text-ink" x-on:click="forwardOpen = false" aria-label="Tutup"><x-icon name="x" class="h-5 w-5" /></button>
+                    </header>
+
                     @if ($candidates->isEmpty())
-                        <x-alert type="warning">Seksi ini belum punya Section Editor aktif. Minta Admin Jurnal menambahkannya di Seksi &amp; Jenis Naskah sebelum naskah dapat diteruskan.</x-alert>
+                        <div class="px-5 py-4">
+                            <x-alert type="warning">Seksi ini belum punya Section Editor aktif. Minta Admin Jurnal menambahkannya di Seksi &amp; Jenis Naskah sebelum naskah dapat diteruskan.</x-alert>
+                        </div>
                     @else
-                        <form method="POST" action="{{ route('journal.editorial.submissions.send-to-review', [$journal, $submission]) }}" class="space-y-4">
+                        <form method="POST" action="{{ route('journal.editorial.submissions.send-to-review', [$journal, $submission]) }}"
+                              data-confirm="Teruskan naskah ini ke review? Section Editor yang dipilih akan ditugaskan." data-confirm-title="Teruskan ke review" data-confirm-ok="Ya, teruskan" data-confirm-tone="gold"
+                              class="flex min-h-0 flex-col">
                             @csrf
-                            <x-select name="section_editor_id" label="Section Editor" required :options="$candidates->pluck('name', 'id')->all()" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
-                            <x-textarea name="internal_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="3" maxlength="2000" :value="old('internal_notes')" />
-                            <div class="flex justify-end">
-                                <x-button type="submit" variant="gold" size="sm">Teruskan ke review</x-button>
+                            <div class="space-y-4 overflow-y-auto px-5 py-4">
+                                <x-select size="compact" name="section_editor_id" label="Section Editor" required :options="$candidates->pluck('name', 'id')->all()" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
+                                <x-textarea size="compact" name="internal_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="3" maxlength="2000" :value="old('internal_notes')" />
                             </div>
+                            <footer class="flex justify-end gap-2 border-t border-line bg-sand/60 px-5 py-3">
+                                <x-button type="button" variant="outline" x-on:click="forwardOpen = false">Batal</x-button>
+                                <x-button type="submit" variant="gold">Teruskan ke review</x-button>
+                            </footer>
                         </form>
                     @endif
                 </div>
+            </div>
 
-                <div class="p-5">
-                    <h3 class="mb-3 text-sm font-bold text-ink">Tolak (desk reject)</h3>
+            <div x-show="rejectOpen" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="reject-modal-title">
+                <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" x-show="rejectOpen" x-transition.opacity.duration.150ms x-on:click="rejectOpen = false" aria-hidden="true"></div>
+
+                <div x-show="rejectOpen" x-transition.duration.150ms class="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line-strong bg-white shadow-pop">
+                    <header class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+                        <h2 id="reject-modal-title" class="text-sm font-bold tracking-tight text-ink">Tolak (desk reject)</h2>
+                        <button type="button" class="rounded-md p-1.5 text-muted transition hover:bg-sand hover:text-ink" x-on:click="rejectOpen = false" aria-label="Tutup"><x-icon name="x" class="h-5 w-5" /></button>
+                    </header>
+
                     <form method="POST" action="{{ route('journal.editorial.submissions.desk-reject', [$journal, $submission]) }}"
-                          data-confirm="Tolak naskah ini? Keputusan desk reject bersifat final dan tidak dapat dibatalkan."
-                          class="space-y-4">
+                          data-confirm="Tolak naskah ini? Keputusan desk reject bersifat final dan tidak dapat dibatalkan." data-confirm-title="Tolak naskah" data-confirm-ok="Ya, tolak naskah"
+                          class="flex min-h-0 flex-col">
                         @csrf
-                        <x-textarea name="comments_to_author" label="Alasan untuk author" required rows="4" maxlength="5000" :value="old('comments_to_author')" hint="Alasan ini ditampilkan kepada author." />
-                        <x-textarea name="reject_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="2" maxlength="2000" :value="old('reject_notes')" />
-                        <div class="flex justify-end">
-                            <x-button type="submit" variant="danger" size="sm">Tolak naskah</x-button>
+                        <div class="space-y-4 overflow-y-auto px-5 py-4">
+                            <x-textarea size="compact" name="comments_to_author" label="Alasan untuk author" required rows="4" maxlength="5000" :value="old('comments_to_author')" hint="Alasan ini ditampilkan kepada author." />
+                            <x-textarea size="compact" name="reject_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="2" maxlength="2000" :value="old('reject_notes')" />
                         </div>
+                        <footer class="flex justify-end gap-2 border-t border-line bg-sand/60 px-5 py-3">
+                            <x-button type="button" variant="outline" x-on:click="rejectOpen = false">Batal</x-button>
+                            <x-button type="submit" variant="danger">Tolak naskah</x-button>
+                        </footer>
                     </form>
                 </div>
             </div>
-        </x-panel>
+        </div>
     @endif
 
     @php

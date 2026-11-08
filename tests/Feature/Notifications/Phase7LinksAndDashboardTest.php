@@ -67,10 +67,11 @@ describe('kartu Section Editor di halaman Naskah "Revisi Menunggu Diperiksa"', f
 });
 
 describe('menu sidebar Section Editor', function () {
-    it('mengaktifkan Evaluasi Review dan Periksa Revisi dengan filternya', function () {
+    it('tidak punya menu Evaluasi Review dan Periksa Revisi, tetapi kartunya menaut ke Naskah dengan filter aktif', function () {
         $page = $this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal));
 
-        $page->assertSee(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'siap_dievaluasi']), false)
+        $page->assertDontSee('Evaluasi Review')->assertDontSee('Periksa Revisi')
+            ->assertSee(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'siap_dievaluasi']), false)
             ->assertSee(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'revisi_diperiksa']), false);
     });
 
@@ -84,8 +85,9 @@ describe('menu sidebar Section Editor', function () {
     })->with([
         'tanpa filter'     => [null, 'Naskah'],
         'filter aktif'     => ['aktif', 'Naskah'],
-        'siap dievaluasi'  => ['siap_dievaluasi', 'Evaluasi Review'],
-        'revisi diperiksa' => ['revisi_diperiksa', 'Periksa Revisi'],
+        'siap dievaluasi'  => ['siap_dievaluasi', 'Naskah'],
+        'revisi diperiksa' => ['revisi_diperiksa', 'Naskah'],
+        'production'       => ['production', 'Production'],
     ]);
 });
 
@@ -169,4 +171,15 @@ describe('riwayat naskah untuk author', function () {
         $this->actingAs($this->eic)->get(route('journal.editorial.submissions.show', [$this->journal, $this->submission]))
             ->assertOk()->assertSee('Revisi diperiksa');
     });
+});
+
+it('menyembunyikan kartu ringkasan di halaman Production Section Editor tetapi menampilkannya di Naskah', function () {
+    $this->actingAs($this->editor)
+        ->get(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'production']))
+        ->assertOk()
+        ->assertDontSee('Perlu Reviewer');
+
+    $this->actingAs($this->editor)
+        ->get(route('journal.editorial.assigned.index', $this->journal))
+        ->assertSee('Perlu Reviewer');
 });

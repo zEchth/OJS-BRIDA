@@ -90,6 +90,15 @@ describe('meneruskan ke review', function () {
         }
     })->with(['tanpa baris' => [null], 'nonaktif' => [false]]);
 
+    it('menampilkan dua tombol keputusan yang membuka modal dengan konfirmasi', function () {
+        $this->actingAs($this->eic)->get(detailUrl($this))
+            ->assertOk()
+            ->assertSee('forwardOpen = true', false)
+            ->assertSee('rejectOpen = true', false)
+            ->assertSee('data-confirm="Teruskan naskah ini ke review?', false)
+            ->assertSee('data-confirm="Tolak naskah ini?', false);
+    });
+
     it('tidak menampilkan form keputusan pada naskah yang bukan submitted', function () {
         $this->actingAs($this->eic)->get(detailUrl($this))->assertSee('Teruskan ke review');
 

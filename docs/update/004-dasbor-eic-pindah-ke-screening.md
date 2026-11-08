@@ -24,6 +24,14 @@ dan menu lain di sidebar (Menunggu Keputusan, Semua Naskah, Copyediting, Edisi).
 - `App\Support\EicScreeningStats` (baru): menghitung kartu; dipindah dari `DashboardData::eic()` yang dihapus.
 - `ScreeningController::index` mengirim `stats` ke view.
 
+### Keputusan screening (detail naskah EIC)
+
+- Panel besar dengan dua form berdampingan diganti bilah ringkas berisi dua tombol: **Teruskan ke review** (emas)
+  dan **Tolak naskah** (merah). Masing-masing membuka modal berisi form-nya (kolom `compact`, tombol `sm`).
+- Keduanya memakai dialog konfirmasi (`data-confirm`). Konfirmasi penerusan ke review baru; konfirmasi desk
+  reject tetap.
+- Bila validasi gagal, modal yang bersangkutan terbuka lagi dengan isian dan pesan error.
+
 ## Pengujian
 
 - Redirect `/dashboard` EIC, tidak ada menu Dasbor, kartu di Screening (Screening Terlambat sama dengan antrean),

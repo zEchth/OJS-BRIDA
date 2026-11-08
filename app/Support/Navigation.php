@@ -44,8 +44,6 @@ class Navigation
             ],
             'section_editor' => [
                 ['Naskah',          'file-text',       'journal.editorial.assigned.index', 'journal.editorial.assigned.*', null],
-                ['Evaluasi Review', 'clipboard-check', 'journal.editorial.assigned.index', 'journal.editorial.assigned.index', 'siap_dievaluasi'],
-                ['Periksa Revisi',  'pen-line',        'journal.editorial.assigned.index', 'journal.editorial.assigned.index', 'revisi_diperiksa'],
                 ['Copyediting',     'file-pen',        'journal.editorial.copyediting.index', 'journal.editorial.copyediting.*'],
                 ['Production',      'layers',          'journal.editorial.assigned.index', 'journal.editorial.assigned.index', 'production'],
             ],
@@ -87,7 +85,7 @@ class Navigation
                 }
             }
 
-            $filterNames = ['siap_dievaluasi', 'revisi_diperiksa', 'production'];
+            $filterNames = ['production'];
             $current     = (string) request()->query('filter');
 
             if ($routeName === 'journal.copyediting.index') {
