@@ -318,6 +318,7 @@ describe('reviewer di ronde ulang', function () {
 
     it('menyelesaikan siklus: review ronde 2, rekomendasi SE, lalu keputusan EIC', function () {
         $this->actingAs($this->first)->post(route('journal.review.invitations.accept', [$this->journal, $this->newReview]))->assertSessionHasNoErrors();
+        attachReviewFile($this->newReview);
         $this->actingAs($this->first)->post(route('journal.review.submit', [$this->journal, $this->newReview]), [
             'recommendation' => 'accept', 'comments_to_author' => 'Revisi sudah memadai, layak diterima.', 'comments_to_editor' => 'Catatan rahasia ronde dua.',
         ])->assertSessionHasNoErrors();

@@ -295,6 +295,7 @@ Spec dan 11 tiket: `.scratch/fase-7-keputusan/` (10: tracked changes, 11: perbai
 45. Bila naskah diputuskan EIC sebelum ada ronde lalu direvisi, pemeriksaan revisi membuat ronde penjangkar (tertutup) agar rekomendasi (`review_round_id` NOT NULL) bisa disimpan; untuk review ulang dibuat ronde terbuka bernomor berikutnya.
 46. Urutan ronde selalu lewat `reorder('round_number', 'desc')`; `Submission::reviewRounds()` bawaannya naik. Rute unduh berkas naskah author hanya melayani tahap `submission` dan `revision`.
 47. Revisi author boleh menyertakan satu berkas `tracked_changes` (opsional, terlihat reviewer) di samping naskah revisi versi bersih. Waktu kejadian ditampilkan dalam WITA lewat `App\Support\Wita`; basis data tetap UTC dan tenggat berbasis tanggal tidak dikonversi. Rincian tampilan: `docs/frontend.md`.
+47a. Review baru hanya bisa dikirim bila punya minimal satu lampiran review. Ditegakkan di `ReviewSubmitter::submit` (error `review`) dan di tampilan (tombol Kirim review nonaktif selama lampiran kosong). Berlaku untuk pengiriman pertama; mengubah review yang sudah terkirim dan review lama tidak dicek ulang. Diberi nomor 47a agar nomor 48 dst. tetap untuk keputusan Fase 8.
 
 ---
 

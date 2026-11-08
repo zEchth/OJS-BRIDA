@@ -3,7 +3,9 @@
 use App\Enums\RoleSlug;
 use App\Models\Journal;
 use App\Models\ManuscriptType;
+use App\Models\Review;
 use App\Models\Section;
+use App\Models\SubmissionFile;
 use App\Models\User;
 use App\Models\UserJournalRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -70,4 +72,21 @@ function insertSubmission(array $overrides): int
         'title'     => 'Naskah uji',
         'status'    => 'draft',
     ], $overrides));
+}
+
+/** Memasang satu lampiran review pada review (syarat pengiriman review). */
+function attachReviewFile(Review $review): SubmissionFile
+{
+    $review->loadMissing('round');
+
+    return SubmissionFile::factory()->create([
+        'submission_id'       => $review->round->submission_id,
+        'review_round_id'     => $review->review_round_id,
+        'review_id'           => $review->id,
+        'uploaded_by'         => $review->reviewer_id,
+        'file_stage'          => 'review',
+        'file_type'           => SubmissionFile::TYPE_REVIEW_ATTACHMENT,
+        'visible_to_reviewer' => false,
+        'file_name'           => 'anotasi.pdf',
+    ]);
 }

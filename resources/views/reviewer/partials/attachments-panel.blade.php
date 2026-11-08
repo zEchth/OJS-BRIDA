@@ -1,5 +1,5 @@
 {{-- reviewer/partials/attachments-panel.blade.php -- Lampiran review (unggah dan hapus). Dipasang di atas kartu kirim/ubah review. --}}
-        <x-panel class="mb-6" icon="paperclip" title="Lampiran review" :subtitle="$review->status === 'completed' ? 'Menambah atau menghapus lampiran menyimpan versi baru review.' : 'Lampiran dikirim bersama review Anda. Maksimal '.$attachmentMax.' berkas.'">
+        <x-panel class="mb-6" icon="paperclip" title="Lampiran review" :subtitle="$review->status === 'completed' ? 'Menambah atau menghapus lampiran menyimpan versi baru review.' : 'Wajib minimal satu berkas sebelum review dapat dikirim. Maksimal '.$attachmentMax.' berkas.'">
             @if ($errors->has('file'))
                 <x-alert type="error" class="m-4">{{ $errors->first('file') }}</x-alert>
             @endif

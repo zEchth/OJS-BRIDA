@@ -55,7 +55,7 @@
 
         @include('reviewer.partials.review-modal', [
             'title'          => 'Kirim review',
-            'description'    => 'Komentar untuk author terlihat oleh author (tanpa identitas Anda). Komentar untuk editor bersifat rahasia.',
+            'description'    => 'Komentar untuk author terlihat oleh author (tanpa identitas Anda). Komentar untuk editor bersifat rahasia. Minimal satu lampiran wajib diunggah.',
             'buttonLabel'    => 'Kirim review',
             'submitLabel'    => 'Kirim review',
             'action'         => route('journal.review.submit', [$journal, $review]),
@@ -64,6 +64,7 @@
             'recommendations' => $recommendations,
             'values'         => [],
             'attachmentCount' => $attachments->count(),
+            'requireAttachment' => true,
             'placeholder'    => 'Pilih rekomendasi',
         ])
     @endif

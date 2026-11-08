@@ -24,6 +24,8 @@ beforeEach(function () {
     $this->round  = ReviewRound::factory()->create(['submission_id' => $this->submission->id]);
     $this->review = Review::factory()->accepted()->create(['review_round_id' => $this->round->id, 'reviewer_id' => $this->reviewer->id, 'invited_by' => $this->editor->id]);
 
+    attachReviewFile($this->review);
+
     $this->actingAs($this->reviewer)->post(route('journal.review.submit', [$this->journal, $this->review]), [
         'recommendation'     => 'minor_revision',
         'comments_to_author' => 'Versi pertama komentar untuk author.',

@@ -24,6 +24,7 @@ beforeEach(function () {
     ]);
     $this->round  = ReviewRound::factory()->create(['submission_id' => $this->submission->id]);
     $this->review = Review::factory()->accepted()->create(['review_round_id' => $this->round->id, 'reviewer_id' => $this->reviewer->id, 'invited_by' => $this->editor->id]);
+    attachReviewFile($this->review);
 });
 
 function submitUrl(object $test, ?Review $review = null): string
@@ -57,7 +58,7 @@ describe('kirim review', function () {
             ->and($revision->recommendation)->toBe('minor_revision')
             ->and($revision->comments_to_author)->toBe($review->comments_to_author)
             ->and($revision->comments_to_editor)->toBe($review->comments_to_editor)
-            ->and($revision->files)->toBe([]);
+            ->and($revision->files)->toHaveCount(1);
 
         $log = SubmissionLog::where('action', 'review_submitted')->sole();
         expect($log->user_id)->toBe($this->reviewer->id)
@@ -133,6 +134,32 @@ describe('kirim review', function () {
 
         $this->actingAs($user)->post(submitUrl($this), [])->assertForbidden();
     })->with(['SE', 'EIC', 'author']);
+});
+
+describe('lampiran wajib', function () {
+    it('menolak kirim review tanpa lampiran, dan tetap menyimpan status diterima', function () {
+        $this->review->files()->delete();
+
+        $this->actingAs($this->reviewer)->post(submitUrl($this), reviewPayload())
+            ->assertRedirect(route('journal.review.show', [$this->journal, $this->review]))
+            ->assertSessionHasErrors('review');
+
+        expect($this->review->fresh()->status)->toBe('accepted')->and(ReviewRevision::count())->toBe(0);
+    });
+
+    it('menonaktifkan tombol Kirim review selama lampiran kosong dan mengaktifkannya setelah ada', function () {
+        $this->review->files()->delete();
+
+        $this->actingAs($this->reviewer)->get(route('journal.review.show', [$this->journal, $this->review]))
+            ->assertSee('Lampiran wajib')
+            ->assertSee('Unggah minimal satu lampiran terlebih dahulu');
+
+        attachReviewFile($this->review);
+
+        $this->actingAs($this->reviewer)->get(route('journal.review.show', [$this->journal, $this->review]))
+            ->assertSee('1 lampiran terlampir')
+            ->assertDontSee('Unggah minimal satu lampiran terlebih dahulu');
+    });
 });
 
 describe('tampilan', function () {

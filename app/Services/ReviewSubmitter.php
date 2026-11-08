@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Pengiriman review oleh reviewer. Satu transaksi dengan naskah dan review terkunci, sehingga dua klik
- * tidak membuat versi ganda; pengiriman kedua mendapat ReviewBlockedException. Pengiriman pertama = versi 1.
+ * tidak membuat versi ganda; pengiriman kedua mendapat ReviewBlockedException. Pengiriman pertama = versi 1 dan mewajibkan minimal satu lampiran.
  */
 class ReviewSubmitter
 {
@@ -38,6 +38,10 @@ class ReviewSubmitter
             }
 
             $this->guardOpen($submission, $locked);
+
+            if (! $locked->files()->exists()) {
+                throw new ReviewBlockedException('Unggah minimal satu lampiran review sebelum mengirim review.');
+            }
 
             $values = $this->normalize($data);
 

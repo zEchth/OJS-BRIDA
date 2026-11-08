@@ -1,8 +1,10 @@
 {{-- reviewer/partials/review-modal.blade.php -- Kartu aksi dan modal dua sesi untuk mengirim atau mengubah review.
-     Param: $title, $description, $buttonLabel, $submitLabel, $action, $method ('POST'|'PUT'), $recommendations, $values (recommendation, comments_to_author, comments_to_editor), $placeholder (opsional), $confirm (opsional) --}}
+     Param: $title, $description, $buttonLabel, $submitLabel, $action, $method ('POST'|'PUT'), $recommendations, $values (recommendation, comments_to_author, comments_to_editor), $placeholder (opsional), $confirm (opsional), $requireAttachment (opsional; true = tombol pembuka nonaktif selama lampiran kosong) --}}
 @php
     $fields = ['recommendation', 'comments_to_author', 'comments_to_editor'];
-    $attachmentCount = $attachmentCount ?? 0;
+    $attachmentCount   = $attachmentCount ?? 0;
+    $requireAttachment = $requireAttachment ?? false;
+    $blocked           = $requireAttachment && $attachmentCount === 0;
     $opensOnLoad = $errors->hasAny($fields) || old('recommendation') !== null || old('comments_to_author') !== null;
 @endphp
 
@@ -11,9 +13,9 @@
         <div>
             <h3 class="text-sm font-bold tracking-tight text-ink">{{ $title }}</h3>
             <p class="mt-0.5 max-w-2xl text-[11px] text-muted">{{ $description }}</p>
-            <p class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-ink/70"><x-icon name="paperclip" class="h-3 w-3" /> {{ $attachmentCount > 0 ? $attachmentCount.' lampiran terlampir' : 'Belum ada lampiran (opsional)' }}</p>
+            <p class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-ink/70"><x-icon name="paperclip" class="h-3 w-3" /> {{ $attachmentCount > 0 ? $attachmentCount.' lampiran terlampir' : ($requireAttachment ? 'Lampiran wajib: unggah minimal satu berkas di panel Lampiran review' : 'Belum ada lampiran (opsional)') }}</p>
         </div>
-        <x-button type="button" variant="gold" size="sm" x-on:click="open = true">{{ $buttonLabel }}</x-button>
+        <x-button type="button" variant="gold" size="sm" x-on:click="open = true" :disabled="$blocked" :title="$blocked ? 'Unggah minimal satu lampiran terlebih dahulu' : null">{{ $buttonLabel }}</x-button>
     </div>
 
     <div x-show="open" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
@@ -35,7 +37,7 @@
                     <h3 id="review-step-1" class="flex items-center gap-2 text-sm font-bold text-ink"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-navy text-xs text-white">1</span> Penilaian untuk author</h3>
                     <x-select name="recommendation" label="Rekomendasi" required :options="$recommendations" :value="old('recommendation', $values['recommendation'] ?? null)" :placeholder="$placeholder ?? null" />
                     <x-textarea name="comments_to_author" label="Komentar untuk author" required rows="6" maxlength="5000" :value="old('comments_to_author', $values['comments_to_author'] ?? '')" hint="Terlihat oleh author tanpa identitas Anda. Minimal 10 karakter." />
-                <p class="flex items-center gap-1.5 text-xs text-muted"><x-icon name="paperclip" class="h-3.5 w-3.5 shrink-0" /> {{ $attachmentCount > 0 ? $attachmentCount.' lampiran terlampir' : 'Belum ada lampiran' }}. Lampiran dikelola di panel Lampiran review di atas.</p>
+                <p class="flex items-center gap-1.5 text-xs text-muted"><x-icon name="paperclip" class="h-3.5 w-3.5 shrink-0" /> {{ $attachmentCount > 0 ? $attachmentCount.' lampiran terlampir' : ($requireAttachment ? 'Lampiran wajib diisi' : 'Belum ada lampiran') }}. Lampiran dikelola di panel Lampiran review di atas.</p>
                 </section>
 
                 <section class="space-y-3 rounded-xl border border-warn/25 bg-warn-soft/50 p-4" aria-labelledby="review-step-2">
