@@ -10,6 +10,8 @@
     ];
 @endphp
 
+<x-stat-grid :stats="\App\Support\JournalAdminStats::for($journal)" class="mb-6" />
+
 <nav class="mb-6 flex gap-1 overflow-x-auto border-b border-line" aria-label="Pengaturan jurnal">
     @foreach ($tabs as $key => [$label, $routeName])
         @if (Route::has($routeName))

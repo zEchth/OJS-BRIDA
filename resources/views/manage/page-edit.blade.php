@@ -25,19 +25,11 @@
                     <div class="grid gap-5 sm:grid-cols-2">
                         <x-input size="compact" name="sort_order" type="number" label="Urutan di Quick Menu" :value="$page->sort_order" hint="Angka kecil tampil lebih dulu." />
 
-                        <div class="flex items-center">
-                            <div>
-                                <label class="flex items-start gap-3 text-sm text-ink">
-                                    <input type="checkbox" name="is_active" value="1" @checked($isActive) class="mt-0.5 h-4 w-4 rounded border-control accent-gold">
-                                    <span>
-                                        <span class="font-semibold">Halaman aktif</span>
-                                        <span class="block text-xs text-muted">Tampil di situs publik. Konten tidak boleh kosong.</span>
-                                    </span>
-                                </label>
-                                @error('is_active')
-                                    <p class="mt-1 text-xs text-bad">{{ $message }}</p>
-                                @enderror
-                            </div>
+                        <div class="sm:pt-[27px]">
+                            <x-toggle name="is_active" value="1" :checked="$isActive" label="Halaman aktif" description="Tampil di situs publik. Konten tidak boleh kosong." />
+                            @error('is_active')
+                                <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
                 </div>

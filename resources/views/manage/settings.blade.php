@@ -11,8 +11,6 @@
         </x-alert>
     @endif
 
-    <x-stat-grid :stats="$stats" class="mb-6" />
-
     <x-content-tabs :journal="$journal" active="settings" />
 
     <form method="POST" action="{{ route('journal.manage.settings.update', $journal) }}" class="space-y-6"

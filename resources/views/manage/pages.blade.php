@@ -5,12 +5,23 @@
 
     <x-content-tabs :journal="$journal" active="pages" />
 
+    <form method="POST" action="{{ route('journal.manage.pages.store', $journal) }}" class="mb-4 flex flex-wrap items-start gap-3">
+        @csrf
+        <div class="min-w-0 flex-1 basis-64">
+            <x-input size="compact" name="title" aria-label="Judul halaman kustom" placeholder="Judul halaman kustom, contoh: Kebijakan Privasi" />
+        </div>
+        <div class="min-w-0 flex-1 basis-64">
+            <x-input size="compact" name="slug" aria-label="Alamat halaman" placeholder="Alamat (opsional), dibuat otomatis dari judul bila kosong" />
+        </div>
+        <x-button type="submit" variant="gold" size="sm">Tambah halaman</x-button>
+    </form>
+
     <x-panel title="Halaman Quick Menu" subtitle="Isi dari halaman seperti Author Guidelines dan Editorial Board. Hanya halaman aktif yang tampil di situs publik.">
         <x-slot:actions>
             @if ($missingStandard)
                 <form method="POST" action="{{ route('journal.manage.pages.defaults', $journal) }}">
                     @csrf
-                    <x-button type="submit" variant="outline" size="sm">Buat halaman standar</x-button>
+                    <x-button type="submit" variant="gold" size="sm">Buat halaman standar</x-button>
                 </form>
             @endif
         </x-slot:actions>
@@ -64,14 +75,5 @@
                 </tbody>
             </table>
         </div>
-
-        <form method="POST" action="{{ route('journal.manage.pages.store', $journal) }}" class="grid gap-4 border-t border-line p-5 sm:grid-cols-3">
-            @csrf
-            <x-input size="compact" name="title" label="Judul halaman kustom" placeholder="Contoh: Kebijakan Privasi" />
-            <x-input size="compact" name="slug" label="Alamat (opsional)" hint="Kosongkan untuk dibuat otomatis dari judul." />
-            <div class="flex items-start sm:pt-7">
-                <x-button type="submit" variant="gold">Tambah halaman</x-button>
-            </div>
-        </form>
     </x-panel>
 </x-layouts.app>

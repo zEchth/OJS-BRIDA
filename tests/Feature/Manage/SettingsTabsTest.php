@@ -125,3 +125,16 @@ it('tidak membawa error atau isian tambah pengguna ke dropdown filter peran', fu
 
     expect(substr_count($html, 'id="role-error"'))->toBeLessThanOrEqual(1);
 });
+
+it('menampilkan kartu ringkasan di semua tab Atur Jurnal', function (string $route) {
+    $this->actingAs($this->admin)->get(route($route, $this->journal))
+        ->assertOk()
+        ->assertSee('Permintaan Peran')
+        ->assertSee('Pengguna Aktif');
+})->with([
+    'journal.manage.settings.edit',
+    'journal.manage.pages.index',
+    'journal.manage.requirements.index',
+    'journal.manage.templates.index',
+    'journal.manage.cover.edit',
+]);

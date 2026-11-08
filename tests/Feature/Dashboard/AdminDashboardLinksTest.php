@@ -2,6 +2,7 @@
 
 use App\Enums\RoleSlug;
 use App\Models\Journal;
+use App\Support\JournalAdminStats;
 
 it('menaut kartu dasbor Admin Sistem ke halaman yang sesuai', function () {
     $admin = userWithRole(RoleSlug::SystemAdmin);
@@ -32,7 +33,7 @@ it('menaut kartu Admin Jurnal di halaman Atur Jurnal ke daftar anggota jurnalnya
         ->assertSee(route('journal.manage.members.index', [$journal, 'status' => 'pending']), false)
         ->assertSee(route('journal.manage.members.index', [$journal, 'status' => 'active']), false);
 
-    $stats = collect($response->viewData('stats'))->keyBy('label');
+    $stats = collect(JournalAdminStats::for($journal))->keyBy('label');
 
     expect($stats['Permintaan Peran']['href'])->toBe(route('journal.manage.members.index', [$journal, 'status' => 'pending']))
         ->and($stats['Pengguna Aktif']['href'])->toBe(route('journal.manage.members.index', [$journal, 'status' => 'active']))
