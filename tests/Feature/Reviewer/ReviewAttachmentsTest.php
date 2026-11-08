@@ -125,27 +125,40 @@ describe('sesudah review dikirim', function () {
 
     it('menghapus lampiran menambah versi tanpa menghapus baris atau objek S3', function () {
         attach($this, 'awal.pdf');
+        attach($this, 'tetap.pdf');
         submitReview($this);
-        $file = reviewFiles($this)->sole();
+        $file = reviewFiles($this)->firstWhere('file_name', 'awal.pdf');
 
         $this->actingAs($this->reviewer)->delete(route('journal.review.attachments.destroy', [$this->journal, $this->review, $file]))
             ->assertSessionHasNoErrors();
 
-        expect(snapshotNames($this, 1))->toBe(['awal.pdf'])
-            ->and(snapshotNames($this, 2))->toBe([])
-            ->and(SubmissionFile::count())->toBe(1);
+        expect(snapshotNames($this, 1))->toBe(['awal.pdf', 'tetap.pdf'])
+            ->and(snapshotNames($this, 2))->toBe(['tetap.pdf'])
+            ->and(SubmissionFile::count())->toBe(2);
         Storage::disk('s3')->assertExists($file->storage_path);
-
-        $this->actingAs($this->reviewer)->get(route('journal.review.show', [$this->journal, $this->review]))->assertSee('Belum ada lampiran');
     });
 
-    it('mengganti lampiran (hapus lalu unggah) menghasilkan dua versi dan lampiran lama tetap bisa diunduh dari riwayat', function () {
+    it('menolak menghapus lampiran terakhir pada review yang sudah dikirim', function () {
+        attach($this, 'satu-satunya.pdf');
+        submitReview($this);
+        $file = reviewFiles($this)->sole();
+
+        $this->actingAs($this->reviewer)->delete(route('journal.review.attachments.destroy', [$this->journal, $this->review, $file]))
+            ->assertSessionHasErrors('review');
+
+        expect($this->review->revisions()->count())->toBe(1);
+
+        $this->actingAs($this->reviewer)->get(route('journal.review.show', [$this->journal, $this->review]))
+            ->assertSee('Unggah pengganti dahulu');
+    });
+
+    it('mengganti lampiran (unggah pengganti lalu hapus yang lama) menghasilkan dua versi dan lampiran lama tetap bisa diunduh dari riwayat', function () {
         attach($this, 'lama.pdf');
         submitReview($this);
         $old = reviewFiles($this)->sole();
 
-        $this->actingAs($this->reviewer)->delete(route('journal.review.attachments.destroy', [$this->journal, $this->review, $old]));
         attach($this, 'baru.pdf');
+        $this->actingAs($this->reviewer)->delete(route('journal.review.attachments.destroy', [$this->journal, $this->review, $old]));
 
         expect(snapshotNames($this, 3))->toBe(['baru.pdf']);
 
@@ -168,9 +181,10 @@ describe('sesudah review dikirim', function () {
     });
 
     it('menolak lampiran yang dihapus dua kali', function () {
-        attach($this);
+        attach($this, 'satu.pdf');
+        attach($this, 'dua.pdf');
         submitReview($this);
-        $file = reviewFiles($this)->sole();
+        $file = reviewFiles($this)->firstWhere('file_name', 'satu.pdf');
         $url  = route('journal.review.attachments.destroy', [$this->journal, $this->review, $file]);
 
         $this->actingAs($this->reviewer)->delete($url);

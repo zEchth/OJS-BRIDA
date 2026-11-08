@@ -81,6 +81,11 @@ class ReviewAttachmentManager
 
             if ($locked->status === Review::STATUS_COMPLETED) {
                 $remaining = array_values(array_filter($this->latestFiles($locked), fn (array $item) => $item['id'] !== $file->id));
+
+                if ($remaining === []) {
+                    throw new ReviewBlockedException('Review yang sudah dikirim harus tetap punya minimal satu lampiran. Unggah lampiran pengganti dahulu sebelum menghapus yang ini.');
+                }
+
                 $this->submitter->appendFilesVersion($submission, $locked, $reviewer, $remaining);
 
                 return;
