@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\EditorialMember;
 use App\Models\EditorialRole;
 use App\Models\Journal;
-use App\Models\JournalPage;
 use App\Models\JournalTemplate;
 use App\Services\JournalProvisioner;
+use App\Support\RichText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,20 +25,22 @@ class EditorialTeamController extends Controller
         $provisioner->ensureEditorialRoles($journal);
 
         $roles = $journal->editorialRoles()->with('members')->get();
-        $intro = $journal->pages()->where('slug', 'editorial-board')->first();
 
-        return view('manage.team', compact('journal', 'roles', 'intro'));
+        return view('manage.team', compact('journal', 'roles'));
     }
 
-    /** Membuat hanya halaman pengantar (editorial-board) bila belum ada, lalu membukanya untuk disunting. */
-    public function createIntro(Journal $journal): RedirectResponse
+    /** Pengantar teks kaya di atas daftar anggota pada halaman Editorial Team publik. */
+    public function updateIntro(Request $request, Journal $journal): RedirectResponse
     {
-        $page = JournalPage::firstOrCreate(
-            ['journal_id' => $journal->id, 'slug' => 'editorial-board'],
-            ['title' => 'Editorial Board', 'sort_order' => (int) $journal->pages()->max('sort_order') + 1, 'is_active' => false]
+        $data = $request->validate(
+            ['editorial_intro' => ['nullable', 'string', 'max:200000']],
+            [],
+            ['editorial_intro' => 'pengantar']
         );
 
-        return redirect()->route('journal.manage.pages.edit', [$journal, $page]);
+        $journal->update(['editorial_intro' => RichText::sanitize($data['editorial_intro'] ?? null)]);
+
+        return back()->with('status', 'Pengantar disimpan.');
     }
 
     public function storeRole(Request $request, Journal $journal): RedirectResponse

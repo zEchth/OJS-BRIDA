@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.9  (template manuskrip bisa berupa tautan)
+-- Versi   : 3.10  (pengantar Editorial Team di journals)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,8 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.10 journals: tambah editorial_intro (HTML hasil sanitasi; pengantar halaman Editorial Team). Halaman standar
+--       editorial-board tidak lagi dibuat otomatis (data lama disalin ke journals.editorial_intro oleh migration).
 -- v3.9  journal_templates: tambah url (tautan template, mis. Google Docs); file_name dan storage_path kini NULL untuk
 --       template berupa tautan (isLink = url terisi).
 -- v3.8  Tabel baru editorial_roles, editorial_members (tim editorial per jurnal), journal_announcements (pengumuman),
@@ -190,6 +192,7 @@ CREATE TABLE `journals` (
   `publisher` VARCHAR(150) NULL,
   `description` TEXT NULL,
   `focus_scope` TEXT NULL,
+  `editorial_intro` LONGTEXT NULL COMMENT 'HTML hasil sanitasi; pengantar halaman Editorial Team',
   `contact_email` VARCHAR(100) NOT NULL,
   `website` VARCHAR(255) NULL,
   `doi_prefix` VARCHAR(30) NULL COMMENT 'Mis. 10.12345',
@@ -292,7 +295,7 @@ CREATE TABLE `journal_stage_deadlines` (
 CREATE TABLE `journal_pages` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `journal_id` BIGINT UNSIGNED NOT NULL,
-  `slug` VARCHAR(100) NOT NULL COMMENT 'author-guidelines, focus-scope, editorial-board, reviewers, open-access-policy, publication-ethics, plagiarism-check, about, ...',
+  `slug` VARCHAR(100) NOT NULL COMMENT 'author-guidelines, focus-scope, reviewers, open-access-policy, publication-ethics, plagiarism-check, about, ...',
   `title` VARCHAR(150) NOT NULL,
   `content` LONGTEXT NULL COMMENT 'HTML hasil sanitasi (editor teks kaya)',
   `sort_order` INT UNSIGNED NOT NULL DEFAULT 0,

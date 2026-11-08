@@ -30,17 +30,26 @@ describe('kelola', function () {
         expect(JournalPage::where('journal_id', $other->id)->count())->toBe(0);
     });
 
-    it('membuat hanya halaman pengantar saat Ubah pengantar dipakai, tanpa halaman standar lain', function () {
+    it('menyimpan pengantar di jurnal, dibersihkan, tanpa membuat halaman Quick Menu', function () {
         $this->actingAs($this->admin)
-            ->post(route('journal.manage.team.intro.create', $this->journal))
-            ->assertRedirect();
+            ->put(route('journal.manage.team.intro.update', $this->journal), ['editorial_intro' => '<p>Selamat <strong>datang</strong></p><script>alert(1)</script>'])
+            ->assertSessionHasNoErrors();
 
-        expect(JournalPage::where('journal_id', $this->journal->id)->pluck('slug')->all())->toBe(['editorial-board'])
-            ->and(JournalPage::firstWhere('slug', 'editorial-board')->is_active)->toBeFalse();
+        $intro = $this->journal->fresh()->editorial_intro;
 
-        $this->actingAs($this->admin)->post(route('journal.manage.team.intro.create', $this->journal));
+        expect($intro)->toContain('<strong>datang</strong>')->not->toContain('<script')
+            ->and(JournalPage::where('journal_id', $this->journal->id)->count())->toBe(0);
 
-        expect(JournalPage::where('journal_id', $this->journal->id)->count())->toBe(1);
+        $this->actingAs($this->admin)->put(route('journal.manage.team.intro.update', $this->journal), ['editorial_intro' => '<p></p>']);
+
+        expect($this->journal->fresh()->editorial_intro)->toBeNull();
+    });
+
+    it('tidak membuat halaman editorial-board pada provisioning jurnal baru', function () {
+        $fresh = Journal::factory()->create();
+        app(JournalProvisioner::class)->provision($fresh);
+
+        expect(JournalPage::where('journal_id', $fresh->id)->where('slug', 'editorial-board')->exists())->toBeFalse();
     });
 
     it('menambah peran dan menolak nama kembar', function () {
@@ -159,13 +168,12 @@ describe('halaman publik', function () {
             ->assertDontSee('rina@rahasia.id');
     });
 
-    it('menampilkan pengantar yang sudah dibersihkan hanya bila halaman aktif', function () {
-        JournalPage::create(['journal_id' => $this->journal->id, 'slug' => 'editorial-board', 'title' => 'Editorial Board', 'sort_order' => 1,
-            'content'                     => '<p>Selamat datang</p><script>alert(1)</script>', 'is_active' => true]);
+    it('menampilkan pengantar jurnal yang sudah dibersihkan, tanpa bergantung pada halaman Quick Menu', function () {
+        $this->journal->update(['editorial_intro' => '<p>Selamat datang</p><script>alert(1)</script>']);
 
         $this->get(route('journal.team', $this->journal))->assertSee('Selamat datang')->assertDontSee('<script>alert(1)', false);
 
-        JournalPage::where('slug', 'editorial-board')->update(['is_active' => false]);
+        $this->journal->update(['editorial_intro' => null]);
 
         $this->get(route('journal.team', $this->journal))->assertDontSee('Selamat datang');
     });

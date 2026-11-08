@@ -6,18 +6,21 @@
     <x-content-tabs :journal="$journal" active="team" />
 
     <div class="space-y-6">
-        <x-panel title="Pengantar" subtitle="Teks pembuka di atas daftar anggota pada halaman Editorial Team publik.">
-            <x-slot:actions>
-                @if ($intro)
-                    <x-button size="sm" :href="route('journal.manage.pages.edit', [$journal, $intro])">Ubah pengantar</x-button>
-                @else
-                    <form method="POST" action="{{ route('journal.manage.team.intro.create', $journal) }}">
-                        @csrf
-                        <x-button type="submit" size="sm">Ubah pengantar</x-button>
-                    </form>
-                @endif
-            </x-slot:actions>
-        </x-panel>
+        <form method="POST" action="{{ route('journal.manage.team.intro.update', $journal) }}">
+            @csrf
+            @method('PUT')
+
+            <x-panel title="Pengantar" subtitle="Teks pembuka di atas daftar anggota pada halaman Editorial Team publik.">
+                <x-slot:actions>
+                    <x-button type="submit" variant="gold" size="sm">Simpan pengantar</x-button>
+                </x-slot:actions>
+
+                <div class="p-5">
+                    <x-rich-editor name="editorial_intro" :value="$journal->editorial_intro"
+                                   :upload-url="route('journal.manage.pages.image', $journal)" />
+                </div>
+            </x-panel>
+        </form>
 
         <x-panel title="Peran" subtitle="Anggota dikelompokkan per peran, sesuai urutan di bawah.">
             <form method="POST" action="{{ route('journal.manage.team.roles.store', $journal) }}" class="flex flex-wrap items-start gap-3 border-b border-line p-5">

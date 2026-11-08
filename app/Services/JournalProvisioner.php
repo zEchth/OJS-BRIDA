@@ -17,7 +17,6 @@ class JournalProvisioner
     private const PAGES = [
         'author-guidelines'  => 'Author Guidelines',
         'focus-scope'        => 'Focus & Scope',
-        'editorial-board'    => 'Editorial Board',
         'reviewers'          => 'Reviewers',
         'open-access-policy' => 'Open Access Policy',
         'publication-ethics' => 'Publication Ethics',

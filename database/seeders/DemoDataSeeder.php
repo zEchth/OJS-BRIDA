@@ -466,8 +466,8 @@ class DemoDataSeeder extends Seeder
         DB::table('journal_pages')->where(['journal_id' => $journal->id, 'slug' => 'about'])->whereNull('content')
             ->update(['content' => $about, 'is_active' => true, 'updated_at' => now()]);
 
-        DB::table('journal_pages')->where(['journal_id' => $journal->id, 'slug' => 'editorial-board'])->whereNull('content')
-            ->update(['content' => '<p>Dewan redaksi terdiri atas akademisi dan praktisi yang berpengalaman di bidang teknologi dan tata kelola daerah.</p>', 'is_active' => true, 'updated_at' => now()]);
+        DB::table('journals')->where('id', $journal->id)->whereNull('editorial_intro')
+            ->update(['editorial_intro' => '<p>Dewan redaksi terdiri atas akademisi dan praktisi yang berpengalaman di bidang teknologi dan tata kelola daerah.</p>']);
 
         $members = [
             'Editor in Chief' => [['Dr. Rahmat Hidayat, M.T.', 'Badan Riset dan Inovasi Daerah Kota Makassar', '0000-0002-1825-0097']],

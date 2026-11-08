@@ -18,12 +18,10 @@ class EditorialTeamController extends Controller
     {
         $roles = $journal->editorialRoles()->with('members')->get()->filter(fn ($role) => $role->members->isNotEmpty());
 
-        $intro = $journal->pages()->where('slug', 'editorial-board')->where('is_active', true)->first();
-
         return view('public.editorial-team', [
             'journal' => $journal,
             'roles'   => $roles,
-            'intro'   => RichText::render($intro?->content),
+            'intro'   => RichText::render($journal->editorial_intro),
         ]);
     }
 
