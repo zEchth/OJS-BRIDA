@@ -70,6 +70,11 @@
                                     <button name="direction" value="down" class="{{ $iconBtn }}" title="Turunkan" aria-label="Turunkan anggota" @disabled($loop->last)>↓</button>
                                 </form>
                                 <a href="{{ route('journal.manage.team.members.edit', [$journal, $member]) }}" class="{{ $iconBtn }}" title="Ubah anggota" aria-label="Ubah anggota"><x-icon name="pen-line" class="h-4 w-4" /></a>
+                                <form method="POST" action="{{ route('journal.manage.team.members.destroy', [$journal, $member]) }}"
+                                      data-confirm="Hapus anggota {{ $member->name }} secara permanen? Fotonya ikut dihapus dari penyimpanan.">
+                                    @csrf @method('DELETE')
+                                    <button class="{{ $iconBtn }} text-bad! hover:bg-bad-soft!" title="Hapus anggota" aria-label="Hapus anggota {{ $member->name }}"><x-icon name="trash" class="h-4 w-4" /></button>
+                                </form>
                             </div>
                         @empty
                             <p class="text-xs text-muted">Belum ada anggota pada peran ini.</p>
