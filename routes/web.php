@@ -47,6 +47,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\Site\FileController;
 use App\Http\Controllers\Site\JournalPageController;
 use App\Models\Journal;
+use App\Services\ArticleCitation;
 use App\Services\PublicCatalog;
 use Illuminate\Support\Facades\Route;
 
@@ -223,6 +224,12 @@ Route::prefix('j/{journal:slug}')
             ->whereNumber(['article', 'galley'])
             ->middleware('journal')
             ->name('article.download');
+
+        Route::get('artikel/{article}/kutip/{format}', [ArticleController::class, 'cite'])
+            ->whereNumber('article')
+            ->whereIn('format', ArticleCitation::DOWNLOAD_FORMATS)
+            ->middleware('journal')
+            ->name('article.cite');
 
         Route::get('p/{slug}', [JournalPageController::class, 'show'])
             ->middleware('journal')

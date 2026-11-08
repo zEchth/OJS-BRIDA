@@ -4,10 +4,10 @@
 
 **Blocked by:** 15.
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 Spec induk: `.scratch/fase-8-penerbitan/spec.md`.
 
-- [ ] Tiga format menghasilkan keluaran benar untuk artikel dengan satu dan banyak penulis, dengan dan tanpa DOI.
-- [ ] Artikel tak terbit tidak bisa disitasi lewat rute ini.
-- [ ] Tes lulus.
+- [x] Tiga format menghasilkan keluaran benar untuk artikel dengan satu dan banyak penulis, dengan dan tanpa DOI.
+- [x] Artikel tak terbit tidak bisa disitasi lewat rute ini.
+- [x] Tes lulus.

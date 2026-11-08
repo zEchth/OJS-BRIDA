@@ -1,0 +1,130 @@
+<?php
+
+use App\Enums\SubmissionStatus;
+use App\Models\ArticleMetadata;
+use App\Models\Issue;
+use App\Models\IssueArticle;
+use App\Models\Journal;
+use App\Models\Submission;
+use App\Models\SubmissionAuthor;
+
+/**
+ * @param  list<string>  $authors
+ */
+function citableArticle(array $authors, ?string $doi = '10.47353/sibatik.v5i8.5389', SubmissionStatus $status = SubmissionStatus::Published, string $issueState = 'published'): array
+{
+    $journal = Journal::factory()->create([
+        'status' => 'active', 'name' => 'Jurnal Uji', 'publisher' => 'BRIDA Makassar', 'eissn' => '1000-2883', 'issn' => null,
+    ]);
+    $issue      = Issue::factory()->{$issueState}()->create(['journal_id' => $journal->id, 'volume' => '6', 'number' => '8', 'year' => 2026]);
+    $submission = Submission::factory()->create([
+        'journal_id'   => $journal->id, 'title' => 'Tanggung Jawab & Hukum', 'status' => $status,
+        'published_at' => '2026-09-15 08:00:00', 'abstract' => 'Abstrak singkat.',
+    ]);
+    foreach ($authors as $i => $name) {
+        SubmissionAuthor::factory()->create(['submission_id' => $submission->id, 'author_name' => $name, 'author_order' => $i + 1]);
+    }
+    IssueArticle::factory()->create(['issue_id' => $issue->id, 'submission_id' => $submission->id, 'page_start' => '3504', 'page_end' => '3520']);
+    $metadata = ArticleMetadata::factory()->create(['submission_id' => $submission->id, 'keywords' => 'hukum, pesisir', 'language' => 'id', 'doi' => $doi]);
+
+    return [$journal, $submission, $metadata];
+}
+
+it('menyusun sitasi APA untuk satu penulis dengan DOI', function () {
+    [$journal, $submission] = citableArticle(['Ika Fitrianita']);
+
+    $this->get(route('journal.article', [$journal, $submission->id]))
+        ->assertOk()
+        ->assertSee('Fitrianita, I. (2026). Tanggung Jawab &amp; Hukum. Jurnal Uji, 6(8), 3504–3520. https://doi.org/10.47353/sibatik.v5i8.5389', false);
+});
+
+it('menyusun sitasi APA untuk banyak penulis', function () {
+    [$journal, $submission] = citableArticle(['Ika Fitrianita', 'Ludia Jemima I. R. Reumy', 'Budi Santoso']);
+
+    $this->get(route('journal.article', [$journal, $submission->id]))
+        ->assertOk()
+        ->assertSee('Fitrianita, I., Reumy, L. J. I. R., &amp; Santoso, B. (2026).', false);
+});
+
+it('memakai dua penulis tanpa koma sebelum ampersand berlebih', function () {
+    [$journal, $submission] = citableArticle(['Ika Fitrianita', 'Budi Santoso']);
+
+    $this->get(route('journal.article', [$journal, $submission->id]))
+        ->assertSee('Fitrianita, I., &amp; Santoso, B. (2026).', false);
+});
+
+it('memakai alamat halaman artikel sebagai pengganti DOI pada sitasi APA bila DOI kosong', function () {
+    [$journal, $submission] = citableArticle(['Ika Fitrianita'], null);
+
+    $this->get(route('journal.article', [$journal, $submission->id]))
+        ->assertSee(route('journal.home', $journal).'/artikel/'.$submission->id, false)
+        ->assertDontSee('doi.org/10');
+});
+
+it('mengunduh BibTeX untuk banyak penulis dengan DOI', function () {
+    [$journal, $submission] = citableArticle(['Ika Fitrianita', 'Budi Santoso']);
+
+    $response = $this->get(route('journal.article.cite', [$journal, $submission->id, 'bibtex']));
+
+    $response->assertOk()->assertDownload('artikel-'.$submission->id.'.bib');
+    $body = $response->getContent();
+
+    expect($body)
+        ->toContain('@article{fitrianita2026_'.$submission->id.',')
+        ->toContain('author = {Fitrianita, Ika and Santoso, Budi}')
+        ->toContain('title = {{Tanggung Jawab \\& Hukum}}')
+        ->toContain('journal = {Jurnal Uji}')
+        ->toContain('year = {2026}')
+        ->toContain('volume = {6}')
+        ->toContain('number = {8}')
+        ->toContain('pages = {3504--3520}')
+        ->toContain('doi = {10.47353/sibatik.v5i8.5389}')
+        ->toContain('issn = {1000-2883}');
+});
+
+it('mengunduh BibTeX tanpa DOI tanpa baris doi', function () {
+    [$journal, $submission] = citableArticle(['Ika Fitrianita'], null);
+
+    $body = $this->get(route('journal.article.cite', [$journal, $submission->id, 'bibtex']))->getContent();
+
+    expect($body)->not->toContain('doi =')->toContain('url = {');
+});
+
+it('mengunduh RIS dengan semua penulis dan kata kunci', function () {
+    [$journal, $submission] = citableArticle(['Ika Fitrianita', 'Budi Santoso']);
+
+    $response = $this->get(route('journal.article.cite', [$journal, $submission->id, 'ris']));
+    $response->assertOk()->assertDownload('artikel-'.$submission->id.'.ris');
+    $body = $response->getContent();
+
+    expect($body)
+        ->toStartWith("TY  - JOUR\r\n")
+        ->toContain("AU  - Fitrianita, Ika\r\nAU  - Santoso, Budi\r\n")
+        ->toContain("TI  - Tanggung Jawab & Hukum\r\n")
+        ->toContain("T2  - Jurnal Uji\r\n")
+        ->toContain("PY  - 2026\r\n")
+        ->toContain("VL  - 6\r\nIS  - 8\r\nSP  - 3504\r\nEP  - 3520\r\n")
+        ->toContain("DO  - 10.47353/sibatik.v5i8.5389\r\n")
+        ->toContain("KW  - hukum\r\nKW  - pesisir\r\n")
+        ->toEndWith("ER  - \r\n");
+});
+
+it('mengunduh RIS tanpa DOI tanpa baris DO', function () {
+    [$journal, $submission] = citableArticle(['Ika Fitrianita'], null);
+
+    expect($this->get(route('journal.article.cite', [$journal, $submission->id, 'ris']))->getContent())->not->toContain('DO  -');
+});
+
+it('menolak sitasi untuk artikel tak terbit, format tak dikenal, dan jurnal lain', function () {
+    [$journal, $withdrawn]    = citableArticle(['A B'], '10.1/a', status: SubmissionStatus::Withdrawn);
+    [$draftJournal, $inDraft] = citableArticle(['C D'], '10.1/b', issueState: 'draft');
+    [$published, $ok]         = citableArticle(['E F'], '10.1/c');
+
+    foreach (['bibtex', 'ris'] as $format) {
+        $this->get(route('journal.article.cite', [$journal, $withdrawn->id, $format]))->assertNotFound();
+        $this->get(route('journal.article.cite', [$draftJournal, $inDraft->id, $format]))->assertNotFound();
+        $this->get(route('journal.article.cite', [$journal, $ok->id, $format]))->assertNotFound();
+    }
+
+    $this->get(route('journal.home', $published).'/artikel/'.$ok->id.'/kutip/endnote')->assertNotFound();
+});

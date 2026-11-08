@@ -46,6 +46,21 @@
                     </div>
                 @endif
 
+                <section id="kutip" class="mt-6 rounded-xl border border-line bg-cream/60 p-4"
+                         x-data="{ copied: false, copy() { navigator.clipboard?.writeText(this.$refs.apa.innerText).then(() => { this.copied = true; setTimeout(() => this.copied = false, 2000); }); } }">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-sm font-bold text-ink">Kutip artikel ini</h2>
+                        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                            <button type="button" @click="copy()" class="rounded-md border border-line-strong bg-white px-3 py-1.5 text-navy transition hover:border-gold">
+                                <span x-show="! copied">Salin APA</span><span x-show="copied" x-cloak>Tersalin</span>
+                            </button>
+                            <a href="{{ route('journal.article.cite', [$journal, $submission->id, 'bibtex']) }}" class="rounded-md border border-line-strong bg-white px-3 py-1.5 text-navy transition hover:border-gold">BibTeX</a>
+                            <a href="{{ route('journal.article.cite', [$journal, $submission->id, 'ris']) }}" class="rounded-md border border-line-strong bg-white px-3 py-1.5 text-navy transition hover:border-gold">RIS</a>
+                        </div>
+                    </div>
+                    <p x-ref="apa" class="mt-3 break-words text-sm leading-relaxed text-ink/90">{{ $apa }}</p>
+                </section>
+
                 @if ($submission->abstract)
                     <h2 class="mt-8 text-lg font-bold text-ink">Abstrak</h2>
                     <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink/90">{{ $submission->abstract }}</p>

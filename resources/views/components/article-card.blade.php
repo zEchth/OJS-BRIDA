@@ -22,8 +22,10 @@
 
         @foreach ($submission->publicGalleys as $galley)
             <a href="{{ route('journal.article.download', [$submission->journal, $submission->id, $galley->id]) }}"
-               class="mt-3 inline-block rounded-md bg-bad px-4 py-1.5 text-xs font-bold text-white transition hover:opacity-90">{{ $galley->label ?: 'PDF' }}</a>
+               class="mr-2 mt-3 inline-block rounded-md bg-bad px-4 py-1.5 text-xs font-bold text-white transition hover:opacity-90">{{ $galley->label ?: 'PDF' }}</a>
         @endforeach
+        <a href="{{ route('journal.article', [$submission->journal, $submission->id]) }}#kutip"
+           class="mt-3 inline-block rounded-md border border-line-strong bg-white px-4 py-1.5 text-xs font-bold text-navy transition hover:border-gold">Kutip</a>
 
         @if ($pages)
             <p class="mt-3 text-right text-xs text-muted">{{ $pages }}</p>
