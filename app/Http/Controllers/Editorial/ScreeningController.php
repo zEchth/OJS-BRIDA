@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Editorial;
 use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Journal;
+use App\Support\EicScreeningStats;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -32,6 +33,7 @@ class ScreeningController extends Controller
 
         return view('editorial.screening', [
             'journal'     => $journal,
+            'stats'       => EicScreeningStats::for($request->user(), $journal),
             'submissions' => $submissions,
             'search'      => $search,
             'overdue'     => $overdue,

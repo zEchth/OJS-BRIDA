@@ -25,7 +25,6 @@ class DashboardData
         return match ($this->assignment->role->slug) {
             'system_admin'   => ['dashboard.system-admin', $this->systemAdmin()],
             'journal_admin'  => ['dashboard.journal-admin', $this->journalAdmin()],
-            'eic'            => ['dashboard.eic', $this->eic()],
             'section_editor' => ['dashboard.section-editor', $this->sectionEditor()],
             'reviewer'       => ['dashboard.reviewer', $this->reviewer()],
             'copy_editor'    => ['dashboard.copy-editor', $this->copyEditor()],
@@ -125,49 +124,6 @@ class DashboardData
             ->get(['u.name', 'u.email', 'r.name as role_name', 'ujr.assigned_at']);
 
         return compact('stats', 'pending');
-    }
-
-    // -----------------------------------------------------------------
-    // EIC
-    // -----------------------------------------------------------------
-    private function eic(): array
-    {
-        $journal = $this->assignment->journal;
-
-        // Definisi sama dengan antrean Screening: naskah berstatus submitted di jurnal ini
-        $waiting = fn () => $this->journalSubmissions()->where('status', SubmissionStatus::Submitted->value);
-
-        $screening     = $waiting()->count();
-        $lateScreening = $waiting()->where('due_at', '<', now())->count();
-        $inReview      = $this->journalSubmissions()->where('status', SubmissionStatus::InReview->value)->count();
-        $decision      = Submission::query()->where('journal_id', $this->jid())->awaitingDecision()->count();
-
-        // Definisi sama dengan daftar Copyediting EIC dan Edisi
-        $copyediting = Submission::query()->where('journal_id', $this->jid())->inCopyeditingFor($this->user)->count();
-        $production  = $this->journalSubmissions()->where('status', SubmissionStatus::InProduction->value)->count();
-        $scheduled   = DB::table('issues')->where('journal_id', $this->jid())->where('status', 'scheduled')->count();
-        $published   = $this->journalSubmissions()->where('status', SubmissionStatus::Published->value)->count();
-
-        $stats = [
-            ['label' => 'Menunggu Screening',   'value' => $screening, 'href' => route('journal.editorial.screening', $journal)],
-            ['label' => 'Screening Terlambat',  'value' => $lateScreening, 'tone' => $this->tone($lateScreening, 'bad'), 'href' => route('journal.editorial.screening', [$journal, 'terlambat' => 1])],
-            ['label' => 'Dalam Review',         'value' => $inReview, 'href' => route('journal.editorial.submissions.index', [$journal, 'status' => SubmissionStatus::InReview->value])],
-            ['label' => 'Menunggu Keputusan',   'value' => $decision, 'tone' => $this->tone($decision, 'warn'), 'href' => route('journal.editorial.decisions', $journal)],
-            ['label' => 'Copyediting',          'value' => $copyediting, 'href' => route('journal.editorial.copyediting.index', $journal)],
-            ['label' => 'Production',           'value' => $production, 'href' => route('journal.editorial.submissions.index', [$journal, 'status' => SubmissionStatus::InProduction->value])],
-            ['label' => 'Edisi Terjadwal',      'value' => $scheduled, 'href' => route('journal.editorial.issues.index', [$journal, 'status' => 'scheduled'])],
-            ['label' => 'Artikel Terbit',       'value' => $published, 'href' => route('journal.editorial.submissions.index', [$journal, 'status' => SubmissionStatus::Published->value])],
-        ];
-
-        $queue = DB::table('submissions as s')
-            ->join('users as a', 'a.id', '=', 's.author_id')
-            ->where('s.journal_id', $this->jid())
-            ->whereIn('s.status', ['submitted', 'awaiting_decision', 'revision_submitted'])
-            ->orderByRaw('s.due_at IS NULL, s.due_at ASC')
-            ->limit(10)
-            ->get(['s.id', 's.title', 's.status', 's.current_stage', 's.due_at', 'a.name as author_name']);
-
-        return compact('stats', 'queue', 'journal');
     }
 
     // -----------------------------------------------------------------

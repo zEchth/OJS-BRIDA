@@ -19,10 +19,12 @@ function stage(object $test, SubmissionStatus $status, array $attributes = []): 
 
 function cards(object $test, $user)
 {
-    return collect($test->actingAs($user)->get(route('dashboard'))->viewData('stats'))->keyBy('label');
+    $page = $user->is($test->eic) ? route('journal.editorial.screening', $test->journal) : route('dashboard');
+
+    return collect($test->actingAs($user)->get($page)->viewData('stats'))->keyBy('label');
 }
 
-it('menyamakan kartu Copyediting, Production, Edisi Terjadwal, dan Artikel Terbit EIC dengan daftarnya', function () {
+it('menyamakan kartu Copyediting, Production, Edisi Terjadwal EIC (di halaman Screening) dengan daftarnya', function () {
     $copyA = stage($this, SubmissionStatus::InCopyediting, ['title' => 'Sunting Satu']);
     stage($this, SubmissionStatus::InCopyediting, ['title' => 'Sunting Dua']);
     stage($this, SubmissionStatus::InCopyediting, ['title' => 'Tulisan EIC Sendiri', 'author_id' => $this->eic->id]);
@@ -38,11 +40,10 @@ it('menyamakan kartu Copyediting, Production, Edisi Terjadwal, dan Artikel Terbi
     expect($stats['Copyediting']['value'])->toBe(2)
         ->and($stats['Production']['value'])->toBe(1)
         ->and($stats['Edisi Terjadwal']['value'])->toBe(1)
-        ->and($stats['Artikel Terbit']['value'])->toBe(2);
+        ->and($stats)->not->toHaveKeys(['Artikel Terbit', 'Menunggu Keputusan', 'Menunggu Screening']);
 
     $this->actingAs($this->eic)->get($stats['Copyediting']['href'])->assertOk()->assertSee('Sunting Satu')->assertSee('Sunting Dua')->assertDontSee('Tulisan EIC Sendiri');
     $this->actingAs($this->eic)->get($stats['Production']['href'])->assertOk()->assertSee('Produksi Satu')->assertDontSee('Terbit Satu')->assertDontSee('Jurnal Lain');
-    $this->actingAs($this->eic)->get($stats['Artikel Terbit']['href'])->assertOk()->assertSee('Terbit Satu')->assertSee('Terbit Dua')->assertDontSee('Produksi Satu');
     $this->actingAs($this->eic)->get($stats['Edisi Terjadwal']['href'])->assertOk()->assertSee('Terjadwal');
 });
 

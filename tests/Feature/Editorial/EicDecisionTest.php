@@ -104,12 +104,11 @@ describe('halaman Menunggu Keputusan', function () {
         $this->actingAs($user)->get(route('journal.editorial.decisions', $this->journal))->assertForbidden();
     })->with([RoleSlug::SectionEditor, RoleSlug::Reviewer, RoleSlug::Author]);
 
-    it('jumlah kartu dasbor EIC sama dengan daftar dan menaut ke halaman itu', function () {
+    it('menampilkan daftar naskah yang menunggu keputusan, dan menunya ada di sidebar EIC', function () {
         Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'status' => SubmissionStatus::AwaitingDecision]);
 
-        $response = $this->actingAs($this->eic)->get(route('dashboard'))->assertOk();
-
-        $response->assertSee('Menunggu Keputusan')->assertSee(route('journal.editorial.decisions', $this->journal), false);
+        $this->actingAs($this->eic)->get(route('journal.editorial.screening', $this->journal))
+            ->assertOk()->assertSee(route('journal.editorial.decisions', $this->journal), false);
 
         $list = $this->actingAs($this->eic)->get(route('journal.editorial.decisions', $this->journal));
         $list->assertSee('Menampilkan 1–2 dari 2');

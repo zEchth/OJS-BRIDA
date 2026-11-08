@@ -187,7 +187,7 @@ it('menampilkan jumlah artikel dan menyembunyikan aksi yang tidak diizinkan', fu
 });
 
 it('menampilkan menu Edisi hanya di sidebar EIC', function () {
-    $this->actingAs($this->eic)->get(route('dashboard'))->assertSee(route('journal.editorial.issues.index', $this->journal), false);
+    $this->actingAs($this->eic)->get(route('journal.editorial.screening', $this->journal))->assertSee(route('journal.editorial.issues.index', $this->journal), false);
 
     $sectionEditor = userWithRole(RoleSlug::SectionEditor, $this->journal);
     $this->actingAs($sectionEditor)->get(route('dashboard'))->assertDontSee(route('journal.editorial.issues.index', $this->journal), false);

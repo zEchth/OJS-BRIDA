@@ -155,30 +155,28 @@ describe('keputusan screening', function () {
     });
 });
 
-describe('dasbor EIC', function () {
-    it('menghitung Menunggu Screening dan Screening Terlambat sama dengan antrean dan menautkannya', function () {
+describe('kartu EIC di halaman Screening', function () {
+    it('menghitung Screening Terlambat sama dengan antrean dan menautkannya', function () {
         Submission::factory()->submitted()->count(2)->create(['journal_id' => $this->journal->id]);
         Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'due_at' => now()->subDay()]);
         Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'status' => 'in_review', 'due_at' => now()->subDay()]);
         Submission::factory()->submitted()->create(['due_at' => now()->subDay()]);
 
-        $response = $this->actingAs($this->eic)->get(route('dashboard'))->assertOk();
+        $response = $this->actingAs($this->eic)->get(route('journal.editorial.screening', $this->journal))->assertOk();
 
-        $response->assertSee(route('journal.editorial.screening', $this->journal), false)
-            ->assertSee(e(route('journal.editorial.screening', [$this->journal, 'terlambat' => 1])), false)
-            ->assertSee('Menunggu Screening')
-            ->assertSee('Screening Terlambat');
+        $response->assertSee(e(route('journal.editorial.screening', [$this->journal, 'terlambat' => 1])), false)
+            ->assertSee('Screening Terlambat')
+            ->assertDontSee('Menunggu Screening')
+            ->assertSee('Menampilkan 1–3 dari 3');
 
-        $queue = $this->actingAs($this->eic)->get(route('journal.editorial.screening', $this->journal));
-        $queue->assertSee('Menampilkan 1–3 dari 3');
         $this->actingAs($this->eic)->get(route('journal.editorial.screening', [$this->journal, 'terlambat' => 1]))
             ->assertSee('Menampilkan 1–1 dari 1');
     });
 
-    it('menaut judul antrean dasbor ke detail editorial', function () {
-        $submission = Submission::factory()->submitted()->create(['journal_id' => $this->journal->id]);
+    it('mengarahkan /dashboard EIC ke Screening dan tidak menampilkan menu Dasbor', function () {
+        $this->actingAs($this->eic)->get(route('dashboard'))->assertRedirect(route('journal.editorial.screening', $this->journal));
 
-        $this->actingAs($this->eic)->get(route('dashboard'))
-            ->assertSee(route('journal.editorial.submissions.show', [$this->journal, $submission]), false);
+        $this->actingAs($this->eic)->get(route('journal.editorial.screening', $this->journal))
+            ->assertDontSee('href="'.route('dashboard').'"', false);
     });
 });

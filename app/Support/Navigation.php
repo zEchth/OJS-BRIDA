@@ -35,7 +35,6 @@ class Navigation
                 ['Crossref & DOI',       'lock',      'journal.crossref.edit',         'journal.crossref.*'],
             ],
             'eic' => [
-                ['Dasbor',             'home',            'dashboard'],
                 ['Screening',          'clipboard-check', 'journal.editorial.screening', 'journal.editorial.screening*'],
                 ['Menunggu Keputusan', 'check-circle',    'journal.editorial.decisions', 'journal.editorial.decisions*'],
                 ['Semua Naskah',       'file-text',       'journal.editorial.submissions.index', 'journal.editorial.submissions.index'],
