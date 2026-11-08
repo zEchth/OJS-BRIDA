@@ -64,6 +64,17 @@ class Submission extends Model
             ->whereDoesntHave('contributors', fn (Builder $contributors) => $contributors->where('user_id', $editor->id));
     }
 
+    /**
+     * Daftar Copyediting EIC: naskah di copyediting yang bukan tulisannya sendiri. Definisi yang sama dipakai
+     * daftar Copyediting dan kartu dasbor EIC.
+     */
+    public function scopeInCopyeditingFor(Builder $query, User $eic): Builder
+    {
+        return $query->where('status', SubmissionStatus::InCopyediting->value)
+            ->where('author_id', '!=', $eic->id)
+            ->whereDoesntHave('contributors', fn (Builder $contributors) => $contributors->where('user_id', $eic->id));
+    }
+
     /** Naskah masih berjalan (bukan draft dan belum berstatus akhir). */
     public function scopeActive(Builder $query): Builder
     {

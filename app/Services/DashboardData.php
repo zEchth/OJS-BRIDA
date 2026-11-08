@@ -143,11 +143,21 @@ class DashboardData
         $inReview      = $this->journalSubmissions()->where('status', SubmissionStatus::InReview->value)->count();
         $decision      = Submission::query()->where('journal_id', $this->jid())->awaitingDecision()->count();
 
+        // Definisi sama dengan daftar Copyediting EIC dan Edisi
+        $copyediting = Submission::query()->where('journal_id', $this->jid())->inCopyeditingFor($this->user)->count();
+        $production  = $this->journalSubmissions()->where('status', SubmissionStatus::InProduction->value)->count();
+        $scheduled   = DB::table('issues')->where('journal_id', $this->jid())->where('status', 'scheduled')->count();
+        $published   = $this->journalSubmissions()->where('status', SubmissionStatus::Published->value)->count();
+
         $stats = [
             ['label' => 'Menunggu Screening',   'value' => $screening, 'href' => route('journal.editorial.screening', $journal)],
             ['label' => 'Screening Terlambat',  'value' => $lateScreening, 'tone' => $this->tone($lateScreening, 'bad'), 'href' => route('journal.editorial.screening', [$journal, 'terlambat' => 1])],
             ['label' => 'Dalam Review',         'value' => $inReview, 'href' => route('journal.editorial.submissions.index', [$journal, 'status' => SubmissionStatus::InReview->value])],
             ['label' => 'Menunggu Keputusan',   'value' => $decision, 'tone' => $this->tone($decision, 'warn'), 'href' => route('journal.editorial.decisions', $journal)],
+            ['label' => 'Copyediting',          'value' => $copyediting, 'href' => route('journal.editorial.copyediting.index', $journal)],
+            ['label' => 'Production',           'value' => $production, 'href' => route('journal.editorial.submissions.index', [$journal, 'status' => SubmissionStatus::InProduction->value])],
+            ['label' => 'Edisi Terjadwal',      'value' => $scheduled, 'href' => route('journal.editorial.issues.index', [$journal, 'status' => 'scheduled'])],
+            ['label' => 'Artikel Terbit',       'value' => $published, 'href' => route('journal.editorial.submissions.index', [$journal, 'status' => SubmissionStatus::Published->value])],
         ];
 
         $queue = DB::table('submissions as s')
@@ -181,6 +191,8 @@ class DashboardData
             ['label' => 'Perlu Evaluasi', 'value' => $needEvaluation, 'tone' => $this->tone($needEvaluation, 'warn'), 'href' => $list('siap_dievaluasi')],
             ['label' => 'Revisi Menunggu Diperiksa', 'value' => $revisionCheck, 'tone' => $this->tone($revisionCheck, 'warn'), 'href' => $list('revisi_diperiksa')],
             ['label' => 'Terlambat',      'value' => $late, 'tone' => $this->tone($late, 'bad'), 'href' => $list('terlambat')],
+            ['label' => 'Copyediting',    'value' => $mine()->where('status', SubmissionStatus::InCopyediting->value)->count(), 'href' => route('journal.editorial.copyediting.index', $journal)],
+            ['label' => 'Production',     'value' => $mine()->where('status', SubmissionStatus::InProduction->value)->count(), 'href' => $list('production')],
         ];
 
         $queue = $mine()->active()
@@ -274,7 +286,9 @@ class DashboardData
             ['label'   => 'Perlu Revisi',  'value' => $mine()->where('status', 'revision_required')->count(),
                 'tone' => $this->tone($mine()->where('status', 'revision_required')->count(), 'warn'),
                 'href' => route('submissions.index', ['status' => SubmissionStatus::RevisionRequired->value])],
-            ['label' => 'Terbit',        'value' => $mine()->where('status', 'published')->count()],
+            ['label' => 'Copyediting dan Produksi', 'value' => $mine()->whereIn('status', ['in_copyediting', 'in_production', 'scheduled'])->count()],
+            ['label'   => 'Terbit',        'value' => $mine()->where('status', 'published')->count(),
+                'href' => route('submissions.index', ['status' => SubmissionStatus::Published->value])],
         ];
 
         $rows = DB::table('submissions as s')

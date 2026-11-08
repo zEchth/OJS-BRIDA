@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Editorial;
 
+use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\EditorRecommendation;
 use App\Models\Journal;
@@ -43,6 +44,7 @@ class AssignedSubmissionController extends Controller
         'perlu_reviewer'   => 'Perlu reviewer',
         'siap_dievaluasi'  => 'Hanya yang siap dievaluasi',
         'revisi_diperiksa' => 'Revisi menunggu diperiksa',
+        'production'       => 'Production',
         'terlambat'        => 'Terlambat',
     ];
 
@@ -59,6 +61,7 @@ class AssignedSubmissionController extends Controller
             ->when($filter === 'perlu_reviewer', fn ($query) => $query->needsReviewer())
             ->when($filter === 'siap_dievaluasi', fn ($query) => $query->readyForEvaluation())
             ->when($filter === 'revisi_diperiksa', fn ($query) => $query->revisionAwaitingCheck())
+            ->when($filter === 'production', fn ($query) => $query->where('status', SubmissionStatus::InProduction->value))
             ->when($filter === 'terlambat', fn ($query) => $query->overdue())
             ->with(['author:id,name', 'section:id,name'])
             ->orderByRaw('due_at is null')

@@ -1,0 +1,83 @@
+<?php
+
+use App\Enums\RoleSlug;
+use App\Enums\SubmissionStatus;
+use App\Models\Issue;
+use App\Models\Journal;
+use App\Models\Submission;
+
+beforeEach(function () {
+    $this->journal = Journal::factory()->create();
+    $this->eic     = userWithRole(RoleSlug::Eic, $this->journal);
+    $this->editor  = userWithRole(RoleSlug::SectionEditor, $this->journal);
+});
+
+function stage(object $test, SubmissionStatus $status, array $attributes = []): Submission
+{
+    return Submission::factory()->submitted()->create($attributes + ['journal_id' => $test->journal->id, 'status' => $status, 'section_editor_id' => $test->editor->id]);
+}
+
+function cards(object $test, $user)
+{
+    return collect($test->actingAs($user)->get(route('dashboard'))->viewData('stats'))->keyBy('label');
+}
+
+it('menyamakan kartu Copyediting, Production, Edisi Terjadwal, dan Artikel Terbit EIC dengan daftarnya', function () {
+    $copyA = stage($this, SubmissionStatus::InCopyediting, ['title' => 'Sunting Satu']);
+    stage($this, SubmissionStatus::InCopyediting, ['title' => 'Sunting Dua']);
+    stage($this, SubmissionStatus::InCopyediting, ['title' => 'Tulisan EIC Sendiri', 'author_id' => $this->eic->id]);
+    stage($this, SubmissionStatus::InProduction, ['title' => 'Produksi Satu']);
+    stage($this, SubmissionStatus::Published, ['title' => 'Terbit Satu']);
+    stage($this, SubmissionStatus::Published, ['title' => 'Terbit Dua']);
+    Issue::factory()->scheduled()->create(['journal_id' => $this->journal->id]);
+    Issue::factory()->create(['journal_id' => $this->journal->id]);
+    stage($this, SubmissionStatus::InProduction, ['journal_id' => Journal::factory()->create()->id, 'title' => 'Jurnal Lain']);
+
+    $stats = cards($this, $this->eic);
+
+    expect($stats['Copyediting']['value'])->toBe(2)
+        ->and($stats['Production']['value'])->toBe(1)
+        ->and($stats['Edisi Terjadwal']['value'])->toBe(1)
+        ->and($stats['Artikel Terbit']['value'])->toBe(2);
+
+    $this->actingAs($this->eic)->get($stats['Copyediting']['href'])->assertOk()->assertSee('Sunting Satu')->assertSee('Sunting Dua')->assertDontSee('Tulisan EIC Sendiri');
+    $this->actingAs($this->eic)->get($stats['Production']['href'])->assertOk()->assertSee('Produksi Satu')->assertDontSee('Terbit Satu')->assertDontSee('Jurnal Lain');
+    $this->actingAs($this->eic)->get($stats['Artikel Terbit']['href'])->assertOk()->assertSee('Terbit Satu')->assertSee('Terbit Dua')->assertDontSee('Produksi Satu');
+    $this->actingAs($this->eic)->get($stats['Edisi Terjadwal']['href'])->assertOk()->assertSee('Terjadwal');
+});
+
+it('menyamakan kartu Copyediting dan Production Section Editor dengan daftarnya', function () {
+    stage($this, SubmissionStatus::InCopyediting, ['title' => 'Sunting Milik Saya']);
+    stage($this, SubmissionStatus::InProduction, ['title' => 'Produksi Milik Saya']);
+    stage($this, SubmissionStatus::InProduction, ['title' => 'Produksi SE Lain', 'section_editor_id' => userWithRole(RoleSlug::SectionEditor, $this->journal)->id]);
+
+    $stats = cards($this, $this->editor);
+
+    expect($stats['Copyediting']['value'])->toBe(1)->and($stats['Production']['value'])->toBe(1);
+
+    $this->actingAs($this->editor)->get($stats['Copyediting']['href'])->assertOk()->assertSee('Sunting Milik Saya');
+    $this->actingAs($this->editor)->get($stats['Production']['href'])->assertOk()
+        ->assertSee('Produksi Milik Saya')->assertDontSee('Produksi SE Lain')->assertDontSee('Sunting Milik Saya')
+        ->assertSee('Menampilkan 1–1 dari 1');
+});
+
+it('menampilkan menu Production di sidebar Section Editor', function () {
+    $this->actingAs($this->editor)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('Production')
+        ->assertSee(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'production']), false);
+});
+
+it('menampilkan kartu tahap penerbitan author dan menaut ke daftar Terbit', function () {
+    $author = userWithRole(RoleSlug::Author, $this->journal);
+    stage($this, SubmissionStatus::InCopyediting, ['author_id' => $author->id]);
+    stage($this, SubmissionStatus::InProduction, ['author_id' => $author->id]);
+    stage($this, SubmissionStatus::Published, ['author_id' => $author->id, 'title' => 'Artikel Saya Terbit']);
+
+    $stats = cards($this, $author);
+
+    expect($stats['Copyediting dan Produksi']['value'])->toBe(2)
+        ->and($stats['Terbit']['value'])->toBe(1);
+
+    $this->actingAs($author)->get($stats['Terbit']['href'])->assertOk()->assertSee('Artikel Saya Terbit');
+});

@@ -31,10 +31,8 @@ class CopyeditingController extends Controller
 
         $submissions = $journal->submissions()
             ->reorder()
-            ->where('status', SubmissionStatus::InCopyediting->value)
-            ->when(! $isEic, fn ($query) => $query->assignedToEditor($user))
-            ->when($isEic, fn ($query) => $query->where('author_id', '!=', $user->id)
-                ->whereDoesntHave('contributors', fn ($contributors) => $contributors->where('user_id', $user->id)))
+            ->when($isEic, fn ($query) => $query->inCopyeditingFor($user))
+            ->when(! $isEic, fn ($query) => $query->where('status', SubmissionStatus::InCopyediting->value)->assignedToEditor($user))
             ->when($search !== '', fn ($query) => $query->matchingSearch($search))
             ->with(['author:id,name', 'section:id,name', 'sectionEditor:id,name', 'copyediting.copyeditor:id,name'])
             ->orderByRaw('due_at is null')
