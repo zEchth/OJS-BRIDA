@@ -48,9 +48,10 @@ class RequirementController extends Controller
             ->with('status', 'Persyaratan ditambahkan.');
     }
 
-    public function edit(Journal $journal, SubmissionRequirement $requirement): View
+    /** Pengubahan kini lewat modal di daftar; alamat lama diarahkan ke daftar (404 tetap untuk butir jurnal lain). */
+    public function edit(Journal $journal, SubmissionRequirement $requirement): RedirectResponse
     {
-        return view('manage.requirement-edit', compact('journal', 'requirement'));
+        return redirect()->route('journal.manage.requirements.index', $journal);
     }
 
     public function update(Request $request, Journal $journal, SubmissionRequirement $requirement): RedirectResponse
