@@ -63,7 +63,7 @@
             @else
                 <div class="mt-8 grid gap-5 md:grid-cols-2">
                     @foreach ($journals as $journal)
-                        <article class="flex overflow-hidden rounded-xl border border-line-strong bg-white">
+                        <article class="flex overflow-hidden border border-line-strong bg-white">
                             <x-journal-cover :journal="$journal" size="card" class="shadow-none!" />
 
                             <div class="flex min-w-0 flex-1 flex-col p-5">
@@ -92,7 +92,7 @@
     </section>
 
     {{-- Artikel Terbaru --}}
-    <section class="px-6 pb-20">
+    <section class="px-6 pb-20 pt-16">
         <div class="mx-auto max-w-5xl">
             <div class="flex items-end justify-between">
                 <h2 class="text-2xl font-bold tracking-tight text-ink">Artikel Terbaru</h2>

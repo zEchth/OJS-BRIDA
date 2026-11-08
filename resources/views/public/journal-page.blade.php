@@ -1,4 +1,4 @@
-<x-layouts.public :title="$page->title.' · '.$journal->name">
+<x-layouts.public :title="$page->title.' · '.$journal->name" :journal="$journal">
     <div class="mx-auto max-w-5xl px-6 py-10">
         <nav class="mb-6 text-sm text-muted">
             <a href="{{ route('home') }}" class="hover:text-ink">Beranda</a>

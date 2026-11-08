@@ -73,11 +73,6 @@
         -webkit-font-smoothing: antialiased;
     }
 
-    ::selection {
-        background-color: var(--color-gold-soft);
-        color: var(--color-ink);
-    }
-
     [x-cloak] {
         display: none !important;
     }

@@ -16,7 +16,7 @@
     ];
 @endphp
 
-<x-layouts.public :title="$journal->name">
+<x-layouts.public :title="$journal->name" :journal="$journal">
     <x-journal-banner :journal="$journal" />
 
     <div class="mx-auto max-w-5xl px-6 py-10">

@@ -1,5 +1,5 @@
 {{-- components/layouts/public.blade.php (publik: header sticky + footer navy) --}}
-@props(['title' => null, 'showSubmit' => true])
+@props(['title' => null, 'showSubmit' => true, 'journal' => null])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -21,6 +21,17 @@
             ['label' => 'Akreditasi', 'href' => '#',           'active' => false],
             ['label' => 'Kontak',     'href' => '#footer-kontak', 'active' => false],
         ];
+
+        // Halaman publik jurnal memakai menu khusus jurnal; tujuan selain Home dan Issue belum dibuat
+        if ($journal) {
+            $nav = [
+                ['label' => 'Home',            'href' => route('journal.home', $journal),    'active' => request()->routeIs('journal.home')],
+                ['label' => 'Editorial Team',  'href' => '#',                                'active' => false],
+                ['label' => 'Issue',           'href' => route('journal.archive', $journal), 'active' => request()->routeIs('journal.archive', 'journal.issue')],
+                ['label' => 'Announcements',   'href' => '#',                                'active' => false],
+                ['label' => 'About',           'href' => '#',                                'active' => false],
+            ];
+        }
     @endphp
 
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-md focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">

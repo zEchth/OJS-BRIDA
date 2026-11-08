@@ -6,7 +6,7 @@
     $pageRange = $pages?->page_start ? $pages->page_start.($pages->page_end ? '–'.$pages->page_end : '') : null;
 @endphp
 
-<x-layouts.public :title="$submission->title.' · '.$journal->name">
+<x-layouts.public :title="$submission->title.' · '.$journal->name" :journal="$journal">
     @push('head')
         @include('public.article-meta')
     @endpush
