@@ -45,7 +45,11 @@ class SubmissionSubmitter
             $add('Jurnal tujuan sedang tidak aktif dan belum menerima naskah.', 'wizard.edit');
         }
 
-        if (! Journal::openToAuthor($submission->author)->whereKey($journal->id)->exists()) {
+        if ($journal->isActive() && ! $journal->accepting_submissions) {
+            $add('Jurnal tujuan sedang tidak menerima naskah baru.', 'wizard.edit');
+        }
+
+        if ($journal->acceptsSubmissions() && ! Journal::openToAuthor($submission->author)->whereKey($journal->id)->exists()) {
             $add('Anda tidak lagi terdaftar sebagai Author aktif di jurnal ini.', 'wizard.edit');
         }
 

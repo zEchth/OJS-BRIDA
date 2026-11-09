@@ -138,6 +138,7 @@ describe('menolak naskah yang belum siap', function () {
             SubmissionAuthor::factory()->for($d)->corresponding()->create(['author_order' => 2]);
         }],
         'jurnal tidak aktif'         => [fn ($d, $j) => $j->update(['status' => Journal::STATUS_ARCHIVED])],
+        'jurnal tidak menerima naskah' => [fn ($d, $j) => $j->update(['accepting_submissions' => false])],
         'peran Author dinonaktifkan' => [fn ($d, $j, $a) => UserJournalRole::where('user_id', $a->id)->update(['status' => 'inactive'])],
         'peran Author dicabut'       => [fn ($d, $j, $a) => UserJournalRole::where('user_id', $a->id)->delete()],
         'seksi dinonaktifkan'        => [fn ($d) => Section::whereKey($d->section_id)->update(['is_active' => false])],

@@ -30,6 +30,7 @@ class Journal extends Model
     {
         return [
             'allow_author_self_register' => 'boolean',
+            'accepting_submissions'      => 'boolean',
             'is_featured'                => 'boolean',
             'show_publication_flow'      => 'boolean',
             'crossref_password'          => 'encrypted',
@@ -47,15 +48,21 @@ class Journal extends Model
         return $this->status === self::STATUS_ACTIVE;
     }
 
+    /** Jurnal aktif yang penerimaan naskahnya sedang dibuka oleh pengelola. */
+    public function acceptsSubmissions(): bool
+    {
+        return $this->isActive() && $this->accepting_submissions;
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_ACTIVE);
     }
 
-    /** Jurnal aktif tempat pengguna punya penugasan Author yang aktif (boleh mengirim naskah). */
+    /** Jurnal aktif yang sedang menerima naskah, tempat pengguna punya penugasan Author yang aktif (boleh mengirim naskah). */
     public function scopeOpenToAuthor(Builder $query, User $user): Builder
     {
-        return $query->active()->whereHas('assignments', fn (Builder $assignment) => $assignment
+        return $query->active()->where('accepting_submissions', true)->whereHas('assignments', fn (Builder $assignment) => $assignment
             ->where('user_id', $user->id)
             ->where('status', 'active')
             ->whereHas('role', fn (Builder $role) => $role->where('slug', RoleSlug::Author->value)));

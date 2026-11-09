@@ -27,6 +27,11 @@
                 @endif
 
                 <div class="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
+                    @if ($journal->acceptsSubmissions())
+                        <span class="rounded-full bg-ok-soft px-3 py-1 text-ok">Sedang menerima naskah</span>
+                    @else
+                        <span class="rounded-full bg-bad-soft px-3 py-1 text-bad">Tidak menerima naskah</span>
+                    @endif
                     @if ($journal->eissn)
                         <span class="rounded-full border border-white/30 px-3 py-1">Online ISSN: {{ $journal->eissn }}</span>
                     @endif
