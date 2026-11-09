@@ -22,7 +22,11 @@ class ArticleController extends Controller
         $submission = $this->catalog->findArticle($journal, $article);
         abort_if($submission === null, 404);
 
+        $keywords = collect(explode(',', (string) $submission->metadata?->keywords))->map(fn ($keyword) => trim($keyword))->filter()->values();
+
         return view('public.article', [
+            'keywords'   => $keywords,
+            'similar'    => $this->catalog->similarArticles($submission, $keywords->all()),
             'journal'    => $journal,
             'submission' => $submission,
             'issue'      => $submission->issueArticle?->issue,

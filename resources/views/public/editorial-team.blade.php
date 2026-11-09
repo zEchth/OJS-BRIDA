@@ -1,7 +1,7 @@
 <x-layouts.public :title="'Editorial Team · '.$journal->name" :journal="$journal">
     <x-journal-banner :journal="$journal" />
 
-    <div class="mx-auto max-w-5xl px-6 py-10">
+    <div class="mx-auto max-w-6xl px-6 py-10">
         <h1 class="text-2xl font-bold tracking-tight text-ink">Editorial Team</h1>
 
         @if (filled($intro))

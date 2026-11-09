@@ -11,7 +11,7 @@
 
 <aside class="space-y-4">
     <section class="rounded-xl border border-line-strong bg-white p-5">
-        <h2 class="text-lg font-bold text-navy">Acreditation</h2>
+        <h2 class="border-b-2 border-navy pb-2 text-lg font-bold text-navy">Acreditation</h2>
         @if ($accreditation)
             <p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink/80">
                 <x-badge tone="warn">{{ $accreditation->label }}</x-badge>
@@ -31,7 +31,7 @@
     </section>
 
     <section class="rounded-xl border border-line-strong bg-white p-5">
-        <h2 class="text-lg font-bold text-navy">Quick Menu</h2>
+        <h2 class="border-b-2 border-navy pb-2 text-lg font-bold text-navy">Quick Menu</h2>
         @if ($menu->isEmpty())
             <p class="mt-3 text-sm text-muted">Belum ada halaman.</p>
         @else
@@ -40,8 +40,7 @@
                     <li>
                         @php $isActive = request()->routeIs('journal.page') && $activeSlug === $item->slug; @endphp
                         <a href="{{ route('journal.page', [$journal, $item->slug]) }}" @if ($isActive) aria-current="page" @endif
-                           class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition {{ $isActive ? 'bg-gold-light text-ink' : 'bg-cream text-navy hover:bg-sand' }}">
-                            <span class="size-2 shrink-0 rounded-full {{ $dots[$loop->index % 3] }}"></span>
+                           class="flex items-center gap-3 rounded-md border border-l-4 border-line-strong border-l-navy px-3 py-2.5 text-sm font-bold uppercase tracking-wide transition {{ $isActive ? 'bg-gold-soft text-ink' : 'bg-white text-navy hover:bg-sand' }}">
                             {{ $item->title }}
                         </a>
                     </li>
@@ -52,7 +51,7 @@
 
     @if ($templates->isNotEmpty())
         <section class="rounded-xl border border-line-strong bg-white p-5">
-            <h2 class="text-lg font-bold text-navy">Template Manuskrip</h2>
+            <h2 class="border-b-2 border-navy pb-2 text-lg font-bold text-navy">Template Manuskrip</h2>
             <ul class="mt-3 space-y-2">
                 @foreach ($templates as $template)
                     <li>
@@ -68,7 +67,7 @@
     @endif
 
     <section class="rounded-xl border border-line-strong bg-white p-5">
-        <h2 class="text-lg font-bold text-navy">Tools</h2>
+        <h2 class="border-b-2 border-navy pb-2 text-lg font-bold text-navy">Tools</h2>
         <p class="mt-2 text-sm text-ink/80">Alat pendukung untuk penulis, reviewer, dan pengelola jurnal.</p>
     </section>
 </aside>

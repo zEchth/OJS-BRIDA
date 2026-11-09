@@ -50,6 +50,35 @@ class PublicCatalog
         return $this->articles($journal)->whereKey($submissionId)->first();
     }
 
+    /**
+     * Artikel lain di jurnal yang sama dengan setidaknya satu kata kunci yang sama, terbaru lebih dulu.
+     *
+     * @param  list<string>  $keywords
+     * @return Collection<int, Submission>
+     */
+    public function similarArticles(Submission $submission, array $keywords, int $limit = 6): Collection
+    {
+        $keywords = array_values(array_filter(array_map('trim', $keywords)));
+
+        if ($keywords === []) {
+            return new Collection;
+        }
+
+        return $this->articles($submission->journal)
+            ->whereKeyNot($submission->id)
+            ->whereHas('metadata', function (Builder $query) use ($keywords) {
+                $query->where(function (Builder $any) use ($keywords) {
+                    foreach ($keywords as $keyword) {
+                        $any->orWhere('keywords', 'like', '%'.addcslashes($keyword, '%_\\').'%');
+                    }
+                });
+            })
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get();
+    }
+
     /** Artikel terbit terbaru, dari satu jurnal atau semua jurnal aktif. */
     public function latestArticles(?Journal $journal = null, int $limit = 5): Collection
     {

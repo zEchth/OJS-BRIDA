@@ -1,6 +1,5 @@
 @php
     $meta = $submission->metadata;
-    $keywords = collect(explode(',', (string) $meta?->keywords))->map(fn ($k) => trim($k))->filter();
     $licenseName = \App\Support\ArticleOptions::licenses()[$meta?->license_url] ?? null;
     $doiUrl = $meta?->doi ? 'https://doi.org/'.$meta->doi : null;
     $pageRange = $pages?->page_start ? $pages->page_start.($pages->page_end ? '–'.$pages->page_end : '') : null;
@@ -13,111 +12,153 @@
 
     <x-journal-banner :journal="$journal" />
 
-    <div class="mx-auto max-w-5xl px-6 py-10">
-        <nav class="mb-6 text-sm text-muted">
-            <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">HOME</a>
+    <div class="mx-auto max-w-6xl px-6 py-10">
+        <nav class="mb-6 text-sm text-muted" aria-label="Breadcrumb">
+            <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">Home</a>
             @if ($issue)
+                / <a href="{{ route('journal.archive', $journal) }}" class="hover:text-ink">Arsip</a>
                 / <a href="{{ route('journal.issue', [$journal, $issue]) }}" class="hover:text-ink">{{ $issue->label() }}</a>
             @endif
-            / Artikel
+            / <span class="text-ink/70">Artikel</span>
         </nav>
 
-        <div class="grid gap-6 lg:grid-cols-3">
-            <article class="min-w-0 rounded-xl border border-line-strong bg-white p-6 sm:p-8 lg:col-span-2">
-                <h1 class="text-2xl font-bold leading-snug tracking-tight text-navy">{{ $submission->title }}</h1>
-                @if ($submission->subtitle)
-                    <p class="mt-1 text-base text-ink/80">{{ $submission->subtitle }}</p>
-                @endif
+        <div class="grid gap-8 lg:grid-cols-3">
+            <div class="min-w-0 space-y-8 lg:col-span-2">
+                <article class="border-t-4 border-navy">
+                    @if ($issue)
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-line-strong px-1 py-4">
+                            <a href="{{ route('journal.issue', [$journal, $issue]) }}" class="text-sm font-bold text-navy hover:underline">{{ $issue->label() }}</a>
+                        </div>
+                    @endif
 
-                <ul class="mt-4 space-y-1">
-                    @foreach ($submission->contributors as $author)
-                        <li class="text-sm text-ink">
-                            <span class="font-semibold">{{ $author->author_name }}</span>
-                            @if ($author->affiliation)
-                                <span class="text-muted">· {{ $author->affiliation }}</span>
+                    <div class="mt-6 flex flex-col gap-6 sm:flex-row">
+                        @if ($journal->coverUrl())
+                            <img src="{{ $journal->coverUrl() }}" alt="Sampul {{ $journal->name }}" class="hidden h-auto w-44 shrink-0 self-start object-contain shadow-md sm:block">
+                        @else
+                            <x-journal-cover :journal="$journal" size="lg" class="hidden sm:flex" />
+                        @endif
+                        <div class="min-w-0 flex-1">
+                            <h1 class="text-2xl font-bold uppercase leading-snug tracking-tight text-navy">{{ $submission->title }}</h1>
+                            @if ($submission->subtitle)
+                                <p class="mt-1 text-base text-ink/80">{{ $submission->subtitle }}</p>
                             @endif
-                        </li>
-                    @endforeach
-                </ul>
 
-                @if ($submission->publicGalleys->isNotEmpty())
-                    <div class="mt-5 flex flex-wrap gap-2">
-                        @foreach ($submission->publicGalleys as $galley)
-                            <a href="{{ route('journal.article.download', [$journal, $submission->id, $galley->id]) }}"
-                               class="rounded-md bg-bad px-5 py-2 text-sm font-bold text-white transition hover:opacity-90">Unduh {{ $galley->label ?: 'PDF' }}</a>
-                        @endforeach
-                    </div>
-                @endif
+                            <p class="mt-4 text-sm font-semibold text-ink">
+                                @foreach ($submission->contributors as $author)
+                                    <span>{{ $author->author_name }}</span>@if (! $loop->last), @endif
+                                @endforeach
+                            </p>
 
-                <section id="kutip" class="mt-6 rounded-xl border border-line bg-cream/60 p-4"
-                         x-data="{ copied: false, copy() { navigator.clipboard?.writeText(this.$refs.apa.innerText).then(() => { this.copied = true; setTimeout(() => this.copied = false, 2000); }); } }">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h2 class="text-sm font-bold text-ink">Kutip artikel ini</h2>
-                        <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                            <button type="button" @click="copy()" class="rounded-md border border-line-strong bg-white px-3 py-1.5 text-navy transition hover:border-gold">
-                                <span x-show="! copied">Salin APA</span><span x-show="copied" x-cloak>Tersalin</span>
-                            </button>
-                            <a href="{{ route('journal.article.cite', [$journal, $submission->id, 'bibtex']) }}" class="rounded-md border border-line-strong bg-white px-3 py-1.5 text-navy transition hover:border-gold">BibTeX</a>
-                            <a href="{{ route('journal.article.cite', [$journal, $submission->id, 'ris']) }}" class="rounded-md border border-line-strong bg-white px-3 py-1.5 text-navy transition hover:border-gold">RIS</a>
+                            <dl class="mt-4 space-y-1 text-sm">
+                                @if ($doiUrl)
+                                    <div class="break-all"><dt class="inline font-bold text-ink">DOI:</dt> <dd class="inline"><a href="{{ $doiUrl }}" rel="noopener" class="text-info hover:underline">{{ $meta->doi }}</a></dd></div>
+                                @endif
+                                <div><dt class="inline font-bold text-ink">Diterbitkan:</dt> <dd class="inline text-ink/90">{{ \App\Support\Wita::date($submission->published_at, 'Y-m-d') }}</dd></div>
+                                @if ($pageRange)
+                                    <div><dt class="inline font-bold text-ink">Halaman:</dt> <dd class="inline text-ink/90">{{ $pageRange }}</dd></div>
+                                @endif
+                            </dl>
+
+                            @if ($submission->publicGalleys->isNotEmpty())
+                                <div class="mt-4 flex flex-wrap gap-2">
+                                    @foreach ($submission->publicGalleys as $galley)
+                                        <x-button variant="outline" size="sm" :href="route('journal.article.download', [$journal, $submission->id, $galley->id])">
+                                            <x-icon name="file-text" class="size-4" /> {{ $galley->label ?: 'PDF' }}
+                                        </x-button>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
                     </div>
+                </article>
+
+                @php $hasTabs = $submission->abstract || filled($meta?->references_text) || $licenseName; @endphp
+                @if ($hasTabs)
+                    <section x-data="{ tab: '{{ $submission->abstract ? 'abstrak' : (filled($meta?->references_text) ? 'referensi' : 'lisensi') }}' }">
+                        <div role="tablist" class="flex flex-wrap bg-navy">
+                            @if ($submission->abstract)
+                                <button type="button" role="tab" @click="tab = 'abstrak'" :aria-selected="tab === 'abstrak'"
+                                        :class="tab === 'abstrak' ? 'bg-gold-light text-ink' : 'text-white hover:bg-navy-soft'"
+                                        class="px-5 py-3 text-sm font-bold transition">Abstrak</button>
+                            @endif
+                            @if (filled($meta?->references_text))
+                                <button type="button" role="tab" @click="tab = 'referensi'" :aria-selected="tab === 'referensi'"
+                                        :class="tab === 'referensi' ? 'bg-gold-light text-ink' : 'text-white hover:bg-navy-soft'"
+                                        class="px-5 py-3 text-sm font-bold transition">Referensi</button>
+                            @endif
+                            @if ($licenseName)
+                                <button type="button" role="tab" @click="tab = 'lisensi'" :aria-selected="tab === 'lisensi'"
+                                        :class="tab === 'lisensi' ? 'bg-gold-light text-ink' : 'text-white hover:bg-navy-soft'"
+                                        class="px-5 py-3 text-sm font-bold transition">Lisensi</button>
+                            @endif
+                        </div>
+
+                        <div class="rounded-b-xl border border-t-0 border-l-8 border-line-strong border-l-navy bg-white p-6 sm:p-8">
+                            @if ($submission->abstract)
+                                <div x-show="tab === 'abstrak'" role="tabpanel">
+                                    <h2 class="text-xl font-bold text-navy">Abstrak</h2>
+                                    <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink/90">{{ $submission->abstract }}</p>
+                                </div>
+                            @endif
+                            @if (filled($meta?->references_text))
+                                <div x-show="tab === 'referensi'" @if ($submission->abstract) x-cloak @endif role="tabpanel">
+                                    <h2 class="text-xl font-bold text-navy">Daftar pustaka</h2>
+                                    <div class="mt-3 whitespace-pre-line text-sm leading-loose text-ink/90">{{ $meta->references_text }}</div>
+                                </div>
+                            @endif
+                            @if ($licenseName)
+                                <div x-show="tab === 'lisensi'" x-cloak role="tabpanel">
+                                    <h2 class="text-xl font-bold text-navy">Lisensi</h2>
+                                    <p class="mt-3 text-sm"><a href="{{ $meta->license_url }}" rel="noopener license" class="font-semibold text-info hover:underline">{{ $licenseName }}</a></p>
+                                </div>
+                            @endif
+                        </div>
+                    </section>
+                @endif
+
+                <section id="kutip" class="rounded-xl border border-l-8 border-line-strong border-l-navy bg-white p-6 sm:p-8"
+                         x-data="{ copied: false, copy() { navigator.clipboard?.writeText(this.$refs.apa.innerText).then(() => { this.copied = true; setTimeout(() => this.copied = false, 2000); }); } }">
+                    <h2 class="text-xl font-bold text-navy">Cara mengutip</h2>
                     <p x-ref="apa" class="mt-3 break-words text-sm leading-relaxed text-ink/90">{{ $apa }}</p>
+                    <div class="mt-4 flex flex-wrap items-center gap-2">
+                        <x-button type="button" variant="outline" size="sm" @click="copy()">
+                            <span x-show="! copied">Salin APA</span><span x-show="copied" x-cloak>Tersalin</span>
+                        </x-button>
+                        <x-button variant="outline" size="sm" :href="route('journal.article.cite', [$journal, $submission->id, 'bibtex'])">BibTeX</x-button>
+                        <x-button variant="outline" size="sm" :href="route('journal.article.cite', [$journal, $submission->id, 'ris'])">RIS</x-button>
+                    </div>
                 </section>
 
-                @if ($submission->abstract)
-                    <h2 class="mt-8 text-lg font-bold text-ink">Abstrak</h2>
-                    <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink/90">{{ $submission->abstract }}</p>
+                @if ($similar->isNotEmpty())
+                    <section>
+                        <h2 class="text-xl font-bold text-navy">Artikel terkait</h2>
+                        <ul class="mt-4 list-disc space-y-3 pl-5 text-sm leading-relaxed text-ink/90 marker:text-navy">
+                            @foreach ($similar as $related)
+                                <li>
+                                    {{ $related->contributors->pluck('author_name')->filter()->implode(', ') }},
+                                    <a href="{{ route('journal.article', [$journal, $related->id]) }}" class="font-semibold text-info hover:underline">{{ $related->title }}</a>
+                                    @if ($related->issueArticle?->issue)
+                                        <span class="text-muted">· {{ $related->issueArticle->issue->label() }}</span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
                 @endif
-
-                @if ($keywords->isNotEmpty())
-                    <h2 class="mt-6 text-lg font-bold text-ink">Kata kunci</h2>
-                    <div class="mt-2 flex flex-wrap gap-2">
-                        @foreach ($keywords as $keyword)
-                            <span class="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-navy">{{ $keyword }}</span>
-                        @endforeach
-                    </div>
-                @endif
-
-                @if (filled($meta?->references_text))
-                    <h2 class="mt-8 text-lg font-bold text-ink">Daftar pustaka</h2>
-                    <div class="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink/90">{{ $meta->references_text }}</div>
-                @endif
-            </article>
+            </div>
 
             <div class="space-y-4">
-                <section class="rounded-xl border border-line-strong bg-white p-5 text-sm">
-                    <h2 class="text-lg font-bold text-navy">Detail artikel</h2>
-                    <dl class="mt-3 space-y-3">
-                        @if ($issue)
-                            <div>
-                                <dt class="text-xs font-semibold uppercase tracking-wide text-muted">Edisi</dt>
-                                <dd><a href="{{ route('journal.issue', [$journal, $issue]) }}" class="font-semibold text-info hover:underline">{{ $issue->label() }}</a></dd>
-                            </div>
-                        @endif
-                        @if ($pageRange)
-                            <div>
-                                <dt class="text-xs font-semibold uppercase tracking-wide text-muted">Halaman</dt>
-                                <dd>{{ $pageRange }}</dd>
-                            </div>
-                        @endif
-                        <div>
-                            <dt class="text-xs font-semibold uppercase tracking-wide text-muted">Diterbitkan</dt>
-                            <dd>{{ \App\Support\Wita::date($submission->published_at, 'd M Y') }}</dd>
+                @if ($keywords->isNotEmpty())
+                    <section class="rounded-xl border border-line-strong bg-white p-5">
+                        <h2 class="border-b-2 border-navy pb-2 text-lg font-bold text-navy">Kata kunci</h2>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            @foreach ($keywords as $keyword)
+                                <a href="{{ route('portal', ['type' => 'artikel', 'q' => $keyword, 'jurnal' => $journal->slug]) }}"
+                                   class="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-navy transition hover:bg-sand">{{ $keyword }}</a>
+                            @endforeach
                         </div>
-                        @if ($doiUrl)
-                            <div>
-                                <dt class="text-xs font-semibold uppercase tracking-wide text-muted">DOI</dt>
-                                <dd class="break-all"><a href="{{ $doiUrl }}" rel="noopener" class="text-info hover:underline">{{ $doiUrl }}</a></dd>
-                            </div>
-                        @endif
-                        @if ($licenseName)
-                            <div>
-                                <dt class="text-xs font-semibold uppercase tracking-wide text-muted">Lisensi</dt>
-                                <dd><a href="{{ $meta->license_url }}" rel="noopener license" class="text-info hover:underline">{{ $licenseName }}</a></dd>
-                            </div>
-                        @endif
-                    </dl>
-                </section>
+                    </section>
+                @endif
 
                 <x-journal-sidebar :journal="$journal" />
             </div>

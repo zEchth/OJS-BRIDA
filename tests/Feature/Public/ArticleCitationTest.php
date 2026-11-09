@@ -178,3 +178,24 @@ it('tidak memasang metadata artikel di halaman publik lain', function () {
     $this->get(route('journal.home', $journal))->assertOk()->assertDontSee('citation_title');
     $this->get(route('journal.archive', $journal))->assertOk()->assertDontSee('citation_title');
 });
+
+it('menampilkan artikel terkait yang berbagi kata kunci dan menyembunyikan yang tidak', function () {
+    [$journal, $submission] = citableArticle(['Ika Fitrianita']);
+    $issue                  = $submission->issueArticle->issue;
+
+    $makeRelated = function (string $title, string $keywords) use ($journal, $issue) {
+        $related = Submission::factory()->create([
+            'journal_id' => $journal->id, 'title' => $title, 'status' => SubmissionStatus::Published, 'published_at' => '2026-09-16 08:00:00',
+        ]);
+        IssueArticle::factory()->create(['issue_id' => $issue->id, 'submission_id' => $related->id]);
+        ArticleMetadata::factory()->create(['submission_id' => $related->id, 'keywords' => $keywords]);
+    };
+    $makeRelated('Artikel Serumpun', 'pesisir, ekonomi');
+    $makeRelated('Artikel Asing', 'astronomi');
+
+    $this->get(route('journal.article', [$journal, $submission->id]))
+        ->assertOk()
+        ->assertSee('Artikel terkait')
+        ->assertSee('Artikel Serumpun')
+        ->assertDontSee('Artikel Asing');
+});
