@@ -72,9 +72,13 @@
                     </div>
                 </article>
 
-                @php $hasTabs = $submission->abstract || filled($meta?->references_text) || $licenseName; @endphp
+                @php
+                    $biographies = $submission->contributors->filter(fn ($author) => filled($author->bio));
+                    $hasTabs = $submission->abstract || filled($meta?->references_text) || $biographies->isNotEmpty() || $licenseName;
+                    $firstTab = $submission->abstract ? 'abstrak' : (filled($meta?->references_text) ? 'referensi' : ($biographies->isNotEmpty() ? 'biografi' : 'lisensi'));
+                @endphp
                 @if ($hasTabs)
-                    <section x-data="{ tab: '{{ $submission->abstract ? 'abstrak' : (filled($meta?->references_text) ? 'referensi' : 'lisensi') }}' }">
+                    <section x-data="{ tab: '{{ $firstTab }}' }">
                         <div role="tablist" class="flex flex-wrap bg-navy">
                             @if ($submission->abstract)
                                 <button type="button" role="tab" @click="tab = 'abstrak'" :aria-selected="tab === 'abstrak'"
@@ -85,6 +89,11 @@
                                 <button type="button" role="tab" @click="tab = 'referensi'" :aria-selected="tab === 'referensi'"
                                         :class="tab === 'referensi' ? 'bg-gold-light text-ink' : 'text-white hover:bg-navy-soft'"
                                         class="px-5 py-3 text-sm font-bold transition">Referensi</button>
+                            @endif
+                            @if ($biographies->isNotEmpty())
+                                <button type="button" role="tab" @click="tab = 'biografi'" :aria-selected="tab === 'biografi'"
+                                        :class="tab === 'biografi' ? 'bg-gold-light text-ink' : 'text-white hover:bg-navy-soft'"
+                                        class="px-5 py-3 text-sm font-bold transition">Biografi penulis</button>
                             @endif
                             @if ($licenseName)
                                 <button type="button" role="tab" @click="tab = 'lisensi'" :aria-selected="tab === 'lisensi'"
@@ -104,6 +113,19 @@
                                 <div x-show="tab === 'referensi'" @if ($submission->abstract) x-cloak @endif role="tabpanel">
                                     <h2 class="text-xl font-bold text-navy">Daftar pustaka</h2>
                                     <div class="mt-3 whitespace-pre-line text-sm leading-loose text-ink/90">{{ $meta->references_text }}</div>
+                                </div>
+                            @endif
+                            @if ($biographies->isNotEmpty())
+                                <div x-show="tab === 'biografi'" x-cloak role="tabpanel">
+                                    <h2 class="text-xl font-bold text-navy">Biografi penulis</h2>
+                                    <dl class="mt-3 space-y-5">
+                                        @foreach ($biographies as $author)
+                                            <div>
+                                                <dt class="text-sm font-bold text-ink">{{ $author->author_name }}@if ($author->affiliation)<span class="font-normal text-muted"> · {{ $author->affiliation }}</span>@endif</dt>
+                                                <dd class="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink/90">{{ $author->bio }}</dd>
+                                            </div>
+                                        @endforeach
+                                    </dl>
                                 </div>
                             @endif
                             @if ($licenseName)

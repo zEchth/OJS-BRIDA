@@ -47,6 +47,7 @@ class ContributorRequest extends FormRequest
             'affiliation' => ['nullable', 'string', 'max:255'],
             'country'     => ['nullable', Rule::in(array_keys(Countries::all()))],
             'orcid'       => ['nullable', 'regex:/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/'],
+            'bio'         => ['nullable', 'string', 'max:2000'],
         ];
     }
 
@@ -72,6 +73,7 @@ class ContributorRequest extends FormRequest
             'affiliation' => 'afiliasi',
             'country'     => 'negara',
             'orcid'       => 'ORCID',
+            'bio'         => 'biografi',
         ];
     }
 }

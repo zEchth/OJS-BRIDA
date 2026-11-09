@@ -199,3 +199,18 @@ it('menampilkan artikel terkait yang berbagi kata kunci dan menyembunyikan yang 
         ->assertSee('Artikel Serumpun')
         ->assertDontSee('Artikel Asing');
 });
+
+it('menampilkan tab biografi penulis hanya bila ada penulis yang punya biografi', function () {
+    [$journal, $submission] = citableArticle(['Ika Fitrianita']);
+
+    $this->get(route('journal.article', [$journal, $submission->id]))
+        ->assertOk()
+        ->assertDontSee('Biografi penulis');
+
+    $submission->contributors()->first()->update(['bio' => 'Dosen hukum pidana di Makassar.']);
+
+    $this->get(route('journal.article', [$journal, $submission->id]))
+        ->assertOk()
+        ->assertSee('Biografi penulis')
+        ->assertSee('Dosen hukum pidana di Makassar.');
+});

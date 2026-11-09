@@ -288,3 +288,21 @@ describe('isolasi dan otorisasi', function () {
         expect(SubmissionAuthor::count())->toBe(0);
     });
 });
+
+describe('biografi penulis', function () {
+    it('menyimpan biografi co-author dan membatasinya 2000 karakter', function () {
+        addCoauthor($this, $this->draft, coauthor(['bio' => 'Peneliti ekonomi pesisir.']))->assertSessionHasNoErrors();
+
+        expect(SubmissionAuthor::where('email', 'citra@example.test')->first()->bio)->toBe('Peneliti ekonomi pesisir.');
+
+        addCoauthor($this, $this->draft, coauthor(['email' => 'lain@example.test', 'bio' => str_repeat('a', 2001)]))->assertSessionHasErrors('bio');
+    });
+
+    it('menyalin biografi profil ke penulis pertama', function () {
+        $this->author->update(['bio' => 'Dosen di Universitas A.']);
+
+        openAuthors($this, $this->draft);
+
+        expect($this->draft->contributors()->where('user_id', $this->author->id)->first()->bio)->toBe('Dosen di Universitas A.');
+    });
+});

@@ -484,6 +484,7 @@ CREATE TABLE `submission_authors` (
   `affiliation` VARCHAR(255) NULL,
   `country` CHAR(2) NULL,
   `orcid` VARCHAR(50) NULL,
+  `bio` TEXT NULL COMMENT 'Biografi singkat, tampil di tab Biografi penulis pada halaman artikel',
   `contributor_role` VARCHAR(30) NOT NULL DEFAULT 'author' COMMENT 'author | translator | contributor',
   `author_order` INT UNSIGNED NOT NULL DEFAULT 1,
   `is_corresponding` TINYINT(1) NOT NULL DEFAULT 0,

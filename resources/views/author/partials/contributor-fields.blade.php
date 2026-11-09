@@ -28,4 +28,11 @@
         </select>
         @if ($err('country')) <p class="mt-1 text-xs font-medium text-bad">{{ $err('country') }}</p> @endif
     </div>
+
+    <div class="md:col-span-2">
+        <label for="{{ $prefix }}-bio" class="mb-1.5 block text-sm font-semibold text-ink">Biografi singkat</label>
+        <textarea id="{{ $prefix }}-bio" name="bio" rows="3" maxlength="2000" placeholder="Jabatan, bidang keahlian, dan karya utama. Tampil di tab Biografi penulis pada halaman artikel."
+                  class="{{ $input }} {{ $err('bio') ? 'border-bad' : 'border-control' }}">{{ $value('bio') }}</textarea>
+        @if ($err('bio')) <p class="mt-1 text-xs font-medium text-bad">{{ $err('bio') }}</p> @endif
+    </div>
 </div>
