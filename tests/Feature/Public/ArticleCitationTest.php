@@ -200,17 +200,22 @@ it('menampilkan artikel terkait yang berbagi kata kunci dan menyembunyikan yang 
         ->assertDontSee('Artikel Asing');
 });
 
-it('menampilkan tab biografi penulis hanya bila ada penulis yang punya biografi', function () {
+it('menampilkan tab biografi penulis dengan afiliasi dan asal negara penulis', function () {
     [$journal, $submission] = citableArticle(['Ika Fitrianita']);
-
-    $this->get(route('journal.article', [$journal, $submission->id]))
-        ->assertOk()
-        ->assertDontSee('Biografi penulis');
-
-    $submission->contributors()->first()->update(['bio' => 'Dosen hukum pidana di Makassar.']);
+    $submission->contributors()->first()->update(['affiliation' => 'Universitas Hasanuddin', 'country' => 'ID']);
 
     $this->get(route('journal.article', [$journal, $submission->id]))
         ->assertOk()
         ->assertSee('Biografi penulis')
-        ->assertSee('Dosen hukum pidana di Makassar.');
+        ->assertSee('Universitas Hasanuddin')
+        ->assertSee('Asal penulis: Indonesia');
+});
+
+it('menyembunyikan tab biografi penulis bila tidak ada afiliasi maupun negara', function () {
+    [$journal, $submission] = citableArticle(['Ika Fitrianita']);
+    $submission->contributors()->first()->update(['affiliation' => null, 'country' => null]);
+
+    $this->get(route('journal.article', [$journal, $submission->id]))
+        ->assertOk()
+        ->assertDontSee('Biografi penulis');
 });

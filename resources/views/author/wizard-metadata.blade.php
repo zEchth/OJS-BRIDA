@@ -8,7 +8,7 @@
 <x-layouts.app title="Kirim Naskah" heading="Kirim Naskah">
     <x-wizard-stepper :current="3" :journal="$journal" />
 
-    <x-panel id="penulis" x-data="{ addOpen: {{ $errors->hasAny(['author_name', 'email', 'affiliation', 'country', 'orcid', 'bio']) && old('editing_id') === null ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false" title="Penulis" subtitle="Anda otomatis menjadi penulis pertama. Tambahkan co-author sesuai urutan di artikel dan tandai satu penulis korespondensi. Co-author hanya dicatat; mereka tidak menerima email dan tidak memiliki akses ke naskah ini.">
+    <x-panel id="penulis" x-data="{ addOpen: {{ $errors->hasAny(['author_name', 'email', 'affiliation', 'country', 'orcid']) && old('editing_id') === null ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false" title="Penulis" subtitle="Anda otomatis menjadi penulis pertama. Tambahkan co-author sesuai urutan di artikel dan tandai satu penulis korespondensi. Co-author hanya dicatat; mereka tidak menerima email dan tidak memiliki akses ke naskah ini.">
         <x-slot:actions>
             <x-button type="button" variant="gold" x-on:click="addOpen = true">Tambah contributor</x-button>
         </x-slot:actions>
@@ -20,7 +20,7 @@
         <ul class="divide-y divide-line">
             @foreach ($contributors as $contributor)
                 @php $isSubmitter = $contributor->user_id === $submission->author_id; @endphp
-                <li class="px-5 py-4" x-data="{ editing: {{ $errors->hasAny(['author_name', 'email', 'affiliation', 'country', 'orcid', 'bio']) && old('editing_id') == $contributor->id ? 'true' : 'false' }} }">
+                <li class="px-5 py-4" x-data="{ editing: {{ $errors->hasAny(['author_name', 'email', 'affiliation', 'country', 'orcid']) && old('editing_id') == $contributor->id ? 'true' : 'false' }} }">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="flex min-w-0 items-start gap-3">
                             <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sand text-xs font-bold text-ink/80">{{ $loop->iteration }}</span>

@@ -350,7 +350,6 @@ class Submission extends Model
             'affiliation'      => $author->affiliation,
             'country'          => $author->country,
             'orcid'            => $author->orcid,
-            'bio'              => $author->bio,
             'contributor_role' => 'author',
             'author_order'     => (int) $this->contributors()->max('author_order') + 1,
             'is_corresponding' => ! $this->contributors()->where('is_corresponding', true)->exists(),

@@ -73,7 +73,8 @@
                 </article>
 
                 @php
-                    $biographies = $submission->contributors->filter(fn ($author) => filled($author->bio));
+                    $countries = \App\Support\Countries::all();
+                    $biographies = $submission->contributors->filter(fn ($author) => filled($author->affiliation) || isset($countries[$author->country]));
                     $hasTabs = $submission->abstract || filled($meta?->references_text) || $biographies->isNotEmpty() || $licenseName;
                     $firstTab = $submission->abstract ? 'abstrak' : (filled($meta?->references_text) ? 'referensi' : ($biographies->isNotEmpty() ? 'biografi' : 'lisensi'));
                 @endphp
@@ -118,14 +119,19 @@
                             @if ($biographies->isNotEmpty())
                                 <div x-show="tab === 'biografi'" x-cloak role="tabpanel">
                                     <h2 class="text-xl font-bold text-navy">Biografi penulis</h2>
-                                    <dl class="mt-3 space-y-5">
-                                        @foreach ($biographies as $author)
-                                            <div>
-                                                <dt class="text-sm font-bold text-ink">{{ $author->author_name }}@if ($author->affiliation)<span class="font-normal text-muted"> · {{ $author->affiliation }}</span>@endif</dt>
-                                                <dd class="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink/90">{{ $author->bio }}</dd>
-                                            </div>
+                                    <ul class="mt-3 space-y-4 text-sm">
+                                        @foreach ($submission->contributors as $author)
+                                            <li>
+                                                <p><span class="font-bold text-ink">{{ $author->author_name }}</span>@if ($author->affiliation)<span class="text-ink/80">, {{ $author->affiliation }}</span>@endif</p>
+                                                @if (isset($countries[$author->country]))
+                                                    <p class="mt-0.5 text-ink/80">Asal penulis: {{ $countries[$author->country] }}</p>
+                                                @endif
+                                                @if ($author->orcid)
+                                                    <p class="mt-0.5"><a href="https://orcid.org/{{ $author->orcid }}" rel="noopener" class="text-info hover:underline">ORCID {{ $author->orcid }}</a></p>
+                                                @endif
+                                            </li>
                                         @endforeach
-                                    </dl>
+                                    </ul>
                                 </div>
                             @endif
                             @if ($licenseName)
