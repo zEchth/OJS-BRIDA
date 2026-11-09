@@ -5,18 +5,14 @@
 
     <x-content-tabs :journal="$journal" active="pages" />
 
-    <form method="POST" action="{{ route('journal.manage.pages.store', $journal) }}" class="mb-4 flex flex-wrap items-start gap-3">
-        @csrf
-        <div class="min-w-0 flex-1 basis-64">
-            <x-input size="compact" name="title" aria-label="Judul halaman kustom" placeholder="Judul halaman kustom, contoh: Kebijakan Privasi" />
-        </div>
-        <div class="min-w-0 flex-1 basis-64">
-            <x-input size="compact" name="slug" aria-label="Alamat halaman" placeholder="Alamat (opsional), dibuat otomatis dari judul bila kosong" />
-        </div>
-        <x-button type="submit" variant="gold" size="sm">Tambah halaman</x-button>
-    </form>
-
+    <div x-data="{ addOpen: {{ $errors->hasAny(['title', 'slug']) ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false">
     <x-panel title="Halaman Quick Menu" subtitle="Isi dari halaman seperti Author Guidelines dan Editorial Board. Hanya halaman aktif yang tampil di situs publik.">
+        <x-slot:actions>
+            <x-button type="button" variant="gold" size="sm" x-on:click="addOpen = true">
+                <x-icon name="plus" class="h-4 w-4" /> Tambah halaman
+            </x-button>
+        </x-slot:actions>
+
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
@@ -67,7 +63,7 @@
                     @empty
                         <tr>
                             <td colspan="5" class="px-5 py-12 text-center text-muted">
-                                Belum ada halaman. Klik <strong>Buat halaman standar</strong> untuk membuat 7 halaman Quick Menu, atau tambahkan halaman kustom di bawah.
+                                Belum ada halaman. Klik <strong>Buat halaman standar</strong> untuk membuat 7 halaman Quick Menu, atau tambahkan halaman kustom lewat tombol <strong>Tambah halaman</strong>.
                             </td>
                         </tr>
                     @endforelse
@@ -86,4 +82,10 @@
             </div>
         @endif
     </x-panel>
+
+    <x-form-modal model="addOpen" title="Tambah halaman" :action="route('journal.manage.pages.store', $journal)" submit="Tambah halaman">
+        <x-input size="compact" name="title" label="Judul halaman kustom" placeholder="Contoh: Kebijakan Privasi" />
+        <x-input size="compact" name="slug" label="Alamat halaman" placeholder="Opsional" hint="Dibuat otomatis dari judul bila kosong." />
+    </x-form-modal>
+    </div>
 </x-layouts.app>
