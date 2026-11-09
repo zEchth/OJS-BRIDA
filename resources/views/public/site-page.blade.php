@@ -33,7 +33,17 @@
                                         <td class="px-5 py-4">
                                             <a href="{{ route('journal.home', $journal) }}" class="font-semibold text-ink underline decoration-gold decoration-2 underline-offset-4 hover:text-gold-dark">{{ $journal->name }}</a>
                                         </td>
-                                        <td class="px-5 py-4"><x-badge tone="warn">{{ $journal->accreditation }}</x-badge></td>
+                                        <td class="px-5 py-4">
+                                            @php $accreditation = $journal->currentAccreditation; @endphp
+                                            @if ($accreditation->sinta_url)
+                                                <a href="{{ $accreditation->sinta_url }}" target="_blank" rel="noopener noreferrer" title="Verifikasi di SINTA"><x-badge tone="warn">{{ $accreditation->label }}</x-badge></a>
+                                            @else
+                                                <x-badge tone="warn">{{ $accreditation->label }}</x-badge>
+                                            @endif
+                                            @if ($accreditation->valid_until)
+                                                <p class="mt-1 text-xs text-muted">Berlaku s.d. {{ $accreditation->valid_until->translatedFormat('j F Y') }}</p>
+                                            @endif
+                                        </td>
                                         <td class="px-5 py-4 text-ink/80">{{ $journal->issn ?: '—' }}</td>
                                         <td class="px-5 py-4 text-ink/80">{{ $journal->eissn ?: '—' }}</td>
                                     </tr>

@@ -155,13 +155,12 @@ describe('halaman akreditasi', function () {
     it('menampilkan pengantar dan daftar jurnal aktif berakreditasi, berurutan, dengan tautan ke jurnal', function () {
         ($this->save)('akreditasi', ['content' => '<p>Pengantar akreditasi</p>', 'is_active' => 1]);
 
-        $tiga = Journal::factory()->create(['name' => 'Jurnal Tiga', 'accreditation' => 'SINTA 3', 'issn' => '1111-2222']);
-        $dua  = Journal::factory()->create(['name' => 'Jurnal Dua', 'accreditation' => 'SINTA 2', 'eissn' => '3333-4444']);
-        $satu = Journal::factory()->create(['name' => 'Jurnal Satu Beta', 'accreditation' => 'SINTA 2']);
-        Journal::factory()->create(['name' => 'Tanpa Akreditasi', 'accreditation' => null]);
-        Journal::factory()->create(['name' => 'Akreditasi Kosong', 'accreditation' => '']);
-        Journal::factory()->pending()->create(['name' => 'Jurnal Belum Aktif', 'accreditation' => 'SINTA 1']);
-        Journal::factory()->create(['name' => 'Jurnal Diarsipkan', 'accreditation' => 'SINTA 1', 'status' => 'archived']);
+        $tiga = Journal::factory()->accredited(3)->create(['name' => 'Jurnal Tiga', 'issn' => '1111-2222']);
+        $dua  = Journal::factory()->accredited(2)->create(['name' => 'Jurnal Dua', 'eissn' => '3333-4444']);
+        $satu = Journal::factory()->accredited(2)->create(['name' => 'Jurnal Satu Beta']);
+        Journal::factory()->create(['name' => 'Tanpa Akreditasi']);
+        Journal::factory()->pending()->accredited(1)->create(['name' => 'Jurnal Belum Aktif']);
+        Journal::factory()->accredited(1)->create(['name' => 'Jurnal Diarsipkan', 'status' => 'archived']);
 
         $this->get(route('site.akreditasi'))
             ->assertOk()
@@ -183,7 +182,7 @@ describe('halaman akreditasi', function () {
     });
 
     it('menandai menu Akreditasi aktif dan tidak menampilkan daftar jurnal di halaman lain', function () {
-        Journal::factory()->create(['name' => 'Jurnal Terdaftar', 'accreditation' => 'SINTA 4']);
+        Journal::factory()->accredited(4)->create(['name' => 'Jurnal Terdaftar']);
 
         $this->get(route('site.akreditasi'))->assertSee('aria-current="page"', false)->assertSee('Jurnal Terdaftar');
         $this->get(route('site.tentang'))->assertDontSee('Jurnal Terdaftar');

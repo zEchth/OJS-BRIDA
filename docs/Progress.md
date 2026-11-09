@@ -287,6 +287,12 @@ Spec dan tiket: `.scratch/fase-9-1-penerimaan-naskah-jurnal/`. Skema v3.14 (migr
 - Kotak centang **Jurnal sedang menerima naskah** di Atur Jurnal (tab Umum, panel Kebijakan), diatur Admin Jurnal; bawaan menerima. `Journal::acceptsSubmissions()` = jurnal aktif dan `accepting_submissions`.
 - Saat ditutup: jurnal hilang dari pilihan wizard dan pembuatan draft ditolak (`Journal::scopeOpenToAuthor`), draft lama tidak bisa dikirim (penghalang di `SubmissionSubmitter::blockers()`), naskah berjalan tidak terpengaruh. Beranda publik jurnal menampilkan penanda "Sedang menerima naskah" atau "Tidak menerima naskah".
 
+### Fase 9.2 (Akreditasi SINTA terstruktur)
+Spec dan 2 tiket: `.scratch/fase-9-2-akreditasi-sinta/`. Skema v3.15 (migration `create_journal_accreditations_table`; kolom `journals.accreditation` dihapus). Database dev: `php artisan migrate`.
+- Tabel `journal_accreditations`: peringkat 1-6, nomor SK, masa berlaku, tautan profil SINTA; riwayat tersimpan bila peringkat atau SK berubah (`JournalAccreditationRecorder`). Diisi manual oleh Admin Jurnal (Atur Jurnal) atau Admin Sistem (form jurnal) lewat komponen `x-accreditation-fields`; tidak ada integrasi otomatis ke SINTA.
+- Hanya akreditasi yang sedang berlaku (`JournalAccreditation::scopeCurrent`) yang tampil di publik; yang berakhir atau belum mulai tersembunyi otomatis. `Journal::accreditation` kini accessor label dari `currentAccreditation`. Form memperingatkan bila berakhir atau berakhir dalam 90 hari.
+- Halaman Akreditasi dan sidebar jurnal menampilkan masa berlaku, SK, dan tautan verifikasi SINTA.
+
 ### Perbaikan setelah uji pengguna
 - Tombol X dipindah ke dalam kartu login/register (komponen baru `auth-card`).
 - Bug ukuran ikon: kelas `h-4 w-4` yang dikirim ke `<x-icon>` kalah oleh bawaan `h-5 w-5`. Diperbaiki, kelas dari pemanggil sekarang menggantikan bawaan.

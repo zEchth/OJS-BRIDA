@@ -6,12 +6,28 @@
     $templates = $journal->templates()->where('is_active', true)->get(['id', 'label', 'file_name', 'url']);
     $dots      = ['bg-info', 'bg-gold', 'bg-navy'];
     $activeSlug = request()->route('slug');
+    $accreditation = $journal->currentAccreditation;
 @endphp
 
 <aside class="space-y-4">
     <section class="rounded-xl border border-line-strong bg-white p-5">
         <h2 class="text-lg font-bold text-navy">Acreditation</h2>
-        <p class="mt-2 text-sm text-ink/80">{{ $journal->accreditation ?: 'Informasi akreditasi dan keterindeksan jurnal.' }}</p>
+        @if ($accreditation)
+            <p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink/80">
+                <x-badge tone="warn">{{ $accreditation->label }}</x-badge>
+                @if ($accreditation->valid_until)
+                    <span class="text-xs text-muted">Berlaku s.d. {{ $accreditation->valid_until->translatedFormat('j F Y') }}</span>
+                @endif
+            </p>
+            @if ($accreditation->sk_number)
+                <p class="mt-2 text-xs text-muted">SK: {{ $accreditation->sk_number }}</p>
+            @endif
+            @if ($accreditation->sinta_url)
+                <a href="{{ $accreditation->sinta_url }}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block text-sm font-semibold text-info underline underline-offset-4 hover:text-gold-dark">Verifikasi di SINTA</a>
+            @endif
+        @else
+            <p class="mt-2 text-sm text-ink/80">Informasi akreditasi dan keterindeksan jurnal.</p>
+        @endif
     </section>
 
     <section class="rounded-xl border border-line-strong bg-white p-5">

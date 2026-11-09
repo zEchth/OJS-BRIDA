@@ -39,9 +39,8 @@
                      hint="Dipakai pada URL: /j/alamat-jurnal. Kosongkan untuk dibuat otomatis dari nama." />
             <x-input size="compact" name="issn" label="p-ISSN (cetak)" :value="$journal->issn" />
             <x-input size="compact" name="eissn" label="e-ISSN (online)" :value="$journal->eissn" />
-            <x-select size="compact" name="accreditation" label="Akreditasi" :value="$journal->accreditation" placeholder="Belum terakreditasi"
-                      :options="['SINTA 1' => 'SINTA 1', 'SINTA 2' => 'SINTA 2', 'SINTA 3' => 'SINTA 3', 'SINTA 4' => 'SINTA 4', 'SINTA 5' => 'SINTA 5', 'SINTA 6' => 'SINTA 6']" />
             <x-input size="compact" name="publisher" label="Penerbit" :value="$journal->publisher" />
+            <x-accreditation-fields :journal="$journal" />
         </div>
     </x-panel>
 

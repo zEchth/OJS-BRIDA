@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Journal;
+use App\Models\JournalAccreditation;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -25,6 +26,12 @@ class JournalFactory extends Factory
             'status'                     => Journal::STATUS_ACTIVE,
             'is_featured'                => false,
         ];
+    }
+
+    /** Terakreditasi SINTA pada peringkat ini, berlaku sampai beberapa tahun ke depan. */
+    public function accredited(int $rank = 3): static
+    {
+        return $this->has(JournalAccreditation::factory()->rank($rank), 'accreditations');
     }
 
     /** Prefix DOI dan kredensial Crossref terisi (mode uji). */

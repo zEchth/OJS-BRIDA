@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.14  (Fase 9.1: penerimaan naskah jurnal dibuka/ditutup manual)
+-- Versi   : 3.15  (Fase 9.2: akreditasi SINTA terstruktur)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,8 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.15 Tabel baru journal_accreditations (rank 1-6, sk_number, valid_from, valid_until, sinta_url; riwayat per jurnal).
+--       journals: hapus kolom accreditation (nilai "SINTA n" dipindahkan oleh migration).
 -- v3.14 journals: tambah accepting_submissions (default 1; 0 = jurnal tidak menerima naskah baru, naskah berjalan tidak terpengaruh).
 -- v3.13 Tabel baru production_proofs (pemeriksaan galley final oleh author, satu per naskah). user_notifications.type: tambah
 --       proof_sent, proof_responded; submission_logs.action: tambah production_proof_sent, production_proof_responded

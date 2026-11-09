@@ -19,7 +19,7 @@
             $chips->push(['label' => 'Status: '.($statusLabels[request('status')] ?? request('status')), 'url' => request()->fullUrlWithoutQuery(['status', 'page'])]);
         }
         if (request()->filled('accreditation')) {
-            $chips->push(['label' => 'Akreditasi: '.request('accreditation'), 'url' => request()->fullUrlWithoutQuery(['accreditation', 'page'])]);
+            $chips->push(['label' => 'Akreditasi: SINTA '.request('accreditation'), 'url' => request()->fullUrlWithoutQuery(['accreditation', 'page'])]);
         }
         if (request()->filled('staff')) {
             $chips->push(['label' => $staffLabels[request('staff')] ?? request('staff'), 'url' => request()->fullUrlWithoutQuery(['staff', 'page'])]);
@@ -46,7 +46,7 @@
                 </div>
                 <div class="w-full sm:w-48">
                     <x-select size="compact" name="accreditation" aria-label="Akreditasi" standalone class="border-line-strong!" :value="request('accreditation')" placeholder="Semua akreditasi"
-                              :options="$accreditations->combine($accreditations)->all()" />
+                              :options="$accreditations->all()" />
                 </div>
                 <div class="w-full sm:w-56">
                     <x-select size="compact" name="staff" aria-label="Kelengkapan staf" standalone class="border-line-strong!" :value="request('staff')" placeholder="Semua kelengkapan staf"

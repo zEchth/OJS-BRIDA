@@ -43,6 +43,7 @@ class PortalController extends Controller
             $like    = '%'.$escaped.'%';
 
             $journals = Journal::active()
+                ->with('currentAccreditation')
                 ->where(function ($where) use ($like) {
                     $where->where('name', 'like', $like)
                         ->orWhere('abbreviation', 'like', $like)

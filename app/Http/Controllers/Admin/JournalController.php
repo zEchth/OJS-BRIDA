@@ -8,8 +8,10 @@ use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\JournalRequest;
 use App\Models\Journal;
+use App\Models\JournalAccreditation;
 use App\Models\Role;
 use App\Models\UserJournalRole;
+use App\Services\JournalAccreditationRecorder;
 use App\Services\JournalProvisioner;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -35,8 +37,10 @@ class JournalController extends Controller
             ['label' => 'Artikel Terbit',   'value' => DB::table('submissions')->where('status', 'published')->count()],
         ];
 
-        $accreditations = Journal::whereNotNull('accreditation')
-            ->distinct()->orderBy('accreditation')->pluck('accreditation');
+        // Opsi filter: peringkat yang sedang berlaku di setidaknya satu jurnal, mis. [2 => 'SINTA 2']
+        $accreditations = JournalAccreditation::current()
+            ->distinct()->orderBy('rank')->pluck('rank')
+            ->mapWithKeys(fn (int $rank) => [$rank => 'SINTA '.$rank]);
 
         return view('admin.journals.index', compact('journals', 'staff', 'published', 'stats', 'accreditations'));
     }
@@ -128,9 +132,10 @@ class JournalController extends Controller
         return view('admin.journals.create', compact('journal'));
     }
 
-    public function store(JournalRequest $request, JournalProvisioner $provisioner): RedirectResponse
+    public function store(JournalRequest $request, JournalProvisioner $provisioner, JournalAccreditationRecorder $accreditation): RedirectResponse
     {
-        $journal = Journal::create($request->validated());
+        $journal = Journal::create($request->journalAttributes());
+        $accreditation->record($journal, $request->accreditationAttributes());
 
         $provisioner->provision($journal);
 
@@ -161,7 +166,7 @@ class JournalController extends Controller
         return view('admin.journals.edit', compact('journal', 'staff', 'memberCounts', 'roleOptions'));
     }
 
-    public function update(JournalRequest $request, Journal $journal): RedirectResponse
+    public function update(JournalRequest $request, Journal $journal, JournalAccreditationRecorder $accreditation): RedirectResponse
     {
         $blocker = $this->archiveBlocker($journal, $request->validated('status'));
 
@@ -169,7 +174,8 @@ class JournalController extends Controller
             return back()->withInput()->withErrors(['status' => $blocker]);
         }
 
-        $journal->update($request->validated());
+        $journal->update($request->journalAttributes());
+        $accreditation->record($journal, $request->accreditationAttributes());
 
         // Alamat (slug) bisa berubah, jadi tujuan redirect dibuat dari data terbaru
         return redirect()
@@ -200,7 +206,7 @@ class JournalController extends Controller
 
     private function filtered(Request $request): Builder
     {
-        $query = Journal::query();
+        $query = Journal::query()->with('currentAccreditation');
 
         if ($request->filled('q')) {
             $like = '%'.addcslashes(trim((string) $request->query('q')), '%_\\').'%';
@@ -222,7 +228,7 @@ class JournalController extends Controller
         }
 
         if ($request->filled('accreditation')) {
-            $query->where('accreditation', $request->query('accreditation'));
+            $query->whereHas('accreditations', fn (Builder $q) => $q->current()->where('rank', (int) $request->query('accreditation')));
         }
 
         if ($request->boolean('featured')) {

@@ -5,9 +5,11 @@ namespace App\Models;
 use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -83,6 +85,24 @@ class Journal extends Model
         return $running > 0
             ? "{$this->name} masih punya {$running} naskah berjalan dan belum dapat diarsipkan."
             : null;
+    }
+
+    /** Riwayat akreditasi SINTA, terbaru dulu. */
+    public function accreditations(): HasMany
+    {
+        return $this->hasMany(JournalAccreditation::class)->orderByDesc('id');
+    }
+
+    /** Akreditasi yang berlaku hari ini (null bila belum ada, belum mulai, atau sudah kedaluwarsa). */
+    public function currentAccreditation(): HasOne
+    {
+        return $this->hasOne(JournalAccreditation::class)->ofMany(['id' => 'max'], fn (Builder $query) => $query->current());
+    }
+
+    /** Label peringkat yang berlaku, mis. "SINTA 2"; null bila tidak ada yang berlaku. */
+    protected function accreditation(): Attribute
+    {
+        return Attribute::get(fn () => $this->currentAccreditation?->label);
     }
 
     public function issues(): HasMany

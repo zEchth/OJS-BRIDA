@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\UserJournalRole;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
@@ -24,49 +25,51 @@ class DatabaseSeeder extends Seeder
 
         $journals = [
             [
-                'slug'          => 'jurnal-riset-teknologi-daerah',
-                'name'          => 'Jurnal Riset Teknologi Daerah',
-                'abbreviation'  => 'JRTD',
-                'publisher'     => 'BRIDA Kota Makassar',
-                'accreditation' => 'SINTA 3',
-                'eissn'         => '2000-1111',
-                'is_featured'   => true,
-                'description'   => 'Publikasi riset teknologi terapan untuk pembangunan daerah.',
+                'slug'               => 'jurnal-riset-teknologi-daerah',
+                'name'               => 'Jurnal Riset Teknologi Daerah',
+                'abbreviation'       => 'JRTD',
+                'publisher'          => 'BRIDA Kota Makassar',
+                'accreditation_rank' => 3,
+                'eissn'              => '2000-1111',
+                'is_featured'        => true,
+                'description'        => 'Publikasi riset teknologi terapan untuk pembangunan daerah.',
             ],
             [
-                'slug'          => 'journal-of-sustainable-ecology',
-                'name'          => 'Journal of Sustainable Ecology',
-                'abbreviation'  => 'JSE',
-                'publisher'     => 'BRIDA Kota Makassar',
-                'accreditation' => 'SINTA 5',
-                'eissn'         => '2000-2222',
-                'is_featured'   => true,
-                'description'   => 'Research on sustainable ecology and environmental management.',
+                'slug'               => 'journal-of-sustainable-ecology',
+                'name'               => 'Journal of Sustainable Ecology',
+                'abbreviation'       => 'JSE',
+                'publisher'          => 'BRIDA Kota Makassar',
+                'accreditation_rank' => 5,
+                'eissn'              => '2000-2222',
+                'is_featured'        => true,
+                'description'        => 'Research on sustainable ecology and environmental management.',
             ],
             [
-                'slug'          => 'jurnal-kebijakan-daerah',
-                'name'          => 'Jurnal Kebijakan Daerah',
-                'abbreviation'  => 'JKD',
-                'publisher'     => 'BRIDA Kota Makassar',
-                'accreditation' => null,
-                'eissn'         => null,
-                'is_featured'   => false,
-                'description'   => 'Kajian kebijakan publik dan tata kelola pemerintahan daerah.',
+                'slug'               => 'jurnal-kebijakan-daerah',
+                'name'               => 'Jurnal Kebijakan Daerah',
+                'abbreviation'       => 'JKD',
+                'publisher'          => 'BRIDA Kota Makassar',
+                'accreditation_rank' => null,
+                'eissn'              => null,
+                'is_featured'        => false,
+                'description'        => 'Kajian kebijakan publik dan tata kelola pemerintahan daerah.',
             ],
             [
-                'slug'          => 'jurnal-pendidikan-ipa-indonesia',
-                'name'          => 'Jurnal Pendidikan IPA Indonesia (Indonesian Journal of Science Education)',
-                'abbreviation'  => 'JPII',
-                'publisher'     => 'Universitas Negeri Semarang',
-                'accreditation' => 'SINTA 2',
-                'eissn'         => '1000-2883',
-                'is_featured'   => true,
-                'description'   => 'Publikasi penelitian pendidikan sains dan pembelajaran IPA. Telusuri artikel dan edisi jurnal yang tersedia di portal.',
+                'slug'               => 'jurnal-pendidikan-ipa-indonesia',
+                'name'               => 'Jurnal Pendidikan IPA Indonesia (Indonesian Journal of Science Education)',
+                'abbreviation'       => 'JPII',
+                'publisher'          => 'Universitas Negeri Semarang',
+                'accreditation_rank' => 2,
+                'eissn'              => '1000-2883',
+                'is_featured'        => true,
+                'description'        => 'Publikasi penelitian pendidikan sains dan pembelajaran IPA. Telusuri artikel dan edisi jurnal yang tersedia di portal.',
             ],
         ];
 
         $created = [];
         foreach ($journals as $data) {
+            $rank = Arr::pull($data, 'accreditation_rank');
+
             $journal = Journal::updateOrCreate(
                 ['slug' => $data['slug']],
                 $data + [
@@ -74,6 +77,14 @@ class DatabaseSeeder extends Seeder
                     'status'        => Journal::STATUS_ACTIVE,
                 ]
             );
+            if ($rank) {
+                $journal->accreditations()->firstOrCreate(['rank' => $rank], [
+                    'sk_number'   => 'SK-DEMO/'.$rank.'/2025',
+                    'valid_from'  => today()->subYear(),
+                    'valid_until' => today()->addYears(4),
+                ]);
+            }
+
             $this->seedJournalDefaults($journal);
             $created[] = $journal;
         }
@@ -176,7 +187,7 @@ class DatabaseSeeder extends Seeder
      * Artikel contoh berstatus "published" agar bagian Artikel Terbaru di beranda bisa dicek.
      * Judul dan abstrak hanya data uji.
      *
-     * @param array<Journal> $journals
+     * @param  array<Journal>  $journals
      */
     private function seedSampleArticles(array $journals, User $author): void
     {
