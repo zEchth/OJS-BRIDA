@@ -147,3 +147,18 @@
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* Scrollbar horizontal khusus untuk baris tab: tipis, bulat, bernuansa emas transparan. */
+.scroll-x-fancy {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-gold) 30%, transparent) transparent;
+}
+.scroll-x-fancy::-webkit-scrollbar { height: 3px; }
+.scroll-x-fancy::-webkit-scrollbar-track { background: var(--color-sand); border-radius: 999px; }
+.scroll-x-fancy::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-gold) 30%, transparent);
+    border-radius: 999px;
+}
+.scroll-x-fancy::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--color-gold) 55%, transparent); }
