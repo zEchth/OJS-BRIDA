@@ -50,7 +50,7 @@ Data akreditasi disimpan terstruktur di tabel `journal_accreditations`: peringka
 ## Out of Scope
 
 - Pengambilan data otomatis dari SINTA atau ARJUNA.
-- Pengingat terjadwal (notifikasi atau email) menjelang berakhir; saat ini peringatan hanya tampil di form.
+- Pengingat terjadwal (notifikasi atau email) menjelang berakhir; saat ini peringatan hanya tampil di form. Dikerjakan di Fase 9.3 (`.scratch/fase-9-3-pengingat-akreditasi/`).
 - Halaman riwayat akreditasi di UI (data tersimpan, belum ditampilkan).
 - Lampiran berkas SK dan akreditasi non-SINTA (mis. DOAJ, Scopus).
 
