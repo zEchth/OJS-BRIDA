@@ -21,6 +21,7 @@ class JournalFactory extends Factory
             'slug'                       => Str::slug($name),
             'contact_email'              => fake()->safeEmail(),
             'allow_author_self_register' => true,
+            'accepting_submissions'      => true,
             'status'                     => Journal::STATUS_ACTIVE,
             'is_featured'                => false,
         ];

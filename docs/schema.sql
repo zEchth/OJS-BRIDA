@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.13  (Fase 9: email, pengingat tenggat, penerbitan otomatis, pembersihan draft; pemeriksaan galley oleh author)
+-- Versi   : 3.14  (Fase 9.1: penerimaan naskah jurnal dibuka/ditutup manual)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,7 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.14 journals: tambah accepting_submissions (default 1; 0 = jurnal tidak menerima naskah baru, naskah berjalan tidak terpengaruh).
 -- v3.13 Tabel baru production_proofs (pemeriksaan galley final oleh author, satu per naskah). user_notifications.type: tambah
 --       proof_sent, proof_responded; submission_logs.action: tambah production_proof_sent, production_proof_responded
 --       (komentar saja untuk jenis dan aksi).
@@ -214,6 +215,7 @@ CREATE TABLE `journals` (
   `access_policy` VARCHAR(50) NOT NULL DEFAULT 'open_access' COMMENT 'open_access | delayed_open_access | subscription',
   `review_type` VARCHAR(20) NOT NULL DEFAULT 'double_blind' COMMENT 'double_blind | single_blind | open',
   `allow_author_self_register` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1 = pengguna boleh daftar Author sendiri (langsung aktif); 0 = butuh persetujuan Admin Jurnal',
+  `accepting_submissions` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1 = jurnal menerima naskah baru; 0 = ditutup manual oleh Admin Jurnal (naskah berjalan tidak terpengaruh)',
   `status` VARCHAR(20) NOT NULL DEFAULT 'pending_config' COMMENT 'pending_config | active | archived',
   `is_featured` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 = tampil di Jurnal Unggulan (beranda)',
   `show_publication_flow` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1 = diagram alur publikasi tampil di beranda jurnal',

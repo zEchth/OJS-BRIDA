@@ -1,6 +1,6 @@
 # Spec: Fase 9.1 — Penerimaan Naskah Jurnal (Buka/Tutup Manual)
 
-Status: in-progress
+Status: done
 
 Dikerjakan sesudah Fase 9 (scheduler, pengingat, email). Memakai pengaturan jurnal yang sudah ada (Atur Jurnal, tab Umum), `Journal::scopeOpenToAuthor`, dan `SubmissionSubmitter::blockers()`.
 

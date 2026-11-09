@@ -282,6 +282,11 @@ Spec dan 9 tiket: `.scratch/fase-9-scheduler-tenggat-email/`. Skema v3.12 (migra
 - **Pembersihan draft (tiket 08):** `drafts:cleanup` harian 02.00 (`DraftCleaner`, `config/drafts.php`: 90 hari idle, 14 hari masa peringatan). Peringatan sekali, hapus beserta berkas S3 setelah masa peringatan.
 - **Data demo:** undangan kedaluwarsa, review diterima yang terlambat, contoh perpanjangan, edisi terjadwal yang sudah jatuh tempo, dan draft idle 80 hari.
 
+### Fase 9.1 (Penerimaan naskah jurnal)
+Spec dan tiket: `.scratch/fase-9-1-penerimaan-naskah-jurnal/`. Skema v3.14 (migration `add_accepting_submissions_to_journals_table`). Database dev: `php artisan migrate`.
+- Kotak centang **Jurnal sedang menerima naskah** di Atur Jurnal (tab Umum, panel Kebijakan), diatur Admin Jurnal; bawaan menerima. `Journal::acceptsSubmissions()` = jurnal aktif dan `accepting_submissions`.
+- Saat ditutup: jurnal hilang dari pilihan wizard dan pembuatan draft ditolak (`Journal::scopeOpenToAuthor`), draft lama tidak bisa dikirim (penghalang di `SubmissionSubmitter::blockers()`), naskah berjalan tidak terpengaruh. Beranda publik jurnal menampilkan penanda "Sedang menerima naskah" atau "Tidak menerima naskah".
+
 ### Perbaikan setelah uji pengguna
 - Tombol X dipindah ke dalam kartu login/register (komponen baru `auth-card`).
 - Bug ukuran ikon: kelas `h-4 w-4` yang dikirim ke `<x-icon>` kalah oleh bawaan `h-5 w-5`. Diperbaiki, kelas dari pemanggil sekarang menggantikan bawaan.

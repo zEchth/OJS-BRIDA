@@ -63,8 +63,10 @@
             @else
                 <div class="mt-8 grid gap-5 md:grid-cols-2">
                     @foreach ($journals as $journal)
-                        <article class="flex overflow-hidden border border-line-strong bg-white">
-                            <x-journal-cover :journal="$journal" size="card" class="shadow-none!" />
+                        <article class="flex overflow-hidden rounded-xl border border-line-strong bg-white">
+                            <div class="flex shrink-0 p-3">
+                                <x-journal-cover :journal="$journal" size="card" class="shadow-none!" />
+                            </div>
 
                             <div class="flex min-w-0 flex-1 flex-col p-5">
                                 <h3 class="line-clamp-3 text-base font-bold leading-snug text-ink underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 group-hover:text-gold-dark group-hover:decoration-gold group-focus-visible:text-gold-dark group-focus-visible:decoration-gold">{{ $journal->name }}</h3>

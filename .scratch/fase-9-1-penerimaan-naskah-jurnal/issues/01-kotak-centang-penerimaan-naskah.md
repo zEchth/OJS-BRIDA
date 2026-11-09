@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** in-progress
+**Status:** done
 
 - [x] Kolom `journals.accepting_submissions` (bawaan menerima) lewat migration; model `Journal` punya `acceptsSubmissions()`
 - [x] Kotak centang di Atur Jurnal menyimpan dan memulihkan nilai; hanya Admin Jurnal jurnal itu yang bisa mengubah
@@ -12,9 +12,9 @@
 - [x] Pengiriman draft ke jurnal ditutup ditolak tanpa mengubah naskah dan tanpa log; pesan penghalang jelas
 - [x] Naskah yang sudah dikirim dan berjalan tidak terpengaruh
 - [x] Beranda publik menampilkan penanda penerimaan naskah yang mengikuti kotak centang
-- [ ] Tes fitur Pest (kotak centang, otorisasi, wizard, pengiriman, naskah berjalan, penanda publik) hijau; Pint dijalankan
-- [ ] `docs/Progress.md` dan `docs/schema.sql` diperbarui
+- [x] Tes fitur Pest (kotak centang, otorisasi, wizard, pengiriman, naskah berjalan, penanda publik) hijau; Pint dijalankan
+- [x] `docs/Progress.md` dan `docs/schema.sql` diperbarui
 
 ## Comments
 
-Kode dan tes sudah ditulis; belum dijalankan karena shell sesi ini tidak punya PHP. Tutup tiket setelah `php artisan migrate`, Pint, dan tes hijau.
+Selesai. Seluruh suite hijau (1622 tes, 5757 assertion) dan Pint dijalankan di container `app`. Tampilan belum dicoba di browser. Factory `Journal` kini mengisi `accepting_submissions` agar model yang belum di-refresh tidak bernilai null. `docs/schema.sql` v3.14 dan `docs/Progress.md` diperbarui.
