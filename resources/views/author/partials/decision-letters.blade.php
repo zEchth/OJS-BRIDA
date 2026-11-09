@@ -1,4 +1,4 @@
-{{-- author/partials/decision-letters.blade.php -- Kartu "Keputusan" untuk author: ringkas, detail (surat EIC, komentar reviewer anonim, lampiran) dibuka lewat "Lihat detail". --}}
+{{-- author/partials/decision-letters.blade.php -- Kartu "Keputusan" untuk author (isi tab Keputusan), diikuti revisi yang terkait dengan keputusan itu: ringkas, detail (surat EIC, komentar reviewer anonim, lampiran) dibuka lewat "Lihat detail". --}}
 @foreach ($decisions as $letter)
     @php
         $text = ['Diterima' => 'text-ok', 'Revisi minor' => 'text-info', 'Revisi major' => 'text-warn', 'Ditolak' => 'text-bad'][$letter['label']] ?? 'text-ink';
@@ -40,4 +40,17 @@
             @endforeach
         </div>
     </section>
+
+    @php
+        $linkedSent = $revisions->where('editorial_decision_id', $letter['id']);
+        $linkedActive = $canRevise && $activeRevision?->editorial_decision_id === $letter['id'];
+    @endphp
+    @if ($linkedActive || $linkedSent->isNotEmpty())
+        <div class="mb-4 ml-3 border-l-2 border-line-strong pl-4 sm:ml-5">
+            @if ($linkedActive)
+                @include('author.partials.revision-form')
+            @endif
+            @include('author.partials.revisions', ['revisions' => $linkedSent])
+        </div>
+    @endif
 @endforeach

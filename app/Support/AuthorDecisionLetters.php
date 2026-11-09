@@ -27,7 +27,7 @@ class AuthorDecisionLetters
     /**
      * Keputusan sesudah review, terbaru dulu.
      *
-     * @return Collection<int, array{decision: string, label: string, decided_at: Carbon, letter: ?string, due_date: ?Carbon, comments: list<array{label: string, text: string, files: list<array{id: int, name: string}>}>}>
+     * @return Collection<int, array{id: int, decision: string, label: string, decided_at: Carbon, letter: ?string, due_date: ?Carbon, comments: list<array{label: string, text: string, files: list<array{id: int, name: string}>}>}>
      */
     public static function for(Submission $submission): Collection
     {
@@ -38,6 +38,7 @@ class AuthorDecisionLetters
             ->with('revision:id,editorial_decision_id,status,due_date')
             ->get(['id', 'review_round_id', 'decision', 'comments_to_author', 'decided_at'])
             ->map(fn (EditorialDecision $decision) => [
+                'id'         => $decision->id,
                 'decision'   => $decision->decision,
                 'label'      => self::LABELS[$decision->decision] ?? $decision->decision,
                 'decided_at' => $decision->decided_at,

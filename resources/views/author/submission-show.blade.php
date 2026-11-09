@@ -18,27 +18,57 @@
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
 
-    @if ($screeningRejection)
-        <x-panel class="mb-6" title="Keputusan editor" subtitle="Naskah ditolak pada tahap screening (desk reject).">
-            <p class="whitespace-pre-line p-5 text-sm text-ink">{{ $screeningRejection }}</p>
-        </x-panel>
+    @php
+        $tabs = array_filter([
+            'keputusan'   => $screeningRejection || $decisions->isNotEmpty() ? ['label' => 'Keputusan', 'icon' => 'messages-square'] : null,
+            'copyediting' => $copyedit ? ['label' => 'Copyediting', 'icon' => 'file-pen'] : null,
+            'galley'      => $proof ? ['label' => 'Pemeriksaan galley', 'icon' => 'file-text'] : null,
+        ]);
+        $tabNeedsAnswer = [
+            'keputusan'   => (bool) ($canRevise && $activeRevision),
+            'copyediting' => (bool) ($copyedit['canAnswer'] ?? false),
+            'galley'      => (bool) ($proof['canAnswer'] ?? false),
+        ];
+        $defaultTab = collect($tabs)->keys()->first(fn ($key) => $tabNeedsAnswer[$key]) ?? collect($tabs)->keys()->last();
+    @endphp
+    @if (count($tabs) > 0)
+        <section class="mb-6" aria-label="Tahap naskah"
+                 x-data="{ tab: '{{ $defaultTab }}', keys: @js(array_keys($tabs)),
+                           init() { const hit = location.hash.replace('#', ''); if (this.keys.includes(hit)) { this.tab = hit; } },
+                           pick(key) { this.tab = key; history.replaceState(null, '', '#' + key); } }">
+            <div role="tablist" aria-label="Tahap naskah" class="mb-3 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line-strong">
+                @foreach ($tabs as $key => $tab)
+                    <button type="button" role="tab" x-on:click="pick('{{ $key }}')" x-bind:aria-selected="tab === '{{ $key }}'"
+                            x-bind:class="tab === '{{ $key }}' ? 'border-gold bg-white text-ink' : 'border-transparent text-muted hover:text-ink'"
+                            class="flex items-center gap-1.5 whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-xs font-semibold transition">
+                        <x-icon :name="$tab['icon']" class="h-3.5 w-3.5" /> {{ $tab['label'] }}
+                        @if ($tabNeedsAnswer[$key])
+                            <span class="h-1.5 w-1.5 rounded-full bg-gold" aria-label="Perlu tindakan Anda"></span>
+                        @endif
+                    </button>
+                @endforeach
+            </div>
+
+            @if (isset($tabs['keputusan']))
+                <div x-show="tab === 'keputusan'" @if ($defaultTab !== 'keputusan') x-cloak @endif>
+                    @if ($screeningRejection)
+                        <x-panel class="mb-4" title="Keputusan editor" subtitle="Naskah ditolak pada tahap screening (desk reject).">
+                            <p class="whitespace-pre-line p-5 text-sm text-ink">{{ $screeningRejection }}</p>
+                        </x-panel>
+                    @endif
+                    @include('author.partials.decision-letters')
+                </div>
+            @endif
+
+            @if (isset($tabs['copyediting']))
+                <div x-show="tab === 'copyediting'" @if ($defaultTab !== 'copyediting') x-cloak @endif>@include('author.partials.copyediting')</div>
+            @endif
+
+            @if (isset($tabs['galley']))
+                <div x-show="tab === 'galley'" @if ($defaultTab !== 'galley') x-cloak @endif>@include('author.partials.proofing')</div>
+            @endif
+        </section>
     @endif
-
-    @if ($copyedit)
-        @include('author.partials.copyediting')
-    @endif
-
-    @if ($proof)
-        @include('author.partials.proofing')
-    @endif
-
-    @include('author.partials.decision-letters')
-
-    @if ($canRevise && $activeRevision)
-        @include('author.partials.revision-form')
-    @endif
-
-    @include('author.partials.revisions')
 
     @if ($submission->isDraft())
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line-strong bg-white px-5 py-4 shadow-card">
