@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.15  (Fase 9.2: akreditasi SINTA terstruktur)
+-- Versi   : 3.16  (Fase 9.3: pengingat akreditasi berakhir)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,8 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.16 Tabel baru accreditation_reminder_logs (dedup pengingat akreditasi berakhir per akreditasi, pengguna, ambang, dan
+--       valid_until). user_notifications.type: tambah accreditation_expiring, accreditation_expired (komentar saja).
 -- v3.15 Tabel baru journal_accreditations (rank 1-6, sk_number, valid_from, valid_until, sinta_url; riwayat per jurnal).
 --       journals: hapus kolom accreditation (nilai "SINTA n" dipindahkan oleh migration).
 -- v3.14 journals: tambah accepting_submissions (default 1; 0 = jurnal tidak menerima naskah baru, naskah berjalan tidak terpengaruh).
@@ -201,7 +203,6 @@ CREATE TABLE `journals` (
   `slug` VARCHAR(100) NOT NULL COMMENT 'URL: /j/{slug}',
   `issn` VARCHAR(50) NULL COMMENT 'p-ISSN',
   `eissn` VARCHAR(50) NULL COMMENT 'e-ISSN',
-  `accreditation` VARCHAR(30) NULL COMMENT 'Mis. SINTA 2',
   `publisher` VARCHAR(150) NULL,
   `description` TEXT NULL,
   `focus_scope` TEXT NULL,
@@ -720,13 +721,41 @@ CREATE TABLE `reminder_logs` (
   CONSTRAINT `rlogs_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE `journal_accreditations` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `rank` TINYINT UNSIGNED NOT NULL COMMENT 'Peringkat SINTA 1-6 (1 = tertinggi)',
+  `sk_number` VARCHAR(100) NULL COMMENT 'Nomor SK akreditasi (ARJUNA); NULL pada data lama hasil migrasi',
+  `valid_from` DATE NULL,
+  `valid_until` DATE NULL COMMENT 'NULL = tanpa batas (data lama). Setelah tanggal ini akreditasi disembunyikan dari publik',
+  `sinta_url` VARCHAR(255) NULL COMMENT 'Profil jurnal di SINTA (https, domain SINTA) untuk verifikasi pengunjung',
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  KEY `jacc_journal_index` (`journal_id`, `id`),
+  CONSTRAINT `jacc_journal_fk` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `accreditation_reminder_logs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_accreditation_id` BIGINT UNSIGNED NOT NULL,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `threshold` VARCHAR(10) NOT NULL COMMENT 'Sisa hari (mis. 30) atau expired',
+  `valid_until` DATE NOT NULL COMMENT 'Masa berlaku saat dikirim; berubah = ambang dihitung ulang',
+  `sent_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `accreditation_reminder_unique` (`journal_accreditation_id`, `user_id`, `threshold`, `valid_until`),
+  CONSTRAINT `arlogs_accreditation_fk` FOREIGN KEY (`journal_accreditation_id`) REFERENCES `journal_accreditations` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `arlogs_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Notifikasi in-app milik aplikasi (bukan tabel `notifications` bawaan Laravel)
 CREATE TABLE `user_notifications` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL,
   `submission_id` BIGINT UNSIGNED NULL,
   `journal_id` BIGINT UNSIGNED NULL,
-  `type` VARCHAR(50) NOT NULL COMMENT 'reviewer_invited, review_accepted, review_declined, review_submitted, review_updated, editor_assigned, editor_reassigned, role_requested, invitation_expired, deadline_extended, issue_publish_failed, draft_expiring, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, deadline_reminder, article_scheduled, published, submission_terminated, role_assigned, role_approved, role_rejected',
+  `type` VARCHAR(50) NOT NULL COMMENT 'reviewer_invited, review_accepted, review_declined, review_submitted, review_updated, editor_assigned, editor_reassigned, role_requested, invitation_expired, deadline_extended, issue_publish_failed, draft_expiring, submission_received, submission_in_review, desk_rejected, recommendation_sent, decision_made, revision_requested, revision_submitted, copyedit_assigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, deadline_reminder, article_scheduled, published, submission_terminated, role_assigned, role_approved, role_rejected, accreditation_expiring, accreditation_expired',
   `title` VARCHAR(255) NOT NULL,
   `message` TEXT NULL,
   `is_read` TINYINT(1) NOT NULL DEFAULT 0,

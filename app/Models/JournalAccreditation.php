@@ -47,6 +47,28 @@ class JournalAccreditation extends Model
             ->where(fn (Builder $q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', $today));
     }
 
+    /** Hanya catatan terbaru tiap jurnal (yang menentukan status akreditasi jurnal itu). */
+    public function scopeLatestPerJournal(Builder $query): Builder
+    {
+        return $query->whereIn('id', fn ($sub) => $sub->from('journal_accreditations')->selectRaw('max(id)')->groupBy('journal_id'));
+    }
+
+    /** Menyaring menurut status() di SQL; harus dipakai bersama scopeLatestPerJournal. */
+    public function scopeWithStatus(Builder $query, string $status): Builder
+    {
+        $today    = now()->toDateString();
+        $soonEnds = now()->addDays(self::EXPIRING_DAYS)->toDateString();
+
+        return match ($status) {
+            'expired'    => $query->where('valid_until', '<', $today),
+            'expiring'   => $query->whereBetween('valid_until', [$today, $soonEnds]),
+            'incomplete' => $query
+                ->where(fn (Builder $q) => $q->whereNull('sk_number')->orWhere('sk_number', '')->orWhereNull('valid_until'))
+                ->where(fn (Builder $q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', $soonEnds)),
+            default => $query->whereRaw('1 = 0'),
+        };
+    }
+
     public function getLabelAttribute(): string
     {
         return 'SINTA '.$this->rank;
@@ -62,6 +84,27 @@ class JournalAccreditation extends Model
         return ! $this->isExpired()
             && $this->valid_until !== null
             && $this->valid_until->lte(today()->addDays(self::EXPIRING_DAYS));
+    }
+
+    /** Nomor SK atau tanggal berakhir belum diisi (umumnya data lama hasil migrasi). */
+    public function isIncomplete(): bool
+    {
+        return blank($this->sk_number) || $this->valid_until === null;
+    }
+
+    /**
+     * Status untuk penanda dan peringatan: expired, expiring, incomplete, atau valid.
+     *
+     * @return 'expired'|'expiring'|'incomplete'|'valid'
+     */
+    public function status(): string
+    {
+        return match (true) {
+            $this->isExpired()      => 'expired',
+            $this->isExpiringSoon() => 'expiring',
+            $this->isIncomplete()   => 'incomplete',
+            default                 => 'valid',
+        };
     }
 
     public function daysLeft(): ?int

@@ -11,6 +11,7 @@
 
     @php
         $statusLabels = ['active' => 'Aktif', 'pending_config' => 'Pending config', 'archived' => 'Archived'];
+        $accreditationStatusLabels = ['expiring' => 'Segera berakhir', 'expired' => 'Berakhir', 'incomplete' => 'Perlu dilengkapi'];
         $staffLabels  = ['no_eic' => 'Tanpa Editor in Chief', 'no_manager' => 'Tanpa Journal Manager'];
 
         // Filter aktif ditampilkan sebagai chip yang bisa dilepas satu per satu
@@ -20,6 +21,9 @@
         }
         if (request()->filled('accreditation')) {
             $chips->push(['label' => 'Akreditasi: SINTA '.request('accreditation'), 'url' => request()->fullUrlWithoutQuery(['accreditation', 'page'])]);
+        }
+        if (request()->filled('accreditation_status')) {
+            $chips->push(['label' => 'Akreditasi: '.($accreditationStatusLabels[request('accreditation_status')] ?? request('accreditation_status')), 'url' => request()->fullUrlWithoutQuery(['accreditation_status', 'page'])]);
         }
         if (request()->filled('staff')) {
             $chips->push(['label' => $staffLabels[request('staff')] ?? request('staff'), 'url' => request()->fullUrlWithoutQuery(['staff', 'page'])]);
@@ -47,6 +51,10 @@
                 <div class="w-full sm:w-48">
                     <x-select size="compact" name="accreditation" aria-label="Akreditasi" standalone class="border-line-strong!" :value="request('accreditation')" placeholder="Semua akreditasi"
                               :options="$accreditations->all()" />
+                </div>
+                <div class="w-full sm:w-52">
+                    <x-select size="compact" name="accreditation_status" aria-label="Status akreditasi" standalone class="border-line-strong!" :value="request('accreditation_status')" placeholder="Semua status akreditasi"
+                              :options="$accreditationStatusLabels" />
                 </div>
                 <div class="w-full sm:w-56">
                     <x-select size="compact" name="staff" aria-label="Kelengkapan staf" standalone class="border-line-strong!" :value="request('staff')" placeholder="Semua kelengkapan staf"
@@ -156,6 +164,10 @@
                                             <span class="tabular-nums">{{ $issn }}</span>
                                             @if ($journal->accreditation)
                                                 <x-badge tone="warn">{{ $journal->accreditation }}</x-badge>
+                                            @endif
+                                            @php $accreditationStatus = $journal->latestAccreditation?->status(); @endphp
+                                            @if (in_array($accreditationStatus, ['expiring', 'expired', 'incomplete'], true))
+                                                <x-badge :tone="$accreditationStatus === 'expired' ? 'bad' : 'warn'">Akreditasi: {{ $accreditationStatusLabels[$accreditationStatus] }}</x-badge>
                                             @endif
                                             @if ($journal->is_featured)
                                                 <x-badge tone="gold">Unggulan</x-badge>

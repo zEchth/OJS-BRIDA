@@ -1,5 +1,5 @@
 {{-- components/accreditation-fields.blade.php
-     Isian akreditasi SINTA (peringkat, nomor SK, masa berlaku, tautan profil). Dipakai di Atur Jurnal dan form Admin Sistem.
+     Isian akreditasi SINTA (peringkat, nomor SK, masa berlaku, tautan profil). Dipakai di Atur Jurnal dan form Admin Sistem (peringatan statusnya: x-accreditation-alert).
      Prefill dari catatan terbaru (termasuk yang sudah kedaluwarsa) agar pengelola bisa memperbaruinya. Props: journal. --}}
 @props(['journal'])
 
@@ -8,17 +8,7 @@
     $date   = fn (string $field) => $latest?->{$field}?->toDateString();
 @endphp
 
-<div class="space-y-4 sm:col-span-2">
-    @if ($latest?->isExpired())
-        <x-alert type="warning" title="Akreditasi sudah berakhir">
-            Masa berlaku {{ $latest->label }} habis pada {{ $latest->valid_until->translatedFormat('j F Y') }}, sehingga tidak ditampilkan di situs publik. Perbarui peringkat dan nomor SK yang baru.
-        </x-alert>
-    @elseif ($latest?->isExpiringSoon())
-        <x-alert type="warning" title="Akreditasi segera berakhir">
-            Masa berlaku {{ $latest->label }} habis dalam {{ $latest->daysLeft() }} hari ({{ $latest->valid_until->translatedFormat('j F Y') }}). Setelah itu peringkat tidak lagi tampil di situs publik.
-        </x-alert>
-    @endif
-
+<div id="akreditasi" class="space-y-4 sm:col-span-2 scroll-mt-24">
     <div class="grid gap-5 sm:grid-cols-2">
         <x-select size="compact" name="accreditation_rank" label="Akreditasi SINTA" :value="old('accreditation_rank', $latest?->rank)" placeholder="Belum terakreditasi"
                   :options="[1 => 'SINTA 1', 2 => 'SINTA 2', 3 => 'SINTA 3', 4 => 'SINTA 4', 5 => 'SINTA 5', 6 => 'SINTA 6']"

@@ -6,6 +6,8 @@
 @endphp
 
 <x-layouts.app title="Atur Jurnal" heading="Atur Jurnal">
+    <x-accreditation-alert :journal="$journal" class="mb-6" />
+
     @if (! $journal->isActive())
         <x-alert type="warning" title="Jurnal ini belum aktif" class="mb-6">
             Jurnal belum tampil di situs publik. Selesaikan pengaturannya, lalu minta Admin Sistem mengaktifkannya.

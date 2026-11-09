@@ -1,8 +1,11 @@
 <?php
 
 use App\Enums\SubmissionStatus;
+use App\Models\Journal;
+use App\Models\JournalAccreditation;
 use App\Models\Submission;
 use App\Models\User;
+use App\Models\UserNotification;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoDataSeeder;
 use Illuminate\Support\Facades\DB;
@@ -144,4 +147,25 @@ it('menyiapkan data demo Fase 9 yang diproses perintah terjadwal', function () {
 
     $this->artisan('drafts:cleanup')->assertSuccessful();
     expect($stale->fresh()->draft_warned_at)->not->toBeNull();
+});
+
+it('menyiapkan contoh status akreditasi dan pengingatnya, tanpa menggandakan saat dijalankan ulang', function () {
+    Mail::fake();
+
+    $status = fn (string $slug) => Journal::where('slug', $slug)->firstOrFail()->latestAccreditation->status();
+
+    expect($status('jurnal-riset-teknologi-daerah'))->toBe('valid')
+        ->and($status('journal-of-sustainable-ecology'))->toBe('expiring')
+        ->and($status('jurnal-kebijakan-daerah'))->toBe('expired')
+        ->and($status('jurnal-pendidikan-ipa-indonesia'))->toBe('incomplete');
+
+    $before = JournalAccreditation::count();
+    $this->seed(DemoDataSeeder::class);
+    expect(JournalAccreditation::count())->toBe($before);
+
+    $this->artisan('accreditation:send-expiry-reminders')->assertSuccessful();
+
+    $types = UserNotification::whereIn('type', ['accreditation_expiring', 'accreditation_expired'])->pluck('type')->unique()->sort()->values()->all();
+
+    expect($types)->toBe(['accreditation_expired', 'accreditation_expiring']);
 });

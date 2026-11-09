@@ -293,6 +293,12 @@ Spec dan 2 tiket: `.scratch/fase-9-2-akreditasi-sinta/`. Skema v3.15 (migration 
 - Hanya akreditasi yang sedang berlaku (`JournalAccreditation::scopeCurrent`) yang tampil di publik; yang berakhir atau belum mulai tersembunyi otomatis. `Journal::accreditation` kini accessor label dari `currentAccreditation`. Form memperingatkan bila berakhir atau berakhir dalam 90 hari.
 - Halaman Akreditasi dan sidebar jurnal menampilkan masa berlaku, SK, dan tautan verifikasi SINTA.
 
+### Fase 9.3 (Pengingat akreditasi berakhir)
+Spec dan 3 tiket: `.scratch/fase-9-3-pengingat-akreditasi/`. Skema v3.16 (migration `create_accreditation_reminder_logs_table`; `docs/schema.sql` juga melengkapi DDL `journal_accreditations` dari Fase 9.2). Database dev: `php artisan migrate`, lalu `php artisan db:seed --class=DemoDataSeeder` (idempoten).
+- **Pengingat (tiket 01):** `accreditation:send-expiry-reminders` harian 03.00 (`AccreditationExpiryReminder`). Sasaran: catatan akreditasi terbaru tiap jurnal aktif yang punya tanggal berakhir. Admin Jurnal aktif menerima notifikasi (`accreditation_expiring`, `accreditation_expired`; in-app + email) pada ambang `config/accreditation.php` (`ACCREDITATION_REMINDER_DAYS`, bawaan 90,30,7), sekali per ambang per masa berlaku, lalu sekali saat berakhir. Pemeriksaan yang terlewat hanya mengirim ambang terdekat. Dedup lewat `accreditation_reminder_logs`; mengubah `valid_until` menghitung ulang. Tautan notifikasi ke isian akreditasi di Atur Jurnal.
+- **Status (tiket 02):** `JournalAccreditation::status()` (`valid`, `expiring` <= 90 hari, `expired`, `incomplete`) dipakai bersama. Daftar jurnal Admin Sistem punya penanda dan filter `accreditation_status`; Atur Jurnal dan form Admin Sistem menampilkan `x-accreditation-alert` di atas halaman. Akreditasi hasil migrasi lama tanpa SK dan tanggal berakhir ditandai "Perlu dilengkapi".
+- **Data demo (tiket 03):** tiga jurnal contoh berstatus segera berakhir, berakhir, dan perlu dilengkapi; Admin Jurnal demo ditugaskan ke ketiganya agar pengingat punya penerima.
+
 ### Perbaikan setelah uji pengguna
 - Tombol X dipindah ke dalam kartu login/register (komponen baru `auth-card`).
 - Bug ukuran ikon: kelas `h-4 w-4` yang dikirim ke `<x-icon>` kalah oleh bawaan `h-5 w-5`. Diperbaiki, kelas dari pemanggil sekarang menggantikan bawaan.

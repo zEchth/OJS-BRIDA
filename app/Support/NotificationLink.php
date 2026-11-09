@@ -23,6 +23,14 @@ class NotificationLink
                 : null;
         }
 
+        if (in_array($notification->type, ['accreditation_expiring', 'accreditation_expired'], true)) {
+            $journal = $notification->journal;
+
+            return $journal !== null && $user->hasRole(RoleSlug::JournalAdmin, $journal)
+                ? route('journal.manage.settings.edit', $journal).'#akreditasi'
+                : null;
+        }
+
         if ($notification->type === 'issue_publish_failed') {
             $journal = $notification->journal;
 

@@ -206,7 +206,7 @@ class JournalController extends Controller
 
     private function filtered(Request $request): Builder
     {
-        $query = Journal::query()->with('currentAccreditation');
+        $query = Journal::query()->with(['currentAccreditation', 'latestAccreditation']);
 
         if ($request->filled('q')) {
             $like = '%'.addcslashes(trim((string) $request->query('q')), '%_\\').'%';
@@ -229,6 +229,10 @@ class JournalController extends Controller
 
         if ($request->filled('accreditation')) {
             $query->whereHas('accreditations', fn (Builder $q) => $q->current()->where('rank', (int) $request->query('accreditation')));
+        }
+
+        if (in_array($request->query('accreditation_status'), ['expiring', 'expired', 'incomplete'], true)) {
+            $query->whereIn('id', JournalAccreditation::latestPerJournal()->withStatus($request->query('accreditation_status'))->select('journal_id'));
         }
 
         if ($request->boolean('featured')) {

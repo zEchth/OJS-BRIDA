@@ -93,6 +93,12 @@ class Journal extends Model
         return $this->hasMany(JournalAccreditation::class)->orderByDesc('id');
     }
 
+    /** Catatan akreditasi terbaru (termasuk yang sudah kedaluwarsa); dasar penanda status untuk pengelola. */
+    public function latestAccreditation(): HasOne
+    {
+        return $this->hasOne(JournalAccreditation::class)->latestOfMany();
+    }
+
     /** Akreditasi yang berlaku hari ini (null bila belum ada, belum mulai, atau sudah kedaluwarsa). */
     public function currentAccreditation(): HasOne
     {

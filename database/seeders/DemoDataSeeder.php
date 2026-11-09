@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Announcement;
 use App\Models\Journal;
+use App\Models\JournalAccreditation;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserJournalRole;
@@ -505,6 +506,7 @@ class DemoDataSeeder extends Seeder
 
         $this->seedJournalPages($journal);
         $this->seedSitePages();
+        $this->seedAccreditationStatuses();
     }
 
     /** Halaman publik dinamis Fase 8.5: About, tim editorial, pengumuman, dan alur publikasi. Idempoten. */
@@ -575,6 +577,43 @@ class DemoDataSeeder extends Seeder
         foreach ($pages as $slug => $content) {
             DB::table('site_pages')->where('slug', $slug)->whereNull('content')
                 ->update(['content' => $content, 'is_active' => true, 'updated_at' => now()]);
+        }
+    }
+
+    /**
+     * Contoh status akreditasi pada jurnal lain: segera berakhir (pengingat 30 hari terkirim bila perintah dijalankan),
+     * sudah berakhir, dan perlu dilengkapi. Jurnal pertama tetap sehat. Idempoten (per jurnal dan peringkat).
+     */
+    private function seedAccreditationStatuses(): void
+    {
+        $cases = [
+            'journal-of-sustainable-ecology'  => [5, 'SK-DEMO/5/2022', today()->subYears(3), today()->addDays(20)],
+            'jurnal-kebijakan-daerah'         => [4, 'SK-DEMO/4/2020', today()->subYears(6), today()->subDays(15)],
+            'jurnal-pendidikan-ipa-indonesia' => [2, null, null, null],
+        ];
+
+        $admin     = User::where('email', 'jurnaladmin@ojs.test')->first();
+        $adminRole = Role::where('slug', 'journal_admin')->first();
+
+        foreach ($cases as $slug => [$rank, $sk, $from, $until]) {
+            $journal = Journal::where('slug', $slug)->first();
+
+            if ($journal === null) {
+                continue;
+            }
+
+            // Admin Jurnal demo ikut mengelola jurnal ini agar pengingatnya punya penerima
+            if ($admin !== null && $adminRole !== null) {
+                UserJournalRole::firstOrCreate(
+                    ['user_id' => $admin->id, 'journal_id' => $journal->id, 'role_id' => $adminRole->id],
+                    ['status' => 'active']
+                );
+            }
+
+            JournalAccreditation::updateOrCreate(
+                ['journal_id' => $journal->id, 'rank' => $rank],
+                ['sk_number' => $sk, 'valid_from' => $from, 'valid_until' => $until],
+            );
         }
     }
 }

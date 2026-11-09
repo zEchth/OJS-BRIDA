@@ -29,6 +29,8 @@
         </x-alert>
     @endif
 
+    <x-accreditation-alert :journal="$journal" class="mb-6" />
+
     <x-panel title="Identitas jurnal" subtitle="Nama, nomor ISSN, akreditasi, dan penerbit.">
         <div class="grid gap-5 p-5 sm:grid-cols-2">
             <div class="sm:col-span-2">

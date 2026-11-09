@@ -4,13 +4,15 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Status akreditasi dihitung di satu tempat di `JournalAccreditation` dan dipakai form, daftar, serta tiket 01 (peringatan form Fase 9.2 dialihkan ke sini)
-- [ ] Kolom akreditasi daftar jurnal Admin Sistem menampilkan penanda "Segera berakhir", "Berakhir", dan "Perlu dilengkapi"
-- [ ] Filter `accreditation_status` bekerja bersama filter lain, tampil sebagai chip, dan ikut ekspor CSV yang sudah difilter
-- [ ] Atur Jurnal menampilkan peringatan di atas halaman untuk ketiga kondisi dengan tautan ke isian akreditasi; tidak muncul bila akreditasi sehat atau jurnal belum terakreditasi
-- [ ] Akreditasi hasil migrasi lama (tanpa SK dan tanggal berakhir) ditandai "Perlu dilengkapi"
-- [ ] Tes Feature Pest hijau; Pint dijalankan
+- [x] Status akreditasi dihitung di satu tempat di `JournalAccreditation` dan dipakai form, daftar, serta tiket 01 (peringatan form Fase 9.2 dialihkan ke sini)
+- [x] Kolom akreditasi daftar jurnal Admin Sistem menampilkan penanda "Segera berakhir", "Berakhir", dan "Perlu dilengkapi"
+- [x] Filter `accreditation_status` bekerja bersama filter lain, tampil sebagai chip, dan ikut ekspor CSV yang sudah difilter
+- [x] Atur Jurnal menampilkan peringatan di atas halaman untuk ketiga kondisi dengan tautan ke isian akreditasi; tidak muncul bila akreditasi sehat atau jurnal belum terakreditasi
+- [x] Akreditasi hasil migrasi lama (tanpa SK dan tanggal berakhir) ditandai "Perlu dilengkapi"
+- [x] Tes Feature Pest hijau; Pint dijalankan
 
 ## Comments
+
+Selesai. Status dipusatkan di `JournalAccreditation::status()`; scope `latestPerJournal` dan `withStatus` dipakai filter daftar. Komponen baru `x-accreditation-alert` menggantikan peringatan di dalam `x-accreditation-fields` (jadi tampil di atas halaman). Catatan: ekspor CSV belum menambah kolom status akreditasi; filter `accreditation_status` ikut terbawa ke ekspor karena memakai query yang sama.

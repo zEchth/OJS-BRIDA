@@ -36,6 +36,8 @@ class UserNotification extends Model
         'draft_expiring',
         'issue_publish_failed',
         'deadline_extended',
+        'accreditation_expiring',
+        'accreditation_expired',
     ];
 
     /**

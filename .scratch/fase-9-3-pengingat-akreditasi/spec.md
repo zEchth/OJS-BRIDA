@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: done
 
 # Spec: Fase 9.3 — Pengingat Akreditasi Berakhir
 

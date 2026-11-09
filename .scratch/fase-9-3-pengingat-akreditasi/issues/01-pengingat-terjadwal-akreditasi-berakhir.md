@@ -4,15 +4,17 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Migration `accreditation_reminder_logs` (unik pada akreditasi, pengguna, ambang, dan `valid_until`); `docs/schema.sql` v3.16
-- [ ] Notifikasi `accreditation_expiring` dan `accreditation_expired` terkirim in-app dan email (masuk `EMAIL_TYPES`), tautan ke Atur Jurnal lewat `NotificationLink` hanya bagi Admin Jurnal yang berhak
-- [ ] Tiap ambang terkirim sekali; menjalankan perintah dua kali tidak mengirim ganda
-- [ ] Perintah yang terlewat beberapa hari hanya mengirim ambang terdekat yang belum terkirim, bukan semuanya
-- [ ] Mengubah `valid_until` (perpanjangan) membuat ambang dihitung ulang
-- [ ] Dilewati: jurnal tidak aktif, akun nonaktif, catatan tanpa `valid_until`, catatan yang sudah digantikan catatan lebih baru
-- [ ] Ambang dapat diubah lewat konfigurasi; daftar kosong mematikan pengingat sebelum berakhir
-- [ ] Tes Feature Pest dengan waktu dibekukan hijau; Pint dijalankan
+- [x] Migration `accreditation_reminder_logs` (unik pada akreditasi, pengguna, ambang, dan `valid_until`); `docs/schema.sql` v3.16
+- [x] Notifikasi `accreditation_expiring` dan `accreditation_expired` terkirim in-app dan email (masuk `EMAIL_TYPES`), tautan ke Atur Jurnal lewat `NotificationLink` hanya bagi Admin Jurnal yang berhak
+- [x] Tiap ambang terkirim sekali; menjalankan perintah dua kali tidak mengirim ganda
+- [x] Perintah yang terlewat beberapa hari hanya mengirim ambang terdekat yang belum terkirim, bukan semuanya
+- [x] Mengubah `valid_until` (perpanjangan) membuat ambang dihitung ulang
+- [x] Dilewati: jurnal tidak aktif, akun nonaktif, catatan tanpa `valid_until`, catatan yang sudah digantikan catatan lebih baru
+- [x] Ambang dapat diubah lewat konfigurasi; daftar kosong mematikan pengingat sebelum berakhir
+- [x] Tes Feature Pest dengan waktu dibekukan hijau; Pint dijalankan
 
 ## Comments
+
+Selesai. `AccreditationExpiryReminder` + perintah `accreditation:send-expiry-reminders` (harian 03.00), `config/accreditation.php`, migration `accreditation_reminder_logs`. Ambang terdekat saja yang dikirim: mis. sisa 5 hari dengan ambang 90/30/7 hanya mengirim ambang 7. Tes: `tests/Feature/Manage/AccreditationReminderTest.php`.
