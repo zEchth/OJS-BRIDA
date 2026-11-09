@@ -11,8 +11,8 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Author\ContributorController;
 use App\Http\Controllers\Author\CopyeditController as AuthorCopyeditController;
-use App\Http\Controllers\Author\ProofController as AuthorProofController;
 use App\Http\Controllers\Author\MySubmissionController;
+use App\Http\Controllers\Author\ProofController as AuthorProofController;
 use App\Http\Controllers\Author\RevisionController;
 use App\Http\Controllers\Author\SubmissionFileController;
 use App\Http\Controllers\Author\SubmissionWizardController;
@@ -188,8 +188,6 @@ Route::prefix('admin')
         Route::get('/', fn () => redirect()->route('dashboard'))->name('index');
 
         // Jurnal
-        Route::get('journals/export', [AdminJournalController::class, 'export'])->name('journals.export');
-        Route::post('journals/bulk', [AdminJournalController::class, 'bulk'])->name('journals.bulk');
         Route::resource('journals', AdminJournalController::class)->except(['show', 'destroy']);
         Route::patch('journals/{journal}/status', [AdminJournalController::class, 'updateStatus'])->name('journals.status');
         Route::post('journals/{journal}/staff', [AssignmentController::class, 'storeForJournal'])->name('journals.staff.store');

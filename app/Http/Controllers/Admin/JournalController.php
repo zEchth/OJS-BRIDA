@@ -21,7 +21,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class JournalController extends Controller
 {
@@ -43,80 +42,6 @@ class JournalController extends Controller
             ->mapWithKeys(fn (int $rank) => [$rank => 'SINTA '.$rank]);
 
         return view('admin.journals.index', compact('journals', 'staff', 'published', 'stats', 'accreditations'));
-    }
-
-    public function export(Request $request): StreamedResponse
-    {
-        $journals            = $this->filtered($request)->get();
-        [$staff, $published] = $this->lookups($journals->pluck('id'));
-
-        $statusLabels = ['active' => 'Aktif', 'pending_config' => 'Pending config', 'archived' => 'Archived'];
-
-        return response()->streamDownload(function () use ($journals, $staff, $published, $statusLabels) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // BOM agar Excel membaca UTF-8
-
-            fputcsv($out, ['Nama', 'Singkatan', 'Alamat', 'p-ISSN', 'e-ISSN', 'Akreditasi', 'Penerbit',
-                'Status', 'Editor in Chief', 'Journal Manager', 'Artikel terbit'], ',', '"', '');
-
-            foreach ($journals as $journal) {
-                $people = $staff->get($journal->id, collect());
-
-                $row = [
-                    $journal->name,
-                    $journal->abbreviation,
-                    $journal->slug,
-                    $journal->issn,
-                    $journal->eissn,
-                    $journal->accreditation,
-                    $journal->publisher,
-                    $statusLabels[$journal->status] ?? $journal->status,
-                    $people->where('slug', 'eic')->pluck('name')->join(', '),
-                    $people->where('slug', 'journal_admin')->pluck('name')->join(', '),
-                    $published->get($journal->id, 0),
-                ];
-
-                fputcsv($out, array_map(fn ($v) => $this->safeCell($v), $row), ',', '"', '');
-            }
-
-            fclose($out);
-        }, 'jurnal-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
-    }
-
-    public function bulk(Request $request): RedirectResponse
-    {
-        $data = $request->validate(
-            [
-                'action' => ['required', Rule::in(['activate', 'archive'])],
-                'ids'    => ['required', 'array', 'min:1'],
-                'ids.*'  => ['integer', Rule::exists('journals', 'id')],
-            ],
-            [],
-            ['ids' => 'jurnal terpilih']
-        );
-
-        if ($data['action'] === 'activate') {
-            $count = Journal::whereIn('id', $data['ids'])->update(['status' => Journal::STATUS_ACTIVE]);
-
-            return back()->with('status', "{$count} jurnal diaktifkan.");
-        }
-
-        // Jurnal yang lolos tetap diarsipkan; yang masih punya naskah berjalan dilaporkan.
-        $blockers = Journal::whereIn('id', $data['ids'])
-            ->where('status', '!=', Journal::STATUS_ARCHIVED)
-            ->get()
-            ->mapWithKeys(fn (Journal $journal) => [$journal->id => $journal->archiveBlocker()])
-            ->filter();
-
-        $count = Journal::whereIn('id', $data['ids'])
-            ->whereNotIn('id', $blockers->keys())
-            ->update(['status' => Journal::STATUS_ARCHIVED]);
-
-        $response = back()->with('status', "{$count} jurnal diarsipkan.");
-
-        return $blockers->isEmpty()
-            ? $response
-            : $response->withErrors(['general' => 'Tidak diarsipkan: '.$blockers->join(' ')]);
     }
 
     public function create(): View
@@ -290,13 +215,5 @@ class JournalController extends Controller
             ->pluck('total', 'journal_id');
 
         return [$staff, $published];
-    }
-
-    /** Mencegah formula injection saat CSV dibuka di Excel. */
-    private function safeCell(mixed $value): string
-    {
-        $text = (string) $value;
-
-        return preg_match('/^[=+\-@\t\r]/', $text) ? "'".$text : $text;
     }
 }

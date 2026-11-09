@@ -72,32 +72,6 @@ describe('jalur satuan', function () {
     });
 });
 
-describe('aksi massal', function () {
-    it('mengarsipkan jurnal yang lolos dan melaporkan jurnal yang ditolak', function () {
-        $busy  = journalWithSubmissions(['in_review']);
-        $quiet = journalWithSubmissions(['published', 'draft']);
-
-        $this->actingAs($this->admin)
-            ->post(route('admin.journals.bulk'), ['action' => 'archive', 'ids' => [$busy->id, $quiet->id]])
-            ->assertSessionHas('status', '1 jurnal diarsipkan.')
-            ->assertSessionHasErrors(['general' => "Tidak diarsipkan: {$busy->name} masih punya 1 naskah berjalan dan belum dapat diarsipkan."]);
-
-        expect($busy->fresh()->status)->toBe(Journal::STATUS_ACTIVE)
-            ->and($quiet->fresh()->status)->toBe(Journal::STATUS_ARCHIVED);
-    });
-
-    it('mengarsipkan semua jurnal bila tidak ada naskah berjalan', function () {
-        $journals = collect([journalWithSubmissions(['withdrawn']), journalWithSubmissions([])]);
-
-        $this->actingAs($this->admin)
-            ->post(route('admin.journals.bulk'), ['action' => 'archive', 'ids' => $journals->pluck('id')->all()])
-            ->assertSessionHas('status', '2 jurnal diarsipkan.')
-            ->assertSessionHasNoErrors();
-
-        $journals->each(fn (Journal $journal) => expect($journal->fresh()->status)->toBe(Journal::STATUS_ARCHIVED));
-    });
-});
-
 it('membatasi aksi status jurnal hanya untuk Admin Sistem', function () {
     $journal = journalWithSubmissions([]);
 

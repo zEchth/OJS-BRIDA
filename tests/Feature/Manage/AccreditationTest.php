@@ -202,13 +202,4 @@ describe('Admin Sistem', function () {
             ->assertDontSee('Jurnal Peringkat Lima')
             ->assertDontSee('Jurnal Peringkat Dua Lawas');
     });
-
-    it('menyertakan akreditasi berlaku dalam ekspor CSV', function () {
-        $sysadmin = userWithRole(RoleSlug::SystemAdmin);
-        JournalAccreditation::factory()->for($this->journal)->rank(3)->create();
-
-        $csv = $this->actingAs($sysadmin)->get(route('admin.journals.export'))->streamedContent();
-
-        expect($csv)->toContain('SINTA 3');
-    });
 });
