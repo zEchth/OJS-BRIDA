@@ -1,5 +1,5 @@
 {{-- components/panel.blade.php
-     Props : title, subtitle, note (teks kecil di kanan judul), icon (opsional, nama ikon x-icon), hover (kartu naik saat disorot; pakai hanya bila panel bisa diklik)
+     Props : title, subtitle, note (teks kecil di kanan judul), icon (diterima tetapi tidak ditampilkan; header selalu memakai garis vertikal emas), hover (kartu naik saat disorot; pakai hanya bila panel bisa diklik)
      Slot  : default, actions (kanan judul), footer (bilah bawah) --}}
 @props(['title' => null, 'subtitle' => null, 'note' => null, 'icon' => null, 'hover' => false])
 
@@ -7,13 +7,7 @@
     @if ($title || isset($actions))
         <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-linear-to-b from-white to-cream/70 px-5 py-4">
             <div class="flex min-w-0 flex-1 items-center gap-3">
-                @if ($icon)
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gold-soft text-gold-dark">
-                        <x-icon :name="$icon" class="h-[18px] w-[18px]" />
-                    </span>
-                @else
-                    <span class="h-6 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
-                @endif
+                <span class="h-6 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
 
                 <div class="min-w-0">
                     @if ($title)

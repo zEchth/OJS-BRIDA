@@ -55,14 +55,14 @@
                 @endif
             </div>
 
-            <x-panel icon="users" title="Reviewer" :subtitle="($canManage ? '' : 'Daftar reviewer dan review yang masuk (hanya baca). ').$item['reviews']->where('status', 'completed')->count().' dari '.$item['reviews']->count().' undangan sudah mengirim review'">
+            <x-panel icon="users" title="Reviewer">
                 @include('editorial.partials.round-reviewers')
                 @if ($canManage && $item['isCurrent'])
                     @include('editorial.partials.reviewer-invite')
                 @endif
             </x-panel>
 
-            <x-panel icon="messages-square" title="Ruang diskusi" subtitle="Percakapan antar peran pada ronde ini, berurutan menurut waktu.">
+            <x-panel icon="messages-square" title="Ruang diskusi">
                 @if ($item['discussion']->isEmpty())
                     <p class="px-5 py-6 text-center text-sm text-muted">Belum ada percakapan di ronde ini. Review, rekomendasi, dan keputusan akan muncul di sini.</p>
                 @else

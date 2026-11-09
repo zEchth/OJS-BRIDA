@@ -60,7 +60,6 @@ describe('EIC membaca review', function () {
 
         $this->actingAs($this->eic)->get(eicShowUrl($this))
             ->assertOk()
-            ->assertSee('Daftar reviewer dan review yang masuk')
             ->assertSee($this->reviewer->name)
             ->assertSee('Revisi mayor')
             ->assertSee('Komentar untuk author versi pertama.')
