@@ -45,20 +45,20 @@
                 <x-filter-toggle name="featured" label="Hanya jurnal unggulan" :checked="request()->boolean('featured')" />
             </div>
 
-            <div class="flex flex-wrap items-end gap-3">
-                <div class="w-full sm:w-44">
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="w-full min-w-40 sm:w-auto sm:flex-1">
                     <x-select size="compact" name="status" aria-label="Status" standalone class="border-line-strong!" :value="request('status')" placeholder="Semua status"
                               :options="['active' => 'Aktif', 'pending_config' => 'Pending config', 'archived' => 'Archived']" />
                 </div>
-                <div class="w-full sm:w-48">
+                <div class="w-full min-w-40 sm:w-auto sm:flex-1">
                     <x-select size="compact" name="accreditation" aria-label="Akreditasi" standalone class="border-line-strong!" :value="request('accreditation')" placeholder="Semua akreditasi"
                               :options="$accreditations->all()" />
                 </div>
-                <div class="w-full sm:w-52">
+                <div class="w-full min-w-40 sm:w-auto sm:flex-1">
                     <x-select size="compact" name="accreditation_status" aria-label="Status akreditasi" standalone class="border-line-strong!" :value="request('accreditation_status')" placeholder="Semua status akreditasi"
                               :options="$accreditationStatusLabels" />
                 </div>
-                <div class="w-full sm:w-56">
+                <div class="w-full min-w-40 sm:w-auto sm:flex-1">
                     <x-select size="compact" name="staff" aria-label="Kelengkapan staf" standalone class="border-line-strong!" :value="request('staff')" placeholder="Semua kelengkapan staf"
                               :options="['no_eic' => 'Tanpa Editor in Chief', 'no_manager' => 'Tanpa Journal Manager']" />
                 </div>

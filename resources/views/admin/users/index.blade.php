@@ -21,7 +21,7 @@
             $chips->push(['label' => 'Status: '.($statusLabels[request('status')] ?? request('status')), 'url' => request()->fullUrlWithoutQuery(['status', 'page'])]);
         }
         if (request()->boolean('pending')) {
-            $chips->push(['label' => 'Ada permintaan peran pending', 'url' => request()->fullUrlWithoutQuery(['pending', 'page'])]);
+            $chips->push(['label' => 'Permintaan pending', 'url' => request()->fullUrlWithoutQuery(['pending', 'page'])]);
         }
 
         $filterCount = $chips->count();
@@ -31,18 +31,18 @@
     <form method="GET" action="{{ route('admin.users.index') }}" class="space-y-3">
         <x-search-field size="compact" class="border-line-strong!" placeholder="Cari nama, email, atau afiliasi..." />
 
-        <div class="flex flex-wrap items-end gap-3">
-            <div class="w-full sm:w-44">
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="w-full min-w-40 sm:w-auto sm:flex-1">
                 <x-select size="compact" name="role" aria-label="Peran" standalone class="border-line-strong!" :value="request('role')" placeholder="Semua peran" :options="$roleOptions" />
             </div>
-            <div class="w-full sm:w-52">
+            <div class="w-full min-w-40 sm:w-auto sm:flex-1">
                 <x-select size="compact" name="journal" aria-label="Jurnal" standalone class="border-line-strong!" :value="request('journal')" placeholder="Semua jurnal" :options="$journalOptions" />
             </div>
-            <div class="w-full sm:w-44">
+            <div class="w-full min-w-40 sm:w-auto sm:flex-1">
                 <x-select size="compact" name="status" aria-label="Status akun" standalone class="border-line-strong!" :value="request('status')" placeholder="Semua status"
                           :options="['active' => 'Aktif', 'inactive' => 'Nonaktif']" />
             </div>
-            <x-filter-toggle name="pending" label="Ada permintaan peran pending" :checked="request()->boolean('pending')" />
+            <x-filter-toggle name="pending" label="Permintaan pending" :checked="request()->boolean('pending')" />
             @if ($hasQuery)
                 <x-button variant="ghost" size="sm" class="ml-auto" :href="route('admin.users.index')">Reset</x-button>
             @endif
