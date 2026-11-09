@@ -2,6 +2,11 @@
     <x-journal-banner :journal="$journal" />
 
     <div class="mx-auto max-w-6xl px-6 py-10">
+        <nav class="mb-6 text-sm text-muted" aria-label="Breadcrumb">
+            <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">Home</a>
+            / <span class="text-ink/70">Pengumuman</span>
+        </nav>
+
         <h1 class="text-2xl font-bold tracking-tight text-ink">Announcements</h1>
 
         @if ($announcements->isEmpty())

@@ -2,9 +2,9 @@
     <x-journal-banner :journal="$journal" />
 
     <div class="mx-auto max-w-6xl px-6 py-10">
-        <nav class="mb-6 text-sm text-muted">
-            <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">HOME</a>
-            / {{ $page->title }}
+        <nav class="mb-6 text-sm text-muted" aria-label="Breadcrumb">
+            <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">Home</a>
+            / <span class="text-ink/70">{{ $page->title }}</span>
         </nav>
 
         <div class="grid gap-8 lg:grid-cols-3">
