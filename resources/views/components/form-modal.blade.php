@@ -7,7 +7,7 @@
 
 @php $titleId = $model.'-modal-'.substr(md5($action), 0, 6); @endphp
 
-<div x-show="{{ $model }}" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="{{ $titleId }}">
+<div x-show="{{ $model }}" x-cloak class="fixed inset-0 m-0! z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="{{ $titleId }}">
     <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" x-show="{{ $model }}" x-transition.opacity.duration.150ms x-on:click="{{ $model }} = false" aria-hidden="true"></div>
 
     <form method="POST" action="{{ $action }}" @if ($confirm) data-confirm="{{ $confirm }}" @endif

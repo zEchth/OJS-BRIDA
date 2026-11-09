@@ -17,6 +17,7 @@
             colorLabels: @js($colorLabels),
             max: {{ \App\Models\PublicationFlowStep::MAX_STEPS }},
             modalOpen: false,
+            resetOpen: false,
             editing: null,
             isNew: false,
             draft: { title: '', description: '', icon: 'file-text', color: 'gold' },
@@ -52,7 +53,7 @@
                 } }));
             },
             move(i, d) { const j = i + d; if (j < 0 || j >= this.steps.length) return; [this.steps[i], this.steps[j]] = [this.steps[j], this.steps[i]]; },
-         }" x-on:keydown.escape.window="if (modalOpen) cancel()">
+         }" x-on:keydown.escape.window="if (modalOpen) cancel(); resetOpen = false">
         <form method="POST" action="{{ route('journal.manage.flow.update', $journal) }}" class="space-y-6">
             @csrf
             @method('PUT')
@@ -128,15 +129,16 @@
         </form>
 
         <x-panel title="Kembalikan ke bawaan">
-            <form method="POST" action="{{ route('journal.manage.flow.reset', $journal) }}"
-                  data-confirm="Kembalikan alur ke empat langkah bawaan? Langkah yang sudah Anda atur akan diganti."
-                  class="flex flex-wrap items-center justify-between gap-4 p-5">
-                @csrf
-                <p class="max-w-md text-sm text-ink/80">Mengganti semua langkah dengan alur awal: Pengajuan, Review, Revisi, Publikasi.</p>
-                <x-button type="submit" variant="danger" size="sm">Kembalikan ke bawaan</x-button>
-            </form>
+            <x-slot:actions>
+                <x-button type="button" variant="danger" size="sm" x-on:click="resetOpen = true">Kembalikan ke bawaan</x-button>
+            </x-slot:actions>
         </x-panel>
-        <div x-show="modalOpen" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="flow-modal-title">
+
+        <x-form-modal model="resetOpen" title="Kembalikan ke bawaan" :action="route('journal.manage.flow.reset', $journal)" submit="Kembalikan ke bawaan" variant="danger">
+            <p class="text-sm text-ink/80">Mengganti semua langkah dengan alur awal: Pengajuan, Review, Revisi, Publikasi. Langkah yang sudah Anda atur akan diganti.</p>
+        </x-form-modal>
+
+        <div x-show="modalOpen" x-cloak class="fixed inset-0 m-0! z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="flow-modal-title">
             <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" x-show="modalOpen" x-transition.opacity.duration.150ms x-on:click="cancel()" aria-hidden="true"></div>
 
             <div x-show="modalOpen" x-transition.duration.150ms class="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line-strong bg-white shadow-pop">
