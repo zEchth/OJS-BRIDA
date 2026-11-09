@@ -4,7 +4,6 @@
 @php
     ['files' => $galleys, 'metadata' => $meta, 'canEdit' => $canEditProduction, 'proof' => $proof, 'canSendProof' => $canSendProof, 'readiness' => $readiness, 'defaultKeywords' => $defaultKeywords, 'languages' => $languages, 'licenses' => $licenses] = $productionPanel;
     $psize  = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
-    $mlabel = 'text-xs font-semibold uppercase tracking-wide text-muted';
     $plabel = 'text-[10px] font-semibold uppercase tracking-wide text-muted';
     $galleysLocked = $proof?->locksGalleys() ?? false;
     $doiLocked = $meta?->isDoiLocked() ?? false;
@@ -119,44 +118,44 @@
                 <form method="POST" action="{{ route('journal.editorial.production.metadata.update', [$journal, $submission]) }}" class="space-y-2 px-3 py-2.5">
                     @csrf
                     @method('PUT')
-                    <x-input size="compact" name="keywords" label="Kata kunci" :value="old('keywords', $meta?->keywords ?? $defaultKeywords)" hint="Pisahkan dengan koma." />
+                    <x-input size="sm" name="keywords" label="Kata kunci" :value="old('keywords', $meta?->keywords ?? $defaultKeywords)" hint="Pisahkan dengan koma." />
                     <div class="grid gap-2 sm:grid-cols-2">
-                        <x-select size="compact" name="language" label="Bahasa artikel" required :options="$languages" :value="old('language', $meta?->language)" placeholder="Pilih bahasa" />
-                        <x-select size="compact" name="license_url" label="Lisensi" required :options="$licenses" :value="old('license_url', $meta?->license_url)" placeholder="Pilih lisensi" />
+                        <x-select size="sm" name="language" label="Bahasa artikel" required :options="$languages" :value="old('language', $meta?->language)" placeholder="Pilih bahasa" />
+                        <x-select size="sm" name="license_url" label="Lisensi" required :options="$licenses" :value="old('license_url', $meta?->license_url)" placeholder="Pilih lisensi" />
                     </div>
-                    <x-textarea size="compact" name="references_text" label="Daftar pustaka" rows="3" :value="old('references_text', $meta?->references_text)" />
+                    <x-textarea size="sm" name="references_text" label="Daftar pustaka" rows="3" :value="old('references_text', $meta?->references_text)" />
                     <div class="grid gap-2 sm:grid-cols-2">
-                        <x-input size="compact" name="doi" label="DOI" placeholder="10.12345/jti.2026.0001" :value="old('doi', $meta?->doi)" :disabled="$doiLocked" :hint="$doiLocked ? 'DOI sudah terdaftar di Crossref dan tidak dapat diubah.' : 'Opsional. Kosongkan bila jurnal tidak memakai DOI.'" />
+                        <x-input size="sm" name="doi" label="DOI" placeholder="10.12345/jti.2026.0001" :value="old('doi', $meta?->doi)" :disabled="$doiLocked" :hint="$doiLocked ? 'DOI sudah terdaftar di Crossref dan tidak dapat diubah.' : 'Opsional. Kosongkan bila jurnal tidak memakai DOI.'" />
                         <div>
-                            <p class="{{ $mlabel }} mb-1">Status DOI</p>
-                            <p class="text-sm text-ink/80">{{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}</p>
+                            <p class="{{ $plabel }} mb-1">Status DOI</p>
+                            <p class="text-xs text-ink/80">{{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}</p>
                         </div>
                     </div>
-                    <x-button type="submit" variant="gold" size="compact">Simpan metadata</x-button>
+                    <x-button type="submit" variant="gold" size="sm">Simpan metadata</x-button>
                 </form>
                 @if (blank($meta?->doi) && filled($journal->doi_prefix))
                     <form method="POST" action="{{ route('journal.editorial.production.doi.generate', [$journal, $submission]) }}" class="border-t border-line bg-sand/40 px-3 py-2">
                         @csrf
-                        <x-button type="submit" variant="outline" size="compact">Buat DOI otomatis</x-button>
-                        <span class="ml-2 text-xs text-muted">Pola {{ $journal->doi_prefix }}/singkatan.tahun.nomor urut. DOI juga dibuat otomatis saat artikel dimasukkan ke edisi.</span>
+                        <x-button type="submit" variant="outline" size="sm">Buat DOI otomatis</x-button>
+                        <span class="ml-2 text-[11px] text-muted">Pola {{ $journal->doi_prefix }}/singkatan.tahun.nomor urut. DOI juga dibuat otomatis saat artikel dimasukkan ke edisi.</span>
                     </form>
                 @endif
             @else
-                <dl class="grid gap-x-3 gap-y-1.5 px-3 py-2.5 text-sm sm:grid-cols-2">
-                    <div><dt class="{{ $mlabel }}">Kata kunci</dt><dd class="text-ink/80">{{ $meta?->keywords ?: '-' }}</dd></div>
-                    <div><dt class="{{ $mlabel }}">Bahasa</dt><dd class="text-ink/80">{{ $languages[$meta?->language] ?? '-' }}</dd></div>
-                    <div><dt class="{{ $mlabel }}">Lisensi</dt><dd class="text-ink/80">{{ $licenses[$meta?->license_url] ?? '-' }}</dd></div>
-                    <div><dt class="{{ $mlabel }}">DOI</dt><dd class="text-ink/80">{{ $meta?->doi ?: '-' }} · {{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}@if ($meta?->doi_deposited_at) · {{ \App\Support\Wita::format($meta->doi_deposited_at) }}@endif</dd></div>
+                <dl class="grid gap-x-3 gap-y-1.5 px-3 py-2.5 text-xs sm:grid-cols-2">
+                    <div><dt class="{{ $plabel }}">Kata kunci</dt><dd class="text-ink/80">{{ $meta?->keywords ?: '-' }}</dd></div>
+                    <div><dt class="{{ $plabel }}">Bahasa</dt><dd class="text-ink/80">{{ $languages[$meta?->language] ?? '-' }}</dd></div>
+                    <div><dt class="{{ $plabel }}">Lisensi</dt><dd class="text-ink/80">{{ $licenses[$meta?->license_url] ?? '-' }}</dd></div>
+                    <div><dt class="{{ $plabel }}">DOI</dt><dd class="text-ink/80">{{ $meta?->doi ?: '-' }} · {{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}@if ($meta?->doi_deposited_at) · {{ \App\Support\Wita::format($meta->doi_deposited_at) }}@endif</dd></div>
                     @if ($meta?->doi_last_error && $meta->doi_status === 'failed')
-                        <div class="sm:col-span-2"><dt class="{{ $mlabel }}">Galat pendaftaran DOI</dt><dd class="text-bad">{{ $meta->doi_last_error }}</dd></div>
+                        <div class="sm:col-span-2"><dt class="{{ $plabel }}">Galat pendaftaran DOI</dt><dd class="text-bad">{{ $meta->doi_last_error }}</dd></div>
                     @endif
                 </dl>
                 @can('retryDoi', $submission)
                     @if ($meta?->doi_status === 'failed')
                         <form method="POST" action="{{ route('journal.editorial.production.doi.retry', [$journal, $submission]) }}" class="border-t border-line bg-sand/40 px-3 py-2">
                             @csrf
-                            <x-button type="submit" variant="outline" size="compact">Coba lagi</x-button>
-                            <span class="ml-2 text-xs text-muted">Mengirim ulang deposit DOI ke Crossref lewat antrean.</span>
+                            <x-button type="submit" variant="outline" size="sm">Coba lagi</x-button>
+                            <span class="ml-2 text-[11px] text-muted">Mengirim ulang deposit DOI ke Crossref lewat antrean.</span>
                         </form>
                     @endif
                 @endcan
@@ -164,8 +163,8 @@
             @can('previewCrossrefXml', $submission)
                 @if (filled($meta?->doi) && $submission->issueArticle)
                     <div class="border-t border-line bg-sand/40 px-3 py-2">
-                        <a href="{{ route('journal.editorial.production.crossref-xml', [$journal, $submission]) }}" class="text-sm font-semibold text-gold-dark hover:underline">Lihat XML Crossref</a>
-                        <span class="ml-2 text-xs text-muted">Pratinjau data yang dikirim ke Crossref; tidak mengirim apa pun.</span>
+                        <a href="{{ route('journal.editorial.production.crossref-xml', [$journal, $submission]) }}" class="text-xs font-semibold text-gold-dark hover:underline">Lihat XML Crossref</a>
+                        <span class="ml-2 text-[11px] text-muted">Pratinjau data yang dikirim ke Crossref; tidak mengirim apa pun.</span>
                     </div>
                 @endif
             @endcan
