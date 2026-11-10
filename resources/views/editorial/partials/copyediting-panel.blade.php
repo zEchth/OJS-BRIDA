@@ -12,13 +12,15 @@
     $tiles       = ['info' => 'bg-info-soft text-info', 'ok' => 'bg-ok-soft text-ok', 'gold' => 'bg-gold-soft text-gold-dark', 'warn' => 'bg-warn-soft text-warn'];
 @endphp
 <div class="grid items-start gap-4 xl:grid-cols-3">
-    <section class="overflow-hidden rounded-xl border border-line-strong bg-white shadow-card xl:col-span-2">
-        <header class="flex items-start gap-3 px-4 pt-4">
-            <span class="mt-0.5 h-8 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
-            <div class="min-w-0">
+    <section class="overflow-hidden rounded-xl border border-line-strong bg-white shadow-card xl:col-span-2" x-data="{ assignOpen: @js($canAssign && $errors->hasAny(['copyeditor_id', 'due_date', 'notes'])) }">
+        <header class="flex items-center gap-3 px-4 pt-4">
+            <span class="h-6 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
+            <div class="min-w-0 flex-1">
                 <h2 class="text-lg font-bold tracking-tight text-ink">Copy Editor</h2>
-                <p class="mt-0.5 text-xs text-muted">Proses penyuntingan naskah oleh copy editor sebelum dipublikasikan.</p>
             </div>
+            @if ($canAssign)
+                <x-button type="button" variant="gold" size="sm" class="shrink-0" x-on:click="assignOpen = true">{{ $copyediting ? 'Ganti Copy Editor' : 'Tugaskan Copy Editor' }}</x-button>
+            @endif
         </header>
 
         <div class="space-y-2.5 p-4">
@@ -52,7 +54,7 @@
                     <p class="text-xs text-muted">Copy Editor tidak bisa diganti karena hasil sunting sudah diunggah.</p>
                 @endif
             @else
-                <p class="rounded-lg bg-sand px-3 py-2 text-xs text-muted">Belum ada Copy Editor. {{ $canAssign ? 'Pilih Copy Editor di formulir di bawah.' : 'Section Editor atau EIC akan menugaskannya.' }}</p>
+                <p class="rounded-lg bg-sand px-3 py-2 text-xs text-muted">Belum ada Copy Editor.@unless ($canAssign) Section Editor atau EIC akan menugaskannya.@endunless</p>
             @endif
 
             @php
@@ -132,9 +134,7 @@
         </div>
 
         @if ($canAssign)
-            <form method="POST" action="{{ route('journal.editorial.copyediting.assign', [$journal, $submission]) }}" class="space-y-2.5 border-t border-line bg-sand/40 p-4">
-                @csrf
-                <h3 class="text-xs font-bold text-ink">{{ $copyediting ? 'Ganti Copy Editor' : 'Tugaskan Copy Editor' }}</h3>
+            <x-form-modal model="assignOpen" :title="$copyediting ? 'Ganti Copy Editor' : 'Tugaskan Copy Editor'" :action="route('journal.editorial.copyediting.assign', [$journal, $submission])" :submit="$copyediting ? 'Simpan penugasan' : 'Tugaskan'">
                 @if (count($copyEditors) === 0)
                     <x-alert type="warning">Belum ada Copy Editor aktif di jurnal ini. Admin Jurnal dapat menambahkannya di Pengguna &amp; Peran.</x-alert>
                 @endif
@@ -143,8 +143,7 @@
                     <x-input size="compact" type="date" name="due_date" label="Tenggat" :value="old('due_date', $copyediting?->due_date?->format('Y-m-d'))" hint="Kosong = bawaan tahap." />
                 </div>
                 <x-textarea size="compact" name="notes" label="Catatan untuk Copy Editor" rows="2" maxlength="2000" :value="old('notes', $copyediting?->notes)" />
-                <x-button type="submit" variant="gold" size="sm" :disabled="count($copyEditors) === 0">{{ $copyediting ? 'Simpan penugasan' : 'Tugaskan' }}</x-button>
-            </form>
+            </x-form-modal>
         @endif
     </section>
 
