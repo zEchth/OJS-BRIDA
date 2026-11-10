@@ -9,6 +9,7 @@ use App\Models\ProductionProof;
 use App\Models\ReviewRound;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
+use App\Models\SubmissionFile;
 use App\Support\ProductionPanel;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -319,4 +320,19 @@ it('tidak menganggap siap bila galley dihapus atau metadata wajib kosong', funct
 
     $this->actingAs($this->sectionEd)->delete(galleyUrl($this, 'galleys.destroy', $galley));
     expect(ProductionPanel::readiness($this->submission->fresh())['ready'])->toBeFalse();
+});
+
+it('menampilkan berkas copyediting dan galley di panel Berkas detail naskah', function () {
+    storedGalley($this, ['file_name' => 'artikel-final.pdf', 'label' => 'PDF Inggris']);
+    SubmissionFile::factory()->create(['submission_id' => $this->submission->id, 'file_stage' => 'copyedit', 'file_type' => 'copyedited', 'file_name' => 'hasil-sunting.docx', 'uploaded_by' => $this->sectionEd->id]);
+
+    foreach ([
+        [$this->eic, route('journal.editorial.submissions.show', [$this->journal, $this->submission])],
+        [$this->sectionEd, route('journal.editorial.assigned.show', [$this->journal, $this->submission])],
+    ] as [$user, $url]) {
+        $this->actingAs($user)->get($url)->assertOk()
+            ->assertSee('Lihat berkas (2)')
+            ->assertSee('hasil-sunting.docx')->assertSee('Copyediting · Hasil sunting')
+            ->assertSee('artikel-final.pdf')->assertSee('Galley · PDF Inggris');
+    }
 });

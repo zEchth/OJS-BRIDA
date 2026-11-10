@@ -43,6 +43,71 @@
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
 
+    <x-panel class="mb-6" icon="folder" title="Berkas">
+        @php $revisionFiles = isset($revisions) ? $revisions->flatMap(fn ($rev) => $rev->files->map(fn ($f) => [$rev, $f])) : collect(); @endphp
+        @php
+            $copyeditFiles = ($copyeditingPanel ?? null)['files'] ?? collect();
+            $galleyFiles   = ($productionPanel ?? null)['files'] ?? collect();
+            $fileTotal     = $files->count() + $revisionFiles->count() + $copyeditFiles->count() + $galleyFiles->count();
+        @endphp
+        <div class="p-4" x-data="{ open: false }">
+            @if ($fileTotal === 0)
+                <p class="text-xs text-muted">Belum ada berkas.</p>
+            @else
+                <button type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-dark hover:underline" x-on:click="open = ! open" x-bind:aria-expanded="open">
+                    <span x-show="! open">Lihat berkas ({{ $fileTotal }})</span>
+                    <span x-show="open" x-cloak>Sembunyikan berkas</span>
+                    <x-icon name="chevron-down" class="h-3.5 w-3.5 transition" x-bind:class="open && 'rotate-180'" />
+                </button>
+                <ul x-show="open" x-cloak class="mt-2 space-y-1.5">
+                    @foreach ($files as $file)
+                        <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong bg-white px-2.5 py-1.5 {{ $file->file_type === $manuscript ? 'border-l-gold' : 'border-l-info' }}">
+                            <span class="min-w-0 flex-1">
+                                <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate text-[11px] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                <span class="block text-[11px] text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }}</span>
+                            </span>
+                            @unless ($file->visible_to_reviewer)
+                                <x-badge tone="neutral">Tidak terlihat reviewer</x-badge>
+                            @endunless
+                            <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
+                            <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
+                        </li>
+                    @endforeach
+                    @foreach ($revisionFiles as [$rev, $file])
+                        <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-ok bg-ok-soft/30 px-2.5 py-1.5">
+                            <span class="min-w-0 flex-1">
+                                <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate text-[11px] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                <span class="block text-[11px] text-muted">{{ $file->revisionLabel() }} ke-{{ $rev->revision_number }}</span>
+                            </span>
+                            <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
+                            <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
+                        </li>
+                    @endforeach
+                    @foreach ($copyeditFiles as $file)
+                        <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-warn bg-white px-2.5 py-1.5">
+                            <span class="min-w-0 flex-1">
+                                <a href="{{ route('journal.editorial.copyediting.files.download', [$journal, $submission, $file]) }}" class="block truncate text-[11px] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                <span class="block text-[11px] text-muted">{{ $file->version_number === \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION ? 'Copyediting · Perbaikan' : 'Copyediting · Hasil sunting' }}</span>
+                            </span>
+                            <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
+                            <a href="{{ route('journal.editorial.copyediting.files.download', [$journal, $submission, $file]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
+                        </li>
+                    @endforeach
+                    @foreach ($galleyFiles as $galley)
+                        <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-gold-dark bg-white px-2.5 py-1.5">
+                            <span class="min-w-0 flex-1">
+                                <a href="{{ route('journal.editorial.production.galleys.download', [$journal, $submission, $galley]) }}" class="block truncate text-[11px] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $galley->file_name }}</a>
+                                <span class="block text-[11px] text-muted">Galley · {{ $galley->label }}</span>
+                            </span>
+                            <span class="shrink-0 text-xs text-muted">{{ $size($galley->file_size ?? 0) }}</span>
+                            <a href="{{ route('journal.editorial.production.galleys.download', [$journal, $submission, $galley]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $galley->file_name }}" aria-label="Unduh {{ $galley->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    </x-panel>
+
     @if ($errors->has('review') || $errors->has('reviewer_id'))
         <x-alert type="error" class="mb-6">{{ $errors->first('review') ?: $errors->first('reviewer_id') }}</x-alert>
     @endif
@@ -252,41 +317,6 @@
                         @endforeach
                     </ol>
                 @endif
-            </x-panel>
-
-            <x-panel icon="folder" title="Berkas">
-                @php $revisionFiles = isset($revisions) ? $revisions->flatMap(fn ($rev) => $rev->files->map(fn ($f) => [$rev, $f])) : collect(); @endphp
-                <div class="p-4">
-                    @if ($files->isEmpty() && $revisionFiles->isEmpty())
-                        <p class="text-xs text-muted">Belum ada berkas.</p>
-                    @else
-                        <ul class="space-y-1.5">
-                            @foreach ($files as $file)
-                                <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong bg-white px-2.5 py-1.5 {{ $file->file_type === $manuscript ? 'border-l-gold' : 'border-l-info' }}">
-                                    <span class="min-w-0 flex-1">
-                                        <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate text-xs font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                        <span class="block text-xs text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }}</span>
-                                    </span>
-                                    @unless ($file->visible_to_reviewer)
-                                        <x-badge tone="neutral">Tidak terlihat reviewer</x-badge>
-                                    @endunless
-                                    <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
-                                    <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
-                                </li>
-                            @endforeach
-                            @foreach ($revisionFiles as [$rev, $file])
-                                <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-ok bg-ok-soft/30 px-2.5 py-1.5">
-                                    <span class="min-w-0 flex-1">
-                                        <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate text-xs font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                        <span class="block text-xs text-muted">{{ $file->revisionLabel() }} ke-{{ $rev->revision_number }}</span>
-                                    </span>
-                                    <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
-                                    <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-                </div>
             </x-panel>
 
             <x-panel icon="clipboard-check" title="Persyaratan yang disetujui author" :subtitle="$submission->requirements_agreed_at ? 'Disetujui '.\App\Support\Wita::format($submission->requirements_agreed_at) : null">

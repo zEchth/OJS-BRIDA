@@ -64,6 +64,7 @@ Naskah yang diterima melewati rantai terstruktur. **Copyediting:** SE yang ditug
 32d. Sebagai Section Editor, saya ingin galley terkunci selagi author memeriksa dan setelah disetujui, supaya yang disetujui sama dengan yang terbit.
 32e. Sebagai Section Editor, saya ingin bila author meminta perbaikan galley terbuka lagi dan saya mengganti galley (tanpa putaran kedua ke author); artikel dianggap siap setelah galley diperbarui.
 32f. Sebagai EIC, saya ingin artikel hanya muncul sebagai kandidat edisi dan hanya bisa diterbitkan bila pemeriksaan galley oleh author tuntas, supaya tidak ada artikel terbit tanpa persetujuan author.
+32g. Sebagai EIC atau Section Editor, saya ingin panel "Berkas" di detail naskah juga memuat berkas copyediting (hasil sunting dan perbaikan) dan galley, supaya semua berkas naskah terlihat di satu tempat. Panel hanya untuk melihat dan mengunduh: unggah dan hapus tetap di tab Copyediting dan Produksi, dan unduhan memakai route serta Policy tab tersebut.
 33. Sebagai EIC, saya ingin membuat edisi (volume, nomor, tahun, judul, deskripsi) berstatus `draft`, dengan kombinasi unik per jurnal.
 34. Sebagai EIC, saya ingin mengubah dan mengarsipkan edisi.
 35. Sebagai EIC, saya ingin memasukkan artikel yang siap ke sebuah edisi, mengatur urutan, dan mengisi halaman awal dan akhir.
