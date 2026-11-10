@@ -70,15 +70,15 @@
                 @elseif ($canEditProduction)
                     <form method="POST" action="{{ route('journal.editorial.production.galleys.store', [$journal, $submission]) }}" enctype="multipart/form-data" class="mt-2 space-y-2 rounded-md bg-sand px-2.5 py-2">
                         @csrf
-                        <div class="grid gap-2 sm:grid-cols-3">
-                            <div class="sm:col-span-2"><x-file-field name="file" label="Unggah galley PDF" accept=".pdf" /></div>
-                            <x-input size="sm" name="label" label="Label" placeholder="PDF" :value="old('label')" />
+                        <div class="flex flex-wrap items-end gap-2">
+                            <div class="w-full sm:w-28"><x-input size="sm" name="label" label="Label" placeholder="PDF" :value="old('label')" /></div>
+                            <div class="min-w-0 flex-1 basis-56"><x-file-field name="file" label="Unggah galley PDF" accept=".pdf" size="sm" /></div>
+                            <x-button type="submit" variant="outline" size="xs" class="py-1.5!">Unggah</x-button>
                         </div>
                         @if ($galleys->isNotEmpty())
                             <x-select size="sm" name="replace_id" label="Ganti galley yang ada (opsional)" :options="$galleys->mapWithKeys(fn ($galley) => [$galley->id => $galley->label.' · '.$galley->file_name])->all()" :value="old('replace_id')" placeholder="Tambah sebagai galley baru" />
                         @endif
                         <div class="flex flex-wrap items-center gap-3">
-                            <x-button type="submit" variant="outline" size="sm">Unggah</x-button>
                             <span class="text-xs text-muted">PDF, maksimal 20 MB, hingga {{ \App\Models\SubmissionFile::GALLEY_MAX_COUNT }} galley.</span>
                         </div>
                     </form>
