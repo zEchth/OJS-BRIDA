@@ -13,23 +13,51 @@
         <h2 class="text-xl font-bold tracking-tight text-ink">{{ trim($submission->prefix.' '.$submission->display_title) }}</h2>
     </div>
 
+    <x-panel class="mb-6">
+        <div class="p-4" x-data="{ open: false }">
+            @if ($files->isEmpty())
+                <p class="text-xs text-muted">Belum ada berkas yang disediakan.</p>
+            @else
+                <div class="flex items-center justify-between gap-3">
+                    <p class="text-xs text-muted">{{ $files->count() }} berkas</p>
+                    <button type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-dark hover:underline" x-on:click="open = ! open" x-bind:aria-expanded="open">
+                        <span x-show="! open">Lihat berkas</span>
+                        <span x-show="open" x-cloak>Sembunyikan berkas</span>
+                        <x-icon name="chevron-down" class="h-3.5 w-3.5 transition" x-bind:class="open && 'rotate-180'" />
+                    </button>
+                </div>
+                <ul x-show="open" x-cloak class="mt-2 space-y-1.5">
+                    @foreach ($files as $file)
+                        <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong bg-white px-2.5 py-1.5 {{ $file->file_type === $manuscript ? 'border-l-gold' : 'border-l-info' }}">
+                            <span class="min-w-0 flex-1">
+                                <a href="{{ route('journal.review.files.download', [$journal, $review, $file]) }}" class="block truncate text-[11px] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                <span class="block text-[11px] text-muted">{{ $file->file_type === \App\Models\SubmissionFile::TYPE_TRACKED_CHANGES ? $file->revisionLabel() : ($file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung') }}</span>
+                            </span>
+                            <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
+                            <a href="{{ route('journal.review.files.download', [$journal, $review, $file]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    </x-panel>
+
     @if ($errors->has('review'))
         <x-alert type="error" class="mb-6">{{ $errors->first('review') }}</x-alert>
     @endif
 
     @if ($review->status === 'completed')
         <x-panel class="mb-6" title="Review Anda" :subtitle="'Dikirim '.\App\Support\Wita::format($review->submitted_at)">
-            <dl class="divide-y divide-line text-sm">
-                <div class="grid gap-1 px-5 py-3 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Rekomendasi</dt><dd class="sm:col-span-3"><x-badge tone="gold">{{ $review->recommendationLabel() }}</x-badge></dd></div>
-                <div class="grid gap-1 px-5 py-3 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Komentar untuk author</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $review->comments_to_author }}</dd></div>
-                <div class="grid gap-1 px-5 py-3 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $review->comments_to_editor ?: '-' }}</dd></div>
+            <dl class="divide-y divide-line text-xs">
+                <div class="grid gap-1 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Rekomendasi</dt><dd class="sm:col-span-3"><x-badge tone="gold">{{ $review->recommendationLabel() }}</x-badge></dd></div>
+                <div class="grid gap-1 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Komentar untuk author</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $review->comments_to_author }}</dd></div>
+                <div class="grid gap-1 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $review->comments_to_editor ?: '-' }}</dd></div>
             </dl>
         </x-panel>
 
-        @include('reviewer.partials.attachments-panel')
-
         @if ($canEdit)
             @include('reviewer.partials.review-modal', [
+                'withAttachments' => true,
                 'title'          => 'Ubah review',
                 'description'    => 'Setiap perubahan disimpan sebagai versi baru dan Section Editor diberi tahu. Riwayat versi terlihat oleh Section Editor dan EIC.',
                 'buttonLabel'    => 'Ubah review',
@@ -42,6 +70,7 @@
                 'values'         => ['recommendation' => $review->recommendation, 'comments_to_author' => $review->comments_to_author, 'comments_to_editor' => $review->comments_to_editor],
             ])
         @else
+            @include('reviewer.partials.attachments-panel')
             <x-alert type="info" class="mb-6">Review ini sudah terkunci dan tidak dapat diubah lagi.</x-alert>
         @endif
 
@@ -51,11 +80,9 @@
             </x-panel>
         @endif
     @elseif ($canSubmit)
-        @include('reviewer.partials.attachments-panel')
-
         @include('reviewer.partials.review-modal', [
+            'withAttachments' => true,
             'title'          => 'Kirim review',
-            'description'    => 'Komentar untuk author terlihat oleh author (tanpa identitas Anda). Komentar untuk editor bersifat rahasia. Minimal satu lampiran wajib diunggah.',
             'buttonLabel'    => 'Kirim review',
             'submitLabel'    => 'Kirim review',
             'action'         => route('journal.review.submit', [$journal, $review]),
@@ -86,21 +113,6 @@
                     <p class="whitespace-pre-line px-4 py-3 text-xs text-ink">{{ $authorResponse }}</p>
                 </x-panel>
             @endif
-
-            <x-panel title="Berkas" subtitle="Hanya berkas yang disediakan untuk reviewer.">
-                @if ($files->isEmpty())
-                    <p class="px-4 py-3 text-xs text-muted">Belum ada berkas yang disediakan.</p>
-                @else
-                    <ul class="divide-y divide-line">
-                        @foreach ($files as $file)
-                            <li class="px-4 py-2 text-xs">
-                                <a href="{{ route('journal.review.files.download', [$journal, $review, $file]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                <span class="block text-[11px] text-muted">{{ $file->file_type === \App\Models\SubmissionFile::TYPE_TRACKED_CHANGES ? $file->revisionLabel() : ($file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung') }} · {{ $size($file->file_size ?? 0) }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </x-panel>
         </div>
 
         <x-panel title="Ringkasan">
