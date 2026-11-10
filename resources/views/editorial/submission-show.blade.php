@@ -43,7 +43,7 @@
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
 
-    <x-panel class="mb-6" icon="folder" title="Berkas">
+    <x-panel class="mb-6">
         @php $revisionFiles = isset($revisions) ? $revisions->flatMap(fn ($rev) => $rev->files->map(fn ($f) => [$rev, $f])) : collect(); @endphp
         @php
             $copyeditFiles = ($copyeditingPanel ?? null)['files'] ?? collect();
@@ -54,11 +54,14 @@
             @if ($fileTotal === 0)
                 <p class="text-xs text-muted">Belum ada berkas.</p>
             @else
-                <button type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-dark hover:underline" x-on:click="open = ! open" x-bind:aria-expanded="open">
-                    <span x-show="! open">Lihat berkas ({{ $fileTotal }})</span>
-                    <span x-show="open" x-cloak>Sembunyikan berkas</span>
-                    <x-icon name="chevron-down" class="h-3.5 w-3.5 transition" x-bind:class="open && 'rotate-180'" />
-                </button>
+                <div class="flex items-center justify-between gap-3">
+                    <p class="text-xs text-muted">{{ $fileTotal }} berkas</p>
+                    <button type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-dark hover:underline" x-on:click="open = ! open" x-bind:aria-expanded="open">
+                        <span x-show="! open">Lihat berkas</span>
+                        <span x-show="open" x-cloak>Sembunyikan berkas</span>
+                        <x-icon name="chevron-down" class="h-3.5 w-3.5 transition" x-bind:class="open && 'rotate-180'" />
+                    </button>
+                </div>
                 <ul x-show="open" x-cloak class="mt-2 space-y-1.5">
                     @foreach ($files as $file)
                         <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong bg-white px-2.5 py-1.5 {{ $file->file_type === $manuscript ? 'border-l-gold' : 'border-l-info' }}">
