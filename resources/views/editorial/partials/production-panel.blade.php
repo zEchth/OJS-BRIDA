@@ -42,11 +42,11 @@
             <div class="rounded-lg border border-l-4 border-line-strong border-l-gold bg-white p-2.5">
                 <h3 class="text-xs font-bold text-ink">Galley dan pemeriksaan author</h3>
                 @if ($galleys->isEmpty())
-                    <p class="mt-1.5 rounded-md bg-sand px-2.5 py-1.5 text-xs text-muted">Belum ada galley. Unggah PDF artikel yang akan diterbitkan.</p>
+                    <p class="mt-1.5 px-0 py-0.5 text-xs text-muted">Belum ada galley. Unggah PDF artikel yang akan diterbitkan.</p>
                 @else
                     <ul class="mt-1.5 space-y-1.5">
                         @foreach ($galleys as $galley)
-                            <li class="flex items-center gap-2.5 rounded-md bg-white px-2.5 py-1.5 ring-1 ring-line">
+                            <li class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 ring-1 ring-line">
                                 <span class="min-w-0 flex-1">
                                     <a href="{{ route('journal.editorial.production.galleys.download', [$journal, $submission, $galley]) }}" class="block truncate text-xs font-semibold text-ink underline decoration-gold underline-offset-2">{{ $galley->file_name }}</a>
                                     <span class="block text-xs text-muted">{{ $galley->label }}</span>
@@ -66,9 +66,9 @@
                 @endif
 
                 @if ($canEditProduction && $galleysLocked)
-                    <p class="mt-2 rounded-md bg-sand px-2.5 py-1.5 text-xs text-muted">{{ $proof->isApproved() ? 'Galley sudah disetujui author dan dikunci.' : 'Galley sedang diperiksa author dan dikunci sampai author menjawab.' }}</p>
+                    <p class="mt-2 px-0 py-0.5 text-xs text-muted">{{ $proof->isApproved() ? 'Galley sudah disetujui author dan dikunci.' : 'Galley sedang diperiksa author dan dikunci sampai author menjawab.' }}</p>
                 @elseif ($canEditProduction)
-                    <form method="POST" action="{{ route('journal.editorial.production.galleys.store', [$journal, $submission]) }}" enctype="multipart/form-data" class="mt-2 space-y-2 rounded-md bg-sand px-2.5 py-2">
+                    <form method="POST" action="{{ route('journal.editorial.production.galleys.store', [$journal, $submission]) }}" enctype="multipart/form-data" class="mt-2 space-y-2 px-0 py-1">
                         @csrf
                         <div class="flex flex-wrap items-end gap-2">
                             <div class="w-full sm:w-28"><x-input size="sm" name="label" label="Label" placeholder="PDF" :value="old('label')" /></div>
@@ -89,17 +89,17 @@
                     <p class="text-xs text-muted">Author memeriksa galley final sekali sebelum artikel dijadwalkan.</p>
                     @if ($proof === null)
                         <div class="mt-1.5 space-y-2">
-                            <p class="rounded-md bg-sand px-2.5 py-1.5 text-xs text-muted">Galley belum dikirim ke author. Artikel baru siap dijadwalkan setelah author menjawab.</p>
+                            <p class="px-0 py-0.5 text-xs text-muted">Galley belum dikirim ke author. Artikel baru siap dijadwalkan setelah author menjawab.</p>
                             @if ($canSendProof)
                                 <form method="POST" action="{{ route('journal.editorial.production.proof.send', [$journal, $submission]) }}" class="space-y-2" data-confirm="Kirim galley ke author? Pengiriman hanya bisa dilakukan sekali dan galley dikunci sampai author menjawab.">
                                     @csrf
                                     <x-textarea size="sm" name="sent_notes" label="Catatan untuk author (opsional)" rows="2" maxlength="5000" :value="old('sent_notes')" />
-                                    <x-button type="submit" variant="gold" size="sm">Kirim ke author</x-button>
+                                    <div class="flex justify-end"><x-button type="submit" variant="gold" size="sm">Kirim ke author</x-button></div>
                                 </form>
                             @endif
                         </div>
                     @else
-                        <dl class="mt-1.5 grid gap-x-3 gap-y-1.5 rounded-md bg-sand px-2.5 py-2 text-xs sm:grid-cols-3">
+                        <dl class="mt-1.5 grid gap-x-3 gap-y-1.5 px-0 py-1 text-xs sm:grid-cols-3">
                             <div><dt class="{{ $plabel }}">Dikirim</dt><dd class="text-ink/80">{{ \App\Support\Wita::format($proof->sent_at) }}</dd></div>
                             <div>
                                 <dt class="{{ $plabel }}">Jawaban author</dt>
@@ -116,13 +116,13 @@
                             <div><dt class="{{ $plabel }}">Dijawab</dt><dd class="text-ink/80">{{ $proof->responded_at ? \App\Support\Wita::format($proof->responded_at) : '-' }}</dd></div>
                         </dl>
                         @if ($proof->sent_notes)
-                            <div class="mt-1.5 rounded-md bg-sand px-2.5 py-1.5 text-xs"><p class="{{ $plabel }}">Catatan Anda</p><p class="whitespace-pre-line text-ink/80">{{ $proof->sent_notes }}</p></div>
+                            <div class="mt-1.5 px-0 py-0.5 text-xs"><p class="{{ $plabel }}">Catatan Anda</p><p class="whitespace-pre-line text-ink/80">{{ $proof->sent_notes }}</p></div>
                         @endif
                         @if ($proof->response_notes)
-                            <div class="mt-1.5 rounded-md bg-sand px-2.5 py-1.5 text-xs"><p class="{{ $plabel }}">Catatan author</p><p class="whitespace-pre-line text-ink/80">{{ $proof->response_notes }}</p></div>
+                            <div class="mt-1.5 px-0 py-0.5 text-xs"><p class="{{ $plabel }}">Catatan author</p><p class="whitespace-pre-line text-ink/80">{{ $proof->response_notes }}</p></div>
                         @endif
                         @if ($proof->needsCorrection())
-                            <p class="mt-1.5 rounded-md bg-sand px-2.5 py-1.5 text-xs text-muted">Ganti galley sesuai catatan author lewat form unggah di atas (pakai "Ganti galley yang ada"). Setelah galley diperbarui, artikel dianggap siap.</p>
+                            <p class="mt-1.5 px-0 py-0.5 text-xs text-muted">Ganti galley sesuai catatan author lewat form unggah di atas (pakai "Ganti galley yang ada"). Setelah galley diperbarui, artikel dianggap siap.</p>
                         @endif
                     @endif
                 </div>
