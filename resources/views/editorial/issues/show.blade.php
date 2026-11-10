@@ -22,31 +22,34 @@
         <x-alert type="error" class="mb-3">{{ $errors->first('scheduled_for') }}</x-alert>
     @endif
     @canany(['schedule', 'publish', 'unschedule'], $issue)
-        <x-panel class="mb-3" title="Penerbitan" icon="send" subtitle="Menjadwalkan atau menerbitkan mengubah status edisi dan semua artikelnya sekaligus. Penerbitan otomatis pada tanggal terjadwal belum ada; terbitkan manual saat waktunya tiba.">
-            <div class="flex flex-wrap items-end gap-x-6 gap-y-3 px-3 py-2.5">
-                @can('schedule', $issue)
-                    <form method="POST" action="{{ route('journal.editorial.issues.schedule', [$journal, $issue]) }}" class="flex flex-wrap items-end gap-2">
-                        @csrf
-                        <x-input size="sm" type="date" name="scheduled_for" label="Tanggal terbit" :value="old('scheduled_for')" />
-                        <x-button type="submit" variant="outline" size="sm" data-confirm="Jadwalkan edisi ini? Semua artikelnya ikut berstatus terjadwal.">Jadwalkan</x-button>
-                    </form>
-                @endcan
-                <div class="flex flex-wrap items-center gap-2">
+        <div class="mb-3" x-data="{ scheduleOpen: @js($errors->has('scheduled_for')) }">
+            <x-panel title="Penerbitan">
+                <x-slot:actions>
+                    @can('schedule', $issue)
+                        <x-button type="button" variant="outline" size="xs" class="py-1.5!" x-on:click="scheduleOpen = true">Jadwalkan terbit</x-button>
+                    @endcan
                     @can('publish', $issue)
                         <form method="POST" action="{{ route('journal.editorial.issues.publish', [$journal, $issue]) }}" data-confirm="Terbitkan {{ $issue->label() }} sekarang? Semua artikelnya terbit dan tidak dapat ditarik kembali.">
                             @csrf
-                            <x-button type="submit" variant="gold" size="sm">Terbitkan sekarang</x-button>
+                            <x-button type="submit" variant="gold" size="xs" class="py-1.5!">Terbitkan sekarang</x-button>
                         </form>
                     @endcan
                     @can('unschedule', $issue)
                         <form method="POST" action="{{ route('journal.editorial.issues.unschedule', [$journal, $issue]) }}" data-confirm="Batalkan jadwal terbit? Edisi kembali menjadi draf.">
                             @csrf
-                            <x-button type="submit" variant="outline" size="sm">Batalkan jadwal</x-button>
+                            <x-button type="submit" variant="outline" size="xs" class="py-1.5!">Batalkan jadwal</x-button>
                         </form>
                     @endcan
-                </div>
-            </div>
-        </x-panel>
+                </x-slot:actions>
+            </x-panel>
+
+            @can('schedule', $issue)
+                <x-form-modal model="scheduleOpen" title="Jadwalkan terbit" :action="route('journal.editorial.issues.schedule', [$journal, $issue])" submit="Jadwalkan" width="max-w-md">
+                    <p class="text-xs text-muted">Edisi terbit otomatis pada tanggal yang dipilih. Semua artikelnya ikut berstatus terjadwal.</p>
+                    <x-input size="compact" type="date" name="scheduled_for" label="Tanggal terbit" required :value="old('scheduled_for')" />
+                </x-form-modal>
+            @endcan
+        </div>
     @endcanany
 
     @if ($errors->has('issue') || $errors->has('submission_id') || $errors->has('pages'))
