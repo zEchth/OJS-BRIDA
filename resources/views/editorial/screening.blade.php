@@ -7,7 +7,9 @@
         $overdue       ? ['label' => 'Terlambat', 'url' => $url(['terlambat'])] : null,
     ]));
 @endphp
-<x-layouts.app title="Screening" heading="Screening">
+<x-layouts.app title="Screening" heading="Naskah">
+    <x-eic-submission-tabs :journal="$journal" active="screening" />
+
     <x-stat-grid :stats="$stats" />
 
     <form method="GET" data-auto-submit action="{{ route('journal.editorial.screening', $journal) }}" class="mt-6 mb-4 flex flex-wrap items-end gap-3">

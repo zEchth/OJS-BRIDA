@@ -7,7 +7,9 @@
         $overdue       ? ['label' => 'Terlambat', 'url' => $url(['terlambat'])] : null,
     ]));
 @endphp
-<x-layouts.app title="Menunggu Keputusan" heading="Menunggu Keputusan">
+<x-layouts.app title="Menunggu Keputusan" heading="Naskah">
+    <x-eic-submission-tabs :journal="$journal" active="decisions" />
+
     <form method="GET" data-auto-submit action="{{ route('journal.editorial.decisions', $journal) }}" class="mb-4 flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
         <div class="w-full sm:w-56">

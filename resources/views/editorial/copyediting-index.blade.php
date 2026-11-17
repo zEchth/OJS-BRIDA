@@ -1,5 +1,7 @@
 {{-- editorial/copyediting-index.blade.php -- Copyediting untuk EIC (seluruh jurnal) dan Section Editor (yang ditugaskan). --}}
-<x-layouts.app title="Copyediting" heading="Copyediting">
+<x-layouts.app title="Copyediting" heading="{{ auth()->user()->hasRole(\App\Enums\RoleSlug::Eic, $journal) ? 'Naskah' : 'Copyediting' }}">
+    <x-eic-submission-tabs :journal="$journal" active="copyediting" />
+
     <form method="GET" data-auto-submit action="{{ route('journal.editorial.copyediting.index', $journal) }}" class="mb-4 flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
     </form>

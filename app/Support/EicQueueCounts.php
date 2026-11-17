@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\SubmissionStatus;
+use App\Models\Journal;
+
+/** Jumlah naskah pada antrean Screening dan Menunggu Keputusan EIC, memakai himpunan yang sama dengan daftarnya. */
+class EicQueueCounts
+{
+    /**
+     * @return array{screening: int, decisions: int}
+     */
+    public static function for(Journal $journal): array
+    {
+        return [
+            'screening' => $journal->submissions()->reorder()->where('status', SubmissionStatus::Submitted->value)->count(),
+            'decisions' => $journal->submissions()->reorder()->awaitingDecision()->count(),
+        ];
+    }
+}
