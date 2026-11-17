@@ -4,10 +4,6 @@
         <x-alert type="error" class="mb-6">{{ $errors->first('section_editor_id') }}</x-alert>
     @endif
 
-    <p class="mb-4 max-w-3xl text-sm text-ink/80">
-        Naskah berjalan beserta Section Editor yang bertugas. Anda tidak membuka isi naskah di sini; tindakannya hanya mengganti Section Editor bila yang bertugas berhalangan. Review yang sedang berjalan ditangani Section Editor baru.
-    </p>
-
     <form method="GET" data-auto-submit action="{{ route('journal.manage.editors.index', $journal) }}" class="flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul naskah..." />
         @if (request()->filled('q'))

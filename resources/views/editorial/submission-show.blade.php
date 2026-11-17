@@ -230,26 +230,7 @@
             <x-form-modal model="terminateOpen" title="Hentikan naskah" :action="route('journal.editorial.submissions.terminate', [$journal, $submission])"
                           submit="Hentikan naskah" variant="danger"
                           confirm="Hentikan naskah ini? Naskah dikeluarkan dari edisi dan tugas copyediting dibatalkan. Tindakan ini tidak dapat dibatalkan.">
-                <div class="space-y-3 text-xs text-ink/80">
-                    <div>
-                        <p class="font-semibold text-ink">Kapan penghentian diperlukan</p>
-                        <ul class="mt-1 list-disc space-y-0.5 pl-4">
-                            <li>Ditemukan plagiarisme, duplikasi publikasi, atau data yang dipalsukan.</li>
-                            <li>Ada sengketa kepenulisan atau hak cipta yang belum terselesaikan.</li>
-                            <li>Naskah melanggar etika publikasi dan tidak dapat diperbaiki lewat revisi.</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <p class="font-semibold text-ink">Yang terjadi setelah dihentikan</p>
-                        <ul class="mt-1 list-disc space-y-0.5 pl-4">
-                            <li>Naskah ditarik dari proses terbit dan dikeluarkan dari edisi.</li>
-                            <li>Tugas copyediting yang berjalan dibatalkan.</li>
-                            <li>Author diberi tahu beserta alasan yang Anda tulis di bawah.</li>
-                            <li>Tindakan ini tidak dapat dibatalkan.</li>
-                        </ul>
-                    </div>
-                    <p class="rounded-md bg-sand/70 px-2.5 py-1.5">Untuk naskah yang hanya perlu diperbaiki, gunakan keputusan revisi, bukan penghentian.</p>
-                </div>
+                <x-termination-guidance />
                 <x-textarea size="compact" name="termination_reason" label="Alasan penghentian" required rows="4" maxlength="2000" :value="old('termination_reason')" hint="Alasan ini dicatat di riwayat dan dikirim ke author." />
             </x-form-modal>
         </div>

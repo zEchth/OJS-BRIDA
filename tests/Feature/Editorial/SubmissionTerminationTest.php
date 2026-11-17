@@ -53,7 +53,9 @@ it('membiarkan Admin Jurnal menghentikan naskah lewat daftar Naskah Diterima tan
     $submission = acceptedSubmission($this);
 
     $this->actingAs($this->admin)->get(route('journal.manage.accepted.index', $this->journal))
-        ->assertOk()->assertSee($submission->title)->assertSee('Hentikan');
+        ->assertOk()->assertSee($submission->title)->assertSee('Hentikan')
+        ->assertSee('Kapan penghentian diperlukan')
+        ->assertSee('Yang terjadi setelah dihentikan');
 
     $this->actingAs($this->admin)->get(route('journal.editorial.submissions.show', [$this->journal, $submission]))->assertForbidden();
     $this->actingAs($this->admin)->post(route('journal.manage.accepted.terminate', [$this->journal, $submission]), ['termination_reason' => $this->reason])

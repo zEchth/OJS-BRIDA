@@ -6,10 +6,6 @@
         <x-alert type="error" class="mb-6">{{ $errors->first('termination') ?: $errors->first('termination_reason') }}</x-alert>
     @endif
 
-    <p class="mb-4 max-w-3xl text-sm text-ink/80">
-        Naskah yang sudah diterima dan belum terbit. Anda tidak membuka isi naskah di sini; satu-satunya tindakan adalah menghentikan naskah bermasalah dengan alasan tercatat.
-    </p>
-
     <form method="GET" data-auto-submit action="{{ route('journal.manage.accepted.index', $journal) }}" class="flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul naskah..." />
         <div class="w-full sm:w-52">
@@ -53,10 +49,10 @@
                             @can('terminate', $submission)
                                 <x-button type="button" variant="danger" size="sm" x-on:click="terminateOpen = true">Hentikan</x-button>
 
-                                <x-form-modal model="terminateOpen" title="Hentikan naskah {{ $submission->display_id }}"
+                                <x-form-modal model="terminateOpen" title="Hentikan naskah {{ $submission->display_id }}" :subtitle="$submission->display_title"
                                               :action="route('journal.manage.accepted.terminate', [$journal, $submission])" submit="Hentikan naskah" variant="danger"
                                               confirm="Hentikan naskah ini? Naskah dikeluarkan dari edisi dan tugas copyediting dibatalkan. Tindakan ini tidak dapat dibatalkan.">
-                                    <p class="text-left text-sm text-ink/80">{{ $submission->display_title }}</p>
+                                    <x-termination-guidance />
                                     <x-textarea size="compact" name="termination_reason" label="Alasan penghentian" required rows="4" maxlength="2000" hint="Alasan ini dicatat di riwayat dan dikirim ke author." />
                                 </x-form-modal>
                             @else
