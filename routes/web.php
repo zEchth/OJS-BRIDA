@@ -169,6 +169,7 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
 
         Route::get('/profile', [SettingsController::class, 'profile'])->name('profile');
         Route::put('/profile', [SettingsController::class, 'updateProfile'])->name('profile.update');
+        Route::get('/photo', [SettingsController::class, 'photo'])->name('photo');
 
         Route::get('/password', [SettingsController::class, 'password'])->name('password');
         Route::put('/password', [SettingsController::class, 'updatePassword'])->name('password.update');

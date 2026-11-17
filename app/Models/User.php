@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -49,6 +50,21 @@ class User extends Authenticatable
     protected ?Collection $assignmentCache = null;
 
     /** Keikutsertaan sebagai penulis (kontributor berakun) pada naskah. */
+    /** URL foto profil milik akun ini (hanya dapat dibuka pemiliknya), atau null bila belum ada. */
+    public function photoUrl(): ?string
+    {
+        if (! $this->photo_path) {
+            return null;
+        }
+
+        return route('settings.photo').'?v='.($this->updated_at?->timestamp ?? 0);
+    }
+
+    public function initial(): string
+    {
+        return Str::upper(Str::substr(trim($this->name), 0, 1));
+    }
+
     public function contributions(): HasMany
     {
         return $this->hasMany(SubmissionAuthor::class);

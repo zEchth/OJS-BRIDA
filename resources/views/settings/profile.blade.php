@@ -15,7 +15,11 @@
             </x-slot:actions>
 
             <div class="flex items-center gap-4 border-b border-line-soft bg-linear-to-r from-gold-soft/70 to-transparent px-5 py-5">
-                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold text-xl font-bold text-ink ring-4 ring-gold/15" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                @if ($user->photoUrl())
+                    <img src="{{ $user->photoUrl() }}" alt="Foto profil {{ $user->name }}" class="h-14 w-14 shrink-0 rounded-full object-cover ring-4 ring-gold/15">
+                @else
+                    <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold text-xl font-bold text-ink ring-4 ring-gold/15" aria-hidden="true">{{ $user->initial() }}</span>
+                @endif
                 <div class="min-w-0">
                     <p class="truncate text-base font-bold tracking-tight text-ink">{{ $user->name }}</p>
                     <p class="truncate text-sm text-ink/70">{{ $user->email }}</p>
@@ -43,8 +47,12 @@
             </dl>
         </x-panel>
 
-        <x-side-panel model="editOpen" title="Ubah profil" :action="route('settings.profile.update')" method="PUT" submit="Simpan perubahan" width="max-w-xl">
+        <x-side-panel model="editOpen" title="Ubah profil" :action="route('settings.profile.update')" method="PUT" submit="Simpan perubahan" width="max-w-xl" enctype="multipart/form-data">
             <div class="space-y-5" x-data="{ interests: @js((string) old('interests', $user->interests)), get tags() { return this.interests.split(',').map(s => s.trim()).filter(Boolean).slice(0, 12); } }">
+                <x-file-upload :max-size="5 * 1024 * 1024" name="photo" label="Foto profil" accept=".jpg,.jpeg,.png,.webp"
+                               hint="JPG, PNG, atau WEBP, maksimal 5 MB. Hanya tampil untuk Anda; tanpa foto, tampil avatar berinisial."
+                               :existing="$user->photoUrl() ? ['name' => 'Foto profil', 'url' => $user->photoUrl(), 'thumb' => $user->photoUrl()] : null" remove-name="remove_photo" />
+
                 <x-input size="compact" name="name" label="Nama lengkap" :value="$user->name" required autocomplete="name" />
 
                 <x-input size="compact" name="email" type="email" label="Email" :value="$user->email" disabled

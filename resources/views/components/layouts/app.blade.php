@@ -134,7 +134,11 @@
                     class="flex w-full min-w-0 items-center gap-3 rounded-lg p-2 text-left transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
                     :class="open && 'bg-white/10'"
                     aria-haspopup="true" :aria-expanded="open">
-                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-ink ring-2 ring-gold/40 ring-offset-2 ring-offset-navy">{{ $initial }}</span>
+                @if ($user->photoUrl())
+                    <img src="{{ $user->photoUrl() }}" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-gold/40 ring-offset-2 ring-offset-navy">
+                @else
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-ink ring-2 ring-gold/40 ring-offset-2 ring-offset-navy">{{ $initial }}</span>
+                @endif
                 <span class="min-w-0 flex-1 leading-tight">
                     <span class="block truncate text-sm font-semibold">{{ $user->name }}</span>
                     <span class="block truncate text-xs text-gold-soft/90">{{ $activeAssignment?->role->name ?? 'Belum ada peran' }}</span>
