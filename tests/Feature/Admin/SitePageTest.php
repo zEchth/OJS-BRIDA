@@ -31,7 +31,7 @@ describe('halaman otomatis', function () {
         $this->actingAs($this->sysAdmin)->get(route('admin.site-pages.index'))
             ->assertOk()
             ->assertSee('Tentang')->assertSee('Legalitas')->assertSee('Akreditasi')
-            ->assertSee('Ubah halaman Tentang')
+            ->assertSee('Lihat detail halaman Tentang')
             ->assertDontSee('Hapus');
     });
 
@@ -190,5 +190,27 @@ describe('halaman akreditasi', function () {
 
         $this->get(route('site.akreditasi'))->assertSee('aria-current="page"', false)->assertSee('Jurnal Terdaftar');
         $this->get(route('site.tentang'))->assertDontSee('Jurnal Terdaftar');
+    });
+});
+
+describe('detail halaman', function () {
+    it('membuka detail hanya baca lebih dulu, dengan tombol Edit ke form ubah', function () {
+        $page = ($this->page)('tentang');
+        $page->update(['content' => '<p>Isi tentang portal</p>', 'is_active' => true]);
+
+        $this->actingAs($this->sysAdmin)->get(route('admin.site-pages.index'))
+            ->assertSee(route('admin.site-pages.show', $page), false);
+
+        $this->actingAs($this->sysAdmin)->get(route('admin.site-pages.show', $page))
+            ->assertOk()
+            ->assertSee('Isi tentang portal')
+            ->assertSee(route('admin.site-pages.edit', $page), false)
+            ->assertDontSee('action="'.route('admin.site-pages.update', $page).'"', false);
+    });
+
+    it('kembali ke detail sesudah menyimpan', function () {
+        $page = ($this->page)('legalitas');
+
+        ($this->save)('legalitas', ['content' => '<p>Legal</p>', 'is_active' => 1])->assertRedirect(route('admin.site-pages.show', $page));
     });
 });

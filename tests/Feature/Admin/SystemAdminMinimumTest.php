@@ -227,3 +227,39 @@ describe('detail jurnal', function () {
         ])->assertRedirect(route('admin.journals.show', $journal));
     });
 });
+
+describe('detail pengguna', function () {
+    it('membuka detail hanya baca lebih dulu, dengan peran dan tombol Edit', function () {
+        [$admin] = systemAdmin();
+        $user    = User::factory()->create(['affiliation' => 'Universitas Contoh']);
+
+        $this->actingAs($admin)->get(route('admin.users.index'))
+            ->assertSee(route('admin.users.show', $user), false);
+
+        $this->actingAs($admin)->get(route('admin.users.show', $user))
+            ->assertOk()
+            ->assertSee($user->email)
+            ->assertSee('Universitas Contoh')
+            ->assertSee('Tambah peran')
+            ->assertSee(route('admin.users.edit', $user), false)
+            ->assertDontSee('action="'.route('admin.users.update', $user).'"', false);
+    });
+
+    it('menampilkan form ubah data akun tanpa pengelolaan peran', function () {
+        [$admin] = systemAdmin();
+        $user    = User::factory()->create();
+
+        $this->actingAs($admin)->get(route('admin.users.edit', $user))
+            ->assertOk()
+            ->assertSee('action="'.route('admin.users.update', $user).'"', false)
+            ->assertDontSee('Tambah peran');
+    });
+
+    it('kembali ke detail sesudah menyimpan', function () {
+        [$admin] = systemAdmin();
+        $user    = User::factory()->create();
+
+        $this->actingAs($admin)->put(route('admin.users.update', $user), ['name' => 'Nama Baru', 'email' => $user->email, 'is_active' => '1'])
+            ->assertRedirect(route('admin.users.show', $user));
+    });
+});

@@ -18,6 +18,11 @@ class SitePageController extends Controller
         return view('admin.site-pages.index', ['pages' => SitePage::orderBy('sort_order')->orderBy('id')->get()]);
     }
 
+    public function show(SitePage $sitePage): View
+    {
+        return view('admin.site-pages.show', ['page' => $sitePage, 'html' => RichText::render($sitePage->content)]);
+    }
+
     public function edit(SitePage $sitePage): View
     {
         return view('admin.site-pages.edit', ['page' => $sitePage]);
@@ -45,7 +50,7 @@ class SitePageController extends Controller
 
         $sitePage->update($data);
 
-        return redirect()->route('admin.site-pages.index')->with('status', 'Halaman disimpan.');
+        return redirect()->route('admin.site-pages.show', $sitePage)->with('status', 'Halaman disimpan.');
     }
 
     /** Unggah gambar untuk disisipkan di editor teks kaya halaman portal. */

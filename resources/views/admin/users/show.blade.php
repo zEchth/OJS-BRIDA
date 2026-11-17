@@ -1,0 +1,96 @@
+{{-- admin/users/show.blade.php -- Detail pengguna (hanya baca) dan pengelolaan peran. Data akun diubah lewat tombol Edit. --}}
+<x-layouts.app :title="$user->name" heading="Detail Pengguna">
+    <x-slot:actions>
+        <div class="flex items-center gap-2">
+            <x-button variant="outline" size="sm" :href="route('admin.users.index')">
+                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                Semua pengguna
+            </x-button>
+            <x-button variant="gold" size="sm" :href="route('admin.users.edit', $user)">
+                <x-icon name="pen-line" class="h-4 w-4" /> Edit
+            </x-button>
+        </div>
+    </x-slot:actions>
+
+    <div class="grid items-start gap-6 xl:grid-cols-5">
+        {{-- Data pengguna --}}
+        <div class="space-y-6 xl:col-span-2">
+            <x-panel title="Data pengguna">
+                <div class="flex items-center gap-4 border-b border-line-soft bg-linear-to-r from-gold-soft/70 to-transparent px-5 py-5">
+                    <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold text-xl font-bold text-ink ring-4 ring-gold/15" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                    <div class="min-w-0">
+                        <p class="truncate text-base font-bold tracking-tight text-ink">{{ $user->name }}</p>
+                        <p class="mt-0.5 text-xs text-ink/70">
+                            Terakhir masuk: {{ \App\Support\Wita::format($user->last_login_at, 'd M Y H:i') ?? 'belum pernah' }}
+                        </p>
+                    </div>
+                </div>
+
+                <dl class="space-y-5 p-5">
+                    <x-detail-item label="Nama lengkap" :value="$user->name" />
+                    <x-detail-item label="Email" :value="$user->email" />
+                    <x-detail-item label="Afiliasi / instansi" :value="$user->affiliation" />
+                    <x-detail-item label="Status akun">
+                        @if ($user->is_active) <x-badge tone="ok">Aktif</x-badge> @else <x-badge tone="bad">Nonaktif</x-badge> @endif
+                    </x-detail-item>
+                </dl>
+            </x-panel>
+
+            <x-panel title="Keamanan">
+                <form method="POST" action="{{ route('admin.users.reset-link', $user) }}" class="flex flex-wrap items-center justify-between gap-4 p-5">
+                    @csrf
+                    <p class="min-w-48 flex-1 text-sm text-ink/80">Kirim email berisi tautan agar pengguna mengatur ulang passwordnya.</p>
+                    <x-button type="submit" variant="outline" size="sm" class="shrink-0">
+                        <x-icon name="mail" class="h-4 w-4" /> Kirim tautan
+                    </x-button>
+                </form>
+            </x-panel>
+        </div>
+
+        {{-- Peran --}}
+        <x-panel class="xl:col-span-3" title="Peran" subtitle="Peran yang aktif dapat dipilih pengguna lewat kartu pengguna di sidebar.">
+            @if (count($assignments) === 0)
+                <div class="p-5">
+                    <x-empty-state title="Belum ada peran" icon="users">
+                        Pengguna ini belum memiliki peran. Tambahkan lewat formulir di bawah.
+                    </x-empty-state>
+                </div>
+            @else
+                <x-table>
+                    <x-slot:head>
+                        <tr>
+                            <th scope="col" class="px-5 py-3">Peran</th>
+                            <th scope="col" class="px-5 py-3">Jurnal</th>
+                            <th scope="col" class="px-5 py-3">Status</th>
+                            <th scope="col" class="px-5 py-3 text-right">Aksi</th>
+                        </tr>
+                    </x-slot:head>
+
+                    @foreach ($assignments as $assignment)
+                        <tr>
+                            <td class="px-5 py-4 font-semibold text-ink">{{ $assignment->role->name }}</td>
+                            <td class="px-5 py-4 text-ink/80">{{ $assignment->journal?->name ?? 'Seluruh sistem' }}</td>
+                            <td class="px-5 py-4">
+                                @if ($assignment->status === 'active') <x-badge tone="ok">Aktif</x-badge>
+                                @elseif ($assignment->status === 'pending') <x-badge tone="warn">Menunggu persetujuan</x-badge>
+                                @else <x-badge tone="neutral">Nonaktif</x-badge> @endif
+                            </td>
+                            <td class="px-5 py-4">@include('admin.partials.assignment-actions', ['assignment' => $assignment])</td>
+                        </tr>
+                    @endforeach
+                </x-table>
+            @endif
+
+            <x-slot:footer>
+                <form method="POST" action="{{ route('admin.users.assignments.store', $user) }}" class="grid gap-4 py-1 sm:grid-cols-3">
+                    @csrf
+                    <x-select name="role" label="Peran" placeholder="Pilih peran" :options="$roleOptions" />
+                    <x-select name="journal_id" label="Jurnal" placeholder="Tidak perlu (Admin Sistem)" :options="$journalOptions" />
+                    <div class="flex items-start sm:pt-[26px]">
+                        <x-button type="submit" variant="gold">Tambah peran</x-button>
+                    </div>
+                </form>
+            </x-slot:footer>
+        </x-panel>
+    </div>
+</x-layouts.app>

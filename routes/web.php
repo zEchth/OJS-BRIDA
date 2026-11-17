@@ -193,7 +193,7 @@ Route::prefix('admin')
         Route::post('journals/{journal}/staff', [AssignmentController::class, 'storeForJournal'])->name('journals.staff.store');
 
         // Pengguna
-        Route::resource('users', AdminUserController::class)->except(['show', 'destroy']);
+        Route::resource('users', AdminUserController::class)->except(['destroy']);
         Route::post('users/{user}/reset-link', [AdminUserController::class, 'sendResetLink'])->name('users.reset-link');
         Route::post('users/{user}/assignments', [AssignmentController::class, 'storeForUser'])->name('users.assignments.store');
 
@@ -206,6 +206,7 @@ Route::prefix('admin')
         // Halaman portal (Tentang, Legalitas, Akreditasi)
         Route::post('site-pages/image', [AdminSitePageController::class, 'image'])->name('site-pages.image');
         Route::get('site-pages', [AdminSitePageController::class, 'index'])->name('site-pages.index');
+        Route::get('site-pages/{sitePage}', [AdminSitePageController::class, 'show'])->name('site-pages.show');
         Route::get('site-pages/{sitePage}/edit', [AdminSitePageController::class, 'edit'])->name('site-pages.edit');
         Route::put('site-pages/{sitePage}', [AdminSitePageController::class, 'update'])->name('site-pages.update');
 

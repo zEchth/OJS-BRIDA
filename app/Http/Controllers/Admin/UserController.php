@@ -102,18 +102,23 @@ class UserController extends Controller
         Password::sendResetLink(['email' => $user->email]);
 
         return redirect()
-            ->route('admin.users.edit', $user)
+            ->route('admin.users.show', $user)
             ->with('status', "Pengguna dibuat. Tautan untuk membuat password telah dikirim ke {$user->email}.");
     }
 
-    public function edit(User $user): View
+    public function show(User $user): View
     {
-        return view('admin.users.edit', [
+        return view('admin.users.show', [
             'user'           => $user,
             'assignments'    => $user->journalRoles()->with(['role', 'journal'])->orderBy('role_id')->get(),
             'roleOptions'    => Role::orderBy('id')->pluck('name', 'slug')->all(),
             'journalOptions' => Journal::orderBy('name')->pluck('name', 'id')->all(),
         ]);
+    }
+
+    public function edit(User $user): View
+    {
+        return view('admin.users.edit', ['user' => $user]);
     }
 
     public function update(Request $request, User $user, RoleAssignmentService $assignments): RedirectResponse
@@ -133,7 +138,7 @@ class UserController extends Controller
             return back()->withInput()->withErrors(['is_active' => $e->getMessage()]);
         }
 
-        return redirect()->route('admin.users.edit', $user)->with('status', 'Data pengguna diperbarui.');
+        return redirect()->route('admin.users.show', $user)->with('status', 'Data pengguna diperbarui.');
     }
 
     public function sendResetLink(User $user): RedirectResponse

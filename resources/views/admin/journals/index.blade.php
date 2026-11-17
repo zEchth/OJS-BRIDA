@@ -265,7 +265,7 @@
                                             <li class="space-y-2 px-4 py-3 text-sm">
                                                 <div class="flex items-start justify-between gap-3">
                                                     <div class="min-w-0">
-                                                        <a href="{{ route('admin.users.edit', $assignment->user) }}" class="block truncate font-semibold text-ink hover:text-gold-dark">{{ $assignment->user->name }}</a>
+                                                        <a href="{{ route('admin.users.show', $assignment->user) }}" class="block truncate font-semibold text-ink hover:text-gold-dark">{{ $assignment->user->name }}</a>
                                                         <span class="block truncate text-xs text-muted">{{ $assignment->user->email }}</span>
                                                     </div>
                                                     @if ($assignment->status === 'active') <x-badge tone="ok">Aktif</x-badge>

@@ -80,7 +80,6 @@
                         <th scope="col" class="px-5 py-3">Peran</th>
                         <th scope="col" class="px-5 py-3">Status</th>
                         <th scope="col" class="px-5 py-3">Terakhir masuk</th>
-                        <th scope="col" class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </x-slot:head>
 
@@ -94,7 +93,7 @@
                             <div class="flex items-center gap-3">
                                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
                                 <div class="min-w-0">
-                                    <a href="{{ route('admin.users.edit', $user) }}" class="font-semibold text-ink transition hover:text-gold-dark focus:outline-none focus-visible:underline">{{ $user->name }}</a>
+                                    <a href="{{ route('admin.users.show', $user) }}" class="font-semibold text-ink transition hover:text-gold-dark focus:outline-none focus-visible:underline">{{ $user->name }}</a>
                                     <p class="truncate text-xs text-ink/70">{{ $user->email }}</p>
                                     @if ($user->affiliation)
                                         <p class="truncate text-xs text-ink/70">{{ $user->affiliation }}</p>
@@ -121,13 +120,6 @@
                             @if ($user->is_active) <x-badge tone="ok">Aktif</x-badge> @else <x-badge tone="bad">Nonaktif</x-badge> @endif
                         </td>
                         <td class="whitespace-nowrap px-5 py-4 text-ink/80" title="{{ \App\Support\Wita::format($user->last_login_at, 'l, d F Y H:i') }}">{{ $user->last_login_at?->diffForHumans() ?? 'Belum pernah' }}</td>
-                        <td class="px-5 py-4">
-                            <div class="flex justify-end">
-                                <x-button variant="outline" size="icon" :href="route('admin.users.edit', $user)" title="Ubah pengguna" aria-label="Ubah pengguna {{ $user->name }}">
-                                    <x-icon name="pen-line" class="h-4 w-4" />
-                                </x-button>
-                            </div>
-                        </td>
                     </tr>
                 @endforeach
             </x-table>

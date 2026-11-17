@@ -1,6 +1,6 @@
 <x-layouts.app title="Ubah Halaman Portal" heading="Halaman Portal">
     <x-slot:actions>
-        <x-button size="sm" :href="route('admin.site-pages.index')">&larr; Halaman Portal</x-button>
+        <x-button size="sm" :href="route('admin.site-pages.show', $page)">&larr; Detail halaman</x-button>
     </x-slot:actions>
 
     @php $isActive = session()->hasOldInput() ? (bool) old('is_active') : (bool) $page->is_active; @endphp
@@ -27,7 +27,8 @@
                 </div>
             </div>
 
-            <div class="flex justify-end border-t border-line px-5 py-4">
+            <div class="flex justify-end gap-3 border-t border-line px-5 py-4">
+                <x-button variant="outline" :href="route('admin.site-pages.show', $page)">Batal</x-button>
                 <x-button type="submit" variant="gold">Simpan halaman</x-button>
             </div>
         </x-panel>
