@@ -1,33 +1,19 @@
 @props(['journal', 'active' => 'settings'])
 
 @php
-    $tabs = [
-        'settings'     => ['Umum', 'journal.manage.settings.edit'],
-        'pages'        => ['Halaman', 'journal.manage.pages.index'],
-        'team'         => ['Tim Editorial', 'journal.manage.team.index'],
+    $routes = [
+        'settings'      => ['Umum', 'journal.manage.settings.edit'],
+        'pages'         => ['Halaman', 'journal.manage.pages.index'],
+        'team'          => ['Tim Editorial', 'journal.manage.team.index'],
         'announcements' => ['Pengumuman', 'journal.manage.announcements.index'],
-        'flow'         => ['Alur Publikasi', 'journal.manage.flow.edit'],
-        'requirements' => ['Persyaratan & Template', 'journal.manage.requirements.index'],
-        'crossref'     => ['Crossref & DOI', 'journal.manage.crossref.edit'],
-        'cover'        => ['Sampul', 'journal.manage.cover.edit'],
+        'flow'          => ['Alur Publikasi', 'journal.manage.flow.edit'],
+        'requirements'  => ['Persyaratan & Template', 'journal.manage.requirements.index'],
+        'crossref'      => ['Crossref & DOI', 'journal.manage.crossref.edit'],
+        'cover'         => ['Sampul', 'journal.manage.cover.edit'],
     ];
+    $tabs = array_map(fn (array $tab) => ['label' => $tab[0], 'url' => Route::has($tab[1]) ? route($tab[1], $journal) : null], $routes);
 @endphp
 
 <x-stat-grid :stats="\App\Support\JournalAdminStats::for($journal)" />
 
-<nav class="scroll-x-fancy mb-6 mt-6 flex gap-1 border-b border-line" aria-label="Pengaturan jurnal">
-    @foreach ($tabs as $key => [$label, $routeName])
-        @if (Route::has($routeName))
-            <a href="{{ route($routeName, $journal) }}"
-               class="whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold transition {{ $active === $key ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink' }}"
-               @if ($active === $key) aria-current="page" @endif>
-                {{ $label }}
-            </a>
-        @else
-            <span class="flex cursor-not-allowed items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-muted/60" title="Segera tersedia">
-                {{ $label }}
-                <span class="text-[0.6875rem] font-semibold uppercase tracking-wide">segera</span>
-            </span>
-        @endif
-    @endforeach
-</nav>
+<x-tab-nav label="Pengaturan jurnal" :active="$active" class="mt-6" :tabs="$tabs" />

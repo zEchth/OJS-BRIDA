@@ -13,25 +13,13 @@
     @php
         $stats  = $stats ?? \App\Support\SectionEditorStats::for($user, $journal);
         $counts = \App\Support\SectionEditorQueueCounts::for($user, $journal);
-        $tabs   = [
-            'all'         => ['Semua', route('journal.editorial.assigned.index', $journal), null],
-            'copyediting' => ['Copyediting', route('journal.editorial.copyediting.index', $journal), $counts['copyediting']],
-            'production'  => ['Production', route('journal.editorial.assigned.index', [$journal, 'filter' => 'production']), $counts['production']],
-        ];
     @endphp
 
     <x-stat-grid :stats="$stats" />
 
-    <nav class="scroll-x-fancy mb-6 mt-6 flex gap-1 border-b border-line" aria-label="Naskah">
-        @foreach ($tabs as $key => [$label, $url, $count])
-            <a href="{{ $url }}"
-               class="inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold transition {{ $active === $key ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink' }}"
-               @if ($active === $key) aria-current="page" @endif>
-                {{ $label }}
-                @if ($count !== null && $count > 0)
-                    <span class="rounded-full bg-gold-soft px-2 py-0.5 text-xs font-bold tabular-nums text-gold-dark ring-1 ring-inset ring-gold/25">{{ $count }}</span>
-                @endif
-            </a>
-        @endforeach
-    </nav>
+    <x-tab-nav label="Naskah" :active="$active" class="mt-6" :tabs="[
+        'all'         => ['label' => 'Semua', 'url' => route('journal.editorial.assigned.index', $journal)],
+        'copyediting' => ['label' => 'Copyediting', 'url' => route('journal.editorial.copyediting.index', $journal), 'count' => $counts['copyediting']],
+        'production'  => ['label' => 'Production', 'url' => route('journal.editorial.assigned.index', [$journal, 'filter' => 'production']), 'count' => $counts['production']],
+    ]" />
 @endif

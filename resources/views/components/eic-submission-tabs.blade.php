@@ -9,26 +9,14 @@
     @php
         $stats  = $stats ?? \App\Support\EicScreeningStats::for(auth()->user(), $journal);
         $counts = \App\Support\EicQueueCounts::for($journal);
-        $tabs   = [
-            'screening'   => ['Screening', 'journal.editorial.screening', $counts['screening']],
-            'decisions'   => ['Menunggu Keputusan', 'journal.editorial.decisions', $counts['decisions']],
-            'copyediting' => ['Copyediting', 'journal.editorial.copyediting.index', null],
-            'all'         => ['Semua', 'journal.editorial.submissions.index', null],
-        ];
     @endphp
 
     <x-stat-grid :stats="$stats" />
 
-    <nav class="scroll-x-fancy mb-6 mt-6 flex gap-1 border-b border-line" aria-label="Naskah">
-        @foreach ($tabs as $key => [$label, $routeName, $count])
-            <a href="{{ route($routeName, $journal) }}"
-               class="inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold transition {{ $active === $key ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink' }}"
-               @if ($active === $key) aria-current="page" @endif>
-                {{ $label }}
-                @if ($count !== null && $count > 0)
-                    <span class="rounded-full bg-gold-soft px-2 py-0.5 text-xs font-bold tabular-nums text-gold-dark ring-1 ring-inset ring-gold/25">{{ $count }}</span>
-                @endif
-            </a>
-        @endforeach
-    </nav>
+    <x-tab-nav label="Naskah" :active="$active" class="mt-6" :tabs="[
+        'screening'   => ['label' => 'Screening', 'url' => route('journal.editorial.screening', $journal), 'count' => $counts['screening']],
+        'decisions'   => ['label' => 'Menunggu Keputusan', 'url' => route('journal.editorial.decisions', $journal), 'count' => $counts['decisions']],
+        'copyediting' => ['label' => 'Copyediting', 'url' => route('journal.editorial.copyediting.index', $journal)],
+        'all'         => ['label' => 'Semua', 'url' => route('journal.editorial.submissions.index', $journal)],
+    ]" />
 @endif
