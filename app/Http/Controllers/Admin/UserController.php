@@ -116,11 +116,6 @@ class UserController extends Controller
         ]);
     }
 
-    public function edit(User $user): View
-    {
-        return view('admin.users.edit', ['user' => $user]);
-    }
-
     public function update(Request $request, User $user, RoleAssignmentService $assignments): RedirectResponse
     {
         $request->merge(['is_active' => $request->boolean('is_active')]);

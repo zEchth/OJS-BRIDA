@@ -31,7 +31,7 @@ describe('halaman otomatis', function () {
         $this->actingAs($this->sysAdmin)->get(route('admin.site-pages.index'))
             ->assertOk()
             ->assertSee('Tentang')->assertSee('Legalitas')->assertSee('Akreditasi')
-            ->assertSee('Lihat detail halaman Tentang')
+            ->assertSee(route('admin.site-pages.show', ($this->page)('tentang')), false)
             ->assertDontSee('Hapus');
     });
 

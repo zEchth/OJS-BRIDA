@@ -193,7 +193,7 @@ Route::prefix('admin')
         Route::post('journals/{journal}/staff', [AssignmentController::class, 'storeForJournal'])->name('journals.staff.store');
 
         // Pengguna
-        Route::resource('users', AdminUserController::class)->except(['destroy']);
+        Route::resource('users', AdminUserController::class)->except(['edit', 'destroy']);
         Route::post('users/{user}/reset-link', [AdminUserController::class, 'sendResetLink'])->name('users.reset-link');
         Route::post('users/{user}/assignments', [AssignmentController::class, 'storeForUser'])->name('users.assignments.store');
 

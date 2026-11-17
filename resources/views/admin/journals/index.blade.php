@@ -42,7 +42,6 @@
         <form method="GET" data-auto-submit action="{{ route('admin.journals.index') }}" class="space-y-3">
             <div class="flex flex-wrap items-center gap-3">
                 <x-search-field size="compact" class="min-w-0 flex-1 border-line-strong!" placeholder="Cari nama jurnal, editor, atau nomor ISSN..." />
-                <x-filter-toggle name="featured" label="Hanya jurnal unggulan" :checked="request()->boolean('featured')" />
             </div>
 
             <div class="flex flex-wrap items-center gap-3">
@@ -62,6 +61,7 @@
                     <x-select size="compact" name="staff" aria-label="Kelengkapan staf" standalone class="border-line-strong!" :value="request('staff')" placeholder="Semua kelengkapan staf"
                               :options="['no_eic' => 'Tanpa Editor in Chief', 'no_manager' => 'Tanpa Journal Manager']" />
                 </div>
+                <x-filter-toggle name="featured" label="Hanya jurnal unggulan" :checked="request()->boolean('featured')" />
                 @if ($hasQuery)
                     <x-button variant="ghost" size="sm" class="ml-auto" :href="route('admin.journals.index')">Reset</x-button>
                 @endif

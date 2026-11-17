@@ -1,4 +1,5 @@
-{{-- admin/users/show.blade.php -- Detail pengguna (hanya baca) dan pengelolaan peran. Data akun diubah lewat tombol Edit. --}}
+{{-- admin/users/show.blade.php -- Detail pengguna (hanya baca) dan pengelolaan peran. Data akun diubah lewat tombol Edit (modal). --}}
+@php $isActive = session()->hasOldInput() ? (bool) old('is_active') : (bool) $user->is_active; @endphp
 <x-layouts.app :title="$user->name" heading="Detail Pengguna">
     <x-slot:actions>
         <div class="flex items-center gap-2">
@@ -6,16 +7,21 @@
                 <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
                 Semua pengguna
             </x-button>
-            <x-button variant="gold" size="sm" :href="route('admin.users.edit', $user)">
-                <x-icon name="pen-line" class="h-4 w-4" /> Edit
-            </x-button>
         </div>
     </x-slot:actions>
 
     <div class="grid items-start gap-6 xl:grid-cols-5">
         {{-- Data pengguna --}}
-        <div class="space-y-6 xl:col-span-2">
+        <div class="space-y-6 xl:col-span-2"
+             x-data="{ editOpen: {{ $errors->hasAny(['name', 'email', 'affiliation', 'is_active']) ? 'true' : 'false' }} }"
+             x-on:keydown.escape.window="editOpen = false">
             <x-panel title="Data pengguna">
+                <x-slot:actions>
+                    <x-button type="button" variant="gold" size="sm" x-on:click="editOpen = true">
+                        <x-icon name="pen-line" class="h-4 w-4" /> Edit
+                    </x-button>
+                </x-slot:actions>
+
                 <div class="flex items-center gap-4 border-b border-line-soft bg-linear-to-r from-gold-soft/70 to-transparent px-5 py-5">
                     <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold text-xl font-bold text-ink ring-4 ring-gold/15" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
                     <div class="min-w-0">
@@ -35,6 +41,20 @@
                     </x-detail-item>
                 </dl>
             </x-panel>
+
+            <x-form-modal model="editOpen" title="Ubah data pengguna" method="PUT" :action="route('admin.users.update', $user)" submit="Simpan perubahan">
+                <x-input name="name" label="Nama lengkap" :value="$user->name" required />
+                <x-input name="email" type="email" label="Email" :value="$user->email" required />
+                <x-input name="affiliation" label="Afiliasi / instansi" :value="$user->affiliation" />
+                <div>
+                    <x-toggle name="is_active" value="1" :checked="$isActive"
+                              label="Akun aktif"
+                              description="Akun nonaktif tidak bisa masuk. Data dan riwayatnya tetap tersimpan." />
+                    @error('is_active')
+                        <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p>
+                    @enderror
+                </div>
+            </x-form-modal>
 
             <x-panel title="Keamanan">
                 <form method="POST" action="{{ route('admin.users.reset-link', $user) }}" class="flex flex-wrap items-center justify-between gap-4 p-5">

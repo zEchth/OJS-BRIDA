@@ -32,9 +32,6 @@
                             <td class="px-5 py-4 text-ink/80">{{ \App\Support\Wita::format($page->updated_at, 'j M Y H.i') }}</td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
-                                    <a href="{{ route('admin.site-pages.show', $page) }}" class="{{ $iconBtn }}" title="Lihat detail halaman" aria-label="Lihat detail halaman {{ $page->title }}">
-                                        <x-icon name="eye" class="h-4 w-4" />
-                                    </a>
                                     @if (isset($routes[$page->slug]))
                                         <a href="{{ route($routes[$page->slug]) }}" target="_blank" rel="noopener" class="{{ $iconBtn }}" title="Lihat halaman publik" aria-label="Lihat halaman publik {{ $page->title }}">
                                             <x-icon name="external-link" class="h-4 w-4" />

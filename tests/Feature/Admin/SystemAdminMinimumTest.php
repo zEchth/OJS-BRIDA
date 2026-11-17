@@ -229,7 +229,7 @@ describe('detail jurnal', function () {
 });
 
 describe('detail pengguna', function () {
-    it('membuka detail hanya baca lebih dulu, dengan peran dan tombol Edit', function () {
+    it('membuka detail lebih dulu, dengan peran dan Edit yang membuka modal', function () {
         [$admin] = systemAdmin();
         $user    = User::factory()->create(['affiliation' => 'Universitas Contoh']);
 
@@ -241,18 +241,15 @@ describe('detail pengguna', function () {
             ->assertSee($user->email)
             ->assertSee('Universitas Contoh')
             ->assertSee('Tambah peran')
-            ->assertSee(route('admin.users.edit', $user), false)
-            ->assertDontSee('action="'.route('admin.users.update', $user).'"', false);
+            ->assertSee('Ubah data pengguna')
+            ->assertSee('action="'.route('admin.users.update', $user).'"', false);
     });
 
-    it('menampilkan form ubah data akun tanpa pengelolaan peran', function () {
+    it('tidak lagi punya halaman ubah terpisah', function () {
         [$admin] = systemAdmin();
         $user    = User::factory()->create();
 
-        $this->actingAs($admin)->get(route('admin.users.edit', $user))
-            ->assertOk()
-            ->assertSee('action="'.route('admin.users.update', $user).'"', false)
-            ->assertDontSee('Tambah peran');
+        $this->actingAs($admin)->get('/admin/users/'.$user->id.'/edit')->assertNotFound();
     });
 
     it('kembali ke detail sesudah menyimpan', function () {
