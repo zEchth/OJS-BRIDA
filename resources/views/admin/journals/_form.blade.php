@@ -120,7 +120,7 @@
         </p>
 
         <div class="ml-auto flex gap-3">
-            <x-button variant="outline" :href="route('admin.journals.index')">Batal</x-button>
+            <x-button variant="outline" :href="$cancelUrl ?? route('admin.journals.index')">Batal</x-button>
             <x-button type="submit" variant="gold">{{ $submitLabel }}</x-button>
         </div>
     </div>

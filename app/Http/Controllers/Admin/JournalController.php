@@ -71,6 +71,13 @@ class JournalController extends Controller
             ->with('staff_panel', $journal->id);
     }
 
+    public function show(Journal $journal): View
+    {
+        $journal->load('latestAccreditation');
+
+        return view('admin.journals.show', compact('journal'));
+    }
+
     public function edit(Journal $journal): View
     {
         return view('admin.journals.edit', compact('journal'));
@@ -89,7 +96,7 @@ class JournalController extends Controller
 
         // Alamat (slug) bisa berubah, jadi tujuan redirect dibuat dari data terbaru
         return redirect()
-            ->route('admin.journals.edit', $journal)
+            ->route('admin.journals.show', $journal)
             ->with('status', 'Jurnal berhasil diperbarui.');
     }
 

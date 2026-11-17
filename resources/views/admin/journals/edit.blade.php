@@ -14,5 +14,6 @@
         'action'      => route('admin.journals.update', $journal),
         'method'      => 'PUT',
         'submitLabel' => 'Simpan perubahan',
+        'cancelUrl'   => route('admin.journals.show', $journal),
     ])
 </x-layouts.app>

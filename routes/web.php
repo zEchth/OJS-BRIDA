@@ -188,7 +188,7 @@ Route::prefix('admin')
         Route::get('/', fn () => redirect()->route('dashboard'))->name('index');
 
         // Jurnal
-        Route::resource('journals', AdminJournalController::class)->except(['show', 'destroy']);
+        Route::resource('journals', AdminJournalController::class)->except(['destroy']);
         Route::patch('journals/{journal}/status', [AdminJournalController::class, 'updateStatus'])->name('journals.status');
         Route::post('journals/{journal}/staff', [AssignmentController::class, 'storeForJournal'])->name('journals.staff.store');
 

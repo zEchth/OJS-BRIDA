@@ -136,7 +136,7 @@ describe('Admin Sistem terakhir (request bersamaan)', function () {
 });
 
 describe('staf di daftar jurnal', function () {
-    it('menampilkan dan mengelola staf lewat panel samping, bukan kolom tabel', function () {
+    it('menampilkan EIC dan Journal Manager di tabel serta mengelola staf lewat panel samping', function () {
         [$admin] = systemAdmin();
         $journal = Journal::factory()->create();
         $eic     = userWithRole(RoleSlug::Eic, $journal);
@@ -145,8 +145,8 @@ describe('staf di daftar jurnal', function () {
 
         $this->actingAs($admin)->get(route('admin.journals.index'))
             ->assertOk()
-            ->assertDontSee('>Editor in Chief</th>', false)
-            ->assertDontSee('>Journal Manager</th>', false)
+            ->assertSee('>Editor in Chief</th>', false)
+            ->assertSee('>Journal Manager</th>', false)
             ->assertSee('Staf jurnal')
             ->assertSee($eic->name)
             ->assertSee($eic->email)
@@ -186,5 +186,44 @@ describe('staf di daftar jurnal', function () {
         $this->actingAs($admin)->post(route('admin.journals.store'), ['name' => 'Jurnal Panel Staf', 'contact_email' => 'redaksi@example.test', 'status' => Journal::STATUS_PENDING])
             ->assertRedirect(route('admin.journals.index'))
             ->assertSessionHas('staff_panel', Journal::where('name', 'Jurnal Panel Staf')->value('id'));
+    });
+});
+
+describe('detail jurnal', function () {
+    it('membuka detail hanya baca lebih dulu, dengan tombol Edit ke form ubah', function () {
+        [$admin] = systemAdmin();
+        $journal = Journal::factory()->create(['publisher' => 'Penerbit Contoh']);
+
+        $this->actingAs($admin)->get(route('admin.journals.index'))
+            ->assertSee(route('admin.journals.show', $journal), false);
+
+        $this->actingAs($admin)->get(route('admin.journals.show', $journal))
+            ->assertOk()
+            ->assertDontSee('Lihat halaman publik')
+            ->assertSee($journal->name)
+            ->assertSee('Penerbit Contoh')
+            ->assertSee('Open access')
+            ->assertSee('Double blind')
+            ->assertSee(route('admin.journals.edit', $journal), false)
+            ->assertDontSee('action="'.route('admin.journals.update', $journal).'"', false)
+            ->assertDontSee('name="name"', false);
+    });
+
+    it('hanya dapat dibuka Admin Sistem', function () {
+        $journal = Journal::factory()->create();
+
+        $this->actingAs(userWithRole(RoleSlug::JournalAdmin, $journal))->get(route('admin.journals.show', $journal))->assertForbidden();
+    });
+
+    it('kembali ke detail sesudah menyimpan perubahan', function () {
+        [$admin] = systemAdmin();
+        $journal = Journal::factory()->create();
+
+        $this->actingAs($admin)->put(route('admin.journals.update', $journal), [
+            'name'          => 'Nama Baru Jurnal',
+            'slug'          => $journal->slug,
+            'contact_email' => $journal->contact_email,
+            'status'        => $journal->status,
+        ])->assertRedirect(route('admin.journals.show', $journal));
     });
 });

@@ -97,6 +97,8 @@
                     <x-slot:head>
                         <tr>
                             <th scope="col" class="px-5 py-3">Nama jurnal / ISSN</th>
+                            <th scope="col" class="px-5 py-3">Editor in Chief</th>
+                            <th scope="col" class="px-5 py-3">Journal Manager</th>
                             <th scope="col" class="px-5 py-3">Status</th>
                             <th scope="col" class="px-5 py-3 text-right">Artikel</th>
                             <th scope="col" class="px-5 py-3 text-right">Aksi</th>
@@ -105,13 +107,16 @@
 
                     @foreach ($journals as $journal)
                         @php
-                            $issn    = $journal->issn ? 'ISSN: '.$journal->issn : ($journal->eissn ? 'e-ISSN: '.$journal->eissn : 'ISSN belum diisi');
+
+                            $people  = $staff->get($journal->id, collect())->where('status', 'active');
+                            $eic     = $people->filter(fn ($a) => $a->role->slug === 'eic')->map(fn ($a) => $a->user->name)->join(', ');
+                            $manager = $people->filter(fn ($a) => $a->role->slug === 'journal_admin')->map(fn ($a) => $a->user->name)->join(', ');                            $issn    = $journal->issn ? 'ISSN: '.$journal->issn : ($journal->eissn ? 'e-ISSN: '.$journal->eissn : 'ISSN belum diisi');
                         @endphp
                         <tr>
                             <td class="max-w-sm px-5 py-4">
                                 <div>
                                     <div class="min-w-0">
-                                        <a href="{{ route('admin.journals.edit', $journal) }}" class="font-semibold text-ink transition hover:text-gold-dark focus:outline-none focus-visible:underline">{{ $journal->name }}</a>
+                                        <a href="{{ route('admin.journals.show', $journal) }}" class="font-semibold text-ink transition hover:text-gold-dark focus:outline-none focus-visible:underline">{{ $journal->name }}</a>
                                         <p class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
                                             <span class="tabular-nums">{{ $issn }}</span>
                                             @if ($journal->accreditation)
@@ -128,12 +133,27 @@
                                     </div>
                                 </div>
                             </td>
+                            <td class="px-5 py-4">
+                                @if ($eic)
+                                    <span class="block max-w-[14rem] truncate" title="{{ $eic }}">{{ $eic }}</span>
+                                @else
+                                    <x-badge tone="neutral">Belum ditugaskan</x-badge>
+                                @endif
+                            </td>
+                            <td class="px-5 py-4">
+                                @if ($manager)
+                                    <span class="block max-w-[14rem] truncate" title="{{ $manager }}">{{ $manager }}</span>
+                                @else
+                                    <x-badge tone="warn">Belum ditetapkan</x-badge>
+                                @endif
+                            </td>
                             <td class="px-5 py-4"><x-journal-status-badge :status="$journal->status" /></td>
                             <td class="px-5 py-4 text-right font-semibold tabular-nums">{{ number_format($published->get($journal->id, 0), 0, ',', '.') }}</td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
-                                    <x-button variant="outline" size="icon" :href="route('admin.journals.edit', $journal)" title="Ubah jurnal" aria-label="Ubah jurnal">
-                                        <x-icon name="pen-line" class="h-4 w-4" />
+                                    <x-button type="button" variant="outline" size="icon" title="Staf jurnal" aria-label="Staf jurnal {{ $journal->name }}"
+                                              x-on:click="staffPanel = {{ $journal->id }}; addStaff = false">
+                                        <x-icon name="users" class="h-4 w-4" />
                                     </x-button>
                                     @if ($journal->isActive())
                                         <x-button variant="outline" size="icon" :href="route('journal.home', ['journal' => $journal])" target="_blank" rel="noopener"
@@ -156,10 +176,6 @@
                                               class="fixed z-50 w-48 -translate-x-full rounded-xl border border-line-strong bg-white p-1 shadow-pop">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="button" x-on:click="staffPanel = {{ $journal->id }}; addStaff = false; open = false"
-                                                    class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
-                                                <x-icon name="users" class="h-4 w-4 text-muted" /> Staf jurnal
-                                            </button>
                                             @unless ($journal->isActive())
                                                 <button type="submit" name="status" value="active"
                                                         class="block w-full rounded-md px-3 py-2 text-left text-sm transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">Aktifkan jurnal</button>
@@ -267,10 +283,6 @@
                             </div>
                         @endforeach
                     </div>
-
-                    <footer class="flex justify-end border-t border-line bg-sand/60 px-5 py-3">
-                        <x-button type="button" variant="outline" x-on:click="staffPanel = null">Tutup</x-button>
-                    </footer>
                 </aside>
             </div>
             </div>
