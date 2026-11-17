@@ -259,3 +259,32 @@ describe('detail pengguna', function () {
             ->assertRedirect(route('admin.users.show', $user));
     });
 });
+
+describe('tambah pengguna', function () {
+    it('menampilkan form tambah pengguna sebagai modal di daftar pengguna', function () {
+        [$admin] = systemAdmin();
+
+        $this->actingAs($admin)->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertSee('Tambah pengguna')
+            ->assertSee('action="'.route('admin.users.store').'"', false);
+
+        $this->actingAs($admin)->get('/admin/users/create')->assertNotFound();
+    });
+
+    it('membuat pengguna baru dan membuka detailnya', function () {
+        [$admin] = systemAdmin();
+
+        $this->actingAs($admin)->post(route('admin.users.store'), ['name' => 'Pengguna Modal', 'email' => 'modal@example.test'])
+            ->assertRedirect(route('admin.users.show', User::where('email', 'modal@example.test')->firstOrFail()));
+    });
+
+    it('kembali ke daftar dengan galat bila isian tidak valid', function () {
+        [$admin] = systemAdmin();
+
+        $this->actingAs($admin)->from(route('admin.users.index'))
+            ->post(route('admin.users.store'), ['name' => '', 'email' => 'bukan-email'])
+            ->assertRedirect(route('admin.users.index'))
+            ->assertSessionHasErrors(['name', 'email']);
+    });
+});

@@ -1,7 +1,7 @@
 {{-- admin/users/index.blade.php --}}
 <x-layouts.app title="Pengguna" heading="Pengguna">
     <x-slot:actions>
-        <x-button variant="gold" size="sm" :href="route('admin.users.create')">
+        <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-add-user')">
             <x-icon name="plus" class="h-4 w-4" /> Tambah Pengguna
         </x-button>
     </x-slot:actions>
@@ -62,7 +62,7 @@
                     <x-empty-state title="Belum ada pengguna" icon="users">
                         Tambahkan pengguna pertama untuk mulai memberi mereka peran di jurnal.
                         <x-slot:actions>
-                            <x-button variant="gold" size="sm" :href="route('admin.users.create')">
+                            <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-add-user')">
                                 <x-icon name="plus" class="h-4 w-4" /> Tambah Pengguna
                             </x-button>
                         </x-slot:actions>
@@ -129,4 +129,17 @@
             </x-slot:footer>
         @endif
     </x-panel>
+
+    <div x-data="{ addOpen: {{ $errors->hasAny(['name', 'email', 'affiliation', 'role', 'journal_id']) ? 'true' : 'false' }} }" x-on:open-add-user.window="addOpen = true">
+        <x-form-modal model="addOpen" title="Tambah pengguna" :action="route('admin.users.store')" submit="Buat pengguna">
+            <p class="text-xs text-muted">Pengguna akan menerima email berisi tautan untuk membuat password sendiri.</p>
+            <x-input size="compact" name="name" label="Nama lengkap" required />
+            <x-input size="compact" name="email" type="email" label="Email" required />
+            <x-input size="compact" name="affiliation" label="Afiliasi / instansi" />
+            <x-select size="compact" name="role" label="Peran awal (opsional)" placeholder="Tanpa peran" :options="$roleOptions"
+                      hint="Peran tambahan bisa diatur kapan saja di halaman detail pengguna." />
+            <x-select size="compact" name="journal_id" label="Jurnal" placeholder="Tidak perlu (Admin Sistem)" :options="$journalOptions"
+                      hint="Wajib untuk semua peran kecuali Admin Sistem." />
+        </x-form-modal>
+    </div>
 </x-layouts.app>

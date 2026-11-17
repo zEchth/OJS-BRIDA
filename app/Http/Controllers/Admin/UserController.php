@@ -55,14 +55,6 @@ class UserController extends Controller
         return view('admin.users.index', compact('users', 'roleOptions', 'journalOptions'));
     }
 
-    public function create(): View
-    {
-        return view('admin.users.create', [
-            'roleOptions'    => Role::orderBy('id')->pluck('name', 'slug')->all(),
-            'journalOptions' => Journal::orderBy('name')->pluck('name', 'id')->all(),
-        ]);
-    }
-
     public function store(Request $request, RoleAssignmentService $assignments): RedirectResponse
     {
         $data = $request->validate([
