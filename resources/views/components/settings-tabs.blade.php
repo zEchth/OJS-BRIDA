@@ -4,7 +4,6 @@
 @php
     $tabs = [
         'profile'  => ['Profil', 'settings.profile'],
-        'password' => ['Kata sandi', 'settings.password'],
         'roles'    => ['Peran dan jurnal', 'settings.roles'],
     ];
 @endphp

@@ -1,4 +1,4 @@
-{{-- settings/profile.blade.php -- Profil (hanya baca). Perubahan lewat tombol Edit (panel samping). --}}
+{{-- settings/profile.blade.php -- Profil dan Keamanan (hanya baca). Perubahan lewat tombol Edit dan Ubah password (panel samping). --}}
 @php
     $interestTags = collect(explode(',', (string) $user->interests))->map(fn ($tag) => trim($tag))->filter()->take(12);
 @endphp
@@ -6,7 +6,7 @@
 <x-layouts.app title="Pengaturan" heading="Pengaturan">
     <x-settings-tabs active="profile" />
 
-    <div x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }">
+    <div x-data="{ editOpen: {{ $errors->any() && ! $errors->hasAny(['current_password', 'password', 'password_confirmation']) ? 'true' : 'false' }}, passwordOpen: {{ $errors->hasAny(['current_password', 'password', 'password_confirmation']) ? 'true' : 'false' }} }">
         <x-panel title="Profil">
             <x-slot:actions>
                 <x-button type="button" variant="gold" size="sm" x-on:click="editOpen = true">
@@ -47,16 +47,36 @@
             </dl>
         </x-panel>
 
+        <x-panel title="Keamanan" class="mt-6">
+            <x-slot:actions>
+                <x-button type="button" variant="gold" size="sm" x-on:click="passwordOpen = true">
+                    <x-icon name="pen-line" class="h-4 w-4" /> Ubah password
+                </x-button>
+            </x-slot:actions>
+
+            <dl class="p-5">
+                <x-detail-item label="Password">
+                    <span class="tracking-widest" aria-label="Disembunyikan">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>
+                </x-detail-item>
+            </dl>
+        </x-panel>
+
+
         <x-side-panel model="editOpen" title="Ubah profil" :action="route('settings.profile.update')" method="PUT" submit="Simpan perubahan" width="max-w-xl" enctype="multipart/form-data">
-            <div class="space-y-5" x-data="{ interests: @js((string) old('interests', $user->interests)), get tags() { return this.interests.split(',').map(s => s.trim()).filter(Boolean).slice(0, 12); } }">
+            <div class="space-y-5" x-data="{ email: @js((string) old('email', $user->email)), get emailChanged() { return this.email.trim().toLowerCase() !== @js(mb_strtolower($user->email)); }, interests: @js((string) old('interests', $user->interests)), get tags() { return this.interests.split(',').map(s => s.trim()).filter(Boolean).slice(0, 12); } }">
                 <x-file-upload :max-size="5 * 1024 * 1024" name="photo" label="Foto profil" accept=".jpg,.jpeg,.png,.webp"
                                hint="JPG, PNG, atau WEBP, maksimal 5 MB. Hanya tampil untuk Anda; tanpa foto, tampil avatar berinisial."
                                :existing="$user->photoUrl() ? ['name' => 'Foto profil', 'url' => $user->photoUrl(), 'thumb' => $user->photoUrl()] : null" remove-name="remove_photo" />
 
                 <x-input size="compact" name="name" label="Nama lengkap" :value="$user->name" required autocomplete="name" />
 
-                <x-input size="compact" name="email" type="email" label="Email" :value="$user->email" disabled
-                         hint="Email dipakai untuk masuk dan belum dapat diubah di sini." />
+                <x-input size="compact" name="email" type="email" label="Email" :value="$user->email" required autocomplete="email"
+                         hint="Dipakai untuk masuk dan menerima notifikasi." x-model="email" />
+
+                <div x-show="emailChanged" x-cloak>
+                    <x-input size="compact" name="email_password" type="password" label="Password saat ini" autocomplete="current-password"
+                             x-bind:required="emailChanged" hint="Diperlukan untuk mengonfirmasi penggantian email." />
+                </div>
 
                 <x-input size="compact" name="affiliation" label="Afiliasi / instansi" :value="$user->affiliation" autocomplete="organization" />
 
@@ -78,6 +98,71 @@
                 </div>
 
                 <x-textarea size="compact" name="bio" label="Biografi singkat" rows="4" :value="$user->bio" />
+            </div>
+        </x-side-panel>
+
+        <x-side-panel model="passwordOpen" title="Ubah password" :action="route('settings.password.update')" method="PUT" submit="Simpan password" width="max-w-xl">
+            <div x-data="{
+              current: '',
+              pw: '',
+              confirm: '',
+              get lengthOk() { return this.pw.length >= 8; },
+              get differs() { return this.pw.length > 0 && this.current.length > 0 && this.pw !== this.current; },
+              get matches() { return this.confirm.length > 0 && this.pw === this.confirm; },
+              get score() {
+                  const p = this.pw;
+                  if (! p) return 0;
+                  let s = 0;
+                  if (p.length >= 8) s++;
+                  if (p.length >= 12) s++;
+                  if (/[a-z]/.test(p) && /[A-Z]/.test(p)) s++;
+                  if (/\d/.test(p) && /[^A-Za-z0-9]/.test(p)) s++;
+                  return s;
+              },
+              get label() { return ['Terlalu pendek', 'Lemah', 'Cukup', 'Kuat', 'Sangat kuat'][this.score]; },
+              get barColor() { return ['bg-line', 'bg-bad', 'bg-warn', 'bg-ok', 'bg-ok'][this.score]; }
+          }">
+        <div class="space-y-6">
+            <div class="space-y-5">
+                <x-input size="compact" name="current_password" type="password" label="Password saat ini" required autocomplete="current-password" x-model="current" />
+
+                <x-input size="compact" name="password" type="password" label="Password baru" required autocomplete="new-password" x-model="pw" />
+
+                <div>
+                    <x-input size="compact" name="password_confirmation" type="password" label="Konfirmasi password baru" required autocomplete="new-password" x-model="confirm" />
+                    <p x-show="confirm.length" x-cloak class="mt-1.5 text-xs font-medium" :class="matches ? 'text-ok' : 'text-bad'"
+                       x-text="matches ? 'Password cocok.' : 'Password belum cocok.'" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <aside class="h-fit rounded-lg border border-line-strong bg-sand/60 p-5" aria-label="Kekuatan dan syarat password">
+                <h3 class="text-sm font-bold text-ink">Kekuatan dan syarat</h3>
+                <p class="mt-1 text-xs text-ink/70">Kekuatan hanya saran; syarat wajibnya adalah panjang minimal.</p>
+
+                {{-- Kekuatan password (saran, bukan syarat) --}}
+                <div class="mt-4" aria-live="polite">
+                    <div class="flex gap-1.5">
+                        <template x-for="i in 4" :key="i">
+                            <span class="h-1.5 flex-1 rounded-full bg-line transition-colors duration-300" :class="pw.length && i <= score ? barColor : 'bg-line'"></span>
+                        </template>
+                    </div>
+                    <p class="mt-1.5 text-xs text-ink/70">Kekuatan: <span class="font-semibold text-ink" x-text="pw.length ? label : '-'"></span></p>
+                </div>
+
+                <ul class="mt-4 space-y-1.5 text-xs">
+                    <li class="flex items-center gap-2 transition-colors" :class="lengthOk ? 'text-ok' : 'text-muted'">
+                        <svg x-show="lengthOk" x-cloak class="h-4 w-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+                        <svg x-show="! lengthOk" class="h-4 w-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
+                        Minimal 8 karakter
+                    </li>
+                    <li class="flex items-center gap-2 transition-colors" :class="differs ? 'text-ok' : 'text-muted'">
+                        <svg x-show="differs" x-cloak class="h-4 w-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
+                        <svg x-show="! differs" class="h-4 w-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>
+                        Berbeda dari password saat ini
+                    </li>
+                </ul>
+            </aside>
+        </div>
             </div>
         </x-side-panel>
     </div>

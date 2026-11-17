@@ -24,23 +24,30 @@ class SettingsController extends Controller
 
     public function updateProfile(Request $request): RedirectResponse
     {
+        $user         = $request->user();
+        $emailChanged = strcasecmp((string) $request->input('email'), $user->email) !== 0;
+
         $data = $request->validate([
-            'name'        => ['required', 'string', 'max:100'],
-            'affiliation' => ['nullable', 'string', 'max:255'],
-            'country'     => ['nullable', Rule::in(array_keys(Countries::all()))],
-            'orcid'       => ['nullable', 'regex:/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/'],
-            'interests'   => ['nullable', 'string', 'max:1000'],
-            'bio'         => ['nullable', 'string', 'max:2000'],
-            'photo'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'name'           => ['required', 'string', 'max:100'],
+            'email'          => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'email_password' => $emailChanged ? ['required', 'current_password'] : ['nullable'],
+            'affiliation'    => ['nullable', 'string', 'max:255'],
+            'country'        => ['nullable', Rule::in(array_keys(Countries::all()))],
+            'orcid'          => ['nullable', 'regex:/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/'],
+            'interests'      => ['nullable', 'string', 'max:1000'],
+            'bio'            => ['nullable', 'string', 'max:2000'],
+            'photo'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
-            'photo.image' => 'Berkas harus berupa gambar.',
-            'photo.mimes' => 'Foto harus berformat JPG, PNG, atau WEBP.',
-            'photo.max'   => 'Ukuran foto maksimal 5 MB.',
+            'current_password.required'       => 'Masukkan password Anda untuk mengganti email.',
+            'email_password.current_password' => 'Password yang Anda masukkan salah.',
+            'email.unique'                    => 'Email ini sudah dipakai akun lain.',
+            'photo.image'                     => 'Berkas harus berupa gambar.',
+            'photo.mimes'                     => 'Foto harus berformat JPG, PNG, atau WEBP.',
+            'photo.max'                       => 'Ukuran foto maksimal 5 MB.',
         ], ['photo' => 'foto']);
 
-        unset($data['photo']);
+        unset($data['photo'], $data['email_password']);
 
-        $user     = $request->user();
         $oldPhoto = $user->photo_path;
         $file     = $request->file('photo');
 
@@ -78,11 +85,6 @@ class SettingsController extends Controller
         return $response;
     }
 
-    public function password(): View
-    {
-        return view('settings.password');
-    }
-
     public function updatePassword(Request $request): RedirectResponse
     {
         $request->validate([
@@ -93,6 +95,6 @@ class SettingsController extends Controller
         // Cast "hashed" pada model User meng-hash password otomatis
         $request->user()->update(['password' => $request->input('password')]);
 
-        return redirect()->route('settings.password')->with('status', 'Password berhasil diperbarui.');
+        return redirect()->route('settings.profile')->with('status', 'Password berhasil diperbarui.');
     }
 }
