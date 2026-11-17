@@ -124,7 +124,7 @@ Tambahan yang belum ada di diagram dan akan diimplementasikan: author menarik na
 ### Fase 3A (Admin Sistem)
 - Direktori Jurnal Global `/admin/journals`: kartu ringkasan, pencarian (nama, singkatan, ISSN, penerbit, nama EIC/Journal Manager), filter (status, akreditasi, unggulan, tanpa EIC, tanpa Journal Manager), tindakan massal (aktifkan/arsipkan), ekspor CSV (aman dari formula injection), paginasi.
 - Tambah dan ubah jurnal (`JournalRequest`), ubah status. Jurnal baru otomatis diberi bawaan lewat `JournalProvisioner`: 10 tenggat tahap, 5 butir persyaratan, 3 jenis naskah, 1 seksi, 7 halaman Quick Menu (nonaktif sampai diisi di 3C).
-- Panel Staf pada halaman ubah jurnal: tambah/hapus/aktifkan peran berdasarkan email pengguna.
+- Panel samping Staf jurnal di daftar jurnal (ikon staf di kolom Aksi): tambah/hapus/aktifkan peran berdasarkan email pengguna. Sebelumnya di halaman ubah jurnal; lihat bagian "Penyesuaian UI Admin Sistem dan Pengaturan".
 - Pengguna `/admin/users`: cari, filter (peran, jurnal, status, permintaan pending), tambah (email berisi tautan membuat password, bukan password dikirim), ubah, aktif/nonaktif, kirim ulang tautan password.
 - Peran per pengguna: tambah, setujui/tolak permintaan pending, aktif/nonaktif, hapus. Semua lewat `RoleAssignmentService` dengan penjaga: minimal satu Admin Sistem aktif, tidak boleh menonaktifkan akun sendiri atau mencabut peran Admin Sistem sendiri.
 - Notifikasi otomatis ke pengguna: `role_assigned`, `role_approved`, `role_rejected`.
@@ -304,6 +304,20 @@ Spec dan 3 tiket: `.scratch/fase-9-3-pengingat-akreditasi/`. Skema v3.16 (migrat
 - Panel Kebijakan (Atur Jurnal dan form Admin Sistem) tidak lagi berisi pilihan kebijakan akses dan jenis peer review; keduanya tampil sebagai info (`x-journal-policy-info`): **Open access** dan **Double blind**. Sebelumnya pilihan lain hanya mengubah badge beranda, tidak perilaku aplikasi.
 - `JournalRequest` tidak lagi menerima `access_policy` dan `review_type`; nilai yang dikirim diabaikan. Kolom tetap ada dengan bawaan `open_access` dan `double_blind`.
 
+### Penyesuaian UI Admin Sistem dan Pengaturan (17 November 2026)
+Hanya tampilan dan alur; tidak ada perubahan skema.
+- **Filter dan pencarian otomatis:** semua bilah filter (13 halaman) memakai `data-auto-submit` (`resources/js/app.js`): dropdown dan kotak centang langsung diterapkan, kolom cari setelah berhenti mengetik 0,6 detik atau Enter; isian kosong tidak masuk URL dan fokus kolom cari dipulihkan. Tombol Terapkan dihapus. Pencarian reviewer di detail naskah tetap memakai tombol Cari (halamannya memuat form lain). Tombol Reset dihapus di daftar jurnal dan pengguna (sudah ada "Hapus semua" di Filter aktif); tetap ada di Pengguna & Peran, Naskah Diterima, dan Penugasan Editor karena tanpa baris Filter aktif.
+- **Kartu statistik (`x-stat-grid`, `x-stat-card`):** satu baris penuh (kolom = jumlah kartu, dua kolom di layar kecil), font dan padding diubah, garis pemisah di bawah baris kartu. Berlaku di semua halaman pemakai komponen itu.
+- **Menu Kategori** dihapus dari sidebar Admin Sistem (tidak pernah ada halamannya).
+- **Kebijakan jurnal:** kotak centang "Jurnal sedang menerima naskah" juga ada di form Admin Sistem; akses dan peer review dikunci (keputusan 64).
+- **Alur detail lalu Edit (Admin Sistem):** klik nama membuka halaman detail hanya baca; perubahan lewat tombol Edit. Jurnal (`admin.journals.show`) dan Halaman Portal (`admin.site-pages.show`) memakai panel samping (`x-side-panel`) dengan tombol Edit di header halaman; Pengguna (`admin.users.show`) memakai modal dengan Edit di header panel "Data pengguna". Halaman `edit` dan `create` pengguna, serta `edit` jurnal dan halaman portal, dihapus (404). Form Tambah Jurnal tetap halaman penuh; isiannya dipakai bersama lewat `admin/journals/_fields`. Setelah simpan kembali ke detail. Tombol dan ikon "halaman publik" di detail dihapus karena sudah ada di kolom Aksi tabel.
+- **Daftar jurnal:** kolom Editor in Chief dan Journal Manager tetap tampil; staf dikelola di panel samping (ikon staf di kolom Aksi): daftar semua status, tambah staf, setujui, tolak, aktifkan, nonaktifkan, hapus. Panel terbuka lagi sesudah aksi lewat flash `staff_panel`; jurnal baru langsung membuka panel stafnya. Filter "Hanya jurnal unggulan" sebaris dengan dropdown filter.
+- **Modal:** Tambah pengguna (daftar pengguna) dan Tambah peran (detail pengguna) memakai modal `x-form-modal`.
+- **Pengaturan akun:** Profil dibuka sebagai detail dengan Edit (panel samping) di kanan judul; Kata sandi menampilkan password tersembunyi dengan tombol Ubah password (panel samping); tab Peran dan jurnal menampilkan "Peran saya" selebar halaman dengan tombol Daftar yang membuka modal pendaftaran (tombol modal tidak lagi dinonaktifkan sebelum jurnal dan peran dipilih; server yang memvalidasi).
+- **Komponen baru:** `x-side-panel`, `x-detail-item`, `x-journal-policy-info`, ikon `eye`.
+- **Catatan lain:** peringatan GitGuardian pada `JournalFactory` (`crossref_username`, `crossref_password`) adalah nilai tiruan untuk tes, bukan kredensial; riwayat git ditulis ulang untuk menghapus baris Co-Authored-By dan `main` sudah di-force push.
+- Tampilan dan animasi panel, modal, dan filter otomatis belum dilihat di browser (hanya tes fitur).
+
 ### Perbaikan setelah uji pengguna
 - Tombol X dipindah ke dalam kartu login/register (komponen baru `auth-card`).
 - Bug ukuran ikon: kelas `h-4 w-4` yang dikirim ke `<x-icon>` kalah oleh bawaan `h-5 w-5`. Diperbaiki, kelas dari pemanggil sekarang menggantikan bawaan.
@@ -380,6 +394,7 @@ Spec dan 3 tiket: `.scratch/fase-9-3-pengingat-akreditasi/`. Skema v3.16 (migrat
 62. **Penerbitan otomatis (memperbarui keputusan 50):** scheduler menerbitkan edisi `scheduled` yang tanggalnya tiba lewat jalur `IssuePublisher::publish` yang sama dengan tombol manual, tanpa pelaku (Sistem); pemeriksaan "naskah tulisan EIC pelaku" dilewati karena sudah diperiksa saat penjadwalan.
 63. **Draft terbengkalai:** idle diukur dari perubahan data atau unggahan berkas terakhir; penghapusan selalu didahului peringatan penuh. Penanda peringatan (`draft_warned_at`) ditulis lewat query builder agar tidak menggeser `updated_at`.
 64. **Kebijakan jurnal tetap:** semua jurnal open access (PDF artikel terbit bebas diunduh) dan double blind. Pilihan `single_blind`, `open`, `delayed_open_access`, `subscription` ditutup sampai perilakunya benar-benar diterapkan; data lama dengan nilai itu tetap diperlakukan double blind dan open access.
+65. **Edit lewat detail:** halaman pengelolaan Admin Sistem dibuka sebagai detail hanya baca; perubahan lewat tombol Edit yang membuka panel samping (isian panjang atau editor) atau modal (isian pendek). Aksi langsung seperti peran dan tautan reset password tetap di halaman detail. Form Tambah jurnal tetap halaman penuh.
 
 ---
 
