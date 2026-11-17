@@ -68,11 +68,18 @@
         </div>
 
         {{-- Peran --}}
-        <x-panel class="xl:col-span-3" title="Peran" subtitle="Peran yang aktif dapat dipilih pengguna lewat kartu pengguna di sidebar.">
+        <div class="xl:col-span-3" x-data="{ addRoleOpen: {{ $errors->hasAny(['role', 'journal_id']) ? 'true' : 'false' }} }">
+        <x-panel title="Peran" subtitle="Peran yang aktif dapat dipilih pengguna lewat kartu pengguna di sidebar.">
+            <x-slot:actions>
+                <x-button type="button" variant="gold" size="sm" x-on:click="addRoleOpen = true">
+                    <x-icon name="plus" class="h-4 w-4" /> Tambah peran
+                </x-button>
+            </x-slot:actions>
+
             @if (count($assignments) === 0)
                 <div class="p-5">
                     <x-empty-state title="Belum ada peran" icon="users">
-                        Pengguna ini belum memiliki peran. Tambahkan lewat formulir di bawah.
+                        Pengguna ini belum memiliki peran. Tambahkan lewat tombol Tambah peran.
                     </x-empty-state>
                 </div>
             @else
@@ -100,17 +107,12 @@
                     @endforeach
                 </x-table>
             @endif
-
-            <x-slot:footer>
-                <form method="POST" action="{{ route('admin.users.assignments.store', $user) }}" class="grid gap-4 py-1 sm:grid-cols-3">
-                    @csrf
-                    <x-select name="role" label="Peran" placeholder="Pilih peran" :options="$roleOptions" />
-                    <x-select name="journal_id" label="Jurnal" placeholder="Tidak perlu (Admin Sistem)" :options="$journalOptions" />
-                    <div class="flex items-start sm:pt-[26px]">
-                        <x-button type="submit" variant="gold">Tambah peran</x-button>
-                    </div>
-                </form>
-            </x-slot:footer>
         </x-panel>
+
+        <x-form-modal model="addRoleOpen" title="Tambah peran" :action="route('admin.users.assignments.store', $user)" submit="Tambah peran">
+            <x-select name="role" label="Peran" placeholder="Pilih peran" :options="$roleOptions" />
+            <x-select name="journal_id" label="Jurnal" placeholder="Tidak perlu (Admin Sistem)" :options="$journalOptions" />
+        </x-form-modal>
+        </div>
     </div>
 </x-layouts.app>

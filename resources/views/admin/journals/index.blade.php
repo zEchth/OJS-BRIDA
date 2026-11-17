@@ -62,9 +62,6 @@
                               :options="['no_eic' => 'Tanpa Editor in Chief', 'no_manager' => 'Tanpa Journal Manager']" />
                 </div>
                 <x-filter-toggle name="featured" label="Hanya jurnal unggulan" :checked="request()->boolean('featured')" />
-                @if ($hasQuery)
-                    <x-button variant="ghost" size="sm" class="ml-auto" :href="route('admin.journals.index')">Reset</x-button>
-                @endif
             </div>
         </form>
 

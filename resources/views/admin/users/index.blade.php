@@ -43,9 +43,6 @@
                           :options="['active' => 'Aktif', 'inactive' => 'Nonaktif']" />
             </div>
             <x-filter-toggle name="pending" label="Permintaan pending" :checked="request()->boolean('pending')" />
-            @if ($hasQuery)
-                <x-button variant="ghost" size="sm" class="ml-auto" :href="route('admin.users.index')">Reset</x-button>
-            @endif
         </div>
     </form>
 
