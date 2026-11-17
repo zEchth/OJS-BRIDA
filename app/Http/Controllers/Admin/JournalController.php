@@ -26,8 +26,10 @@ class JournalController extends Controller
 {
     public function index(Request $request): View
     {
-        $journals            = $this->filtered($request)->paginate(10)->withQueryString();
-        [$staff, $published] = $this->lookups($journals->pluck('id'));
+        $journals               = $this->filtered($request)->paginate(10)->withQueryString();
+        $published              = $this->publishedCounts($journals->pluck('id'));
+        [$staff, $memberCounts] = $this->staffLookups($journals->pluck('id'));
+        $roleOptions            = Role::where('scope', 'journal')->orderBy('id')->pluck('name', 'slug')->all();
 
         $stats = [
             ['label' => 'Total Jurnal',     'value' => Journal::count()],
@@ -41,7 +43,7 @@ class JournalController extends Controller
             ->distinct()->orderBy('rank')->pluck('rank')
             ->mapWithKeys(fn (int $rank) => [$rank => 'SINTA '.$rank]);
 
-        return view('admin.journals.index', compact('journals', 'staff', 'published', 'stats', 'accreditations'));
+        return view('admin.journals.index', compact('journals', 'staff', 'memberCounts', 'roleOptions', 'published', 'stats', 'accreditations'));
     }
 
     public function create(): View
@@ -64,30 +66,14 @@ class JournalController extends Controller
         $provisioner->provision($journal);
 
         return redirect()
-            ->route('admin.journals.edit', $journal)
-            ->with('status', 'Jurnal berhasil dibuat. Tetapkan Admin Jurnal dan Editor in Chief di panel Staf jurnal di bawah.');
+            ->route('admin.journals.index')
+            ->with('status', 'Jurnal berhasil dibuat. Tetapkan Admin Jurnal dan Editor in Chief lewat menu Staf jurnal.')
+            ->with('staff_panel', $journal->id);
     }
 
     public function edit(Journal $journal): View
     {
-        $staff = UserJournalRole::with(['user', 'role'])
-            ->where('journal_id', $journal->id)
-            ->whereHas('role', fn ($q) => $q->whereIn('slug', ['journal_admin', 'eic', 'section_editor', 'copy_editor']))
-            ->orderBy('role_id')
-            ->get();
-
-        $memberCounts = DB::table('user_journal_roles as ujr')
-            ->join('roles as r', 'r.id', '=', 'ujr.role_id')
-            ->where('ujr.journal_id', $journal->id)
-            ->where('ujr.status', 'active')
-            ->whereIn('r.slug', ['reviewer', 'author'])
-            ->groupBy('r.slug')
-            ->selectRaw('r.slug, count(*) as total')
-            ->pluck('total', 'slug');
-
-        $roleOptions = Role::where('scope', 'journal')->orderBy('id')->pluck('name', 'slug')->all();
-
-        return view('admin.journals.edit', compact('journal', 'staff', 'memberCounts', 'roleOptions'));
+        return view('admin.journals.edit', compact('journal'));
     }
 
     public function update(JournalRequest $request, Journal $journal, JournalAccreditationRecorder $accreditation): RedirectResponse
@@ -194,25 +180,42 @@ class JournalController extends Controller
             ->where('ujr.status', 'active');
     }
 
-    /** @return array{0: Collection, 1: Collection} [staf per jurnal, jumlah artikel terbit per jurnal] */
-    private function lookups(Collection $ids): array
+    /** @return Collection<int, int> jumlah artikel terbit per jurnal */
+    private function publishedCounts(Collection $ids): Collection
     {
-        $staff = DB::table('user_journal_roles as ujr')
-            ->join('roles as r', 'r.id', '=', 'ujr.role_id')
-            ->join('users as u', 'u.id', '=', 'ujr.user_id')
-            ->whereIn('r.slug', ['eic', 'journal_admin'])
-            ->where('ujr.status', 'active')
-            ->whereIn('ujr.journal_id', $ids)
-            ->get(['ujr.journal_id', 'r.slug', 'u.name'])
-            ->groupBy('journal_id');
-
-        $published = DB::table('submissions')
+        return DB::table('submissions')
             ->where('status', 'published')
             ->whereIn('journal_id', $ids)
             ->groupBy('journal_id')
             ->selectRaw('journal_id, count(*) as total')
             ->pluck('total', 'journal_id');
+    }
 
-        return [$staff, $published];
+    /**
+     * Staf untuk panel samping daftar jurnal: semua status, agar permintaan menunggu dan peran nonaktif tetap bisa dikelola.
+     *
+     * @return array{0: Collection, 1: Collection} [penugasan staf per jurnal, jumlah Reviewer dan Author aktif per jurnal]
+     */
+    private function staffLookups(Collection $ids): array
+    {
+        $staff = UserJournalRole::with(['user', 'role'])
+            ->whereIn('journal_id', $ids)
+            ->whereHas('role', fn ($q) => $q->whereIn('slug', ['journal_admin', 'eic', 'section_editor', 'copy_editor']))
+            ->orderBy('role_id')
+            ->get()
+            ->groupBy('journal_id');
+
+        $memberCounts = DB::table('user_journal_roles as ujr')
+            ->join('roles as r', 'r.id', '=', 'ujr.role_id')
+            ->whereIn('ujr.journal_id', $ids)
+            ->where('ujr.status', 'active')
+            ->whereIn('r.slug', ['reviewer', 'author'])
+            ->groupBy('ujr.journal_id', 'r.slug')
+            ->selectRaw('ujr.journal_id, r.slug, count(*) as total')
+            ->get()
+            ->groupBy('journal_id')
+            ->map(fn (Collection $rows) => $rows->pluck('total', 'slug'));
+
+        return [$staff, $memberCounts];
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\RoleSlug;
+use App\Models\Journal;
 use App\Models\User;
 use App\Models\UserJournalRole;
 use App\Services\RoleAssignmentService;
@@ -131,5 +132,59 @@ describe('Admin Sistem terakhir (request bersamaan)', function () {
             ->toThrow(DomainException::class, 'Harus tersisa minimal satu Admin Sistem aktif.');
 
         $this->assertModelExists($assignmentA);
+    });
+});
+
+describe('staf di daftar jurnal', function () {
+    it('menampilkan dan mengelola staf lewat panel samping, bukan kolom tabel', function () {
+        [$admin] = systemAdmin();
+        $journal = Journal::factory()->create();
+        $eic     = userWithRole(RoleSlug::Eic, $journal);
+        $pending = userWithRole(RoleSlug::SectionEditor, $journal, 'pending');
+        $eicRole = $eic->journalRoles()->where('journal_id', $journal->id)->sole();
+
+        $this->actingAs($admin)->get(route('admin.journals.index'))
+            ->assertOk()
+            ->assertDontSee('>Editor in Chief</th>', false)
+            ->assertDontSee('>Journal Manager</th>', false)
+            ->assertSee('Staf jurnal')
+            ->assertSee($eic->name)
+            ->assertSee($eic->email)
+            ->assertSee($pending->name)
+            ->assertSee('Belum ada Journal Manager')
+            ->assertSee('Tambah staf')
+            ->assertSee(route('admin.assignments.toggle', $eicRole), false);
+    });
+
+    it('tidak lagi menampilkan panel staf di halaman ubah jurnal', function () {
+        [$admin] = systemAdmin();
+        $journal = Journal::factory()->create();
+        userWithRole(RoleSlug::Eic, $journal);
+
+        $this->actingAs($admin)->get(route('admin.journals.edit', $journal))
+            ->assertOk()
+            ->assertDontSee('Tambah staf')
+            ->assertDontSee('Reviewer aktif');
+    });
+
+    it('menambah staf dari panel dan membuka panel yang sama lagi', function () {
+        [$admin] = systemAdmin();
+        $journal = Journal::factory()->create();
+        $user    = User::factory()->create();
+
+        $this->actingAs($admin)->from(route('admin.journals.index'))
+            ->post(route('admin.journals.staff.store', $journal), ['email' => $user->email, 'role' => 'eic', 'staff_panel' => $journal->id])
+            ->assertRedirect(route('admin.journals.index'))
+            ->assertSessionHas('staff_panel', (string) $journal->id);
+
+        expect($user->fresh()->journalRoles()->where('journal_id', $journal->id)->exists())->toBeTrue();
+    });
+
+    it('membuka panel stafnya sesudah jurnal baru dibuat', function () {
+        [$admin] = systemAdmin();
+
+        $this->actingAs($admin)->post(route('admin.journals.store'), ['name' => 'Jurnal Panel Staf', 'contact_email' => 'redaksi@example.test', 'status' => Journal::STATUS_PENDING])
+            ->assertRedirect(route('admin.journals.index'))
+            ->assertSessionHas('staff_panel', Journal::where('name', 'Jurnal Panel Staf')->value('id'));
     });
 });

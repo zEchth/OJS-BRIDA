@@ -90,13 +90,13 @@
             @endif
         @else
             {{-- Tabel --}}
+            <div x-data="{ staffPanel: {{ session('staff_panel') ? (int) session('staff_panel') : 'null' }}, addStaff: {{ $errors->hasAny(['email', 'role']) ? 'true' : 'false' }}, names: @js($journals->pluck('name', 'id')), storeUrl: @js(route('admin.journals.staff.store', ['journal' => '__ID__'])) }"
+                 x-on:keydown.escape.window="staffPanel = null">
             <x-panel>
                 <x-table>
                     <x-slot:head>
                         <tr>
                             <th scope="col" class="px-5 py-3">Nama jurnal / ISSN</th>
-                            <th scope="col" class="px-5 py-3">Editor in Chief</th>
-                            <th scope="col" class="px-5 py-3">Journal Manager</th>
                             <th scope="col" class="px-5 py-3">Status</th>
                             <th scope="col" class="px-5 py-3 text-right">Artikel</th>
                             <th scope="col" class="px-5 py-3 text-right">Aksi</th>
@@ -105,9 +105,6 @@
 
                     @foreach ($journals as $journal)
                         @php
-                            $people  = $staff->get($journal->id, collect());
-                            $eic     = $people->where('slug', 'eic')->pluck('name')->join(', ');
-                            $manager = $people->where('slug', 'journal_admin')->pluck('name')->join(', ');
                             $issn    = $journal->issn ? 'ISSN: '.$journal->issn : ($journal->eissn ? 'e-ISSN: '.$journal->eissn : 'ISSN belum diisi');
                         @endphp
                         <tr>
@@ -130,20 +127,6 @@
                                         </p>
                                     </div>
                                 </div>
-                            </td>
-                            <td class="px-5 py-4">
-                                @if ($eic)
-                                    <span class="block max-w-[14rem] truncate" title="{{ $eic }}">{{ $eic }}</span>
-                                @else
-                                    <x-badge tone="neutral">Belum ditugaskan</x-badge>
-                                @endif
-                            </td>
-                            <td class="px-5 py-4">
-                                @if ($manager)
-                                    <span class="block max-w-[14rem] truncate" title="{{ $manager }}">{{ $manager }}</span>
-                                @else
-                                    <x-badge tone="warn">Belum ditetapkan</x-badge>
-                                @endif
                             </td>
                             <td class="px-5 py-4"><x-journal-status-badge :status="$journal->status" /></td>
                             <td class="px-5 py-4 text-right font-semibold tabular-nums">{{ number_format($published->get($journal->id, 0), 0, ',', '.') }}</td>
@@ -173,6 +156,10 @@
                                               class="fixed z-50 w-48 -translate-x-full rounded-xl border border-line-strong bg-white p-1 shadow-pop">
                                             @csrf
                                             @method('PATCH')
+                                            <button type="button" x-on:click="staffPanel = {{ $journal->id }}; addStaff = false; open = false"
+                                                    class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
+                                                <x-icon name="users" class="h-4 w-4 text-muted" /> Staf jurnal
+                                            </button>
                                             @unless ($journal->isActive())
                                                 <button type="submit" name="status" value="active"
                                                         class="block w-full rounded-md px-3 py-2 text-left text-sm transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">Aktifkan jurnal</button>
@@ -197,6 +184,96 @@
                     </div>
                 </x-slot:footer>
             </x-panel>
+
+            {{-- Panel staf: meluncur dari kanan ke kiri --}}
+            <div x-show="staffPanel !== null" x-cloak class="fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Staf jurnal">
+                <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" x-show="staffPanel !== null" x-transition.opacity.duration.200ms x-on:click="staffPanel = null" aria-hidden="true"></div>
+
+                <aside x-show="staffPanel !== null" x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
+                       x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"
+                       class="absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-line-strong bg-white shadow-pop">
+                    <header class="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold text-muted">Staf jurnal</p>
+                            <h2 class="mt-0.5 text-base font-bold tracking-tight text-ink" x-text="names[staffPanel]"></h2>
+                        </div>
+                        <button type="button" class="rounded-md p-1.5 text-muted transition hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50" x-on:click="staffPanel = null" aria-label="Tutup">
+                            <x-icon name="x" class="h-5 w-5" />
+                        </button>
+                    </header>
+
+                    <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
+                        @if ($errors->has('general'))
+                            <x-alert type="error" title="Aksi tidak dapat dilakukan">{{ $errors->first('general') }}</x-alert>
+                        @endif
+
+                        <div class="flex items-center justify-between gap-3">
+                            <x-button type="button" variant="gold" size="sm" x-show="! addStaff" x-on:click="addStaff = true">
+                                <x-icon name="plus" class="h-4 w-4" /> Tambah staf
+                            </x-button>
+                        </div>
+
+                        <form method="POST" x-show="addStaff" x-cloak x-bind:action="storeUrl.replace('__ID__', staffPanel)"
+                              class="space-y-4 rounded-lg border border-line-strong bg-sand/60 p-4">
+                            @csrf
+                            <input type="hidden" name="staff_panel" x-bind:value="staffPanel">
+                            <x-input size="compact" name="email" type="email" label="Email pengguna" placeholder="nama@instansi.go.id" hint="Pengguna harus sudah punya akun." />
+                            <x-select size="compact" name="role" label="Peran" placeholder="Pilih peran" :options="$roleOptions" />
+                            <div class="flex justify-end gap-2">
+                                <x-button type="button" variant="outline" size="sm" x-on:click="addStaff = false">Batal</x-button>
+                                <x-button type="submit" variant="gold" size="sm">Tambah staf</x-button>
+                            </div>
+                        </form>
+
+                        @foreach ($journals as $journal)
+                            @php
+                                $assignments = $staff->get($journal->id, collect());
+                                $counts      = $memberCounts->get($journal->id, collect());
+                                $active      = $assignments->where('status', 'active')->map(fn ($a) => $a->role->slug);
+                            @endphp
+                            <div x-show="staffPanel === {{ $journal->id }}" x-cloak class="space-y-4">
+                                <p class="text-xs text-muted">Reviewer aktif: {{ $counts['reviewer'] ?? 0 }} &middot; Author aktif: {{ $counts['author'] ?? 0 }}</p>
+
+                                @unless ($active->contains('eic') && $active->contains('journal_admin'))
+                                    <div class="flex flex-wrap gap-2">
+                                        @unless ($active->contains('eic')) <x-badge tone="neutral">Belum ada Editor in Chief</x-badge> @endunless
+                                        @unless ($active->contains('journal_admin')) <x-badge tone="warn">Belum ada Journal Manager</x-badge> @endunless
+                                    </div>
+                                @endunless
+
+                                @if ($assignments->isEmpty())
+                                    <p class="rounded-lg border border-dashed border-line-strong px-4 py-8 text-center text-sm text-muted">Belum ada staf. Tambahkan Admin Jurnal dan Editor in Chief lewat tombol Tambah staf.</p>
+                                @else
+                                    <ul class="divide-y divide-line rounded-lg border border-line-strong">
+                                        @foreach ($assignments as $assignment)
+                                            <li class="space-y-2 px-4 py-3 text-sm">
+                                                <div class="flex items-start justify-between gap-3">
+                                                    <div class="min-w-0">
+                                                        <a href="{{ route('admin.users.edit', $assignment->user) }}" class="block truncate font-semibold text-ink hover:text-gold-dark">{{ $assignment->user->name }}</a>
+                                                        <span class="block truncate text-xs text-muted">{{ $assignment->user->email }}</span>
+                                                    </div>
+                                                    @if ($assignment->status === 'active') <x-badge tone="ok">Aktif</x-badge>
+                                                    @elseif ($assignment->status === 'pending') <x-badge tone="warn">Menunggu</x-badge>
+                                                    @else <x-badge tone="neutral">Nonaktif</x-badge> @endif
+                                                </div>
+                                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                                    <span class="text-xs text-ink/80">{{ $assignment->role->name }}</span>
+                                                    @include('admin.partials.assignment-actions', ['assignment' => $assignment, 'reopenPanel' => $journal->id])
+                                                </div>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <footer class="flex justify-end border-t border-line bg-sand/60 px-5 py-3">
+                        <x-button type="button" variant="outline" x-on:click="staffPanel = null">Tutup</x-button>
+                    </footer>
+                </aside>
+            </div>
+            </div>
         @endif
     </div>
 </x-layouts.app>

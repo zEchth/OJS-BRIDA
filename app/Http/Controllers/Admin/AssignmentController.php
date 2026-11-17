@@ -36,7 +36,7 @@ class AssignmentController extends Controller
         );
     }
 
-    /** Dari panel Staf pada halaman ubah jurnal. */
+    /** Dari panel samping Staf jurnal pada daftar jurnal. */
     public function storeForJournal(Request $request, Journal $journal): RedirectResponse
     {
         $data = $request->validate([
@@ -47,7 +47,7 @@ class AssignmentController extends Controller
         $user = User::where('email', $data['email'])->first();
 
         if (! $user) {
-            return back()->withInput()->withErrors([
+            return back()->withInput()->with('staff_panel', $request->input('staff_panel'))->withErrors([
                 'email' => 'Pengguna dengan email tersebut belum terdaftar. Buat akunnya di menu Pengguna terlebih dahulu.',
             ]);
         }
@@ -106,9 +106,9 @@ class AssignmentController extends Controller
         try {
             $action();
         } catch (DomainException $e) {
-            return back()->withInput()->withErrors([$errorKey => $e->getMessage()]);
+            return back()->withInput()->with('staff_panel', request()->input('staff_panel'))->withErrors([$errorKey => $e->getMessage()]);
         }
 
-        return back()->with('status', $success);
+        return back()->with('status', $success)->with('staff_panel', request()->input('staff_panel'));
     }
 }
