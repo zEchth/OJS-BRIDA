@@ -22,6 +22,6 @@
 @if ($canAttach && $attachments->count() < $attachmentMax)
     <form method="POST" action="{{ route('journal.review.attachments.store', [$journal, $review]) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-2 border-t border-line px-4 py-3">
         @csrf
-        <div class="flex-1 basis-64"><x-file-upload submit name="file" label="Tambah lampiran" size="sm" required /></div>
+        <div class="flex-1 basis-64"><x-file-upload submit name="file" label="Tambah lampiran" size="sm" zone-class="py-6!" required /></div>
     </form>
 @endif

@@ -8,10 +8,11 @@
              existingBind (ekspresi Alpine yang menghasilkan array seperti di atas atau null, untuk panel yang isinya berganti),
              removeName (nama input tersembunyi yang dikirim bernilai 1 bila berkas lama dihapus, mis. remove_cover; tanpa ini berkas lama hanya bisa diganti),
              resetOn (ekspresi Alpine; pilihan berkas dibersihkan setiap nilainya berubah),
+             zoneClass (kelas tambahan untuk zona unggah, mis. "py-6!" untuk memperbesar tinggi),
              submit (true = tanda centang pada baris berkas valid menjadi tombol kirim form, menggantikan tombol Unggah terpisah; tombol X membatalkan pilihan)
      Atribut lain (required, x-bind:required, disabled, ...) diteruskan ke <input type="file">.
      Form induk wajib memakai enctype="multipart/form-data"; input berkas asli tetap ikut terkirim seperti biasa. --}}
-@props(['name', 'label' => null, 'hint' => null, 'accept' => null, 'maxSize' => null, 'multiple' => false, 'size' => 'md', 'submit' => false, 'existing' => null, 'existingBind' => null, 'removeName' => null, 'resetOn' => null])
+@props(['name', 'label' => null, 'hint' => null, 'accept' => null, 'maxSize' => null, 'multiple' => false, 'size' => 'md', 'submit' => false, 'existing' => null, 'existingBind' => null, 'removeName' => null, 'resetOn' => null, 'zoneClass' => ''])
 
 @php
     $small       = $size === 'sm';
@@ -42,7 +43,7 @@
          x-on:dragover.prevent="dragging = true"
          x-on:dragleave.prevent="dragging = false"
          x-on:drop.prevent="onDrop($event)"
-         class="flex cursor-pointer items-center justify-center gap-3 rounded-md border border-dashed bg-white text-center text-ink transition duration-200 hover:border-gold hover:bg-gold-soft/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/20 {{ $small ? 'px-3 py-2 text-xs' : 'flex-col px-4 py-6 text-sm sm:flex-row sm:text-left' }} {{ $hasError ? 'border-bad' : 'border-control' }}"
+         class="flex cursor-pointer items-center justify-center gap-3 rounded-md border border-dashed bg-white text-center text-ink transition duration-200 hover:border-gold hover:bg-gold-soft/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/20 {{ $small ? 'px-3 py-2 text-xs' : 'flex-col px-4 py-6 text-sm sm:flex-row sm:text-left' }} {{ $hasError ? 'border-bad' : 'border-control' }} {{ $zoneClass }}"
          x-bind:class="dragging ? 'border-gold bg-gold-soft/60' : ''">
         <x-icon name="upload" class="{{ $small ? 'h-4 w-4' : 'h-6 w-6' }} shrink-0 text-gold-dark" />
         <span class="min-w-0">
