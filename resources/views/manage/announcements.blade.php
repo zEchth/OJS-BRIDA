@@ -113,7 +113,7 @@
                 <x-toggle name="is_pinned" value="1" x-model="form.is_pinned" label="Sematkan di paling atas" />
             </div>
             <x-input size="compact" name="published_at" type="datetime-local" label="Tanggal terbit (WITA)" x-model="form.published_at"
-                     hint="Kosongkan untuk terbit sekarang. Isi tanggal mendatang untuk menjadwalkan." />
+                     hint="Kosongkan untuk terbit sekarang." />
             <x-input size="compact" name="expires_at" type="datetime-local" label="Kedaluwarsa (WITA, opsional)" x-model="form.expires_at"
                      hint="Setelah waktu ini pengumuman tidak tampil lagi." />
         </div>

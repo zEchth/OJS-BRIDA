@@ -145,7 +145,7 @@
                 <x-input size="compact" name="email" type="email" label="Email" x-model="member.email" />
             </div>
 
-            <x-toggle name="show_email" value="1" x-model="member.show_email" label="Tampilkan email di halaman publik" description="Bawaannya tersembunyi demi privasi." />
+            <x-toggle name="show_email" value="1" x-model="member.show_email" label="Tampilkan email di halaman publik" />
 
             <x-file-upload :max-size="5 * 1024 * 1024" name="photo" label="Foto" accept=".jpg,.jpeg,.png,.webp" hint="JPG, PNG, atau WEBP, maksimal 5 MB. Tanpa foto, tampil avatar berinisial."
                            existing-bind="member.photo_url ? { name: 'Foto ' + (member.name || 'anggota'), url: member.photo_url, thumb: member.photo_url } : null" remove-name="remove_photo" reset-on="memberEditing" />

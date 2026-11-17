@@ -109,7 +109,7 @@
 
         <x-panel title="Kebijakan">
             <div class="grid gap-5 p-5 sm:grid-cols-2">
-                <x-journal-policy-info />
+                <x-journal-policy-info :show-description="false" />
                 <x-detail-item label="Penerimaan naskah">
                     <x-badge :tone="$journal->accepting_submissions ? 'ok' : 'bad'">{{ $journal->accepting_submissions ? 'Sedang menerima naskah' : 'Tidak menerima naskah' }}</x-badge>
                 </x-detail-item>
@@ -158,7 +158,7 @@
 
     <x-panel title="Kebijakan">
         <div class="grid gap-5 p-5 sm:grid-cols-2">
-            <x-journal-policy-info />
+            <x-journal-policy-info :show-description="false" />
 
             <div class="sm:col-span-2">
                 <x-checkbox name="accepting_submissions" value="1" :checked="$accepting"

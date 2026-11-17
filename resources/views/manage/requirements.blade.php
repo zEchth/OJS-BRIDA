@@ -5,8 +5,7 @@
 
     <x-content-tabs :journal="$journal" active="requirements" />
 
-    <x-panel title="Checklist persyaratan pengiriman"
-             subtitle="Ditampilkan kepada author pada langkah Persyaratan saat Kirim Naskah. Butir wajib harus dicentang sebelum author bisa melanjutkan.">
+    <x-panel title="Checklist persyaratan pengiriman">
         <x-slot:actions>
             <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-add-requirement')">+ Persyaratan</x-button>
         </x-slot:actions>
@@ -74,7 +73,6 @@
                                             <input type="checkbox" name="is_required" value="1" @checked($isRequired) class="mt-0.5 h-4 w-4 rounded border-control accent-gold">
                                             <span>
                                                 <span class="font-semibold">Wajib dicentang author</span>
-                                                <span class="block text-xs text-muted">Bila dimatikan, butir ini tetap tampil tetapi boleh dilewati.</span>
                                             </span>
                                         </label>
 
@@ -82,7 +80,6 @@
                                             <input type="checkbox" name="is_active" value="1" @checked($isActive) class="mt-0.5 h-4 w-4 rounded border-control accent-gold">
                                             <span>
                                                 <span class="font-semibold">Persyaratan aktif</span>
-                                                <span class="block text-xs text-muted">Yang nonaktif tidak ditampilkan kepada author.</span>
                                             </span>
                                         </label>
                                     </x-form-modal>

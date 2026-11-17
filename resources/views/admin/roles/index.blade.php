@@ -1,5 +1,5 @@
 <x-layouts.app title="Peran" heading="Peran">
-    <x-panel title="Peran dalam sistem" subtitle="Ketujuh peran bersifat tetap karena menentukan hak akses dan alur editorial. Penetapan ke pengguna dilakukan di menu Pengguna.">
+    <x-panel title="Peran dalam sistem">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="bg-sand text-[0.6875rem] font-bold uppercase tracking-wide text-ink/80">

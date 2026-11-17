@@ -29,7 +29,6 @@
                     <x-detail-item label="Kata sandi Crossref">
                         @if ($hasPassword)
                             <span class="tracking-widest" aria-hidden="true">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>
-                            <span class="ml-2 text-xs text-muted">Tersimpan terenkripsi, tidak ditampilkan ulang.</span>
                         @endif
                     </x-detail-item>
                 </dl>
