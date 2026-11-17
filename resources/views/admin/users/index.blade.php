@@ -28,7 +28,7 @@
         $hasQuery    = $filterCount > 0 || request()->filled('q');
     @endphp
 
-    <form method="GET" action="{{ route('admin.users.index') }}" class="space-y-3">
+    <form method="GET" data-auto-submit action="{{ route('admin.users.index') }}" class="space-y-3">
         <x-search-field size="compact" class="border-line-strong!" placeholder="Cari nama, email, atau afiliasi..." />
 
         <div class="flex flex-wrap items-center gap-3">
@@ -46,7 +46,6 @@
             @if ($hasQuery)
                 <x-button variant="ghost" size="sm" class="ml-auto" :href="route('admin.users.index')">Reset</x-button>
             @endif
-            <x-button type="submit" variant="gold" size="sm" class="{{ $hasQuery ? '' : 'ml-auto' }}">Terapkan</x-button>
         </div>
     </form>
 

@@ -12,7 +12,7 @@
     <x-icon name="search" class="h-4 w-4 shrink-0 text-muted transition-colors group-focus-within:text-gold" />
     <input type="text" name="{{ $name }}" x-ref="q" x-model="q" autocomplete="off" placeholder="{{ $placeholder }}"
            class="min-w-0 flex-1 border-0 bg-transparent {{ $small ? 'py-2 text-sm' : 'py-3 text-sm' }} text-ink placeholder:text-muted focus:outline-none focus:ring-0">
-    <button type="button" x-show="q" x-cloak @click="q = ''; $refs.q.focus()"
+    <button type="button" x-show="q" x-cloak @click="q = ''; $refs.q.focus(); $nextTick(() => $refs.q.dispatchEvent(new Event('input', { bubbles: true })))"
             class="rounded p-1 text-muted transition hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
             aria-label="Hapus kata kunci">
         <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>

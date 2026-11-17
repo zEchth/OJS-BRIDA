@@ -13,12 +13,11 @@
 
     <x-stat-grid :stats="$stats" />
 
-    <form method="GET" action="{{ route('submissions.index') }}" class="mt-6 mb-4 flex flex-wrap items-end gap-3">
+    <form method="GET" data-auto-submit action="{{ route('submissions.index') }}" class="mt-6 mb-4 flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
         <div class="w-full sm:w-52">
             <x-select name="status" size="compact" aria-label="Status" :options="$statusOptions" :value="$status?->value" placeholder="Semua status" />
         </div>
-        <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
     </form>
 
     <x-panel>

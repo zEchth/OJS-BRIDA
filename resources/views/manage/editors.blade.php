@@ -8,12 +8,11 @@
         Naskah berjalan beserta Section Editor yang bertugas. Anda tidak membuka isi naskah di sini; tindakannya hanya mengganti Section Editor bila yang bertugas berhalangan. Review yang sedang berjalan ditangani Section Editor baru.
     </p>
 
-    <form method="GET" action="{{ route('journal.manage.editors.index', $journal) }}" class="flex flex-wrap items-end gap-3">
+    <form method="GET" data-auto-submit action="{{ route('journal.manage.editors.index', $journal) }}" class="flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul naskah..." />
         @if (request()->filled('q'))
             <x-button variant="ghost" size="sm" :href="route('journal.manage.editors.index', $journal)">Reset</x-button>
         @endif
-        <x-button type="submit" variant="gold" size="sm">Cari</x-button>
     </form>
 
     <x-panel class="mt-4">

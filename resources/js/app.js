@@ -105,6 +105,76 @@ document.addEventListener('submit', (event) => {
 }, true);
 
 /**
+ * Form filter otomatis: pasang data-auto-submit pada <form method="GET"> bilah filter.
+ * Dropdown dan kotak centang langsung menerapkan filter; kolom teks setelah pengguna berhenti mengetik.
+ * Isian kosong tidak ikut ke URL, dan kolom cari yang sedang diketik difokuskan lagi setelah halaman dimuat.
+ */
+const AUTO_SUBMIT_DELAY = 600;
+const AUTO_SUBMIT_FOCUS_KEY = 'autoSubmitFocus';
+const autoSubmitTimers = new WeakMap();
+
+const filterQuery = (form) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of new FormData(form)) {
+        if (typeof value === 'string' && value.trim() !== '') params.append(key, value.trim());
+    }
+    return params.toString();
+};
+
+const applyFilters = (form) => {
+    clearTimeout(autoSubmitTimers.get(form));
+    const query = filterQuery(form);
+    if (query === form.dataset.autoSubmitInitial) return;
+
+    const active = document.activeElement;
+    try {
+        if (active?.form === form && active.type === 'text') {
+            sessionStorage.setItem(AUTO_SUBMIT_FOCUS_KEY, JSON.stringify({ path: location.pathname, name: active.name }));
+        }
+    } catch (e) { /* penyimpanan sesi tidak tersedia: fokus tidak dipulihkan */ }
+
+    const url = new URL(form.action || location.href, location.href);
+    url.search = query;
+    location.assign(url.toString());
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form[data-auto-submit]').forEach((form) => {
+        form.dataset.autoSubmitInitial = filterQuery(form);
+    });
+
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(AUTO_SUBMIT_FOCUS_KEY) || 'null');
+        sessionStorage.removeItem(AUTO_SUBMIT_FOCUS_KEY);
+        if (saved?.path === location.pathname) {
+            const input = document.querySelector(`form[data-auto-submit] input[name="${CSS.escape(saved.name)}"]`);
+            input?.focus();
+            input?.setSelectionRange(input.value.length, input.value.length);
+        }
+    } catch (e) { /* abaikan */ }
+});
+
+document.addEventListener('change', (event) => {
+    const form = event.target.closest?.('form[data-auto-submit]');
+    if (form && event.target.matches('select, input[type=checkbox], input[type=radio]')) applyFilters(form);
+});
+
+document.addEventListener('input', (event) => {
+    const form = event.target.closest?.('form[data-auto-submit]');
+    if (! form || ! event.target.matches('input[type=text], input[type=search]')) return;
+    clearTimeout(autoSubmitTimers.get(form));
+    autoSubmitTimers.set(form, setTimeout(() => applyFilters(form), AUTO_SUBMIT_DELAY));
+});
+
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (! (form instanceof HTMLFormElement) || ! form.matches('[data-auto-submit]')) return;
+    event.preventDefault();
+    delete form.dataset.autoSubmitInitial;
+    applyFilters(form);
+});
+
+/**
  * Editor teks kaya (Tiptap). Dimuat dinamis supaya halaman publik tidak ikut menanggung ukurannya.
  * Pemakaian lewat komponen Blade <x-rich-editor>.
  */

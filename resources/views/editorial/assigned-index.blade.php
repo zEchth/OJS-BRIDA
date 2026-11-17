@@ -11,12 +11,11 @@
         <x-stat-grid :stats="$stats" />
     @endif
 
-    <form method="GET" action="{{ route('journal.editorial.assigned.index', $journal) }}" class="{{ $filter !== 'production' ? 'mt-6 ' : '' }}mb-4 flex flex-wrap items-end gap-3">
+    <form method="GET" data-auto-submit action="{{ route('journal.editorial.assigned.index', $journal) }}" class="{{ $filter !== 'production' ? 'mt-6 ' : '' }}mb-4 flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
         <div class="w-full sm:w-52">
             <x-select size="compact" name="filter" aria-label="Filter" class="border-line-strong!" :options="$filters" :value="$filter" placeholder="Semua naskah" />
         </div>
-        <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
     </form>
 
     <x-panel>

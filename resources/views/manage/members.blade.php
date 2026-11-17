@@ -13,7 +13,7 @@
 
     @php $hasFilter = request()->filled('q') || request()->filled('role') || request()->filled('status'); @endphp
 
-    <form method="GET" action="{{ route('journal.manage.members.index', $journal) }}" class="flex flex-wrap items-end gap-3">
+    <form method="GET" data-auto-submit action="{{ route('journal.manage.members.index', $journal) }}" class="flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari nama, email, atau afiliasi..." />
         <div class="w-full sm:w-48">
             <x-select size="compact" name="role" aria-label="Peran" standalone class="border-line-strong!" :value="request('role')" placeholder="Semua peran" :options="$filterRoles" />
@@ -25,7 +25,6 @@
         @if ($hasFilter)
             <x-button variant="ghost" size="sm" :href="route('journal.manage.members.index', $journal)">Reset</x-button>
         @endif
-        <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
     </form>
 
     <x-panel class="mt-4">

@@ -10,7 +10,7 @@
         Naskah yang sudah diterima dan belum terbit. Anda tidak membuka isi naskah di sini; satu-satunya tindakan adalah menghentikan naskah bermasalah dengan alasan tercatat.
     </p>
 
-    <form method="GET" action="{{ route('journal.manage.accepted.index', $journal) }}" class="flex flex-wrap items-end gap-3">
+    <form method="GET" data-auto-submit action="{{ route('journal.manage.accepted.index', $journal) }}" class="flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul naskah..." />
         <div class="w-full sm:w-52">
             <x-select size="compact" name="status" aria-label="Status" standalone class="border-line-strong!" :value="request('status')" placeholder="Semua status" :options="$statuses" />
@@ -18,7 +18,6 @@
         @if ($hasFilter)
             <x-button variant="ghost" size="sm" :href="route('journal.manage.accepted.index', $journal)">Reset</x-button>
         @endif
-        <x-button type="submit" variant="gold" size="sm">Terapkan</x-button>
     </form>
 
     <x-panel class="mt-4">
