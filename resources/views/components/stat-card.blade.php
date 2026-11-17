@@ -26,23 +26,23 @@
 <{{ $tag }}
     @if ($href) href="{{ $href }}" @endif
     style="animation-delay: {{ (int) $delay }}ms"
-    {{ $attributes->merge(['class' => 'group relative block overflow-hidden rounded-xl border border-line-strong bg-white px-5 py-4 shadow-card transition duration-300 ease-out animate-fade-up motion-reduce:animate-none '.$interactive]) }}
+    {{ $attributes->merge(['class' => 'group relative block overflow-hidden rounded-xl border border-line-strong bg-white px-4 py-5 shadow-card transition duration-300 ease-out animate-fade-up motion-reduce:animate-none '.$interactive]) }}
 >
     <span class="absolute inset-x-0 top-0 h-0.5 origin-left transition-transform duration-300 {{ $t['bar'] }} {{ $barState }}" aria-hidden="true"></span>
 
-    <div class="flex items-start justify-between gap-3">
-        <p class="text-[0.6875rem] font-bold uppercase tracking-wide text-muted">{{ $label }}</p>
+    <div class="flex items-start justify-between gap-2">
+        <p class="text-xs font-bold uppercase leading-snug tracking-wide text-muted">{{ $label }}</p>
 
         @if ($icon)
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition duration-300 {{ $t['chip'] }} {{ $href ? 'group-hover:scale-110' : '' }}">
-                <x-icon :name="$icon" class="h-[1.125rem] w-[1.125rem]" />
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition duration-300 {{ $t['chip'] }} {{ $href ? 'group-hover:scale-110' : '' }}">
+                <x-icon :name="$icon" class="h-4 w-4" />
             </span>
         @endif
     </div>
 
     @if ($numeric)
         <p
-            class="mt-3 text-3xl font-bold tabular-nums tracking-tight {{ $t['text'] }}"
+            class="mt-2.5 text-xl font-bold tabular-nums tracking-tight {{ $t['text'] }}"
             x-data="{
                 shown: '{{ $formatted }}',
                 init() {
@@ -63,14 +63,14 @@
             x-text="shown"
         >{{ $formatted }}</p>
     @else
-        <p class="mt-3 text-3xl font-bold tracking-tight {{ $t['text'] }}">{{ $formatted }}</p>
+        <p class="mt-2.5 text-xl font-bold tracking-tight {{ $t['text'] }}">{{ $formatted }}</p>
     @endif
 
     @if ($hint)
-        <p class="mt-1 text-xs text-muted">{{ $hint }}</p>
+        <p class="mt-0.5 text-[0.6875rem] text-muted">{{ $hint }}</p>
     @endif
 
     @if ($href)
-        <svg class="absolute bottom-4 right-4 h-4 w-4 -translate-x-1 text-gold opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        <svg class="absolute bottom-3 right-3 h-3.5 w-3.5 -translate-x-1 text-gold opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
     @endif
 </{{ $tag }}>

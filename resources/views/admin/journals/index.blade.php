@@ -191,7 +191,7 @@
 
                 <aside x-show="staffPanel !== null" x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
                        x-transition:leave="transition duration-150 ease-in" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"
-                       class="absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-line-strong bg-white shadow-pop">
+                       class="absolute inset-y-0 right-0 flex w-full max-w-2xl flex-col overflow-hidden rounded-l-2xl border-l border-line-strong bg-white shadow-pop">
                     <header class="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
                         <div class="min-w-0">
                             <p class="text-xs font-semibold text-muted">Staf jurnal</p>
