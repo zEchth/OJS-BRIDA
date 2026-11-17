@@ -8,14 +8,14 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**
- * Pengaturan Crossref jurnal untuk Admin Jurnal, EIC, dan Admin Sistem. Kolom ditulis satu per satu
+ * Pengaturan Crossref jurnal untuk Admin Jurnal dan Admin Sistem (tab Crossref & DOI di Atur Jurnal). Kolom ditulis satu per satu
  * (bukan mass assignment) dan kata sandi tidak pernah dikirim ke tampilan.
  */
 class CrossrefSettingsController extends Controller
 {
     public function edit(Journal $journal): View
     {
-        return view('crossref.edit', [
+        return view('manage.crossref', [
             'journal'     => $journal,
             'hasPassword' => filled($journal->crossref_password),
         ]);
@@ -37,6 +37,6 @@ class CrossrefSettingsController extends Controller
 
         $journal->save();
 
-        return redirect()->route('journal.crossref.edit', $journal)->with('status', 'Pengaturan Crossref disimpan.');
+        return redirect()->route('journal.manage.crossref.edit', $journal)->with('status', 'Pengaturan Crossref disimpan.');
     }
 }

@@ -16,6 +16,6 @@ class JournalSettingsRequest extends JournalRequest
 
     public function rules(): array
     {
-        return Arr::except(parent::rules(), ['slug', 'status', 'is_featured']);
+        return Arr::except(parent::rules(), ['slug', 'status', 'is_featured', 'doi_prefix']);
     }
 }

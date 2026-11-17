@@ -15,7 +15,7 @@ it('menampilkan Atur Jurnal Umum sebagai detail dengan Edit yang membuka panel s
     $this->actingAs($this->admin)->get(route('journal.manage.settings.edit', $this->journal))
         ->assertOk()
         ->assertSee('Penerbit Panel')
-        ->assertSee("\$dispatch('open-edit')", false)
+        ->assertSee('editOpen = true', false)
         ->assertSee('Ubah pengaturan jurnal')
         ->assertSee('action="'.route('journal.manage.settings.update', $this->journal).'"', false);
 });
@@ -66,10 +66,10 @@ it('menampilkan tim editorial sebagai detail dengan panel samping untuk penganta
 it('menampilkan Crossref dan DOI sebagai detail dengan Edit yang membuka panel samping', function () {
     $this->journal->update(['doi_prefix' => '10.12345', 'crossref_username' => 'depositor-uji']);
 
-    $this->actingAs($this->admin)->get(route('journal.crossref.edit', $this->journal))
+    $this->actingAs($this->admin)->get(route('journal.manage.crossref.edit', $this->journal))
         ->assertOk()
         ->assertSee('10.12345')
         ->assertSee('depositor-uji')
-        ->assertSee("\$dispatch('open-edit')", false)
-        ->assertSee('action="'.route('journal.crossref.update', $this->journal).'"', false);
+        ->assertSee('editOpen = true', false)
+        ->assertSee('action="'.route('journal.manage.crossref.update', $this->journal).'"', false);
 });

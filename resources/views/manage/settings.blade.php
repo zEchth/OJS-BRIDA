@@ -99,10 +99,9 @@
             <dl class="space-y-5 p-5">
                 <x-detail-item label="Deskripsi jurnal"><span class="whitespace-pre-line">{{ $journal->description }}</span></x-detail-item>
                 <x-detail-item label="Fokus dan ruang lingkup"><span class="whitespace-pre-line">{{ $journal->focus_scope }}</span></x-detail-item>
-                <div class="grid gap-5 sm:grid-cols-3">
+                <div class="grid gap-5 sm:grid-cols-2">
                     <x-detail-item label="Email kontak" :value="$journal->contact_email" />
                     <x-detail-item label="Situs web" :value="$journal->website" />
-                    <x-detail-item label="Prefix DOI" :value="$journal->doi_prefix" />
                 </div>
             </dl>
         </x-panel>
@@ -148,10 +147,9 @@
             <x-textarea size="compact" name="description" label="Deskripsi jurnal" rows="4" :value="$journal->description" />
             <x-textarea size="compact" name="focus_scope" label="Fokus dan ruang lingkup" rows="4" :value="$journal->focus_scope"
                         hint="Satu topik per baris. Ditampilkan pada halaman jurnal." />
-            <div class="grid gap-5 sm:grid-cols-3">
+            <div class="grid gap-5 sm:grid-cols-2">
                 <x-input size="compact" name="contact_email" type="email" label="Email kontak" :value="$journal->contact_email" required />
                 <x-input size="compact" name="website" type="url" label="Situs web" :value="$journal->website" placeholder="https://" />
-                <x-input size="compact" name="doi_prefix" label="Prefix DOI" :value="$journal->doi_prefix" placeholder="10.12345" />
             </div>
         </div>
     </x-panel>

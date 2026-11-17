@@ -73,7 +73,7 @@ Naskah yang diterima melewati rantai terstruktur. **Copyediting:** SE yang ditug
 38. Sebagai EIC, saya ingin menjadwalkan edisi dengan tanggal terbit, sehingga status edisi `scheduled` dan artikelnya `scheduled`.
 39. Sebagai EIC, saya ingin menerbitkan edisi (sekarang atau pada tanggal terjadwal), sehingga edisi `published` dan artikelnya `published` dengan tanggal terbit.
 40. Sebagai EIC, saya ingin edisi tidak bisa diterbitkan bila kosong atau ada artikel tanpa galley.
-41. Sebagai EIC, saya ingin pengaturan Crossref jurnal (username, password, prefix DOI, mode uji atau produksi) di halaman pengaturan, dengan kredensial tersimpan terenkripsi dan tidak pernah ditampilkan ulang.
+41. Sebagai EIC, saya ingin pengaturan Crossref jurnal (username, password, prefix DOI, mode uji atau produksi) di halaman pengaturan, dengan kredensial tersimpan terenkripsi dan tidak pernah ditampilkan ulang. *(Diubah: pengaturan ini kini dikelola Admin Jurnal sebagai tab Crossref & DOI di Atur Jurnal; EIC tidak lagi mengubahnya. Lihat `.scratch/crossref-di-atur-jurnal/spec.md`.)*
 42. Sebagai EIC, saya ingin saat artikel terbit, pendaftaran DOI ke Crossref berjalan di antrean, bukan di request web, supaya penerbitan tidak lambat atau gagal karena jaringan.
 43. Sebagai EIC, saya ingin melihat status DOI tiap artikel (belum didaftarkan, menunggu, terdaftar, gagal) dan pesan galat terakhir.
 44. Sebagai EIC, saya ingin tombol "Coba lagi" untuk DOI yang gagal, supaya saya tidak perlu minta developer.

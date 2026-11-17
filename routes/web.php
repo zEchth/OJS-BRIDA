@@ -298,14 +298,6 @@ Route::prefix('j/{journal:slug}')
             ->middleware('journal')
             ->name('template.download');
 
-        // Pengaturan Crossref dan prefix DOI: Admin Jurnal, EIC, dan Admin Sistem
-        Route::get('crossref', [CrossrefSettingsController::class, 'edit'])
-            ->middleware(['journal:any', 'auth', 'active', 'context', 'role:journal_admin,eic,system_admin'])
-            ->name('crossref.edit');
-        Route::put('crossref', [CrossrefSettingsController::class, 'update'])
-            ->middleware(['journal:any', 'auth', 'active', 'context', 'role:journal_admin,eic,system_admin'])
-            ->name('crossref.update');
-
         // Admin Jurnal + Admin Sistem (boleh untuk jurnal yang belum aktif agar bisa dikonfigurasi)
         Route::prefix('manage')
             ->name('manage.')
@@ -316,6 +308,10 @@ Route::prefix('j/{journal:slug}')
                 // Pengaturan jurnal
                 Route::get('settings', [JournalSettingsController::class, 'edit'])->name('settings.edit');
                 Route::put('settings', [JournalSettingsController::class, 'update'])->name('settings.update');
+
+                // Crossref dan prefix DOI (tab Atur Jurnal)
+                Route::get('crossref', [CrossrefSettingsController::class, 'edit'])->name('crossref.edit');
+                Route::put('crossref', [CrossrefSettingsController::class, 'update'])->name('crossref.update');
 
                 // Seksi dan jenis naskah
                 Route::get('structure', [StructureController::class, 'index'])->name('structure');

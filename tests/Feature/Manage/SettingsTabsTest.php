@@ -14,7 +14,7 @@ beforeEach(function () {
 it('menampilkan tab Umum, Halaman, Persyaratan & Template, dan Sampul di Atur Jurnal', function () {
     $response = $this->actingAs($this->admin)->get(route('journal.manage.settings.edit', $this->journal))->assertOk();
 
-    foreach (['journal.manage.pages.index', 'journal.manage.requirements.index', 'journal.manage.cover.edit'] as $route) {
+    foreach (['journal.manage.pages.index', 'journal.manage.requirements.index', 'journal.manage.crossref.edit', 'journal.manage.cover.edit'] as $route) {
         $response->assertSee(route($route, $this->journal), false);
     }
 
@@ -33,6 +33,7 @@ it('tidak lagi punya menu Halaman Jurnal, dan Atur Jurnal aktif di semua tab', f
     'journal.manage.settings.edit',
     'journal.manage.pages.index',
     'journal.manage.requirements.index',
+    'journal.manage.crossref.edit',
     'journal.manage.cover.edit',
 ]);
 
@@ -134,5 +135,6 @@ it('menampilkan kartu ringkasan di semua tab Atur Jurnal', function (string $rou
     'journal.manage.settings.edit',
     'journal.manage.pages.index',
     'journal.manage.requirements.index',
+    'journal.manage.crossref.edit',
     'journal.manage.cover.edit',
 ]);

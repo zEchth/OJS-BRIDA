@@ -62,7 +62,7 @@ class CrossrefDepositor
         $submission->loadMissing('journal');
 
         if (! $this->isConfigured($submission->journal)) {
-            throw new ProductionBlockedException('Prefix atau kredensial Crossref jurnal belum lengkap. Lengkapi di Crossref & DOI.');
+            throw new ProductionBlockedException('Prefix atau kredensial Crossref jurnal belum lengkap. Admin Jurnal perlu melengkapinya di tab Crossref & DOI pada Atur Jurnal.');
         }
 
         DB::transaction(function () use ($submission, $user): void {

@@ -8,6 +8,7 @@
         'announcements' => ['Pengumuman', 'journal.manage.announcements.index'],
         'flow'         => ['Alur Publikasi', 'journal.manage.flow.edit'],
         'requirements' => ['Persyaratan & Template', 'journal.manage.requirements.index'],
+        'crossref'     => ['Crossref & DOI', 'journal.manage.crossref.edit'],
         'cover'        => ['Sampul', 'journal.manage.cover.edit'],
     ];
 @endphp

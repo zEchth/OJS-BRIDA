@@ -25,13 +25,12 @@ class Navigation
                 ['Peran',    'shield',    'admin.roles.index',    'admin.roles.*'],
             ],
             'journal_admin' => [
-                ['Atur Jurnal',          'book-open',  'journal.manage.settings.edit',  ['journal.manage.settings.*', 'journal.manage.pages.*', 'journal.manage.team.*', 'journal.manage.announcements.*', 'journal.manage.flow.*', 'journal.manage.requirements.*', 'journal.manage.templates.*', 'journal.manage.cover.*']],
+                ['Atur Jurnal',          'book-open',  'journal.manage.settings.edit',  ['journal.manage.settings.*', 'journal.manage.pages.*', 'journal.manage.team.*', 'journal.manage.announcements.*', 'journal.manage.flow.*', 'journal.manage.requirements.*', 'journal.manage.templates.*', 'journal.manage.crossref.*', 'journal.manage.cover.*']],
                 ['Seksi & Jenis Naskah', 'layers',    'journal.manage.structure',      ['journal.manage.structure', 'journal.manage.sections.*', 'journal.manage.types.*']],
                 ['Naskah Diterima',      'file-text', 'journal.manage.accepted.index', 'journal.manage.accepted.*'],
                 ['Penugasan Editor',     'user', 'journal.manage.editors.index', 'journal.manage.editors.*'],
                 ['Tenggat Tahap',        'clock',     'journal.manage.deadlines.edit', 'journal.manage.deadlines.*'],
                 ['Pengguna & Peran',     'users',     'journal.manage.members.index',  'journal.manage.members.*'],
-                ['Crossref & DOI',       'lock',      'journal.crossref.edit',         'journal.crossref.*'],
             ],
             'eic' => [
                 ['Screening',          'clipboard-check', 'journal.editorial.screening', 'journal.editorial.screening*'],
@@ -39,7 +38,6 @@ class Navigation
                 ['Semua Naskah',       'file-text',       'journal.editorial.submissions.index', 'journal.editorial.submissions.index'],
                 ['Copyediting',        'file-pen',        'journal.editorial.copyediting.index', 'journal.editorial.copyediting.*'],
                 ['Edisi',              'book-open',       'journal.editorial.issues.index', 'journal.editorial.issues.*'],
-                ['Crossref & DOI',     'lock',            'journal.crossref.edit', 'journal.crossref.*'],
             ],
             'section_editor' => [
                 ['Naskah',          'file-text',       'journal.editorial.assigned.index', 'journal.editorial.assigned.*', null],

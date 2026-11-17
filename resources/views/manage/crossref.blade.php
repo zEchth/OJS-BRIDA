@@ -1,16 +1,18 @@
-{{-- crossref/edit.blade.php -- Pengaturan Crossref dan prefix DOI jurnal: detail hanya baca, diubah lewat tombol Edit (panel samping). Kata sandi tidak pernah ditampilkan ulang. --}}
+{{-- manage/crossref.blade.php -- Tab Crossref & DOI di Atur Jurnal: pengaturan Crossref dan prefix DOI jurnal: detail hanya baca, diubah lewat tombol Edit (panel samping). Kata sandi tidak pernah ditampilkan ulang. --}}
 @php
     $complete = filled($journal->doi_prefix) && filled($journal->crossref_username) && $hasPassword;
 @endphp
-<x-layouts.app title="Crossref & DOI" heading="Crossref & DOI">
-    <x-slot:actions>
-        <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-edit')">
-            <x-icon name="pen-line" class="h-4 w-4" /> Edit
-        </x-button>
-    </x-slot:actions>
+<x-layouts.app title="Crossref & DOI" heading="Atur Jurnal">
+    <x-content-tabs :journal="$journal" active="crossref" />
 
-    <div x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }" x-on:open-edit.window="editOpen = true">
+    <div x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }">
         <x-panel title="Pendaftaran DOI ke Crossref" icon="lock" subtitle="Saat artikel terbit, DOI-nya didaftarkan ke Crossref lewat antrean. Tanpa prefix dan kredensial, penerbitan tetap berjalan tanpa DOI.">
+            <x-slot:actions>
+                <x-button type="button" variant="gold" size="sm" x-on:click="editOpen = true">
+                    <x-icon name="pen-line" class="h-4 w-4" /> Edit
+                </x-button>
+            </x-slot:actions>
+
             <div class="space-y-5 p-5">
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <span class="text-muted">Status:</span>
@@ -35,7 +37,7 @@
             </div>
         </x-panel>
 
-        <x-side-panel model="editOpen" title="Ubah pengaturan Crossref" :action="route('journal.crossref.update', $journal)" method="PUT" submit="Simpan pengaturan" width="max-w-xl">
+        <x-side-panel model="editOpen" title="Ubah pengaturan Crossref" :action="route('journal.manage.crossref.update', $journal)" method="PUT" submit="Simpan pengaturan" width="max-w-xl">
             <div class="space-y-4" autocomplete="off">
                 <x-input size="compact" name="doi_prefix" label="Prefix DOI" placeholder="10.12345" :value="old('doi_prefix', $journal->doi_prefix)" hint="Diberikan Crossref kepada penerbit. Format 10.xxxx." />
 

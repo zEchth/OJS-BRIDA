@@ -2,6 +2,7 @@
 
 use App\Enums\RoleSlug;
 use App\Models\Journal;
+use App\Support\Navigation;
 use Illuminate\Support\Facades\DB;
 
 beforeEach(function () {
@@ -22,17 +23,18 @@ function crossrefPayload(array $overrides = []): array
 
 function crossrefUrl(object $test, string $name = 'edit'): string
 {
-    return route("journal.crossref.{$name}", $test->journal);
+    return route("journal.manage.crossref.{$name}", $test->journal);
 }
 
-it('membuka halaman pengaturan untuk Admin Jurnal, EIC, dan Admin Sistem', function () {
-    foreach ([$this->admin, $this->eic, userWithRole(RoleSlug::SystemAdmin)] as $user) {
+it('membuka halaman pengaturan untuk Admin Jurnal dan Admin Sistem', function () {
+    foreach ([$this->admin, userWithRole(RoleSlug::SystemAdmin)] as $user) {
         $this->actingAs($user)->get(crossrefUrl($this))->assertOk()->assertSee('Pendaftaran DOI ke Crossref');
     }
 });
 
-it('menolak peran lain dan pengguna jurnal lain', function (string $actor) {
+it('menolak peran lain dan pengguna jurnal lain, termasuk EIC', function (string $actor) {
     $user = match ($actor) {
+        'eic'                 => $this->eic,
         'section-editor'      => userWithRole(RoleSlug::SectionEditor, $this->journal),
         'copy-editor'         => userWithRole(RoleSlug::CopyEditor, $this->journal),
         'reviewer'            => userWithRole(RoleSlug::Reviewer, $this->journal),
@@ -45,10 +47,10 @@ it('menolak peran lain dan pengguna jurnal lain', function (string $actor) {
     $this->actingAs($user)->put(crossrefUrl($this, 'update'), crossrefPayload())->assertForbidden();
 
     expect($this->journal->fresh()->crossref_username)->toBeNull();
-})->with(['section-editor', 'copy-editor', 'reviewer', 'author', 'admin-other-journal', 'eic-other-journal']);
+})->with(['eic', 'section-editor', 'copy-editor', 'reviewer', 'author', 'admin-other-journal', 'eic-other-journal']);
 
 it('menyimpan pengaturan dengan kata sandi terenkripsi', function () {
-    $this->actingAs($this->eic)->put(crossrefUrl($this, 'update'), crossrefPayload(['crossref_mode' => 'production']))
+    $this->actingAs($this->admin)->put(crossrefUrl($this, 'update'), crossrefPayload(['crossref_mode' => 'production']))
         ->assertRedirect(crossrefUrl($this))->assertSessionHasNoErrors();
 
     $journal = $this->journal->fresh();
@@ -143,14 +145,32 @@ it('mengizinkan pengaturan untuk jurnal yang belum aktif', function () {
     $pending = Journal::factory()->pending()->create();
     $admin   = userWithRole(RoleSlug::JournalAdmin, $pending);
 
-    $this->actingAs($admin)->put(route('journal.crossref.update', $pending), crossrefPayload())->assertSessionHasNoErrors();
+    $this->actingAs($admin)->put(route('journal.manage.crossref.update', $pending), crossrefPayload())->assertSessionHasNoErrors();
 
     expect($pending->fresh()->doi_prefix)->toBe('10.12345');
 });
 
-it('menampilkan menu Crossref & DOI di sidebar Admin Jurnal dan EIC saja', function () {
-    $this->actingAs($this->admin)->get(route('journal.manage.settings.edit', $this->journal))->assertSee(crossrefUrl($this), false);
-    $this->actingAs($this->eic)->get(route('journal.editorial.screening', $this->journal))->assertSee(crossrefUrl($this), false);
+it('menampilkan Crossref & DOI sebagai tab Atur Jurnal, bukan menu sidebar, dan tidak lagi untuk EIC', function () {
+    $this->actingAs($this->admin)->get(route('journal.manage.settings.edit', $this->journal))
+        ->assertOk()
+        ->assertSee(crossrefUrl($this), false)
+        ->assertSee('Crossref &amp; DOI', false);
 
+    $assignment = $this->admin->journalRoles()->with(['role', 'journal'])->first();
+    expect(collect(Navigation::for($assignment))->pluck('label')->all())->not->toContain('Crossref & DOI');
+
+    $this->actingAs($this->eic)->get(route('journal.editorial.screening', $this->journal))->assertOk()->assertDontSee(crossrefUrl($this), false);
     $this->actingAs(userWithRole(RoleSlug::SectionEditor, $this->journal))->get(route('journal.editorial.assigned.index', $this->journal))->assertOk()->assertDontSee(crossrefUrl($this), false);
+});
+
+it('tidak lagi mengubah prefix DOI lewat tab Umum Atur Jurnal', function () {
+    $this->journal->update(['doi_prefix' => '10.99999']);
+
+    $this->actingAs($this->admin)->get(route('journal.manage.settings.edit', $this->journal))->assertOk()->assertDontSee('name="doi_prefix"', false);
+
+    $this->actingAs($this->admin)->put(route('journal.manage.settings.update', $this->journal), [
+        'name' => $this->journal->name, 'contact_email' => 'a@b.id', 'doi_prefix' => '10.11111',
+    ]);
+
+    expect($this->journal->fresh()->doi_prefix)->toBe('10.99999');
 });
