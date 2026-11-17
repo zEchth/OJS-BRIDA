@@ -1,14 +1,14 @@
 {{-- components/accreditation-fields.blade.php
      Isian akreditasi SINTA (peringkat, nomor SK, masa berlaku, tautan profil). Dipakai di Atur Jurnal dan form Admin Sistem (peringatan statusnya: x-accreditation-alert).
      Prefill dari catatan terbaru (termasuk yang sudah kedaluwarsa) agar pengelola bisa memperbaruinya. Props: journal. --}}
-@props(['journal'])
+@props(['journal', 'anchor' => true])
 
 @php
     $latest = $journal->exists ? $journal->accreditations()->first() : null;
     $date   = fn (string $field) => $latest?->{$field}?->toDateString();
 @endphp
 
-<div id="akreditasi" class="space-y-4 sm:col-span-2 scroll-mt-24">
+<div @if ($anchor) id="akreditasi" @endif class="space-y-4 sm:col-span-2 scroll-mt-24">
     <div class="grid gap-5 sm:grid-cols-2">
         <x-select size="compact" name="accreditation_rank" label="Akreditasi SINTA" :value="old('accreditation_rank', $latest?->rank)" placeholder="Belum terakreditasi"
                   :options="[1 => 'SINTA 1', 2 => 'SINTA 2', 3 => 'SINTA 3', 4 => 'SINTA 4', 5 => 'SINTA 5', 6 => 'SINTA 6']"

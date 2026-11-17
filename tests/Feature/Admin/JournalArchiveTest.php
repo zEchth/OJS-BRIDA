@@ -39,8 +39,8 @@ describe('jalur satuan', function () {
     it('menolak mengarsipkan jurnal dengan naskah dalam review', function (Closure $archive) {
         $journal = journalWithSubmissions(['in_review', 'in_review', 'draft']);
 
-        $archive($this->actingAs($this->admin)->from(route('admin.journals.edit', $journal)), $journal)
-            ->assertRedirect(route('admin.journals.edit', $journal))
+        $archive($this->actingAs($this->admin)->from(route('admin.journals.show', $journal)), $journal)
+            ->assertRedirect(route('admin.journals.show', $journal))
             ->assertSessionHasErrors(['status' => "{$journal->name} masih punya 2 naskah berjalan dan belum dapat diarsipkan."]);
 
         expect($journal->fresh()->status)->toBe(Journal::STATUS_ACTIVE);

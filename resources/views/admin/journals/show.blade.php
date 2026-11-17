@@ -1,4 +1,4 @@
-{{-- admin/journals/show.blade.php -- Detail jurnal (hanya baca). Perubahan dilakukan lewat tombol Edit. --}}
+{{-- admin/journals/show.blade.php -- Detail jurnal (hanya baca). Perubahan dilakukan lewat tombol Edit (panel samping). --}}
 @php
     $latest = $journal->latestAccreditation;
     $status = $latest?->status();
@@ -11,7 +11,7 @@
     <x-slot:actions>
         <div class="flex items-center gap-2">
             <x-button variant="outline" size="sm" :href="route('admin.journals.index')">Kembali</x-button>
-            <x-button variant="gold" size="sm" :href="route('admin.journals.edit', $journal)">
+            <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-edit')">
                 <x-icon name="pen-line" class="h-4 w-4" /> Edit
             </x-button>
         </div>
@@ -19,7 +19,7 @@
 
     <x-accreditation-alert :journal="$journal" class="mb-6" />
 
-    <div class="space-y-6">
+    <div class="space-y-6" x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }" x-on:open-edit.window="editOpen = true">
         <x-panel title="Identitas jurnal" subtitle="Nama, nomor ISSN, akreditasi, dan penerbit.">
             <dl class="grid gap-5 p-5 sm:grid-cols-2">
                 <x-detail-item label="Nama jurnal" :value="$journal->name" class="sm:col-span-2" />
@@ -82,5 +82,9 @@
                 <x-detail-item label="Jurnal Unggulan" :value="$journal->is_featured ? 'Ya, tampil di beranda' : 'Tidak'" />
             </dl>
         </x-panel>
+
+        <x-side-panel model="editOpen" title="Ubah jurnal" :action="route('admin.journals.update', $journal)" method="PUT" submit="Simpan perubahan">
+            @include('admin.journals._fields', ['journal' => $journal, 'inPanel' => true])
+        </x-side-panel>
     </div>
 </x-layouts.app>

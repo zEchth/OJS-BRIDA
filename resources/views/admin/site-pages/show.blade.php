@@ -1,15 +1,16 @@
-{{-- admin/site-pages/show.blade.php -- Detail halaman portal (hanya baca). Isi diubah lewat tombol Edit. --}}
+{{-- admin/site-pages/show.blade.php -- Detail halaman portal (hanya baca). Isi diubah lewat tombol Edit (panel samping). --}}
+@php $isActive = session()->hasOldInput() ? (bool) old('is_active') : (bool) $page->is_active; @endphp
 <x-layouts.app :title="$page->title" heading="Halaman Portal">
     <x-slot:actions>
         <div class="flex items-center gap-2">
             <x-button variant="outline" size="sm" :href="route('admin.site-pages.index')">Kembali</x-button>
-            <x-button variant="gold" size="sm" :href="route('admin.site-pages.edit', $page)">
+            <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-edit')">
                 <x-icon name="pen-line" class="h-4 w-4" /> Edit
             </x-button>
         </div>
     </x-slot:actions>
 
-    <div class="space-y-6">
+    <div class="space-y-6" x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }" x-on:open-edit.window="editOpen = true">
         <x-panel title="Isi halaman">
             <dl class="grid gap-5 p-5 sm:grid-cols-2">
                 <x-detail-item label="Judul halaman" :value="$page->title" />
@@ -30,5 +31,22 @@
                 @endif
             </div>
         </x-panel>
+
+        <x-side-panel model="editOpen" title="Ubah halaman portal" :action="route('admin.site-pages.update', $page)" method="PUT" submit="Simpan halaman">
+            <x-input size="compact" name="title" label="Judul halaman" :value="$page->title" required />
+
+            <div class="rounded-md bg-sand px-4 py-3 text-xs text-ink/80">
+                Alamat halaman: <strong>/{{ $page->slug }}</strong> <span class="text-muted">(tidak dapat diubah)</span>
+            </div>
+
+            <x-rich-editor name="content" label="Konten" :value="$page->content" :upload-url="route('admin.site-pages.image')" />
+
+            <div>
+                <x-toggle name="is_active" value="1" :checked="$isActive" label="Halaman aktif" description="Tampil di situs publik. Konten tidak boleh kosong." />
+                @error('is_active')
+                    <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p>
+                @enderror
+            </div>
+        </x-side-panel>
     </div>
 </x-layouts.app>

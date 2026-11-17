@@ -78,11 +78,6 @@ class JournalController extends Controller
         return view('admin.journals.show', compact('journal'));
     }
 
-    public function edit(Journal $journal): View
-    {
-        return view('admin.journals.edit', compact('journal'));
-    }
-
     public function update(JournalRequest $request, Journal $journal, JournalAccreditationRecorder $accreditation): RedirectResponse
     {
         $blocker = $this->archiveBlocker($journal, $request->validated('status'));

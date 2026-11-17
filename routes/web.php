@@ -188,7 +188,7 @@ Route::prefix('admin')
         Route::get('/', fn () => redirect()->route('dashboard'))->name('index');
 
         // Jurnal
-        Route::resource('journals', AdminJournalController::class)->except(['destroy']);
+        Route::resource('journals', AdminJournalController::class)->except(['edit', 'destroy']);
         Route::patch('journals/{journal}/status', [AdminJournalController::class, 'updateStatus'])->name('journals.status');
         Route::post('journals/{journal}/staff', [AssignmentController::class, 'storeForJournal'])->name('journals.staff.store');
 
@@ -207,7 +207,6 @@ Route::prefix('admin')
         Route::post('site-pages/image', [AdminSitePageController::class, 'image'])->name('site-pages.image');
         Route::get('site-pages', [AdminSitePageController::class, 'index'])->name('site-pages.index');
         Route::get('site-pages/{sitePage}', [AdminSitePageController::class, 'show'])->name('site-pages.show');
-        Route::get('site-pages/{sitePage}/edit', [AdminSitePageController::class, 'edit'])->name('site-pages.edit');
         Route::put('site-pages/{sitePage}', [AdminSitePageController::class, 'update'])->name('site-pages.update');
 
         // Ringkasan peran

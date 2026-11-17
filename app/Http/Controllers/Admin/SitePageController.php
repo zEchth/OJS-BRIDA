@@ -23,11 +23,6 @@ class SitePageController extends Controller
         return view('admin.site-pages.show', ['page' => $sitePage, 'html' => RichText::render($sitePage->content)]);
     }
 
-    public function edit(SitePage $sitePage): View
-    {
-        return view('admin.site-pages.edit', ['page' => $sitePage]);
-    }
-
     public function update(Request $request, SitePage $sitePage): RedirectResponse
     {
         $request->merge(['is_active' => $request->boolean('is_active')]);

@@ -194,7 +194,7 @@ describe('halaman akreditasi', function () {
 });
 
 describe('detail halaman', function () {
-    it('membuka detail hanya baca lebih dulu, dengan tombol Edit ke form ubah', function () {
+    it('membuka detail lebih dulu, dengan Edit yang membuka panel samping', function () {
         $page = ($this->page)('tentang');
         $page->update(['content' => '<p>Isi tentang portal</p>', 'is_active' => true]);
 
@@ -204,8 +204,8 @@ describe('detail halaman', function () {
         $this->actingAs($this->sysAdmin)->get(route('admin.site-pages.show', $page))
             ->assertOk()
             ->assertSee('Isi tentang portal')
-            ->assertSee(route('admin.site-pages.edit', $page), false)
-            ->assertDontSee('action="'.route('admin.site-pages.update', $page).'"', false);
+            ->assertSee('Ubah halaman portal')
+            ->assertSee('action="'.route('admin.site-pages.update', $page).'"', false);
     });
 
     it('kembali ke detail sesudah menyimpan', function () {

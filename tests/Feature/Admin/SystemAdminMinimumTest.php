@@ -156,12 +156,12 @@ describe('staf di daftar jurnal', function () {
             ->assertSee(route('admin.assignments.toggle', $eicRole), false);
     });
 
-    it('tidak lagi menampilkan panel staf di halaman ubah jurnal', function () {
+    it('tidak menampilkan panel staf di halaman detail jurnal', function () {
         [$admin] = systemAdmin();
         $journal = Journal::factory()->create();
         userWithRole(RoleSlug::Eic, $journal);
 
-        $this->actingAs($admin)->get(route('admin.journals.edit', $journal))
+        $this->actingAs($admin)->get(route('admin.journals.show', $journal))
             ->assertOk()
             ->assertDontSee('Tambah staf')
             ->assertDontSee('Reviewer aktif');
@@ -190,7 +190,7 @@ describe('staf di daftar jurnal', function () {
 });
 
 describe('detail jurnal', function () {
-    it('membuka detail hanya baca lebih dulu, dengan tombol Edit ke form ubah', function () {
+    it('membuka detail lebih dulu, dengan Edit yang membuka panel samping', function () {
         [$admin] = systemAdmin();
         $journal = Journal::factory()->create(['publisher' => 'Penerbit Contoh']);
 
@@ -204,9 +204,8 @@ describe('detail jurnal', function () {
             ->assertSee('Penerbit Contoh')
             ->assertSee('Open access')
             ->assertSee('Double blind')
-            ->assertSee(route('admin.journals.edit', $journal), false)
-            ->assertDontSee('action="'.route('admin.journals.update', $journal).'"', false)
-            ->assertDontSee('name="name"', false);
+            ->assertSee('Ubah jurnal')
+            ->assertSee('action="'.route('admin.journals.update', $journal).'"', false);
     });
 
     it('hanya dapat dibuka Admin Sistem', function () {

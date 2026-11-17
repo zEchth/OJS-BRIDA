@@ -115,7 +115,7 @@ it('menutup dan membuka kembali penerimaan naskah lewat form jurnal Admin Sistem
     $url         = route('admin.journals.update', $this->journal);
     $payload     = settingsPayload($this->journal, ['slug' => $this->journal->slug, 'status' => $this->journal->status]);
 
-    $this->actingAs($systemAdmin)->get(route('admin.journals.edit', $this->journal))
+    $this->actingAs($systemAdmin)->get(route('admin.journals.show', $this->journal))
         ->assertOk()
         ->assertSee('name="accepting_submissions"', false);
 

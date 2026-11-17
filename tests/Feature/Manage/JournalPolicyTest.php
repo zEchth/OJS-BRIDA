@@ -16,7 +16,7 @@ dataset('form jurnal', [
     ],
     'Admin Sistem' => [
         fn (Journal $journal) => userWithRole(RoleSlug::SystemAdmin),
-        fn (Journal $journal) => route('admin.journals.edit', $journal),
+        fn (Journal $journal) => route('admin.journals.show', $journal),
         fn (Journal $journal) => route('admin.journals.update', $journal),
         fn (Journal $journal) => ['slug' => $journal->slug, 'status' => $journal->status],
     ],
