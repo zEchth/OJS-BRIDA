@@ -305,3 +305,41 @@ describe('tautan', function () {
             ->assertOk()->assertSee('docs.google.com')->assertSee('Tautan');
     });
 });
+
+describe('panel ubah', function () {
+    it('membuka panel dari daftar tanpa halaman ubah terpisah', function () {
+        $template = storedTemplate($this->journal, ['label' => 'Template Panel']);
+
+        $this->actingAs($this->admin)
+            ->get(route('journal.manage.templates.index', $this->journal))
+            ->assertOk()
+            ->assertSee("editTemplate('{$template->id}')", false)
+            ->assertSee('Template Panel')
+            ->assertSee(route('journal.manage.templates.update', [$this->journal, $template]), false)
+            ->assertDontSee(route('journal.manage.templates.edit', [$this->journal, $template]), false);
+    });
+
+    it('mengarahkan alamat ubah lama ke daftar template', function () {
+        $template = storedTemplate($this->journal);
+
+        $this->actingAs($this->admin)
+            ->get(route('journal.manage.templates.edit', [$this->journal, $template]))
+            ->assertRedirect(route('journal.manage.templates.index', $this->journal));
+    });
+
+    it('membuka kembali panel dengan isian lama saat ubah gagal divalidasi', function () {
+        $template = storedTemplate($this->journal);
+
+        $this->actingAs($this->admin)
+            ->from(route('journal.manage.templates.index', $this->journal))
+            ->put(route('journal.manage.templates.update', [$this->journal, $template]), [
+                '_editing_template' => (string) $template->id, 'source' => 'file', 'label' => '', 'is_active' => 1,
+            ])
+            ->assertRedirect(route('journal.manage.templates.index', $this->journal))
+            ->assertSessionHasErrors('label');
+
+        $this->actingAs($this->admin)
+            ->get(route('journal.manage.templates.index', $this->journal))
+            ->assertSee("templateEditing: '{$template->id}'", false);
+    });
+});

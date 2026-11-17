@@ -52,14 +52,10 @@ class TemplateController extends Controller
             ->with('status', 'Template ditambahkan.');
     }
 
-    public function edit(Journal $journal, JournalTemplate $template): View
+    /** Ubah template kini lewat panel pada daftar; alamat lama diarahkan ke sana. */
+    public function edit(Journal $journal, JournalTemplate $template): RedirectResponse
     {
-        return view('manage.template-edit', [
-            'journal'   => $journal,
-            'template'  => $template,
-            'types'     => $this->typeOptions($journal),
-            'languages' => self::LANGUAGES,
-        ]);
+        return redirect()->route('journal.manage.templates.index', $journal);
     }
 
     public function update(Request $request, Journal $journal, JournalTemplate $template): RedirectResponse
