@@ -128,7 +128,7 @@ Layout dasbor + stepper horizontal 6 langkah: **Pilih Jurnal (0) → Persyaratan
 
 | Peran | Menu | Kartu ringkasan | Daftar utama |
 |---|---|---|---|
-| Admin Sistem | Dasbor, Jurnal, Pengguna, Kategori*, Peran, Pengaturan | Total Jurnal, Pengguna Aktif, Submisi Tertunda, Artikel Terbit | Tabel Direktori Jurnal Global (referensi ada) |
+| Admin Sistem | Dasbor, Jurnal, Pengguna, Halaman Portal, Peran, Pengaturan | Total Jurnal, Pengguna Aktif, Submisi Tertunda, Artikel Terbit | Tabel Direktori Jurnal Global (referensi ada) |
 | Admin Jurnal | Dasbor, Pengaturan Jurnal, Seksi dan Jenis Naskah, Tenggat Tahap, Pengguna dan Peran, Halaman Jurnal | Permintaan peran pending, Naskah aktif, Terlambat, Pengguna aktif | Permintaan peran menunggu persetujuan |
 | EIC | Dasbor, Screening, Penugasan Editor, Menunggu Keputusan, Semua Naskah | Menunggu screening, Menunggu penugasan, Menunggu keputusan, Terlambat | Antrean naskah + sisa waktu tenggat |
 | Section Editor | Dasbor, Naskah Saya, Evaluasi Review, Periksa Revisi | Naskah saya, Perlu reviewer, Perlu evaluasi, Terlambat | Naskah yang ditugaskan |
@@ -136,7 +136,7 @@ Layout dasbor + stepper horizontal 6 langkah: **Pilih Jurnal (0) → Persyaratan
 | Copy Editor | Dasbor, Penugasan, Selesai | Ditugaskan, Dikerjakan, Selesai, Terlambat | Daftar penugasan |
 | Author | **Kirim Naskah, Naskah Saya, Notifikasi** (referensi ada) | Total naskah, Dalam review, Perlu revisi, Terbit | Naskah terbaru + tombol Kirim Naskah |
 
-\*ditunda. Semua peran: Notifikasi dan Pengaturan (Profil, Kata sandi, Daftar peran).
+Semua peran: Notifikasi dan Pengaturan (Profil, Kata sandi, Daftar peran).
 
 ### Status naskah → badge
 

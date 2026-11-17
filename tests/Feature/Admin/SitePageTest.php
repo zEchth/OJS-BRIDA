@@ -42,6 +42,10 @@ describe('halaman otomatis', function () {
     it('menampilkan menu Halaman Portal di sidebar Admin Sistem', function () {
         $this->actingAs($this->sysAdmin)->get(route('admin.site-pages.index'))->assertSee('Halaman Portal');
     });
+
+    it('tidak menampilkan menu Kategori di sidebar Admin Sistem', function () {
+        $this->actingAs($this->sysAdmin)->get(route('admin.site-pages.index'))->assertDontSee('Kategori');
+    });
 });
 
 describe('sanitasi', function () {

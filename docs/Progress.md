@@ -319,7 +319,7 @@ Spec dan 3 tiket: `.scratch/fase-9-3-pengingat-akreditasi/`. Skema v3.16 (migrat
 4. Berkas review tidak punya URL publik. Unduh lewat controller setelah dicek policy. Penanda double-blind: `submission_files.visible_to_reviewer`.
 5. `reviews.comments_to_editor` tidak boleh pernah dikirim ke tampilan author.
 6. Submission ID tampil sebagai `BR-{id}` (accessor model, tanpa kolom).
-7. Menu Kategori (Admin Sistem) ditunda. Tabel kategori dibuat bila Anda menginginkannya.
+7. Tidak ada menu atau tabel Kategori; menu yang dulu ditunda dihapus dari sidebar Admin Sistem (17 November 2026).
 8. Jangan buat folder `Controllers/Public` (nama bermasalah di PHP). Pakai `Controllers/Site`.
 9. Otorisasi memakai jurnal di URL dan **semua** peran aktif pengguna di jurnal itu (plus Admin Sistem bila relevan). Peran aktif di sesi hanya untuk tampilan (sidebar, dasbor), tidak pernah untuk otorisasi.
 10. Model terikat jurnal (seksi, jenis naskah, halaman, persyaratan, penugasan, naskah, dst.) wajib diakses lewat route `j/{journal:slug}` dengan scoped bindings (relasi di model `Journal` harus bernama sesuai parameter route, mis. `{type}` → `types()`) dan dicek dengan Policy (`Gate::authorize`). Jangan menulis cek `journal_id` manual di controller.
@@ -439,7 +439,6 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 ## 9. Backlog / pertanyaan terbuka
 
 - Desain dasbor 7 peran dirancang oleh asisten mengikuti pola UI (lihat `docs/UI.md`). Perlu ditinjau pengguna di Fase 2B.
-- Menu Kategori: perlu atau tidak?
 - Halaman statis (Tentang, Legalitas, Akreditasi): konten dari mana? Sementara tautan `#`.
 - Logo asli: letakkan di `public/images/logo.svg`.
 - Pembayaran/APC: tidak ada di lingkup saat ini.
@@ -480,7 +479,7 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 - Fase 9: produksi memakai AWS SES; verifikasi domain pengirim (SPF/DKIM) dan pantau bounce/komplain di Fase 10. Container `queue` dan `scheduler` wajib berjalan di produksi.
 - Tampilan Fase 9 (tombol Perpanjang, modal, halaman Penugasan Editor, peringatan edisi tertunda, filter terlambat, email) belum dilihat di browser; cek isi email di Mailpit (`localhost:8025`).
 - Uji konkurensi sungguhan untuk perpanjangan, pergantian SE, dan penerbitan otomatis (dilindungi `lockForUpdate`, diuji berurutan).
-- Publik, lanjutan: unggah sampul per edisi (kini digenerate); halaman "Lihat Semua Artikel" dan navbar mockup (Editorial Team, Issue, Announcements); halaman statis jurnal di luar Halaman Jurnal dan menu Kategori; pencarian fulltext atau mesin pencari eksternal (kini `LIKE`); OAI-PMH, RSS, sitemap, JSON-LD, dan `citation_reference` terstruktur; metrik unduhan dan sitasi.
+- Publik, lanjutan: unggah sampul per edisi (kini digenerate); halaman "Lihat Semua Artikel" dan navbar mockup (Editorial Team, Issue, Announcements); halaman statis jurnal di luar Halaman Jurnal; pencarian fulltext atau mesin pencari eksternal (kini `LIKE`); OAI-PMH, RSS, sitemap, JSON-LD, dan `citation_reference` terstruktur; metrik unduhan dan sitasi.
 - Nama penulis disimpan sebagai satu kolom `author_name`: pemecahan nama keluarga (kata terakhir) salah untuk nama berkeluarga dua kata, di Crossref dan sitasi. Pertimbangkan kolom nama depan dan keluarga terpisah (satu paket dengan peran contributor).
 - Admin Jurnal hanya bisa menghentikan naskah; bila perlu mengawasi alur editorial, beri pandangan status dan tenggat tanpa isi naskah dan review.
 - Kartu dasbor "Siap Dijadwalkan" belum ada (daftarnya hanya per edisi). Penjaga hak akses bersama (Assigner, Closer, Policy) dan efisiensi rantai Policy ditunda dari code review 8A.
