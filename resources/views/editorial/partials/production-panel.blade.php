@@ -128,7 +128,15 @@
                         <x-input size="sm" name="keywords" label="Kata kunci" :value="old('keywords', $meta?->keywords ?? $defaultKeywords)" hint="Pisahkan dengan koma." />
                         <div class="grid gap-2 sm:grid-cols-2">
                             <x-select size="sm" name="language" label="Bahasa artikel" required :options="$languages" :value="old('language', $meta?->language)" placeholder="Pilih bahasa" />
-                            <x-select size="sm" name="license_url" label="Lisensi" required :options="$licenses" :value="old('license_url', $meta?->license_url)" placeholder="Pilih lisensi" />
+                            @if (filled($submission->license_url))
+                                <div>
+                                    <p class="{{ $plabel }} mb-1">Lisensi</p>
+                                    <p class="text-xs font-semibold text-ink">{{ $licenses[$submission->license_url] ?? $submission->license_url }}</p>
+                                    <p class="mt-0.5 text-xs text-muted">Disetujui author saat mengirim naskah dan tidak dapat diganti.</p>
+                                </div>
+                            @else
+                                <x-select size="sm" name="license_url" label="Lisensi" required :options="$licenses" :value="old('license_url', $meta?->license_url)" placeholder="Pilih lisensi" />
+                            @endif
                         </div>
                         <x-textarea size="sm" name="references_text" label="Daftar pustaka" rows="3" :value="old('references_text', $meta?->references_text)" />
                         <div class="grid gap-2 sm:grid-cols-2">
@@ -153,7 +161,7 @@
                     <dl class="mt-1.5 grid gap-x-3 gap-y-1.5 rounded-md bg-sand px-2.5 py-2 text-xs sm:grid-cols-2">
                         <div><dt class="{{ $plabel }}">Kata kunci</dt><dd class="text-ink/80">{{ $meta?->keywords ?: '-' }}</dd></div>
                         <div><dt class="{{ $plabel }}">Bahasa</dt><dd class="text-ink/80">{{ $languages[$meta?->language] ?? '-' }}</dd></div>
-                        <div><dt class="{{ $plabel }}">Lisensi</dt><dd class="text-ink/80">{{ $licenses[$meta?->license_url] ?? '-' }}</dd></div>
+                        <div><dt class="{{ $plabel }}">Lisensi</dt><dd class="text-ink/80">{{ $licenses[$meta?->license_url ?? $submission->license_url] ?? '-' }}</dd></div>
                         <div><dt class="{{ $plabel }}">DOI</dt><dd class="text-ink/80">{{ $meta?->doi ?: '-' }} · {{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}@if ($meta?->doi_deposited_at) · {{ \App\Support\Wita::format($meta->doi_deposited_at) }}@endif</dd></div>
                         @if ($meta?->doi_last_error && $meta->doi_status === 'failed')
                             <div class="sm:col-span-2"><dt class="{{ $plabel }}">Galat pendaftaran DOI</dt><dd class="text-bad">{{ $meta->doi_last_error }}</dd></div>

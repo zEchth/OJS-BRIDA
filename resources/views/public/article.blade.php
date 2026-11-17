@@ -1,6 +1,7 @@
 @php
     $meta = $submission->metadata;
     $licenseName = \App\Support\ArticleOptions::licenses()[$meta?->license_url] ?? null;
+    $copyrightNotice = $submission->copyrightNotice();
     $doiUrl = $meta?->doi ? 'https://doi.org/'.$meta->doi : null;
     $pageRange = $pages?->page_start ? $pages->page_start.($pages->page_end ? '–'.$pages->page_end : '') : null;
 @endphp
@@ -137,7 +138,10 @@
                             @if ($licenseName)
                                 <div x-show="tab === 'lisensi'" x-cloak role="tabpanel">
                                     <h2 class="text-xl font-bold text-navy">Lisensi</h2>
-                                    <p class="mt-3 text-sm"><a href="{{ $meta->license_url }}" rel="noopener license" class="font-semibold text-info hover:underline">{{ $licenseName }}</a></p>
+                                    @if ($copyrightNotice)
+                                        <p class="mt-3 text-sm text-ink/90">{{ $copyrightNotice }}</p>
+                                    @endif
+                                    <p class="mt-3 text-sm">Artikel ini diterbitkan di bawah lisensi <a href="{{ $meta->license_url }}" rel="noopener license" class="font-semibold text-info hover:underline">{{ $licenseName }}</a>.</p>
                                 </div>
                             @endif
                         </div>

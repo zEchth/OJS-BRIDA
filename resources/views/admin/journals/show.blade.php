@@ -73,6 +73,7 @@
                 <x-detail-item label="Pendaftaran Author">
                     {{ $journal->allow_author_self_register ? 'Pengguna dapat mendaftar sendiri' : 'Menunggu persetujuan Admin Jurnal' }}
                 </x-detail-item>
+                <x-journal-license-info :journal="$journal" />
             </div>
         </x-panel>
 

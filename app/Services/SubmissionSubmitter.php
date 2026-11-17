@@ -63,6 +63,9 @@ class SubmissionSubmitter
 
         if ($submission->requirements_agreed_at === null) {
             $add('Persyaratan pengiriman belum disetujui.', 'wizard.requirements');
+        } elseif ($journal->licenseName() !== null && ($submission->license_url !== $journal->license_url || $submission->copyright_holder !== $journal->copyright_holder)) {
+            // Lisensi atau pemegang hak cipta jurnal ditetapkan atau diganti setelah author menyetujui persyaratan
+            $add('Lisensi dan hak cipta artikel jurnal ('.$journal->licenseName().') belum Anda setujui.', 'wizard.requirements');
         }
 
         if (! $submission->files()->where('file_type', SubmissionFile::TYPE_MANUSCRIPT)->exists()) {

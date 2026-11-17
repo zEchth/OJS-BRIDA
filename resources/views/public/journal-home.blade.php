@@ -32,6 +32,9 @@
                     @else
                         <span class="rounded-full bg-bad-soft px-3 py-1 text-bad">Tidak menerima naskah</span>
                     @endif
+                    @if ($journal->licenseName())
+                        <a href="{{ $journal->license_url }}" target="_blank" rel="noopener license" class="rounded-full border border-white/30 px-3 py-1 hover:bg-white/10">Lisensi: {{ $journal->licenseName() }}</a>
+                    @endif
                     @if ($journal->eissn)
                         <span class="rounded-full border border-white/30 px-3 py-1">Online ISSN: {{ $journal->eissn }}</span>
                     @endif

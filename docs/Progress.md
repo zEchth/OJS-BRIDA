@@ -300,6 +300,14 @@ Spec dan 3 tiket: `.scratch/fase-9-3-pengingat-akreditasi/`. Skema v3.16 (migrat
 - **Status (tiket 02):** `JournalAccreditation::status()` (`valid`, `expiring` <= 90 hari, `expired`, `incomplete`) dipakai bersama. Daftar jurnal Admin Sistem punya penanda dan filter `accreditation_status`; Atur Jurnal dan form Admin Sistem menampilkan `x-accreditation-alert` di atas halaman. Akreditasi hasil migrasi lama tanpa SK dan tanggal berakhir ditandai "Perlu dilengkapi".
 - **Data demo (tiket 03):** tiga jurnal contoh berstatus segera berakhir, berakhir, dan perlu dilengkapi; Admin Jurnal demo ditugaskan ke ketiganya agar pengingat punya penerima.
 
+### Lisensi dan hak cipta artikel (18 November 2026)
+Spec dan 4 tiket: `.scratch/lisensi-artikel-jurnal/`. Skema v3.18 (migration `add_license_and_copyright_to_journals_and_submissions`). Database dev: `php artisan migrate`.
+- Admin Jurnal menetapkan **Lisensi artikel** di Atur Jurnal (panel Kebijakan), Admin Sistem juga di form jurnal (komponen bersama `x-journal-license-fields`); beranda publik jurnal menampilkan "Lisensi: ...".
+- Langkah Persyaratan wizard: author wajib mencentang persetujuan lisensi jurnal (dengan tautan ketentuannya); lisensi disimpan di `submissions.license_url`. Pengiriman ditolak bila lisensi jurnal berganti setelah persetujuan.
+- Production: lisensi tersetujui tampil sebagai teks dan selalu dipakai `ProductionManager::saveMetadata`; dropdown SE hanya untuk naskah tanpa lisensi tersetujui.
+- Pemegang hak cipta (Penulis atau Jurnal, bawaan Penulis) diatur di Atur Jurnal, ikut disetujui author, dan tampil di halaman artikel sebagai "© tahun pemegang" (`Submission::copyrightNotice()`).
+- Deposit Crossref memuat `ai:program` AccessIndicators (free_to_read dan license_ref `vor`), divalidasi terhadap `crossref5.3.1.xsd` resmi.
+
 ### Kebijakan akses dan jenis peer review dikunci
 - Panel Kebijakan (Atur Jurnal dan form Admin Sistem) tidak lagi berisi pilihan kebijakan akses dan jenis peer review; keduanya tampil sebagai info (`x-journal-policy-info`): **Open access** dan **Double blind**. Sebelumnya pilihan lain hanya mengubah badge beranda, tidak perilaku aplikasi.
 - `JournalRequest` tidak lagi menerima `access_policy` dan `review_type`; nilai yang dikirim diabaikan. Kolom tetap ada dengan bawaan `open_access` dan `double_blind`.
@@ -396,6 +404,7 @@ Hanya tampilan dan alur; tidak ada perubahan skema.
 64. **Kebijakan jurnal tetap:** semua jurnal open access (PDF artikel terbit bebas diunduh) dan double blind. Pilihan `single_blind`, `open`, `delayed_open_access`, `subscription` ditutup sampai perilakunya benar-benar diterapkan; data lama dengan nilai itu tetap diperlakukan double blind dan open access.
 65. **Edit lewat detail:** halaman pengelolaan Admin Sistem dibuka sebagai detail hanya baca; perubahan lewat tombol Edit yang membuka panel samping (isian panjang atau editor) atau modal (isian pendek). Aksi langsung seperti peran dan tautan reset password tetap di halaman detail. Form Tambah jurnal tetap halaman penuh.
 
+66. **Lisensi dan hak cipta artikel (memperbarui keputusan 49):** lisensi dan pemegang hak cipta ditetapkan jurnal (satu per jurnal) dan disetujui author di langkah Persyaratan; author yang tidak setuju tidak bisa mengirim. Keduanya disalin ke naskah sehingga perubahan pengaturan jurnal tidak mengubah naskah terkirim atau artikel terbit. Lisensi tersetujui tidak bisa diganti SE di production dan dikirim ke Crossref. Pengecualian per naskah (EIC dengan alasan, riwayat, dan notifikasi author) dan formulir bertanda tangan sengaja tidak dibuat.
 ---
 
 ## 6. Akun uji (password: `password`)
@@ -453,6 +462,7 @@ URL lokal: aplikasi `localhost:8000`, Mailpit `localhost:8025`, RustFS console `
 
 ## 9. Backlog / pertanyaan terbuka
 
+- **Lisensi, ditunda:** pengecualian lisensi per naskah bila ada jurnal yang butuh (EIC dengan alasan wajib, riwayat naskah, notifikasi author); formulir *License to Publish* bertanda tangan tidak direncanakan karena semua jurnal open access dan persetujuan tercatat di naskah.
 - Desain dasbor 7 peran dirancang oleh asisten mengikuti pola UI (lihat `docs/UI.md`). Perlu ditinjau pengguna di Fase 2B.
 - Halaman statis (Tentang, Legalitas, Akreditasi): konten dari mana? Sementara tautan `#`.
 - Logo asli: letakkan di `public/images/logo.svg`.

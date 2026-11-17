@@ -55,7 +55,7 @@ Naskah yang diterima melewati rantai terstruktur. **Copyediting:** SE yang ditug
 27. Sebagai Section Editor, saya ingin halaman Production untuk naskah `in_production` yang ditugaskan kepada saya.
 28. Sebagai Section Editor, saya ingin mengunggah galley PDF (satu atau lebih, dengan label mis. "PDF" atau "PDF Inggris"), supaya pembaca punya berkas unduhan.
 29. Sebagai Section Editor, saya ingin menghapus atau mengganti galley selama artikel belum terbit.
-30. Sebagai Section Editor, saya ingin melengkapi metadata artikel: kata kunci, bahasa, lisensi, daftar pustaka, dan DOI.
+30. Sebagai Section Editor, saya ingin melengkapi metadata artikel: kata kunci, bahasa, lisensi, daftar pustaka, dan DOI. *(Diperbarui: lisensi kini ditetapkan jurnal dan disetujui author saat mengirim naskah; lihat `.scratch/lisensi-artikel-jurnal/spec.md`.)*
 31. Sebagai Section Editor, saya ingin DOI terisi otomatis dari prefix jurnal dan pola sufiks, dengan opsi mengubahnya manual sebelum terbit.
 32. Sebagai Section Editor, saya ingin menandai artikel "siap dijadwalkan" hanya bila ada minimal satu galley PDF dan metadata wajib terisi, supaya tidak ada artikel tanpa berkas.
 32a. Sebagai Section Editor, saya ingin mengirim galley final ke author untuk diperiksa (sekali, dengan catatan opsional), supaya kesalahan terakhir tertangkap sebelum terbit.

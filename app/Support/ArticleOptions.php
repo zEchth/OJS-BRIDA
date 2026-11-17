@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-/** Pilihan bahasa dan lisensi untuk metadata artikel. */
+/** Pilihan bahasa, lisensi, dan pemegang hak cipta untuk metadata artikel. */
 class ArticleOptions
 {
     /**
@@ -26,5 +26,13 @@ class ArticleOptions
             'https://creativecommons.org/licenses/by-nd/4.0/'    => 'CC BY-ND 4.0',
             'https://creativecommons.org/publicdomain/zero/1.0/' => 'CC0 1.0 (domain publik)',
         ];
+    }
+
+    /**
+     * @return array<string, string> nilai journals/submissions.copyright_holder => label
+     */
+    public static function copyrightHolders(): array
+    {
+        return ['author' => 'Penulis', 'journal' => 'Jurnal'];
     }
 }

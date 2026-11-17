@@ -115,6 +115,7 @@
                 <x-detail-item label="Pendaftaran Author">
                     {{ $journal->allow_author_self_register ? 'Pengguna dapat mendaftar sendiri' : 'Menunggu persetujuan Admin Jurnal' }}
                 </x-detail-item>
+                <x-journal-license-info :journal="$journal" />
             </div>
         </x-panel>
 
@@ -157,6 +158,8 @@
     <x-panel title="Kebijakan">
         <div class="grid gap-5 p-5 sm:grid-cols-2">
             <x-journal-policy-info :show-description="false" />
+
+            <x-journal-license-fields :journal="$journal" />
 
             <div class="sm:col-span-2">
                 <x-checkbox name="accepting_submissions" value="1" :checked="$accepting"

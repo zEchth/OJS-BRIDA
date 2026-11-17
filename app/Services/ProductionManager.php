@@ -103,7 +103,7 @@ class ProductionManager
     public function removeGalley(Submission $submission, User $actor, ProductionFile $galley): void
     {
         $removed = DB::transaction(function () use ($submission, $actor, $galley): ProductionFile {
-            $locked  = $this->lock($submission, $actor);
+            $locked = $this->lock($submission, $actor);
             $this->guardGalleysUnlocked($locked);
             $current = $locked->productionFiles()->whereKey($galley->id)->lockForUpdate()->first();
 
@@ -121,7 +121,9 @@ class ProductionManager
     }
 
     /**
-     * Menyimpan metadata artikel. DOI yang sudah terdaftar di Crossref tidak diubah.
+     * Menyimpan metadata artikel. DOI yang sudah terdaftar di Crossref tidak diubah. Lisensi yang disetujui
+     * author saat mengirim naskah selalu dipakai; isian lisensi hanya berlaku untuk naskah tanpa lisensi
+     * tersetujui (jurnal belum menetapkan lisensi saat naskah dikirim).
      *
      * @param  array{keywords?: ?string, language?: ?string, license_url?: ?string, references_text?: ?string, doi?: ?string}  $data
      *
@@ -136,7 +138,7 @@ class ProductionManager
             $attributes = [
                 'keywords'        => filled($data['keywords'] ?? null) ? trim($data['keywords']) : null,
                 'language'        => filled($data['language'] ?? null) ? $data['language'] : null,
-                'license_url'     => filled($data['license_url'] ?? null) ? $data['license_url'] : null,
+                'license_url'     => $locked->license_url ?? (filled($data['license_url'] ?? null) ? $data['license_url'] : null),
                 'references_text' => filled($data['references_text'] ?? null) ? trim($data['references_text']) : null,
             ];
 

@@ -98,6 +98,7 @@ class SubmissionWizardController extends Controller
             'journal'        => $journal,
             'requirements'   => $journal->submissionRequirements()->where('is_active', true)->get(),
             'agreedContents' => $agreedContents,
+            'licenseAgreed'  => filled($journal->licenseName()) && $submission->license_url === $journal->license_url && $submission->copyright_holder === $journal->copyright_holder,
             'templates'      => $journal->templates()
                 ->where('is_active', true)
                 ->where(fn ($query) => $query->whereNull('manuscript_type_id')->orWhere('manuscript_type_id', $submission->manuscript_type_id))
@@ -105,7 +106,10 @@ class SubmissionWizardController extends Controller
         ]);
     }
 
-    /** Menyetujui persyaratan: menyalin butir yang dicentang ke snapshot lalu lanjut ke unggah berkas. */
+    /**
+     * Menyetujui persyaratan: menyalin butir yang dicentang ke snapshot, mencatat lisensi jurnal yang disetujui
+     * (null bila jurnal belum menetapkan lisensi) dan pemegang hak ciptanya, lalu lanjut ke unggah berkas.
+     */
     public function agreeRequirements(AgreeRequirementsRequest $request, Submission $submission): RedirectResponse
     {
         // Hanya butir yang benar-benar dicentang author (butir wajib sudah dipastikan oleh request)
@@ -120,6 +124,8 @@ class SubmissionWizardController extends Controller
         $submission->update([
             'requirements_snapshot'  => $snapshot,
             'requirements_agreed_at' => now(),
+            'license_url'            => $submission->journal->licenseName() ? $submission->journal->license_url : null,
+            'copyright_holder'       => $submission->journal->copyright_holder,
         ]);
 
         return redirect()->route('wizard.upload', $submission);

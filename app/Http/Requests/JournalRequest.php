@@ -5,6 +5,7 @@
 namespace App\Http\Requests;
 
 use App\Models\JournalAccreditation;
+use App\Support\ArticleOptions;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -55,6 +56,8 @@ class JournalRequest extends FormRequest
             'doi_prefix'                 => ['nullable', 'regex:/^10\.\d{4,9}$/'],
             'allow_author_self_register' => ['boolean'],
             'accepting_submissions'      => ['boolean'],
+            'license_url'                => ['nullable', Rule::in(array_keys(ArticleOptions::licenses()))],
+            'copyright_holder'           => ['sometimes', 'required', Rule::in(array_keys(ArticleOptions::copyrightHolders()))],
             'is_featured'                => ['boolean'],
             'status'                     => ['required', Rule::in(['pending_config', 'active', 'archived'])],
         ];
@@ -70,6 +73,8 @@ class JournalRequest extends FormRequest
             'accreditation_valid_until.required_with'  => 'Tanggal berakhir wajib diisi bila peringkat dipilih.',
             'accreditation_valid_until.after_or_equal' => 'Tanggal berakhir tidak boleh sebelum tanggal mulai.',
             'accreditation_sinta_url.url'              => 'Tautan SINTA harus diawali https://.',
+            'license_url.in'                           => 'Pilih lisensi dari daftar.',
+            'copyright_holder.in'                      => 'Pilih pemegang hak cipta dari daftar.',
         ];
     }
 
@@ -94,6 +99,8 @@ class JournalRequest extends FormRequest
             'accreditation_valid_from'  => 'tanggal mulai',
             'accreditation_valid_until' => 'tanggal berakhir',
             'accreditation_sinta_url'   => 'tautan SINTA',
+            'license_url'               => 'lisensi artikel',
+            'copyright_holder'          => 'pemegang hak cipta',
         ];
     }
 

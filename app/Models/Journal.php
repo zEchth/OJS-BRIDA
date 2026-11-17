@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
+use App\Support\ArticleOptions;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,6 +23,10 @@ class Journal extends Model
     public const STATUS_ACTIVE = 'active';
 
     public const STATUS_ARCHIVED = 'archived';
+
+    public const COPYRIGHT_AUTHOR = 'author';
+
+    public const COPYRIGHT_JOURNAL = 'journal';
 
     protected $guarded = [];
 
@@ -48,6 +53,12 @@ class Journal extends Model
     public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;
+    }
+
+    /** Nama lisensi artikel yang ditetapkan jurnal (mis. "CC BY 4.0"), atau null bila belum ditetapkan. */
+    public function licenseName(): ?string
+    {
+        return ArticleOptions::licenses()[$this->license_url] ?? null;
     }
 
     /** Jurnal aktif yang penerimaan naskahnya sedang dibuka oleh pengelola. */

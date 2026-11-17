@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SubmissionStatus;
+use App\Support\Wita;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -321,6 +322,26 @@ class Submission extends Model
     public function sectionEditor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'section_editor_id');
+    }
+
+    /**
+     * Keterangan hak cipta artikel terbit, mis. "© 2026 Budi Santoso, Siti Aminah". Pemegang diambil dari
+     * persetujuan author; naskah lama tanpa persetujuan memakai pengaturan jurnal saat ini.
+     */
+    public function copyrightNotice(): ?string
+    {
+        $published = $this->published_at ?? $this->issueArticle?->issue?->published_at;
+        $year      = $published !== null ? Wita::date($published, 'Y') : $this->issueArticle?->issue?->year;
+
+        if ($year === null) {
+            return null;
+        }
+
+        $holder = ($this->copyright_holder ?? $this->journal->copyright_holder) === Journal::COPYRIGHT_JOURNAL
+            ? $this->journal->name
+            : $this->contributors->where('contributor_role', 'author')->sortBy('author_order')->pluck('author_name')->implode(', ');
+
+        return filled($holder) ? "© {$year} {$holder}" : null;
     }
 
     /** Daftar penulis (kontributor) naskah, berurutan. */

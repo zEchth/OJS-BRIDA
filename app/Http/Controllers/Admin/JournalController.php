@@ -53,6 +53,7 @@ class JournalController extends Controller
         $journal = new Journal([
             'allow_author_self_register' => true,
             'accepting_submissions'      => true,
+            'copyright_holder'           => Journal::COPYRIGHT_AUTHOR,
             'status'                     => Journal::STATUS_PENDING,
             'is_featured'                => false,
         ]);

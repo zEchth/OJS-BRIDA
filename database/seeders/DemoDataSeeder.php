@@ -25,11 +25,15 @@ class DemoDataSeeder extends Seeder
         $copy     = User::where('email', 'copyeditor@ojs.test')->firstOrFail();
         $eic      = User::where('email', 'eic@ojs.test')->firstOrFail();
 
+        // Lisensi jurnal demo (hak cipta pada penulis, bawaan kolom); naskah demo yang sudah dikirim dianggap telah menyetujuinya
+        $license = 'https://creativecommons.org/licenses/by/4.0/';
+        DB::table('journals')->where('id', $journal->id)->whereNull('license_url')->update(['license_url' => $license]);
+
         $sectionId = DB::table('sections')->where('journal_id', $journal->id)->value('id');
         $typeId    = DB::table('manuscript_types')->where('journal_id', $journal->id)->value('id');
 
         // Membuat naskah (dilewati bila judul sudah ada)
-        $make = function (string $title, string $status, ?string $stage, $due, bool $assigned = false) use ($journal, $author, $editor, $sectionId, $typeId): int {
+        $make = function (string $title, string $status, ?string $stage, $due, bool $assigned = false) use ($journal, $author, $editor, $sectionId, $typeId, $license): int {
             $existing = DB::table('submissions')->where('title', $title)->value('id');
             if ($existing) {
                 return (int) $existing;
@@ -50,6 +54,8 @@ class DemoDataSeeder extends Seeder
                 'stage_entered_at'           => $stage ? now()->subDays(3) : null,
                 'due_at'                     => $due,
                 'requirements_agreed_at'     => $submitted,
+                'license_url'                => $submitted ? $license : null,
+                'copyright_holder'           => $submitted ? 'author' : null,
                 'section_editor_assigned_at' => $assigned ? now()->subDays(6) : null,
                 'submitted_at'               => $submitted,
                 'created_at'                 => now()->subDays(12),

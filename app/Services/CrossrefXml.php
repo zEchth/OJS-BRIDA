@@ -17,6 +17,8 @@ class CrossrefXml
 {
     private const NAMESPACE = 'http://www.crossref.org/schema/5.3.1';
 
+    private const ACCESS_INDICATORS = 'http://www.crossref.org/AccessIndicators.xsd';
+
     private DOMDocument $document;
 
     public function build(Submission $submission, ArticleMetadata $metadata, Issue $issue, Journal $journal): string
@@ -111,9 +113,41 @@ class CrossrefXml
             }
         }
 
+        $this->accessIndicators($article, $metadata, $issue);
+
         $doiData = $this->add($article, 'doi_data');
         $this->add($doiData, 'doi', (string) $metadata->doi);
         $this->add($doiData, 'resource', ArticleUrl::for($submission));
+    }
+
+    /**
+     * Lisensi artikel (AccessIndicators): semua jurnal open access, jadi artikel bebas dibaca dan lisensinya berlaku
+     * untuk versi terbit (vor) sejak tanggal terbit edisi. Dilewati bila lisensi belum terisi.
+     */
+    private function accessIndicators(DOMElement $parent, ArticleMetadata $metadata, Issue $issue): void
+    {
+        if (blank($metadata->license_url)) {
+            return;
+        }
+
+        $program = $this->document->createElementNS(self::ACCESS_INDICATORS, 'ai:program');
+        $program->setAttribute('name', 'AccessIndicators');
+        $parent->appendChild($program);
+
+        $start = $issue->published_at?->format('Y-m-d');
+
+        $free    = $this->document->createElementNS(self::ACCESS_INDICATORS, 'ai:free_to_read');
+        $license = $this->document->createElementNS(self::ACCESS_INDICATORS, 'ai:license_ref');
+        $license->appendChild($this->document->createTextNode((string) $metadata->license_url));
+        $license->setAttribute('applies_to', 'vor');
+
+        if ($start !== null) {
+            $free->setAttribute('start_date', $start);
+            $license->setAttribute('start_date', $start);
+        }
+
+        $program->appendChild($free);
+        $program->appendChild($license);
     }
 
     private function person(DOMElement $parent, SubmissionAuthor $author, bool $first): void

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.17  (verifikasi ganti email)
+-- Versi   : 3.18  (lisensi artikel jurnal)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,9 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.18 journals: tambah license_url (lisensi artikel yang ditetapkan jurnal) dan copyright_holder (author|journal,
+--       default author). submissions: tambah license_url dan copyright_holder (yang disetujui author di langkah
+--       Persyaratan; dipakai saat production dan di halaman artikel). Tidak ada tabel baru.
 -- v3.17 users: tambah pending_email (email baru yang menunggu konfirmasi lewat link bertanda tangan; email lama tetap
 --       dipakai login sampai link dibuka). Tidak ada tabel baru.
 -- v3.16Tabel baru accreditation_reminder_logs (dedup pengingat akreditasi berakhir per akreditasi, pengguna, ambang, dan
@@ -222,6 +225,8 @@ CREATE TABLE `journals` (
   `review_type` VARCHAR(20) NOT NULL DEFAULT 'double_blind' COMMENT 'double_blind | single_blind | open',
   `allow_author_self_register` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1 = pengguna boleh daftar Author sendiri (langsung aktif); 0 = butuh persetujuan Admin Jurnal',
   `accepting_submissions` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1 = jurnal menerima naskah baru; 0 = ditutup manual oleh Admin Jurnal (naskah berjalan tidak terpengaruh)',
+  `license_url` VARCHAR(255) NULL COMMENT 'Lisensi artikel jurnal (URL dari ArticleOptions::licenses); NULL = belum ditetapkan, SE memilih per artikel',
+  `copyright_holder` VARCHAR(20) NOT NULL DEFAULT 'author' COMMENT 'Pemegang hak cipta artikel terbit: author | journal',
   `status` VARCHAR(20) NOT NULL DEFAULT 'pending_config' COMMENT 'pending_config | active | archived',
   `is_featured` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 = tampil di Jurnal Unggulan (beranda)',
   `show_publication_flow` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1 = diagram alur publikasi tampil di beranda jurnal',
@@ -460,6 +465,8 @@ CREATE TABLE `submissions` (
   `due_at` TIMESTAMP NULL COMMENT 'Tenggat tahap berjalan; NULL untuk draft/status akhir. Terlambat: due_at < NOW()',
   `requirements_agreed_at` TIMESTAMP NULL COMMENT 'Waktu author menyetujui Persyaratan Pengiriman',
   `requirements_snapshot` JSON NULL COMMENT 'Salinan butir yang disetujui: [{content, is_required}, ...]; diisi bersama requirements_agreed_at',
+  `license_url` VARCHAR(255) NULL COMMENT 'Lisensi jurnal yang disetujui author; diisi bersama requirements_agreed_at; dipakai paksa di article_metadata',
+  `copyright_holder` VARCHAR(20) NULL COMMENT 'Pemegang hak cipta yang disetujui author: author | journal; NULL = naskah lama (pakai pengaturan jurnal)',
   `section_editor_assigned_at` TIMESTAMP NULL,
   `submitted_at` TIMESTAMP NULL,
   `published_at` TIMESTAMP NULL,
