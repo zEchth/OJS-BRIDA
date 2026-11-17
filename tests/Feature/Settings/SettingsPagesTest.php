@@ -6,6 +6,7 @@ use App\Models\JournalTemplate;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -141,14 +142,16 @@ it('hanya melayani foto profil kepada pemiliknya yang login', function () {
     $this->get(route('settings.photo'))->assertRedirect(route('login'));
 });
 
-it('mengganti email setelah konfirmasi password', function () {
+it('meminta konfirmasi lewat link sesudah password benar, sebelum email diganti', function () {
+    Mail::fake();
+
     $this->actingAs($this->user)->put(route('settings.profile.update'), [
         'name'           => $this->user->name,
         'email'          => 'baru@contoh.id',
         'email_password' => 'password',
     ])->assertRedirect(route('settings.profile'));
 
-    expect($this->user->fresh()->email)->toBe('baru@contoh.id');
+    expect($this->user->fresh()->pending_email)->toBe('baru@contoh.id');
 });
 
 it('menolak ganti email tanpa atau dengan password yang salah', function () {

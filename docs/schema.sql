@@ -103,6 +103,7 @@ CREATE TABLE `users` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(100) NOT NULL,
   `email` VARCHAR(255) NOT NULL COMMENT 'Unik, dipakai login & notifikasi',
+  `pending_email` VARCHAR(255) NULL COMMENT 'Email baru yang menunggu konfirmasi lewat link; email tetap berlaku sampai dikonfirmasi',
   `email_verified_at` TIMESTAMP NULL,
   `password` VARCHAR(255) NOT NULL COMMENT 'Hash (bcrypt/argon2)',
   `affiliation` VARCHAR(255) NULL,

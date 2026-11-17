@@ -5,11 +5,11 @@ throttle) dan Batalkan.
 
 **Blocked by:** 01
 
-**Status:** needs-triage
+**Status:** done
 
 Spec induk: `.scratch/verifikasi-ganti-email/spec.md`.
 
-- [ ] Baris "Menunggu konfirmasi: alamat@baru" di detail profil
-- [ ] Aksi Kirim ulang (throttle) dan Batalkan (mengosongkan `pending_email`)
-- [ ] Pesan status setelah menyimpan: "Link konfirmasi dikirim ke alamat@baru"
-- [ ] Tes Feature untuk tampilan, kirim ulang, dan batalkan
+- [x] Peringatan "Email baru menunggu konfirmasi" dengan alamat baru dan masa berlaku link
+- [x] Aksi Kirim ulang (`throttle:3,10`) dan Batalkan (mengosongkan `pending_email`)
+- [x] Pesan status setelah menyimpan: "Buka link yang kami kirim ke alamat@baru untuk mengganti email."
+- [x] Tes Feature untuk tampilan, kirim ulang, dan batalkan

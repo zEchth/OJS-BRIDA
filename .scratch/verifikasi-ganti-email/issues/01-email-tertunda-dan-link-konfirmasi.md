@@ -5,12 +5,12 @@ tangan ke alamat baru; email login baru berganti, dan `email_verified_at` terisi
 
 **Blocked by:** None (can start immediately)
 
-**Status:** needs-triage
+**Status:** done
 
 Spec induk: `.scratch/verifikasi-ganti-email/spec.md`.
 
-- [ ] Migrasi kolom `users.pending_email`
-- [ ] `SettingsController::updateProfile` menyimpan `pending_email` alih-alih `email`, lalu mengirim link
-- [ ] Rute `settings.email.confirm` (`auth` + `signed`) dengan cek hash dan cek `unique` ulang
-- [ ] Pemberitahuan ke alamat lama setelah email berganti
-- [ ] Tes Feature untuk alur sukses dan semua penolakan
+- [x] Migrasi kolom `users.pending_email`
+- [x] `SettingsController::updateProfile` menyimpan `pending_email` alih-alih `email`, lalu mengirim link
+- [x] Rute `settings.email.confirm` (`auth`, tanda tangan dicek di controller) dengan cek hash dan cek `unique` ulang
+- [x] Pemberitahuan ke alamat lama setelah email berganti
+- [x] Tes Feature untuk alur sukses dan semua penolakan (`tests/Feature/Settings/EmailChangeTest.php`)

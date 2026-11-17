@@ -1,4 +1,4 @@
-Status: needs-triage
+Status: done
 
 # Spec: Verifikasi email baru saat pengguna mengganti email login
 
@@ -28,28 +28,36 @@ login baru berganti saat link itu dibuka. Sampai saat itu pengguna tetap masuk d
    lain yang mengganti email saya.
 4. Sebagai pengguna, saya ingin link konfirmasi kedaluwarsa, supaya link lama yang bocor tidak bisa dipakai.
 
-## Implementation Decisions (usulan, perlu dikonfirmasi)
+## Implementation Decisions
 
 - **Kolom baru** `users.pending_email` (nullable). Satu email tertunda per akun; menyimpan email baru lain
   menggantikan yang lama.
-- **Link konfirmasi:** `URL::temporarySignedRoute('settings.email.confirm', 60 menit, ['user' => id, 'hash' =>
-  sha1(pending_email)])`. Hash membuat link lama tidak berlaku bila email tertunda diganti. Rute di balik `auth`
-  (pemilik akun harus login) dan `signed`.
-- **Saat dikonfirmasi:** cek lagi `unique` (alamat bisa sudah dipakai akun lain sejak link dikirim), lalu
-  `email = pending_email`, `pending_email = null`, `email_verified_at = now()`. Kirim pemberitahuan ke alamat lama.
-- **Email:** memakai `NotificationMail` yang sudah ada (antre lewat queue) bila cocok, atau Mailable baru dengan
-  pola yang sama.
-- **Profil:** baris "Menunggu konfirmasi: alamat@baru" dengan tombol **Kirim ulang** (dibatasi throttle) dan
-  **Batalkan**.
+- **Link konfirmasi:** `URL::temporarySignedRoute('settings.email.confirm', 60 menit, ['hash' =>
+  sha1(pending_email)])`. Rute di balik `auth`, jadi pemilik akun harus login; akun lain yang membuka link
+  ditolak karena hash tidak cocok dengan `pending_email`-nya. Hash membuat link lama tidak berlaku bila email
+  tertunda diganti atau dibatalkan. Tanda tangan dicek di controller (`hasValidSignature`), bukan middleware
+  `signed`, agar link kedaluwarsa menampilkan pesan di Profil, bukan halaman 403.
+- **Link dibuat saat email diantrekan** dan disimpan sebagai string di Mailable, bukan dibuat ulang dari model
+  saat worker mengirim. Kalau tidak, email ke alamat A bisa membawa link untuk alamat B bila pengguna mengganti
+  email tertunda di sela waktu itu.
+- **Saat dikonfirmasi:** cek lagi `unique` (alamat bisa sudah dipakai akun lain sejak link dikirim; bila ya,
+  penggantian dibatalkan), lalu `email = pending_email`, `pending_email = null`, `email_verified_at = now()`.
+  Pemberitahuan ke alamat lama diantrekan setelah transaksi.
+- **Email:** dua Mailable Markdown baru, `EmailChangeConfirmationMail` dan `EmailChangedNoticeMail`
+  (`ShouldQueue` + `afterCommit`, pola sama dengan `NotificationMail`).
+- **Profil:** peringatan "Email baru menunggu konfirmasi" dengan tombol **Kirim ulang link** (`throttle:3,10`)
+  dan **Batalkan penggantian**.
+- **Ganti huruf besar-kecil saja** (mis. `Lama@Contoh.id`) tetap langsung berlaku tanpa konfirmasi, seperti
+  sebelumnya.
 - **Admin Sistem** yang mengubah email pengguna di menu Pengguna tidak ikut alur ini (tetap langsung berlaku,
   seperti sekarang).
 - Satu migrasi, tanpa dependensi baru.
 
-## Keputusan terbuka
+## Keputusan yang diambil
 
-- Masa berlaku link: 60 menit atau 24 jam?
-- Apakah pemberitahuan ke alamat lama perlu tautan "bukan saya" untuk membatalkan atau mengunci akun?
-- Apakah pendaftaran akun baru juga perlu verifikasi email? Saat ini belum ada, jadi ini di luar spec ini.
+- Masa berlaku link: **60 menit**.
+- Pemberitahuan ke alamat lama **tanpa tautan "bukan saya"**; isinya meminta pemilik menghubungi admin jurnal.
+- Verifikasi saat pendaftaran akun baru tetap di luar spec ini.
 
 ## Testing Decisions
 

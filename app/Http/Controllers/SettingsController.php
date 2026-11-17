@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\EmailChangeConfirmationMail;
 use App\Models\JournalTemplate;
 use App\Support\Countries;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -48,6 +50,11 @@ class SettingsController extends Controller
 
         unset($data['photo'], $data['email_password']);
 
+        if ($emailChanged) {
+            $data['pending_email'] = $data['email'];
+            unset($data['email']);
+        }
+
         $oldPhoto = $user->photo_path;
         $file     = $request->file('photo');
 
@@ -67,6 +74,12 @@ class SettingsController extends Controller
 
         if ($oldPhoto && $oldPhoto !== $user->photo_path) {
             Storage::disk(JournalTemplate::DISK)->delete($oldPhoto);
+        }
+
+        if ($emailChanged) {
+            Mail::to($user->pending_email)->queue(EmailChangeConfirmationMail::for($user));
+
+            return redirect()->route('settings.profile')->with('status', "Profil disimpan. Buka link yang kami kirim ke {$user->pending_email} untuk mengganti email.");
         }
 
         return redirect()->route('settings.profile')->with('status', 'Profil berhasil diperbarui.');

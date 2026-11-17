@@ -10,9 +10,8 @@ Jenis perubahan:
 - **Keputusan**: mengubah perilaku, jadi perlu persetujuan dulu.
 - **Refactor**: hasil tidak berubah, tetapi banyak file tersentuh.
 
-Status per 2026-11-18: semua temuan **Perbaikan** dan tiga dari empat **Keputusan** sudah diperbaiki, dan
-seluruh test suite lolos (1792 test). Setiap perbaikan bug punya test yang gagal pada kode lama. Yang tersisa:
-verifikasi ganti email (spec di `.scratch/verifikasi-ganti-email/`) dan **Refactor**.
+Status per 2026-11-18: semua temuan **Perbaikan** dan **Keputusan** sudah diperbaiki, dan seluruh test suite
+lolos (1806 test). Setiap perbaikan bug punya test yang gagal pada kode lama. Yang tersisa: **Refactor**.
 
 ## P1 — Segera: data hilang atau salah, atau pengguna terblokir
 
@@ -39,7 +38,7 @@ verifikasi ganti email (spec di `.scratch/verifikasi-ganti-email/`) dan **Refact
 
 | # | Temuan | Jenis | Status |
 |---|---|---|---|
-| [002 #7](002-review-35-commit-belum-push.md#7-ganti-email-tanpa-verifikasi) | Ganti email tanpa verifikasi (fitur baru bila ditambahkan) | Keputusan | 📝 Dipilih verifikasi penuh; spec dan tiket di `.scratch/verifikasi-ganti-email/`, menunggu triage |
+| [002 #7](002-review-35-commit-belum-push.md#7-ganti-email-tanpa-verifikasi) | Ganti email tanpa verifikasi (fitur baru bila ditambahkan) | Keputusan | ✅ Diperbaiki: email baru berlaku setelah link konfirmasi (60 menit) dibuka; spec di `.scratch/verifikasi-ganti-email/` |
 | [002 #6](002-review-35-commit-belum-push.md#6-pesan-validasi-password-email-tidak-pernah-tampil) | Pesan validasi password email kustom tidak tampil | Perbaikan | ✅ Diperbaiki |
 | [002 #11](002-review-35-commit-belum-push.md#11-aria-labelledby-modal-rusak) | `aria-labelledby` modal rusak, dialog tanpa nama di pembaca layar | Perbaikan | ✅ Diperbaiki |
 | [002 #8](002-review-35-commit-belum-push.md#8-respons-304-avatar-tetap-mengunduh-dari-s3) | Respons 304 avatar tetap mengunduh dari S3 | Perbaikan | ✅ Diperbaiki |

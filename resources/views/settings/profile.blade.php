@@ -6,7 +6,28 @@
 <x-layouts.app title="Pengaturan" heading="Pengaturan">
     <x-settings-tabs active="profile" />
 
-    <div x-data="{ editOpen: {{ $errors->any() && ! $errors->hasAny(['current_password', 'password', 'password_confirmation']) ? 'true' : 'false' }}, passwordOpen: {{ $errors->hasAny(['current_password', 'password', 'password_confirmation']) ? 'true' : 'false' }} }">
+    @error('email_change')
+        <x-alert type="error" class="mb-4">{{ $message }}</x-alert>
+    @enderror
+
+    @if ($user->pending_email)
+        <x-alert type="warning" title="Email baru menunggu konfirmasi" class="mb-4">
+            <p>Buka link yang kami kirim ke <strong>{{ $user->pending_email }}</strong> (berlaku {{ \App\Mail\EmailChangeConfirmationMail::EXPIRES_IN_MINUTES }} menit). Sampai dikonfirmasi, Anda tetap masuk dengan {{ $user->email }}.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+                <form method="POST" action="{{ route('settings.email.resend') }}">
+                    @csrf
+                    <x-button type="submit" variant="outline" size="sm">Kirim ulang link</x-button>
+                </form>
+                <form method="POST" action="{{ route('settings.email.cancel') }}">
+                    @csrf
+                    @method('DELETE')
+                    <x-button type="submit" variant="outline" size="sm">Batalkan penggantian</x-button>
+                </form>
+            </div>
+        </x-alert>
+    @endif
+
+    <div x-data="{ editOpen: {{ $errors->any() && ! $errors->hasAny(['current_password', 'password', 'password_confirmation', 'email_change']) ? 'true' : 'false' }}, passwordOpen: {{ $errors->hasAny(['current_password', 'password', 'password_confirmation']) ? 'true' : 'false' }} }">
         <x-panel title="Profil">
             <x-slot:actions>
                 <x-button type="button" variant="gold" size="sm" x-on:click="editOpen = true">
@@ -75,7 +96,7 @@
 
                 <div x-show="emailChanged" x-cloak>
                     <x-input size="compact" name="email_password" type="password" label="Password saat ini" autocomplete="current-password"
-                             x-bind:required="emailChanged" hint="Diperlukan untuk mengonfirmasi penggantian email." />
+                             x-bind:required="emailChanged" hint="Diperlukan untuk mengonfirmasi penggantian email. Email baru berlaku setelah Anda membuka link yang kami kirim ke alamat baru." />
                 </div>
 
                 <x-input size="compact" name="affiliation" label="Afiliasi / instansi" :value="$user->affiliation" autocomplete="organization" />

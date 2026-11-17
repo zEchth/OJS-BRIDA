@@ -29,6 +29,7 @@ use App\Http\Controllers\Editorial\ProductionController;
 use App\Http\Controllers\Editorial\ScreeningController;
 use App\Http\Controllers\Editorial\SectionEditorController;
 use App\Http\Controllers\Editorial\SubmissionController as EditorialSubmissionController;
+use App\Http\Controllers\EmailChangeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\JournalArchiveController;
 use App\Http\Controllers\Manage\AcceptedSubmissionController;
@@ -170,6 +171,10 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
         Route::get('/profile', [SettingsController::class, 'profile'])->name('profile');
         Route::put('/profile', [SettingsController::class, 'updateProfile'])->name('profile.update');
         Route::get('/photo', [SettingsController::class, 'photo'])->name('photo');
+
+        Route::get('/email/confirm/{hash}', [EmailChangeController::class, 'confirm'])->name('email.confirm');
+        Route::post('/email/resend', [EmailChangeController::class, 'resend'])->middleware('throttle:3,10')->name('email.resend');
+        Route::delete('/email/pending', [EmailChangeController::class, 'cancel'])->name('email.cancel');
 
         Route::get('/password', fn () => redirect()->route('settings.profile'));
         Route::put('/password', [SettingsController::class, 'updatePassword'])->name('password.update');
