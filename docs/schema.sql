@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.16  (Fase 9.3: pengingat akreditasi berakhir)
+-- Versi   : 3.17  (verifikasi ganti email)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,7 +9,9 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
--- v3.16 Tabel baru accreditation_reminder_logs (dedup pengingat akreditasi berakhir per akreditasi, pengguna, ambang, dan
+-- v3.17 users: tambah pending_email (email baru yang menunggu konfirmasi lewat link bertanda tangan; email lama tetap
+--       dipakai login sampai link dibuka). Tidak ada tabel baru.
+-- v3.16Tabel baru accreditation_reminder_logs (dedup pengingat akreditasi berakhir per akreditasi, pengguna, ambang, dan
 --       valid_until). user_notifications.type: tambah accreditation_expiring, accreditation_expired (komentar saja).
 -- v3.15 Tabel baru journal_accreditations (rank 1-6, sk_number, valid_from, valid_until, sinta_url; riwayat per jurnal).
 --       journals: hapus kolom accreditation (nilai "SINTA n" dipindahkan oleh migration).
