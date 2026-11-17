@@ -87,7 +87,7 @@ describe('menu sidebar Section Editor', function () {
         'filter aktif'     => ['aktif', 'Naskah'],
         'siap dievaluasi'  => ['siap_dievaluasi', 'Naskah'],
         'revisi diperiksa' => ['revisi_diperiksa', 'Naskah'],
-        'production'       => ['production', 'Production'],
+        'production'       => ['production', 'Naskah'],
     ]);
 });
 

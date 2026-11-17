@@ -36,9 +36,7 @@ class Navigation
                 ['Edisi',              'book-open',       'journal.editorial.issues.index', 'journal.editorial.issues.*'],
             ],
             'section_editor' => [
-                ['Naskah',          'file-text',       'journal.editorial.assigned.index', 'journal.editorial.assigned.*', null],
-                ['Copyediting',     'file-pen',        'journal.editorial.copyediting.index', 'journal.editorial.copyediting.*'],
-                ['Production',      'layers',          'journal.editorial.assigned.index', 'journal.editorial.assigned.index', 'production'],
+                ['Naskah',          'file-text',       'journal.editorial.assigned.index', ['journal.editorial.assigned.*', 'journal.editorial.copyediting.*']],
             ],
             'reviewer' => [
                 ['Dasbor',          'home',     'dashboard'],
@@ -78,8 +76,7 @@ class Navigation
                 }
             }
 
-            $filterNames = ['production'];
-            $current     = (string) request()->query('filter');
+            $current = (string) request()->query('filter');
 
             if ($routeName === 'journal.copyediting.index') {
                 $onCompleted = request()->routeIs('journal.copyediting.index') && $current === 'completed';
@@ -94,13 +91,7 @@ class Navigation
                 ];
             }
 
-            // Item berfilter hanya aktif untuk filternya; "Naskah" tidak aktif saat salah satu filter itu dipakai
             $active = $enabled && request()->routeIs(...(array) ($pattern ?? $routeName));
-            if ($active && $routeName === 'journal.editorial.assigned.index') {
-                $active = $filter !== null
-                    ? $current === $filter
-                    : ! (request()->routeIs('journal.editorial.assigned.index') && in_array($current, $filterNames, true));
-            }
 
             return [
                 'label'  => $label,

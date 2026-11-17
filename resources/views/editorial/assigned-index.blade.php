@@ -7,6 +7,8 @@
     ]));
 @endphp
 <x-layouts.app title="Naskah" heading="Naskah">
+    <x-section-editor-submission-tabs :journal="$journal" :active="$filter === 'production' ? 'production' : 'all'" />
+
     @if ($filter !== 'production')
         <x-stat-grid :stats="$stats" />
     @endif

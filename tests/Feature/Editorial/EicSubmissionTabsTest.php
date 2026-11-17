@@ -69,6 +69,7 @@ it('tidak menampilkan tab EIC kepada Section Editor di halaman Copyediting', fun
 
     $this->actingAs($sectionEditor)->get(route('journal.editorial.copyediting.index', $this->journal))
         ->assertOk()
-        ->assertDontSee('aria-label="Naskah"', false)
-        ->assertDontSee(route('journal.editorial.decisions', $this->journal), false);
+        ->assertDontSee('Menunggu Keputusan')
+        ->assertDontSee(route('journal.editorial.decisions', $this->journal), false)
+        ->assertDontSee(route('journal.editorial.screening', $this->journal), false);
 });
