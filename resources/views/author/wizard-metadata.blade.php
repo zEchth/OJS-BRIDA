@@ -20,7 +20,7 @@
         <ul class="divide-y divide-line">
             @foreach ($contributors as $contributor)
                 @php $isSubmitter = $contributor->user_id === $submission->author_id; @endphp
-                <li class="px-5 py-4" x-data="{ editing: {{ $errors->hasAny(['author_name', 'email', 'affiliation', 'country', 'orcid']) && old('editing_id') == $contributor->id ? 'true' : 'false' }} }">
+                <li class="px-5 py-4" x-data="{ editing: {{ $errors->hasAny(['author_name', 'email', 'affiliation', 'country', 'orcid']) && old('editing_id') == $contributor->id ? 'true' : 'false' }} }" x-on:keydown.escape.window="editing = false">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="flex min-w-0 items-start gap-3">
                             <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sand text-xs font-bold text-ink/80">{{ $loop->iteration }}</span>
@@ -46,7 +46,7 @@
                                 @csrf <input type="hidden" name="direction" value="down">
                                 <button type="submit" class="{{ $iconBtn }}" @disabled($loop->last) aria-label="Turunkan">↓</button>
                             </form>
-                            <button type="button" class="{{ $iconBtn }}" x-on:click="editing = ! editing" title="Ubah contributor" aria-label="Ubah contributor">
+                            <button type="button" class="{{ $iconBtn }}" x-on:click="editing = true" title="Ubah contributor" aria-label="Ubah contributor">
                                 <x-icon name="pen-line" class="h-4 w-4" />
                             </button>
                         </div>
@@ -67,15 +67,11 @@
                         @endunless
                     </div>
 
-                    <form method="POST" action="{{ route('wizard.contributors.update', [$submission, $contributor]) }}" x-show="editing" x-cloak class="mt-4 space-y-4 rounded-lg border border-line-strong bg-cream/60 p-4">
-                        @csrf @method('PUT')
+                    <x-form-modal model="editing" title="Ubah contributor" method="PUT" width="max-w-2xl" submit="Simpan contributor"
+                                  :action="route('wizard.contributors.update', [$submission, $contributor])">
                         <input type="hidden" name="editing_id" value="{{ $contributor->id }}">
                         @include('author.partials.contributor-fields', ['contributor' => $contributor, 'countries' => $countries, 'prefix' => 'edit'.$contributor->id])
-                        <div class="flex justify-end gap-2">
-                            <x-button variant="outline" size="sm" x-on:click="editing = false">Batal</x-button>
-                            <x-button type="submit" variant="gold" size="sm">Simpan contributor</x-button>
-                        </div>
-                    </form>
+                    </x-form-modal>
                 </li>
             @endforeach
         </ul>
