@@ -27,8 +27,7 @@ class Navigation
             'journal_admin' => [
                 ['Atur Jurnal',          'book-open',  'journal.manage.settings.edit',  ['journal.manage.settings.*', 'journal.manage.pages.*', 'journal.manage.team.*', 'journal.manage.announcements.*', 'journal.manage.flow.*', 'journal.manage.requirements.*', 'journal.manage.templates.*', 'journal.manage.crossref.*', 'journal.manage.cover.*']],
                 ['Seksi & Jenis Naskah', 'layers',    'journal.manage.structure',      ['journal.manage.structure', 'journal.manage.sections.*', 'journal.manage.types.*']],
-                ['Naskah Diterima',      'file-text', 'journal.manage.accepted.index', 'journal.manage.accepted.*'],
-                ['Penugasan Editor',     'user', 'journal.manage.editors.index', 'journal.manage.editors.*'],
+                ['Naskah',               'file-text', 'journal.manage.editors.index', ['journal.manage.editors.*', 'journal.manage.accepted.*']],
                 ['Tenggat Tahap',        'clock',     'journal.manage.deadlines.edit', 'journal.manage.deadlines.*'],
                 ['Pengguna & Peran',     'users',     'journal.manage.members.index',  'journal.manage.members.*'],
             ],

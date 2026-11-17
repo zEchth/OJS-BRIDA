@@ -1,5 +1,7 @@
 {{-- manage/accepted.blade.php: Admin Jurnal tidak membuka isi naskah; hanya identitas, status, dan aksi menghentikan. --}}
-<x-layouts.app title="Naskah Diterima" heading="Naskah Diterima">
+<x-layouts.app title="Naskah Diterima" heading="Naskah">
+    <x-manage-submission-tabs :journal="$journal" active="accepted" />
+
     @php $hasFilter = request()->filled('q') || request()->filled('status'); @endphp
 
     @if ($errors->has('termination') || $errors->has('termination_reason'))

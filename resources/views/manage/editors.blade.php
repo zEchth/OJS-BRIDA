@@ -1,5 +1,7 @@
 {{-- manage/editors.blade.php: Admin Jurnal tidak membuka isi naskah; hanya identitas, status, Section Editor, dan aksi mengganti. --}}
-<x-layouts.app title="Penugasan Editor" heading="Penugasan Editor">
+<x-layouts.app title="Penugasan Editor" heading="Naskah">
+    <x-manage-submission-tabs :journal="$journal" active="editors" />
+
     @if ($errors->has('section_editor_id'))
         <x-alert type="error" class="mb-6">{{ $errors->first('section_editor_id') }}</x-alert>
     @endif
