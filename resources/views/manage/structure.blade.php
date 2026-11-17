@@ -5,7 +5,7 @@
 @endphp
 <x-layouts.app title="Seksi & Jenis Naskah" heading="Seksi & Jenis Naskah">
     {{-- Seksi --}}
-    <x-panel title="Seksi" x-data="{ addOpen: {{ $errors->hasAny(['section_name', 'section_description']) ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false" subtitle="Author memilih salah satu seksi saat mengirim naskah. Section Editor ditugaskan per seksi.">
+    <x-panel title="Seksi" x-data="{ addOpen: {{ $errors->hasAny(['section_name', 'section_description']) ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false">
         <x-slot:actions>
             <x-button type="button" variant="gold" x-on:click="addOpen = true">Tambah seksi</x-button>
         </x-slot:actions>
@@ -139,7 +139,7 @@
     </x-panel>
 
     {{-- Jenis naskah --}}
-    <x-panel class="mt-8" title="Jenis naskah" x-data="{ addOpen: {{ $errors->hasAny(['type_name', 'type_description']) ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false" subtitle="Contoh: Artikel Riset, Studi Kasus, Artikel Ulasan.">
+    <x-panel class="mt-8" title="Jenis naskah" x-data="{ addOpen: {{ $errors->hasAny(['type_name', 'type_description']) ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false">
         <x-slot:actions>
             <x-button type="button" variant="gold" x-on:click="addOpen = true">Tambah jenis</x-button>
         </x-slot:actions>
@@ -221,7 +221,7 @@
         @endif
 
         <x-form-modal model="addOpen" title="Tambah jenis naskah" :action="route('journal.manage.types.store', $journal)" submit="Simpan">
-            <x-input size="compact" name="type_name" label="Nama jenis naskah" required />
+            <x-input size="compact" name="type_name" label="Nama jenis naskah" placeholder="Contoh: Artikel Riset" required />
             <x-input size="compact" name="type_description" label="Deskripsi (opsional)" />
         </x-form-modal>
     </x-panel>
