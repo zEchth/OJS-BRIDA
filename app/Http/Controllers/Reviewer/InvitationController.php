@@ -7,6 +7,7 @@ use App\Models\Journal;
 use App\Models\Review;
 use App\Services\ReviewBlockedException;
 use App\Services\ReviewResponder;
+use App\Support\ReviewerStats;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class InvitationController extends Controller
             ->orderBy('reviews.id')
             ->paginate(10);
 
-        return view('reviewer.invitations', ['journal' => $journal, 'invitations' => $invitations]);
+        return view('reviewer.invitations', ['journal' => $journal, 'invitations' => $invitations, 'stats' => ReviewerStats::for($request->user(), $journal)]);
     }
 
     public function active(Request $request, Journal $journal): View

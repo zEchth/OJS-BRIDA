@@ -24,7 +24,7 @@ it('mengeluarkan akun yang dinonaktifkan saat sedang login', function (Closure $
     $journal = Journal::factory()->create();
     $user    = userWithRole(RoleSlug::Reviewer, $journal);
 
-    $this->actingAs($user)->get(route('dashboard'))->assertOk();
+    $this->actingAs($user)->followingRedirects()->get(route('dashboard'))->assertOk();
 
     $user->forceFill(['is_active' => false])->save();
 
@@ -39,7 +39,7 @@ it('tetap melayani pengguna aktif', function (Closure $url) {
     $journal = Journal::factory()->create();
     $user    = userWithRole(RoleSlug::Reviewer, $journal);
 
-    $this->actingAs($user)->get($url($journal))->assertOk();
+    $this->actingAs($user)->followingRedirects()->get($url($journal))->assertOk();
 
     $this->assertAuthenticatedAs($user);
 })->with('login-required pages');

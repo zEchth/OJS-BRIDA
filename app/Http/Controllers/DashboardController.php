@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\DashboardData;
 use App\Support\ActiveContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -10,7 +9,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    /** Hanya Reviewer dan Copy Editor yang punya dasbor. Peran lain dialihkan ke halaman kerja utamanya, tempat kartu ringkasan berada (Author dan Section Editor: Naskah, EIC: Screening, Admin Jurnal: Atur Jurnal, Admin Sistem: Jurnal). */
+    /** Tidak ada lagi dasbor per peran: setiap peran dialihkan ke halaman kerja utamanya, tempat kartu ringkasan berada (Author dan Section Editor: Naskah, EIC: Screening, Reviewer: Undangan, Copy Editor: Penugasan, Admin Jurnal: Atur Jurnal, Admin Sistem: Jurnal). Hanya pengguna tanpa peran aktif yang melihat halaman kosong. */
     public function __invoke(Request $request): View|RedirectResponse
     {
         $user       = $request->user();
@@ -40,8 +39,10 @@ class DashboardController extends Controller
             return redirect()->route('admin.journals.index');
         }
 
-        [$view, $data] = (new DashboardData($user, $assignment))->build();
+        if ($assignment->role->slug === 'reviewer') {
+            return redirect()->route('journal.review.invitations', $assignment->journal);
+        }
 
-        return view($view, $data);
+        return redirect()->route('journal.copyediting.index', $assignment->journal);
     }
 }

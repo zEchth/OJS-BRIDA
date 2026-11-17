@@ -8,7 +8,9 @@
     $statusLabel = ['assigned' => 'Baru ditugaskan', 'in_progress' => 'Dikerjakan', 'completed' => 'Selesai'];
     $statusTone  = ['assigned' => 'warn', 'in_progress' => 'gold', 'completed' => 'ok'];
 @endphp
-<x-layouts.app :title="$filter === 'completed' ? 'Selesai' : 'Penugasan'" :heading="$filter === 'completed' ? 'Copyediting Selesai' : 'Penugasan Copyediting'">
+<x-layouts.app :title="$filter === 'completed' ? 'Selesai' : 'Penugasan'" heading="Copyediting">
+    <x-copy-editor-tabs :journal="$journal" :active="$filter === 'completed' ? 'completed' : 'tasks'" :stats="$stats" />
+
     <form method="GET" data-auto-submit action="{{ route('journal.copyediting.index', $journal) }}" class="mb-4 flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
         <div class="w-full sm:w-48">

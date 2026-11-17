@@ -39,15 +39,10 @@ class Navigation
                 ['Naskah',          'file-text',       'journal.editorial.assigned.index', ['journal.editorial.assigned.*', 'journal.editorial.copyediting.*']],
             ],
             'reviewer' => [
-                ['Dasbor',          'home',     'dashboard'],
-                ['Undangan',        'inbox',    'journal.review.invitations', 'journal.review.invitations*'],
-                ['Review Berjalan', 'pen-line', 'journal.review.active', 'journal.review.active*'],
-                ['Riwayat',         'clock',    'journal.review.history', 'journal.review.history*'],
+                ['Review', 'pen-line', 'journal.review.invitations', 'journal.review.*'],
             ],
             'copy_editor' => [
-                ['Dasbor',    'home',         'dashboard'],
-                ['Penugasan', 'inbox',        'journal.copyediting.index', 'journal.copyediting.*'],
-                ['Selesai',   'check-circle', 'journal.copyediting.index', 'journal.copyediting.index', 'completed'],
+                ['Copyediting', 'file-pen', 'journal.copyediting.index', 'journal.copyediting.*'],
             ],
             'author' => [
                 ['Kirim Naskah', 'send',      'wizard.create', 'wizard.*'],
@@ -74,21 +69,6 @@ class Navigation
                 } else {
                     $enabled = false;
                 }
-            }
-
-            $current = (string) request()->query('filter');
-
-            if ($routeName === 'journal.copyediting.index') {
-                $onCompleted = request()->routeIs('journal.copyediting.index') && $current === 'completed';
-                $active      = $enabled && ($filter !== null ? $onCompleted : (request()->routeIs('journal.copyediting.*') && ! $onCompleted));
-
-                return [
-                    'label'  => $label,
-                    'icon'   => $icon,
-                    'href'   => $enabled ? route($routeName, $params + ($filter !== null ? ['filter' => $filter] : [])) : null,
-                    'active' => $active,
-                    'badge'  => null,
-                ];
             }
 
             $active = $enabled && request()->routeIs(...(array) ($pattern ?? $routeName));

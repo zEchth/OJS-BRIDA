@@ -1,6 +1,8 @@
 {{-- reviewer/history.blade.php -- Riwayat reviewer: review yang sudah dikirim, ditolak, atau dibatalkan. --}}
 @php $tones = ['completed' => 'ok', 'declined' => 'neutral', 'cancelled' => 'neutral']; @endphp
-<x-layouts.app title="Riwayat" heading="Riwayat">
+<x-layouts.app title="Riwayat" heading="Review">
+    <x-reviewer-tabs :journal="$journal" active="history" />
+
     <x-panel>
         @if ($reviews->isEmpty())
             <div class="p-5">

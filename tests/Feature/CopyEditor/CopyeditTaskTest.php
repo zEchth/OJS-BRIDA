@@ -253,7 +253,7 @@ it('hanya menyajikan berkas tahap copyedit lewat unduhan editorial', function ()
         ->assertNotFound();
 });
 
-it('menyamakan kartu dasbor dengan daftar tugas', function () {
+it('menyamakan kartu di atas tab Copyediting dengan daftar tugas, dan Selesai kini menjadi tab', function () {
     $mk = fn (string $state, ?int $dueDays) => Copyediting::factory()->{$state}()->create([
         'submission_id' => Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'status' => SubmissionStatus::InCopyediting])->id,
         'copyeditor_id' => $this->copyEditor->id,
@@ -265,10 +265,12 @@ it('menyamakan kartu dasbor dengan daftar tugas', function () {
     // tugas milik Copy Editor lain dan jurnal lain tidak ikut terhitung
     Copyediting::factory()->create(['submission_id' => Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'status' => SubmissionStatus::InCopyediting])->id]);
 
-    $response = $this->actingAs($this->copyEditor)->get(route('dashboard'))->assertOk();
+    $response = $this->actingAs($this->copyEditor)->get(route('journal.copyediting.index', $this->journal))->assertOk();
     $stats    = collect($response->viewData('stats'))->keyBy('label');
 
-    foreach (['Ditugaskan' => 'assigned', 'Dikerjakan' => 'in_progress', 'Selesai' => 'completed', 'Terlambat' => 'terlambat'] as $label => $filter) {
+    expect($stats)->not->toHaveKey('Selesai');
+
+    foreach (['Ditugaskan' => 'assigned', 'Dikerjakan' => 'in_progress', 'Terlambat' => 'terlambat'] as $label => $filter) {
         expect($stats[$label]['href'])->toBe(route('journal.copyediting.index', [$this->journal, 'filter' => $filter]));
 
         $list = $this->actingAs($this->copyEditor)->get($stats[$label]['href'])->assertOk()->viewData('tasks');
@@ -277,8 +279,10 @@ it('menyamakan kartu dasbor dengan daftar tugas', function () {
 
     expect($stats['Ditugaskan']['value'])->toBe(1)
         ->and($stats['Dikerjakan']['value'])->toBe(2)
-        ->and($stats['Selesai']['value'])->toBe(1)
         ->and($stats['Terlambat']['value'])->toBe(1);
+
+    $completed = $this->actingAs($this->copyEditor)->get(route('journal.copyediting.index', [$this->journal, 'filter' => 'completed']))->assertOk()->viewData('tasks');
+    expect($completed->total())->toBe(1);
 });
 
 it('menampilkan tugas yang berjalan secara bawaan dan menyembunyikan yang selesai', function () {
@@ -315,12 +319,30 @@ it('menautkan notifikasi penugasan langsung ke halaman tugas dan notifikasi kiri
         ->assertSee(route('submissions.show', $this->submission), false);
 });
 
-it('menandai menu Penugasan dan Selesai di sidebar sesuai halaman', function () {
+it('menyalakan menu Copyediting di sidebar pada kedua tab dan menandai tab Penugasan atau Selesai sesuai halaman', function () {
     $nav = fn (string $url) => collect($this->actingAs($this->copyEditor)->get($url)->viewData('navItems'))->keyBy('label');
 
     $active = $nav(route('journal.copyediting.index', $this->journal));
-    expect($active['Penugasan']['active'])->toBeTrue()->and($active['Selesai']['active'])->toBeFalse();
+    expect($active)->toHaveKey('Copyediting')->not->toHaveKeys(['Penugasan', 'Selesai', 'Dasbor'])
+        ->and($active['Copyediting']['active'])->toBeTrue();
 
     $done = $nav(route('journal.copyediting.index', [$this->journal, 'filter' => 'completed']));
-    expect($done['Penugasan']['active'])->toBeFalse()->and($done['Selesai']['active'])->toBeTrue();
+    expect($done['Copyediting']['active'])->toBeTrue();
+
+    $tasksTab = route('journal.copyediting.index', $this->journal);
+    $doneTab  = route('journal.copyediting.index', [$this->journal, 'filter' => 'completed']);
+
+    $this->actingAs($this->copyEditor)->get($tasksTab)->assertOk()
+        ->assertSee('aria-label="Copyediting"', false)
+        ->assertSeeInOrder(['href="'.$tasksTab.'"', 'aria-current="page"', 'Penugasan'], false);
+    $this->actingAs($this->copyEditor)->get($doneTab)->assertOk()
+        ->assertSeeInOrder(['href="'.$doneTab.'"', 'aria-current="page"', 'Selesai'], false);
+});
+
+it('mengarahkan /dashboard Copy Editor ke Penugasan dan tidak menampilkan menu Dasbor', function () {
+    $this->actingAs($this->copyEditor)->get(route('dashboard'))->assertRedirect(route('journal.copyediting.index', $this->journal));
+
+    $this->actingAs($this->copyEditor)->get(route('journal.copyediting.index', $this->journal))
+        ->assertOk()
+        ->assertDontSee('href="'.route('dashboard').'"', false);
 });

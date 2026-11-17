@@ -10,6 +10,7 @@ use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Services\CopyeditingBlockedException;
 use App\Services\CopyeditManager;
+use App\Support\CopyEditorStats;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -54,6 +55,7 @@ class TaskController extends Controller
             'search'  => $search,
             'filter'  => $filter,
             'filters' => self::FILTERS,
+            'stats'   => CopyEditorStats::for($request->user(), $journal),
         ]);
     }
 

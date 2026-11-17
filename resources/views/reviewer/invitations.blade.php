@@ -1,5 +1,7 @@
 {{-- reviewer/invitations.blade.php -- Undangan review yang menunggu jawaban. Tanpa data author (double-blind). --}}
-<x-layouts.app title="Undangan" heading="Undangan">
+<x-layouts.app title="Undangan" heading="Review">
+    <x-reviewer-tabs :journal="$journal" active="invitations" :stats="$stats" />
+
     @if ($errors->has('invitation'))
         <x-alert type="error" class="mb-4">{{ $errors->first('invitation') }}</x-alert>
     @endif

@@ -8,6 +8,8 @@ use App\Models\ReviewRound;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
 use App\Models\UserNotification;
+use App\Support\Navigation;
+use App\Support\ReviewerQueueCounts;
 
 beforeEach(function () {
     $this->journal  = Journal::factory()->create();
@@ -110,7 +112,7 @@ describe('kartu Section Editor di halaman Naskah', function () {
     });
 });
 
-describe('dasbor Reviewer', function () {
+describe('menu Review Reviewer', function () {
     function reviewFor(object $test, string $state, array $round = [], array $attributes = [], array $submission = []): Review
     {
         $naskah  = Submission::factory()->submitted()->create($submission + ['journal_id' => $test->journal->id, 'status' => SubmissionStatus::InReview]);
@@ -119,7 +121,7 @@ describe('dasbor Reviewer', function () {
         return $factory->create($attributes + ['review_round_id' => ReviewRound::factory()->create($round + ['submission_id' => $naskah->id])->id, 'reviewer_id' => $test->reviewer->id]);
     }
 
-    it('menghitung kartu dengan definisi yang sama dengan halaman Undangan, Review Berjalan, dan Riwayat', function () {
+    it('menghitung jumlah tab dan kartu dengan definisi yang sama dengan halaman Undangan, Review Berjalan, dan Riwayat', function () {
         reviewFor($this, 'invited');
         reviewFor($this, 'invited');
         reviewFor($this, 'accepted', attributes: ['deadline' => now()->addDays(10)]);
@@ -135,30 +137,34 @@ describe('dasbor Reviewer', function () {
         grantRole($this->reviewer, RoleSlug::Reviewer, $otherJournal);
         reviewFor($this, 'invited', submission: ['journal_id' => $otherJournal->id]);
 
-        $stats = dashboardStats($this->actingAs($this->reviewer)->get(route('dashboard')));
+        $stats = dashboardStats($this->actingAs($this->reviewer)->get(route('journal.review.invitations', $this->journal)));
 
-        expect($stats['Undangan Menunggu'])->toBe(2)
-            ->and($stats['Review Berjalan'])->toBe(3)
-            ->and($stats['Selesai'])->toBe(1)
-            ->and($stats['Mendekati Tenggat'])->toBe(2);
+        expect($stats)->toBe(['Mendekati Tenggat' => 2, 'Selesai' => 1])
+            ->and(ReviewerQueueCounts::for($this->reviewer, $this->journal))->toBe(['invitations' => 2, 'active' => 3]);
 
+        $this->actingAs($this->reviewer)->get(route('journal.review.invitations', $this->journal))
+            ->assertSee('Menampilkan 1–2 dari 2');
         $this->actingAs($this->reviewer)->get(route('journal.review.active', [$this->journal, 'mendekati' => 1]))
             ->assertSee('Menampilkan 1–2 dari 2');
         $this->actingAs($this->reviewer)->get(route('journal.review.active', $this->journal))
             ->assertSee('Menampilkan 1–3 dari 3');
     });
 
-    it('menaut kartu dan baris ke halaman terkait tanpa menampilkan nama author', function () {
+    it('menaut kartu dan tab ke halaman terkait tanpa menampilkan nama author', function () {
         $invited  = reviewFor($this, 'invited', submission: ['title' => 'Naskah Diundang']);
         $accepted = reviewFor($this, 'accepted', submission: ['title' => 'Naskah Diterima']);
 
-        $page = $this->actingAs($this->reviewer)->get(route('dashboard'))
-            ->assertSee('Naskah Diundang')->assertSee('Naskah Diterima')
+        $this->actingAs($this->reviewer)->get(route('journal.review.invitations', $this->journal))
+            ->assertSee('Naskah Diundang')
             ->assertSee(route('journal.review.invitations', $this->journal), false)
+            ->assertSee(route('journal.review.active', $this->journal), false)
             ->assertSee(route('journal.review.active', [$this->journal, 'mendekati' => 1]), false)
             ->assertSee(route('journal.review.history', $this->journal), false)
+            ->assertDontSee($invited->round->submission->author->name);
+
+        $this->actingAs($this->reviewer)->get(route('journal.review.active', $this->journal))
+            ->assertSee('Naskah Diterima')
             ->assertSee(route('journal.review.show', [$this->journal, $accepted]), false)
-            ->assertDontSee($invited->round->submission->author->name)
             ->assertDontSee($accepted->round->submission->author->name);
     });
 
@@ -166,9 +172,30 @@ describe('dasbor Reviewer', function () {
         $other = userWithRole(RoleSlug::Reviewer, $this->journal);
         Review::factory()->create(['review_round_id' => ReviewRound::factory()->create(['submission_id' => Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'status' => SubmissionStatus::InReview])->id])->id, 'reviewer_id' => $other->id]);
 
-        $stats = dashboardStats($this->actingAs($this->reviewer)->get(route('dashboard')));
+        expect(ReviewerQueueCounts::for($this->reviewer, $this->journal))->toBe(['invitations' => 0, 'active' => 0]);
+    });
 
-        expect($stats['Undangan Menunggu'])->toBe(0);
+    it('mengarahkan /dashboard Reviewer ke Undangan dan menyatukan menu sidebar menjadi satu item Review', function (string $route) {
+        $this->actingAs($this->reviewer)->get(route('dashboard'))->assertRedirect(route('journal.review.invitations', $this->journal));
+
+        $this->actingAs($this->reviewer)->get(route($route, $this->journal))->assertOk()->assertSee('aria-label="Review"', false);
+
+        $assignment = $this->reviewer->journalRoles()->with(['role', 'journal'])->first();
+        $items      = collect(Navigation::for($assignment));
+
+        expect($items->pluck('label')->all())->toContain('Review')->not->toContain('Dasbor')->not->toContain('Undangan')->not->toContain('Riwayat')
+            ->and($items->where('active', true)->pluck('label')->all())->toBe(['Review']);
+    })->with(['journal.review.invitations', 'journal.review.active', 'journal.review.history']);
+
+    it('menampilkan jumlah pada tab Undangan dan Berjalan', function () {
+        reviewFor($this, 'invited');
+        reviewFor($this, 'invited');
+        reviewFor($this, 'invited');
+        reviewFor($this, 'accepted');
+
+        $this->actingAs($this->reviewer)->get(route('journal.review.history', $this->journal))
+            ->assertOk()
+            ->assertSeeInOrder(['Undangan', '3', 'Berjalan', '1', 'Riwayat']);
     });
 });
 

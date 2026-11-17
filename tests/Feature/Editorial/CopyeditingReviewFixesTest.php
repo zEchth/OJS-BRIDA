@@ -93,7 +93,7 @@ it('mengeluarkan naskah yang dihentikan dari daftar dan kartu dasbor Copy Editor
     $list = $this->actingAs($this->copyEditor)->get(route('journal.copyediting.index', $this->journal))->viewData('tasks');
     expect($list->pluck('submission_id')->all())->toBe([$this->submission->id]);
 
-    $stats = collect($this->actingAs($this->copyEditor)->get(route('dashboard'))->viewData('stats'))->keyBy('label');
+    $stats = collect($this->actingAs($this->copyEditor)->get(route('journal.copyediting.index', $this->journal))->viewData('stats'))->keyBy('label');
     expect($stats['Dikerjakan']['value'])->toBe(1)->and($stats['Terlambat']['value'])->toBe(1);
 
     $this->actingAs($this->copyEditor)->get(route('journal.copyediting.show', [$this->journal, $withdrawn]))->assertForbidden();

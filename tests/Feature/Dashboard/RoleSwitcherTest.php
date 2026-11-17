@@ -32,7 +32,7 @@ it('tetap menampilkan satu pilihan per jurnal untuk peran yang terikat jurnal', 
     $user   = userWithRole(RoleSlug::Reviewer, $first);
     grantRole($user, RoleSlug::Reviewer, $second);
 
-    $response = $this->actingAs($user)->get(route('dashboard'));
+    $response = $this->actingAs($user)->get(route('journal.review.invitations', $first));
 
     expect($response->viewData('myAssignments'))->toHaveCount(2);
     $response->assertSee('Ganti peran');
