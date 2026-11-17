@@ -95,7 +95,7 @@
                         </template>
                     </ol>
 
-                    <button type="button" @click="add()" :disabled="steps.length >= max" class="inline-flex items-center gap-2 rounded-md border border-dashed border-line-strong px-4 py-2 text-sm font-semibold text-ink/80 hover:border-gold hover:text-ink disabled:opacity-40">
+                    <button type="button" @click="add()" :disabled="steps.length >= max" class="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-line-strong px-4 py-2.5 text-sm font-semibold text-ink/80 transition hover:border-gold hover:text-ink disabled:opacity-40">
                         + Tambah langkah <span class="text-xs font-normal text-muted" x-text="'(' + steps.length + '/' + max + ')'"></span>
                     </button>
                 </div>

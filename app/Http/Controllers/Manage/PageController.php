@@ -61,8 +61,9 @@ class PageController extends Controller
         ]);
 
         return redirect()
-            ->route('journal.manage.pages.edit', [$journal, $page])
-            ->with('status', 'Halaman dibuat. Isi kontennya, lalu aktifkan.');
+            ->route('journal.manage.pages.index', $journal)
+            ->with('status', 'Halaman dibuat. Isi kontennya, lalu aktifkan.')
+            ->with('edit_page', $page->id);
     }
 
     /** Melengkapi 7 halaman Quick Menu standar yang belum ada. */
@@ -73,11 +74,6 @@ class PageController extends Controller
         return back()->with('status', $count > 0
             ? "{$count} halaman standar dibuat (nonaktif). Isi kontennya lalu aktifkan."
             : 'Semua halaman standar sudah ada.');
-    }
-
-    public function edit(Journal $journal, JournalPage $page): View
-    {
-        return view('manage.page-edit', compact('journal', 'page'));
     }
 
     public function update(Request $request, Journal $journal, JournalPage $page): RedirectResponse

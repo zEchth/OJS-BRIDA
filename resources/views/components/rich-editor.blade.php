@@ -1,8 +1,8 @@
 {{-- Editor teks kaya (Tiptap). Isi dikirim sebagai HTML lewat input tersembunyi; server membersihkannya (App\Support\RichText). --}}
-@props(['name', 'label' => null, 'value' => '', 'uploadUrl' => null, 'hint' => null])
+@props(['name', 'label' => null, 'value' => '', 'uploadUrl' => null, 'hint' => null, 'standalone' => false])
 
 @php
-    $current = old($name, $value);
+    $current = $standalone ? $value : old($name, $value);
     $btn = 'inline-flex h-8 min-w-8 items-center justify-center rounded px-2 text-[0.8125rem] font-semibold text-ink/80 transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 disabled:opacity-40 pointer-coarse:h-10 pointer-coarse:min-w-10';
     $on  = 'bg-gold-soft text-ink';
 @endphp

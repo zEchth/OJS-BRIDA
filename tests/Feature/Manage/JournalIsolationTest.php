@@ -32,7 +32,6 @@ function manageRequest(string $case, Journal $urlJournal, Journal $owner): array
         ]],
         'ubah jenis naskah'       => ['put', 'types.update', ManuscriptType::factory()->for($owner)->create(), ['name' => 'Diubah']],
         'hapus jenis naskah'      => ['delete', 'types.destroy', ManuscriptType::factory()->for($owner)->create(), []],
-        'ubah halaman (form)'     => ['get', 'pages.edit', journalPage($owner), []],
         'ubah halaman'            => ['put', 'pages.update', journalPage($owner), ['title' => 'Diubah', 'sort_order' => 1]],
         'hapus halaman'           => ['delete', 'pages.destroy', journalPage($owner), []],
         'ubah persyaratan (form)' => ['get', 'requirements.edit', requirement($owner), []],
@@ -84,7 +83,7 @@ beforeEach(function () {
 dataset('route kelola ber-ID', [
     'ubah seksi', 'hapus seksi', 'tambah editor seksi',
     'ubah jenis naskah', 'hapus jenis naskah',
-    'ubah halaman (form)', 'ubah halaman', 'hapus halaman',
+    'ubah halaman', 'hapus halaman',
     'ubah persyaratan (form)', 'ubah persyaratan', 'pindah persyaratan', 'hapus persyaratan',
     'ubah template (form)', 'ubah template', 'hapus template',
     'setujui anggota', 'tolak anggota', 'aktif/nonaktif anggota', 'hapus anggota',

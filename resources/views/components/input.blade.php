@@ -1,11 +1,12 @@
 {{-- components/input.blade.php
-     Props : name, label, type, value, hint, icon (opsional, nama ikon x-icon di sisi kiri), size (md | sm | compact; sm = kolom ringkas bertulisan kecil, compact = lebih rendah dengan text-sm)
+     Props : name, label, type, value, hint, icon (opsional, nama ikon x-icon di sisi kiri), size (md | sm | compact; sm = kolom ringkas bertulisan kecil, compact = lebih rendah dengan text-sm),
+             standalone (true = abaikan error dan old input; untuk kolom yang namanya sama dengan form lain di halaman)
      Otomatis : tanda * bila atribut required, tombol lihat/sembunyikan untuk type=password,
                 label berubah emas saat kolom difokus, pesan error ditautkan lewat aria-describedby. --}}
-@props(['name', 'label' => null, 'type' => 'text', 'value' => null, 'hint' => null, 'icon' => null, 'size' => 'md'])
+@props(['name', 'label' => null, 'type' => 'text', 'value' => null, 'hint' => null, 'icon' => null, 'size' => 'md', 'standalone' => false])
 
 @php
-    $hasError   = $errors->has($name);
+    $hasError   = ! $standalone && $errors->has($name);
     $isPassword = $type === 'password';
     $required   = $attributes->has('required');
     $describedBy = $hasError ? $name.'-error' : ($hint ? $name.'-hint' : null);
@@ -41,7 +42,7 @@
             name="{{ $name }}"
             type="{{ $type }}"
             @if ($isPassword) x-bind:type="show ? 'text' : 'password'" @endif
-            @if ($type !== 'password') value="{{ old($name, $value) }}" @endif
+            @if ($type !== 'password') value="{{ $standalone ? $value : old($name, $value) }}" @endif
             @if ($hasError) aria-invalid="true" @endif
             @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
             {{ $attributes->merge(['class' => 'block w-full rounded-md border bg-white '.$box.' text-ink shadow-xs transition duration-200 placeholder:text-muted focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$padding.' '.$state]) }}
@@ -65,10 +66,10 @@
         <p id="{{ $name }}-hint" class="{{ $small ? 'mt-1 text-[0.6875rem]' : 'mt-1.5 text-xs' }} text-muted">{{ $hint }}</p>
     @endif
 
-    @error($name)
+    @if (! $standalone) @error($name)
         <p id="{{ $name }}-error" class="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-bad">
             <svg class="mt-px h-3.5 w-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
             <span>{{ $message }}</span>
         </p>
-    @enderror
+    @enderror @endif
 </div>

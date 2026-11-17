@@ -89,17 +89,6 @@ class EditorialTeamController extends Controller
         return back();
     }
 
-    public function createMember(Request $request, Journal $journal): View
-    {
-        $roles = $journal->editorialRoles()->get();
-
-        return view('manage.team-member', [
-            'journal' => $journal,
-            'member'  => new EditorialMember(['editorial_role_id' => $request->integer('role') ?: $roles->first()?->id]),
-            'roles'   => $roles,
-        ]);
-    }
-
     public function storeMember(Request $request, Journal $journal): RedirectResponse
     {
         $data = $this->validated($request, $journal);
@@ -111,15 +100,6 @@ class EditorialTeamController extends Controller
         $member->save();
 
         return redirect()->route('journal.manage.team.index', $journal)->with('status', 'Anggota ditambahkan.');
-    }
-
-    public function editMember(Journal $journal, EditorialMember $editorialMember): View
-    {
-        return view('manage.team-member', [
-            'journal' => $journal,
-            'member'  => $editorialMember,
-            'roles'   => $journal->editorialRoles()->get(),
-        ]);
     }
 
     public function updateMember(Request $request, Journal $journal, EditorialMember $editorialMember): RedirectResponse

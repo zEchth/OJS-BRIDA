@@ -24,11 +24,6 @@ class AnnouncementController extends Controller
         return view('manage.announcements', compact('journal', 'announcements'));
     }
 
-    public function create(Journal $journal): View
-    {
-        return view('manage.announcement-form', ['journal' => $journal, 'announcement' => new Announcement(['is_published' => false])]);
-    }
-
     public function store(Request $request, Journal $journal): RedirectResponse
     {
         $data = $this->validated($request);
@@ -39,11 +34,6 @@ class AnnouncementController extends Controller
         $announcement->save();
 
         return redirect()->route('journal.manage.announcements.index', $journal)->with('status', 'Pengumuman disimpan.');
-    }
-
-    public function edit(Journal $journal, Announcement $announcement): View
-    {
-        return view('manage.announcement-form', compact('journal', 'announcement'));
     }
 
     public function update(Request $request, Journal $journal, Announcement $announcement): RedirectResponse

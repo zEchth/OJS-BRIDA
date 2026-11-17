@@ -1,11 +1,28 @@
 <x-layouts.app title="Halaman" heading="Atur Jurnal">
     @php
+        $pagesMap = $pages->mapWithKeys(fn ($page) => [$page->id => [
+            'title'      => $page->title,
+            'sort_order' => $page->sort_order,
+            'is_active'  => (bool) $page->is_active,
+            'address'    => '/j/'.$journal->slug.'/p/'.$page->slug,
+            'update_url' => route('journal.manage.pages.update', [$journal, $page]),
+        ]]);
+        $initialEditing = (int) (old('_editing') ?: session('edit_page')) ?: null;
+        $initialForm    = session()->hasOldInput() && old('_editing')
+            ? ['title' => (string) old('title'), 'sort_order' => old('sort_order'), 'is_active' => (bool) old('is_active')]
+            : ($initialEditing ? ($pagesMap[$initialEditing] ?? null) : null);
         $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
     @endphp
 
     <x-content-tabs :journal="$journal" active="pages" />
 
-    <div x-data="{ addOpen: {{ $errors->hasAny(['title', 'slug']) ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false">
+    <div x-data="{
+            addOpen: {{ $errors->hasAny(['title', 'slug']) && ! old('_editing') ? 'true' : 'false' }},
+            editing: @js($initialEditing),
+            pages: @js($pagesMap),
+            form: @js($initialForm ?? ['title' => '', 'sort_order' => 0, 'is_active' => false]),
+            edit(id) { this.form = { ...this.pages[id] }; this.editing = id; },
+         }" x-on:keydown.escape.window="addOpen = false">
     <x-panel title="Halaman Quick Menu" subtitle="Isi dari halaman seperti Author Guidelines dan Editorial Board. Hanya halaman aktif yang tampil di situs publik.">
         <x-slot:actions>
             <x-button type="button" variant="gold" size="sm" x-on:click="addOpen = true">
@@ -40,9 +57,9 @@
                             </td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
-                                    <a href="{{ route('journal.manage.pages.edit', [$journal, $page]) }}" class="{{ $iconBtn }}" title="Ubah halaman" aria-label="Ubah halaman">
+                                    <button type="button" x-on:click="edit({{ $page->id }})" class="{{ $iconBtn }}" title="Ubah halaman" aria-label="Ubah halaman {{ $page->title }}">
                                         <x-icon name="pen-line" class="h-4 w-4" />
-                                    </a>
+                                    </button>
                                     @if ($journal->isActive() && $page->is_active)
                                         <a href="{{ route('journal.page', [$journal, $page->slug]) }}" target="_blank" rel="noopener"
                                            class="{{ $iconBtn }}" title="Lihat halaman publik" aria-label="Lihat halaman publik">
@@ -87,5 +104,35 @@
         <x-input size="compact" name="title" label="Judul halaman kustom" placeholder="Contoh: Kebijakan Privasi" />
         <x-input size="compact" name="slug" label="Alamat halaman" placeholder="Opsional" hint="Dibuat otomatis dari judul bila kosong." />
     </x-form-modal>
+
+    <x-side-panel model="editing !== null" close="editing = null" action-bind="pages[editing]?.update_url" method="PUT"
+                  title-bind="'Ubah halaman: ' + (pages[editing]?.title ?? '')" submit="Simpan halaman">
+        <input type="hidden" name="_editing" x-bind:value="editing">
+
+        <x-input size="compact" name="title" label="Judul halaman" x-model="form.title" required />
+
+        <div class="rounded-md bg-sand px-4 py-3 text-xs text-ink/80">
+            Alamat halaman: <strong x-text="pages[editing]?.address"></strong>
+            <span class="text-muted">(tidak dapat diubah)</span>
+        </div>
+
+        @foreach ($pages as $page)
+            <template x-if="editing === {{ $page->id }}">
+                <x-rich-editor name="content" label="Konten" :value="$page->content" :standalone="(int) old('_editing') !== $page->id"
+                               :upload-url="route('journal.manage.pages.image', $journal)" />
+            </template>
+        @endforeach
+
+        <div class="grid gap-5 sm:grid-cols-2">
+            <x-input size="compact" name="sort_order" type="number" label="Urutan di Quick Menu" x-model="form.sort_order" />
+
+            <div class="sm:pt-[27px]">
+                <x-toggle name="is_active" value="1" x-model="form.is_active" label="Halaman aktif" description="Tampil di situs publik. Konten tidak boleh kosong." />
+                @error('is_active')
+                    <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
+    </x-side-panel>
     </div>
 </x-layouts.app>

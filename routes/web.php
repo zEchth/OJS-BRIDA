@@ -352,7 +352,6 @@ Route::prefix('j/{journal:slug}')
                 Route::post('pages', [PageController::class, 'store'])->name('pages.store');
                 Route::post('pages/image', [PageController::class, 'image'])->name('pages.image');
                 Route::post('pages/defaults', [PageController::class, 'defaults'])->name('pages.defaults');
-                Route::get('pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
                 Route::put('pages/{page}', [PageController::class, 'update'])->name('pages.update');
                 Route::delete('pages/{page}', [PageController::class, 'destroy'])->name('pages.destroy');
 
@@ -363,9 +362,7 @@ Route::prefix('j/{journal:slug}')
                 Route::put('team/roles/{editorialRole}', [ManageEditorialTeamController::class, 'updateRole'])->name('team.roles.update');
                 Route::post('team/roles/{editorialRole}/move', [ManageEditorialTeamController::class, 'moveRole'])->name('team.roles.move');
                 Route::delete('team/roles/{editorialRole}', [ManageEditorialTeamController::class, 'destroyRole'])->name('team.roles.destroy');
-                Route::get('team/members/create', [ManageEditorialTeamController::class, 'createMember'])->name('team.members.create');
                 Route::post('team/members', [ManageEditorialTeamController::class, 'storeMember'])->name('team.members.store');
-                Route::get('team/members/{editorialMember}/edit', [ManageEditorialTeamController::class, 'editMember'])->name('team.members.edit');
                 Route::put('team/members/{editorialMember}', [ManageEditorialTeamController::class, 'updateMember'])->name('team.members.update');
                 Route::post('team/members/{editorialMember}/move', [ManageEditorialTeamController::class, 'moveMember'])->name('team.members.move');
                 Route::delete('team/members/{editorialMember}', [ManageEditorialTeamController::class, 'destroyMember'])->name('team.members.destroy');
@@ -377,9 +374,7 @@ Route::prefix('j/{journal:slug}')
 
                 // Pengumuman
                 Route::get('announcements', [ManageAnnouncementController::class, 'index'])->name('announcements.index');
-                Route::get('announcements/create', [ManageAnnouncementController::class, 'create'])->name('announcements.create');
                 Route::post('announcements', [ManageAnnouncementController::class, 'store'])->name('announcements.store');
-                Route::get('announcements/{announcement}/edit', [ManageAnnouncementController::class, 'edit'])->name('announcements.edit');
                 Route::put('announcements/{announcement}', [ManageAnnouncementController::class, 'update'])->name('announcements.update');
                 Route::delete('announcements/{announcement}', [ManageAnnouncementController::class, 'destroy'])->name('announcements.destroy');
 
