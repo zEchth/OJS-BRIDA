@@ -10,6 +10,7 @@ use App\Models\SubmissionRevision;
 use App\Models\UserNotification;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     Storage::fake('s3');
@@ -332,11 +333,36 @@ it('menyalakan menu Copyediting di sidebar pada kedua tab dan menandai tab Penug
     $tasksTab = route('journal.copyediting.index', $this->journal);
     $doneTab  = route('journal.copyediting.index', [$this->journal, 'filter' => 'completed']);
 
-    $this->actingAs($this->copyEditor)->get($tasksTab)->assertOk()
-        ->assertSee('aria-label="Copyediting"', false)
-        ->assertSeeInOrder(['href="'.$tasksTab.'"', 'aria-current="page"', 'Penugasan'], false);
+    $activeTab = function (string $url): string {
+        $tabNav = Str::between($this->actingAs($this->copyEditor)->get($url)->assertOk()->getContent(), 'aria-label="Copyediting">', '</nav>');
+
+        preg_match('/<a href="([^"]*)"[^>]*aria-current="page"[^>]*>\s*([^<]+?)\s*</', $tabNav, $match);
+
+        return ($match[1] ?? '').' '.($match[2] ?? '');
+    };
+
+    expect($activeTab($tasksTab))->toBe($tasksTab.' Penugasan')
+        ->and($activeTab($doneTab))->toBe($doneTab.' Selesai');
+});
+
+it('menyembunyikan dropdown dan chip filter di tab Selesai, dengan pencarian tetap di tab itu', function () {
+    $doneTab = route('journal.copyediting.index', [$this->journal, 'filter' => 'completed']);
+
     $this->actingAs($this->copyEditor)->get($doneTab)->assertOk()
-        ->assertSeeInOrder(['href="'.$doneTab.'"', 'aria-current="page"', 'Selesai'], false);
+        ->assertDontSee('aria-label="Filter"', false)
+        ->assertDontSee('Filter: Selesai')
+        ->assertSee('<input type="hidden" name="filter" value="completed">', false)
+        ->assertSee('Belum ada tugas selesai');
+
+    $this->actingAs($this->copyEditor)->get(route('journal.copyediting.index', [$this->journal, 'filter' => 'completed', 'q' => 'tidak-ada']))->assertOk()
+        ->assertSee('Cari: tidak-ada')
+        ->assertSee('href="'.$doneTab.'"', false);
+});
+
+it('tidak menawarkan Selesai di dropdown filter tab Penugasan', function () {
+    $html = $this->actingAs($this->copyEditor)->get(route('journal.copyediting.index', $this->journal))->assertOk()->getContent();
+
+    expect(Str::between($html, 'aria-label="Filter"', '</select>'))->toContain('Dikerjakan')->not->toContain('Selesai');
 });
 
 it('mengarahkan /dashboard Copy Editor ke Penugasan dan tidak menampilkan menu Dasbor', function () {

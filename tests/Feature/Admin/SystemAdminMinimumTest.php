@@ -180,6 +180,31 @@ describe('staf di daftar jurnal', function () {
         expect($user->fresh()->journalRoles()->where('journal_id', $journal->id)->exists())->toBeTrue();
     });
 
+    it('tetap membuka panel staf yang sama bila isian tambah staf tidak valid', function () {
+        [$admin] = systemAdmin();
+        $journal = Journal::factory()->create();
+
+        $this->actingAs($admin)->from(route('admin.journals.index'))->followingRedirects()
+            ->post(route('admin.journals.staff.store', $journal), ['email' => 'bukan-email', 'staff_panel' => $journal->id])
+            ->assertOk()
+            ->assertSee('staffPanel: '.$journal->id.',', false);
+    });
+
+    it('membuka halaman daftar tempat jurnal baru berada agar panel stafnya terisi', function () {
+        [$admin] = systemAdmin();
+        foreach (range(1, 10) as $i) {
+            Journal::factory()->create(['name' => sprintf('Jurnal A%02d', $i)]);
+        }
+
+        $response = $this->actingAs($admin)->post(route('admin.journals.store'), ['name' => 'Zeta Journal', 'contact_email' => 'redaksi@example.test', 'status' => Journal::STATUS_PENDING]);
+        $zeta     = Journal::where('name', 'Zeta Journal')->value('id');
+
+        $response->assertRedirect(route('admin.journals.index', ['page' => 2]));
+        $this->actingAs($admin)->get(route('admin.journals.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('x-show="staffPanel === '.$zeta.'"', false);
+    });
+
     it('membuka panel stafnya sesudah jurnal baru dibuat', function () {
         [$admin] = systemAdmin();
 

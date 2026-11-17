@@ -87,7 +87,7 @@
             @endif
         @else
             {{-- Tabel --}}
-            <div x-data="{ staffPanel: {{ session('staff_panel') ? (int) session('staff_panel') : 'null' }}, addStaff: {{ $errors->hasAny(['email', 'role']) ? 'true' : 'false' }}, names: @js($journals->pluck('name', 'id')), storeUrl: @js(route('admin.journals.staff.store', ['journal' => '__ID__'])) }"
+            <div x-data="{ staffPanel: {{ session('staff_panel', old('staff_panel')) ? (int) session('staff_panel', old('staff_panel')) : 'null' }}, addStaff: {{ $errors->hasAny(['email', 'role']) ? 'true' : 'false' }}, names: @js($journals->pluck('name', 'id')), storeUrl: @js(route('admin.journals.staff.store', ['journal' => '__ID__'])) }"
                  x-on:keydown.escape.window="staffPanel = null">
             <x-panel>
                 <x-table>
@@ -104,10 +104,10 @@
 
                     @foreach ($journals as $journal)
                         @php
-
                             $people  = $staff->get($journal->id, collect())->where('status', 'active');
                             $eic     = $people->filter(fn ($a) => $a->role->slug === 'eic')->map(fn ($a) => $a->user->name)->join(', ');
-                            $manager = $people->filter(fn ($a) => $a->role->slug === 'journal_admin')->map(fn ($a) => $a->user->name)->join(', ');                            $issn    = $journal->issn ? 'ISSN: '.$journal->issn : ($journal->eissn ? 'e-ISSN: '.$journal->eissn : 'ISSN belum diisi');
+                            $manager = $people->filter(fn ($a) => $a->role->slug === 'journal_admin')->map(fn ($a) => $a->user->name)->join(', ');
+                            $issn    =$journal->issn ? 'ISSN: '.$journal->issn : ($journal->eissn ? 'e-ISSN: '.$journal->eissn : 'ISSN belum diisi');
                         @endphp
                         <tr>
                             <td class="max-w-sm px-5 py-4">

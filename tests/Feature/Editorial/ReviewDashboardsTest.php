@@ -195,7 +195,7 @@ describe('menu Review Reviewer', function () {
 
         $this->actingAs($this->reviewer)->get(route('journal.review.history', $this->journal))
             ->assertOk()
-            ->assertSeeInOrder(['Undangan', '3', 'Berjalan', '1', 'Riwayat']);
+            ->assertSeeInOrder(['aria-label="Review"', 'Undangan', '>3</span>', 'Berjalan', '>1</span>', 'Riwayat'], false);
     });
 });
 

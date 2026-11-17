@@ -4,6 +4,7 @@
     $trackedFile    = $activeRevision->files->firstWhere('file_type', \App\Models\SubmissionFile::TYPE_TRACKED_CHANGES);
     $supplementary  = $activeRevision->files->where('file_type', \App\Models\SubmissionFile::TYPE_SUPPLEMENTARY);
     $max            = \App\Models\SubmissionFile::SUPPLEMENTARY_MAX_COUNT;
+    $failedUpload   = old('upload_kind', 'manuscript');
     $size = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
 @endphp
 <x-panel class="mb-4" icon="file-pen" title="Berkas revisi" subtitle="Unggah naskah revisi lebih dulu, lalu kirim revisi lewat kartu di bawah. Revisi yang sudah dikirim tidak dapat diubah.">
@@ -26,7 +27,8 @@
         @endif
         <form method="POST" action="{{ route('revision.files.store', [$submission, 'manuscript']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-4">
             @csrf
-            <div class="flex-1 basis-64"><x-file-upload submit :max-size="20 * 1024 * 1024" name="file" :label="$manuscriptFile ? 'Ganti naskah revisi' : 'Naskah revisi (wajib)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
+            <input type="hidden" name="upload_kind" value="manuscript">
+            <div class="flex-1 basis-64"><x-file-upload submit :max-size="20 * 1024 * 1024" name="file" id="file-manuscript" :show-error="$failedUpload === 'manuscript'" :label="$manuscriptFile ? 'Ganti naskah revisi' : 'Naskah revisi (wajib)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
         <p class="w-full text-[0.6875rem] text-muted">DOCX, DOC, ODT, RTF, atau PDF, maksimal 20 MB. Jangan mencantumkan identitas penulis di dalam berkas.</p>
         </form>
     </div>
@@ -40,7 +42,8 @@
         @endif
         <form method="POST" action="{{ route('revision.files.store', [$submission, 'tracked_changes']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-4">
             @csrf
-            <div class="flex-1 basis-64"><x-file-upload submit :max-size="20 * 1024 * 1024" name="file" :label="$trackedFile ? 'Ganti naskah dengan tanda perubahan' : 'Naskah dengan tanda perubahan (opsional)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
+            <input type="hidden" name="upload_kind" value="tracked_changes">
+            <div class="flex-1 basis-64"><x-file-upload submit :max-size="20 * 1024 * 1024" name="file" id="file-tracked-changes" :show-error="$failedUpload === 'tracked_changes'" :label="$trackedFile ? 'Ganti naskah dengan tanda perubahan' : 'Naskah dengan tanda perubahan (opsional)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
         <p class="w-full text-[0.6875rem] text-muted">Versi naskah revisi dengan Track Changes atau sorotan, agar editor dan reviewer mudah melihat yang berubah. Naskah revisi di atas tetap versi bersih.</p>
         </form>
     </div>
@@ -59,7 +62,8 @@
         @if ($supplementary->count() < $max)
             <form method="POST" action="{{ route('revision.files.store', [$submission, 'supplementary']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-4">
                 @csrf
-                <div class="flex-1 basis-64"><x-file-upload submit :max-size="50 * 1024 * 1024" name="file" label="Berkas pendukung (opsional)" /></div>
+                <input type="hidden" name="upload_kind" value="supplementary">
+                <div class="flex-1 basis-64"><x-file-upload submit :max-size="50 * 1024 * 1024" name="file" id="file-supplementary" :show-error="$failedUpload === 'supplementary'" label="Berkas pendukung (opsional)" /></div>
             <p class="w-full text-[0.6875rem] text-muted">Maksimal {{ $max }} berkas, 50 MB per berkas.</p>
         </form>
         @endif

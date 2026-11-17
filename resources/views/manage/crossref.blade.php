@@ -38,7 +38,7 @@
         </x-panel>
 
         <x-side-panel model="editOpen" title="Ubah pengaturan Crossref" :action="route('journal.manage.crossref.update', $journal)" method="PUT" submit="Simpan pengaturan" width="max-w-xl">
-            <div class="space-y-4" autocomplete="off">
+            <div class="space-y-4">
                 <x-input size="compact" name="doi_prefix" label="Prefix DOI" placeholder="10.12345" :value="old('doi_prefix', $journal->doi_prefix)" hint="Diberikan Crossref kepada penerbit. Format 10.xxxx." />
 
                 <x-input size="compact" name="crossref_username" label="Username Crossref" autocomplete="off" :value="old('crossref_username', $journal->crossref_username)" />

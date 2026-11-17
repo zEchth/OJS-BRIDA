@@ -24,9 +24,11 @@ use Illuminate\View\View;
 
 class JournalController extends Controller
 {
+    private const PER_PAGE = 10;
+
     public function index(Request $request): View
     {
-        $journals               = $this->filtered($request)->paginate(10)->withQueryString();
+        $journals               = $this->filtered($request)->paginate(self::PER_PAGE)->withQueryString();
         $published              = $this->publishedCounts($journals->pluck('id'));
         [$staff, $memberCounts] = $this->staffLookups($journals->pluck('id'));
         $roleOptions            = Role::where('scope', 'journal')->orderBy('id')->pluck('name', 'slug')->all();
@@ -65,8 +67,13 @@ class JournalController extends Controller
 
         $provisioner->provision($journal);
 
+        $journalsBefore = Journal::where('name', '<', $journal->name)
+            ->orWhere(fn (Builder $query) => $query->where('name', $journal->name)->where('id', '<', $journal->id))
+            ->count();
+        $page = intdiv($journalsBefore, self::PER_PAGE) + 1;
+
         return redirect()
-            ->route('admin.journals.index')
+            ->route('admin.journals.index', $page > 1 ? ['page' => $page] : [])
             ->with('status', 'Jurnal berhasil dibuat. Tetapkan Admin Jurnal dan Editor in Chief lewat menu Staf jurnal.')
             ->with('staff_panel', $journal->id);
     }
@@ -157,7 +164,7 @@ class JournalController extends Controller
             $query->whereNotExists(fn (QueryBuilder $sub) => $this->staffExists($sub, ['journal_admin']));
         }
 
-        return $query->orderBy('name');
+        return $query->orderBy('name')->orderBy('id');
     }
 
     /** Alasan perubahan status ditolak, hanya bila jurnal baru akan diarsipkan. */

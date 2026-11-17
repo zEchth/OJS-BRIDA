@@ -14,8 +14,8 @@ class ContextController extends Controller
             'assignment_id' => ['required', 'integer'],
         ]);
 
-        // Hanya boleh memilih penugasan milik sendiri yang berstatus aktif
-        $assignment = $request->user()->activeAssignments()->firstWhere('id', $data['assignment_id']);
+        // Hanya boleh memilih penugasan milik sendiri yang berstatus aktif dan halamannya bisa dibuka
+        $assignment = ActiveContext::usable($request->user()->activeAssignments())->firstWhere('id', $data['assignment_id']);
 
         abort_unless($assignment, 403);
 

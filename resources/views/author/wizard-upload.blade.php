@@ -3,6 +3,7 @@
 @php
     $size = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
     $max  = \App\Models\SubmissionFile::SUPPLEMENTARY_MAX_COUNT;
+    $failedUpload = old('upload_kind', 'manuscript');
 @endphp
 
 <x-layouts.app title="Kirim Naskah" heading="Kirim Naskah">
@@ -17,8 +18,9 @@
 
         <form method="POST" action="{{ route('wizard.files.manuscript', $submission) }}" enctype="multipart/form-data" class="flex flex-wrap items-start gap-3 p-5">
             @csrf
+            <input type="hidden" name="upload_kind" value="manuscript">
             <div class="min-w-0 flex-1 basis-64">
-                <x-file-upload submit :max-size="20 * 1024 * 1024" name="file" :label="$manuscript ? 'Ganti berkas naskah' : 'Pilih berkas naskah'" accept=".docx,.doc,.odt,.rtf,.pdf"
+                <x-file-upload submit :max-size="20 * 1024 * 1024" name="file" id="file-manuscript" :show-error="$failedUpload === 'manuscript'" :label="$manuscript ? 'Ganti berkas naskah' : 'Pilih berkas naskah'" accept=".docx,.doc,.odt,.rtf,.pdf"
                               :hint="$manuscript ? 'Berkas lama dihapus saat berkas baru tersimpan.' : null" required />
             </div>
         </form>
@@ -39,8 +41,9 @@
         @if ($supplementary->count() < $max)
             <form method="POST" action="{{ route('wizard.files.supplementary', $submission) }}" enctype="multipart/form-data" class="flex flex-wrap items-start gap-3 p-5">
                 @csrf
+                <input type="hidden" name="upload_kind" value="supplementary">
                 <div class="min-w-0 flex-1 basis-64">
-                    <x-file-upload submit :max-size="50 * 1024 * 1024" name="file" label="Tambah berkas pendukung" />
+                    <x-file-upload submit :max-size="50 * 1024 * 1024" name="file" id="file-supplementary" :show-error="$failedUpload === 'supplementary'" label="Tambah berkas pendukung" />
                 </div>
             </form>
         @else

@@ -141,6 +141,21 @@ describe('menyiapkan draft revisi', function () {
         'pendukung svg'        => ['supplementary', fn () => UploadedFile::fake()->create('gambar.svg', 10, 'image/svg+xml')],
     ]);
 
+    it('menampilkan galat unggah hanya di bawah kolom yang dikirim, dengan id kolom yang unik', function () {
+        $html = $this->actingAs($this->author)->from(route('submissions.show', $this->submission))->followingRedirects()
+            ->post(route('revision.files.store', [$this->submission, 'tracked_changes']), [
+                'upload_kind' => 'tracked_changes',
+                'file'        => UploadedFile::fake()->create('revisi.txt', 10, 'text/plain'),
+            ])
+            ->assertOk()
+            ->getContent();
+
+        expect(substr_count($html, 'Naskah dengan tanda perubahan harus berformat'))->toBe(1)
+            ->and($html)->toContain('id="file-tracked-changes-error"')
+            ->and(substr_count($html, 'id="file-zone"'))->toBe(0)
+            ->and($html)->toContain('id="file-manuscript-zone"')->toContain('id="file-supplementary-zone"');
+    });
+
     it('menolak menghapus naskah revisi atau berkas milik revisi/naskah lain', function () {
         uploadRevisionFile($this, 'manuscript');
         $manuscript = SubmissionFile::where('revision_id', $this->revision->id)->sole();

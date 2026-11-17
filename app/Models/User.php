@@ -49,8 +49,10 @@ class User extends Authenticatable
     /** Cache penugasan peran selama satu request. */
     protected ?Collection $assignmentCache = null;
 
-    /** Keikutsertaan sebagai penulis (kontributor berakun) pada naskah. */
-    /** URL foto profil milik akun ini (hanya dapat dibuka pemiliknya), atau null bila belum ada. */
+    /**
+     * URL foto profil, atau null bila belum ada. Hanya untuk pengguna yang sedang login:
+     * rute settings.photo selalu melayani foto akun yang login, bukan akun tempat method ini dipanggil.
+     */
     public function photoUrl(): ?string
     {
         if (! $this->photo_path) {
@@ -65,6 +67,7 @@ class User extends Authenticatable
         return Str::upper(Str::substr(trim($this->name), 0, 1));
     }
 
+    /** Keikutsertaan sebagai penulis (kontributor berakun) pada naskah. */
     public function contributions(): HasMany
     {
         return $this->hasMany(SubmissionAuthor::class);

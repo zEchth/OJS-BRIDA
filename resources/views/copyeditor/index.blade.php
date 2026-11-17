@@ -1,9 +1,13 @@
-{{-- copyeditor/index.blade.php -- Daftar tugas copyediting milik Copy Editor di jurnal URL. --}}
+{{-- copyeditor/index.blade.php -- Daftar tugas copyediting milik Copy Editor di jurnal URL.
+     Tab Selesai = filter completed: di tab itu dropdown dan chip filter disembunyikan, pencarian tetap di tab Selesai. --}}
 @php
-    $url   = fn (array $except = []) => route('journal.copyediting.index', [$journal] + array_diff_key(array_filter(['q' => $search, 'filter' => $filter]), array_flip($except)));
-    $chips = array_values(array_filter([
+    $onCompletedTab = $filter === 'completed';
+    $tabFilter      = $onCompletedTab ? ['filter' => 'completed'] : [];
+    $tabUrl         = route('journal.copyediting.index', [$journal] + $tabFilter);
+    $url            = fn (array $except = []) => route('journal.copyediting.index', [$journal] + array_diff_key(array_filter(['q' => $search, 'filter' => $filter]), array_flip($except)));
+    $chips          = array_values(array_filter([
         $search !== '' ? ['label' => 'Cari: '.$search, 'url' => $url(['q'])] : null,
-        $filter        ? ['label' => 'Filter: '.$filters[$filter], 'url' => $url(['filter'])] : null,
+        $filter && ! $onCompletedTab ? ['label' => 'Filter: '.$filters[$filter], 'url' => $url(['filter'])] : null,
     ]));
     $statusLabel = ['assigned' => 'Baru ditugaskan', 'in_progress' => 'Dikerjakan', 'completed' => 'Selesai'];
     $statusTone  = ['assigned' => 'warn', 'in_progress' => 'gold', 'completed' => 'ok'];
@@ -13,20 +17,26 @@
 
     <form method="GET" data-auto-submit action="{{ route('journal.copyediting.index', $journal) }}" class="mb-4 flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
-        <div class="w-full sm:w-48">
-            <x-select size="compact" name="filter" aria-label="Filter" class="border-line-strong!" :options="$filters" :value="$filter" placeholder="Semua yang berjalan" />
-        </div>
+        @if ($onCompletedTab)
+            <input type="hidden" name="filter" value="completed">
+        @else
+            <div class="w-full sm:w-48">
+                <x-select size="compact" name="filter" aria-label="Filter" class="border-line-strong!" :options="array_diff_key($filters, ['completed' => true])" :value="$filter" placeholder="Semua yang berjalan" />
+            </div>
+        @endif
     </form>
 
     <x-panel>
         @if (count($chips) > 0)
-            <x-filter-chips :chips="$chips" :clear-url="route('journal.copyediting.index', $journal)" class="border-b border-line px-4 py-2" />
+            <x-filter-chips :chips="$chips" :clear-url="$tabUrl" class="border-b border-line px-4 py-2" />
         @endif
 
         @if ($tasks->isEmpty())
             <div class="p-5">
                 @if (count($chips) > 0)
                     <x-empty-state title="Tidak ada tugas yang cocok" icon="search-x">Coba ubah atau hapus filter.</x-empty-state>
+                @elseif ($onCompletedTab)
+                    <x-empty-state title="Belum ada tugas selesai" icon="file-pen">Tugas copyediting yang sudah Anda kirim ke author akan muncul di sini.</x-empty-state>
                 @else
                     <x-empty-state title="Belum ada penugasan" icon="file-pen">Naskah yang ditugaskan kepada Anda untuk disunting akan muncul di sini.</x-empty-state>
                 @endif

@@ -9,7 +9,7 @@
 @props(['model', 'title' => '', 'action' => '', 'submit' => 'Simpan', 'variant' => 'gold', 'width' => 'max-w-lg', 'confirm' => null, 'method' => 'POST', 'actionBind' => null, 'titleBind' => null, 'subtitle' => null, 'close' => null])
 
 @php
-    $titleId   = $model.'-modal-'.substr(md5($action), 0, 6);
+    $titleId   = 'form-modal-'.substr(md5($model.'|'.$action.'|'.$title.'|'.$titleBind), 0, 10);
     $closeExpr = $close ?? $model.' = false';
 @endphp
 

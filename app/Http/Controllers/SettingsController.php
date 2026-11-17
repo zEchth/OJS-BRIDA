@@ -38,7 +38,7 @@ class SettingsController extends Controller
             'bio'            => ['nullable', 'string', 'max:2000'],
             'photo'          => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
-            'current_password.required'       => 'Masukkan password Anda untuk mengganti email.',
+            'email_password.required'         => 'Masukkan password Anda untuk mengganti email.',
             'email_password.current_password' => 'Password yang Anda masukkan salah.',
             'email.unique'                    => 'Email ini sudah dipakai akun lain.',
             'photo.image'                     => 'Berkas harus berupa gambar.',
@@ -51,12 +51,14 @@ class SettingsController extends Controller
         $oldPhoto = $user->photo_path;
         $file     = $request->file('photo');
 
-        if ($file) {
-            $data['photo_path'] = $file->storeAs(
-                "users/{$user->id}",
-                str()->uuid().'.'.strtolower($file->guessExtension() ?: $file->getClientOriginalExtension()),
-                ['disk' => JournalTemplate::DISK],
-            ) ?: null;
+        $storedPhoto = $file ? $file->storeAs(
+            "users/{$user->id}",
+            str()->uuid().'.'.strtolower($file->guessExtension() ?: $file->getClientOriginalExtension()),
+            ['disk' => JournalTemplate::DISK],
+        ) : false;
+
+        if ($storedPhoto) {
+            $data['photo_path'] = $storedPhoto;
         } elseif ($request->boolean('remove_photo')) {
             $data['photo_path'] = null;
         }
@@ -76,13 +78,19 @@ class SettingsController extends Controller
         $path = $request->user()->photo_path;
         $disk = Storage::disk(JournalTemplate::DISK);
 
-        abort_unless($path && $disk->exists($path), 404);
+        $headers = ['Cache-Control' => 'private, max-age=86400'];
 
-        $response = $disk->response($path, null, ['Cache-Control' => 'private, max-age=86400']);
-        $response->setEtag(md5($path));
-        $response->isNotModified($request);
+        abort_unless($path, 404);
 
-        return $response;
+        $notModified = response('', 200, $headers)->setEtag(md5($path));
+
+        if ($notModified->isNotModified($request)) {
+            return $notModified;
+        }
+
+        abort_unless($disk->exists($path), 404);
+
+        return $disk->response($path, null, $headers)->setEtag(md5($path));
     }
 
     public function updatePassword(Request $request): RedirectResponse

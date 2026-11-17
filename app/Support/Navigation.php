@@ -58,7 +58,7 @@ class Navigation
         $items[] = ['Pengaturan', 'sliders', 'settings.profile',    'settings.*'];
 
         return array_map(function (array $item) use ($unread, $assignment) {
-            [$label, $icon, $routeName, $pattern, $filter] = array_pad($item, 5, null);
+            [$label, $icon, $routeName, $pattern] = array_pad($item, 4, null);
 
             $enabled = $routeName !== null && Route::has($routeName);
             $params  = [];
@@ -76,7 +76,7 @@ class Navigation
             return [
                 'label'  => $label,
                 'icon'   => $icon,
-                'href'   => $enabled ? route($routeName, $params + ($filter !== null ? ['filter' => $filter] : [])) : null,
+                'href'   => $enabled ? route($routeName, $params) : null,
                 'active' => $active,
                 'badge'  => ($routeName === 'notifications.index' && $unread > 0) ? $unread : null,
             ];

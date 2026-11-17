@@ -23,13 +23,16 @@ class ActiveContext
         'author'         => 6,
     ];
 
+    /** Peran yang halaman kerjanya di balik middleware 'journal', sehingga hanya terbuka di jurnal berstatus aktif. */
+    private const NEEDS_ACTIVE_JOURNAL = ['eic', 'section_editor', 'copy_editor', 'reviewer'];
+
     /**
      * Penugasan aktif: dari sesi bila masih valid, kalau tidak pilih berdasarkan prioritas.
-     * Mengembalikan null bila pengguna belum punya peran aktif.
+     * Mengembalikan null bila pengguna belum punya peran aktif yang halamannya bisa dibuka.
      */
     public static function resolve(User $user): ?UserJournalRole
     {
-        $assignments = $user->activeAssignments();
+        $assignments = self::usable($user->activeAssignments());
 
         $current = $assignments->firstWhere('id', session(self::SESSION_KEY));
 
@@ -58,11 +61,26 @@ class ActiveContext
      */
     public static function switchable(Collection $assignments): Collection
     {
-        $author = RoleSlug::Author->value;
+        $author      = RoleSlug::Author->value;
+        $assignments = self::usable($assignments);
 
         return $assignments
             ->reject(fn (UserJournalRole $a) => $a->role->slug === $author)
             ->concat($assignments->filter(fn (UserJournalRole $a) => $a->role->slug === $author)->sortBy('id')->take(1))
+            ->values();
+    }
+
+    /**
+     * Penugasan yang halaman kerjanya bisa dibuka: peran editorial, review, dan copyediting pada jurnal
+     * yang tidak aktif (pending_config, archived) dilewati agar pengguna tidak mendarat di 404.
+     *
+     * @param  Collection<int, UserJournalRole>  $assignments
+     * @return Collection<int, UserJournalRole>
+     */
+    public static function usable(Collection $assignments): Collection
+    {
+        return $assignments
+            ->reject(fn (UserJournalRole $a) => in_array($a->role->slug, self::NEEDS_ACTIVE_JOURNAL, true) && ! $a->journal?->isActive())
             ->values();
     }
 

@@ -71,7 +71,8 @@ it('mengikuti ekspresi Alpine untuk berkas tersimpan pada panel yang isinya berg
 
     $html = Blade::render('<x-file-upload name="cover" existing-bind="form.has_cover ? { name: form.cover_name } : null" reset-on="editing" remove-name="remove_cover" />');
 
-    expect($html)->toContain('x-effect="existing = form.has_cover')->toContain('x-effect="reset(editing)"');
+    expect(substr_count($html, 'x-effect='))->toBe(1)
+        ->and($html)->toContain('x-effect="existing = form.has_cover')->toContain('; reset(editing)"');
 });
 
 it('menampilkan baris berkas tersimpan dengan ikon hapus bila ada route hapus', function () {

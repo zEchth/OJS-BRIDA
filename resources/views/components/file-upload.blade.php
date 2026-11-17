@@ -9,22 +9,28 @@
              removeName (nama input tersembunyi yang dikirim bernilai 1 bila berkas lama dihapus, mis. remove_cover; tanpa ini berkas lama hanya bisa diganti),
              resetOn (ekspresi Alpine; pilihan berkas dibersihkan setiap nilainya berubah),
              zoneClass (kelas tambahan untuk zona unggah, mis. "py-6!" untuk memperbesar tinggi),
-             submit (true = tanda centang pada baris berkas valid menjadi tombol kirim form, menggantikan tombol Unggah terpisah; tombol X membatalkan pilihan)
+             submit (true = tanda centang pada baris berkas valid menjadi tombol kirim form, menggantikan tombol Unggah terpisah; tombol X membatalkan pilihan),
+             id (bawaan name; wajib unik bila beberapa kolom ber-name sama ada di satu halaman),
+             showError (bawaan true; false = galat server untuk name ini milik kolom lain di halaman yang sama)
      Atribut lain (required, x-bind:required, disabled, ...) diteruskan ke <input type="file">.
      Form induk wajib memakai enctype="multipart/form-data"; input berkas asli tetap ikut terkirim seperti biasa. --}}
-@props(['name', 'label' => null, 'hint' => null, 'accept' => null, 'maxSize' => null, 'multiple' => false, 'size' => 'md', 'submit' => false, 'existing' => null, 'existingBind' => null, 'removeName' => null, 'resetOn' => null, 'zoneClass' => ''])
+@props(['name', 'label' => null, 'hint' => null, 'accept' => null, 'maxSize' => null, 'multiple' => false, 'size' => 'md', 'submit' => false, 'existing' => null, 'existingBind' => null, 'removeName' => null, 'resetOn' => null, 'zoneClass' => '', 'id' => null, 'showError' => true])
 
 @php
     $small       = $size === 'sm';
-    $hasError    = $errors->has($name);
+    $inputId     = $id ?? $name;
+    $hasError    = $showError && $errors->has($name);
     $required    = $attributes->has('required');
-    $describedBy = $hasError ? $name.'-error' : ($hint ? $name.'-hint' : null);
-    $zoneId      = $name.'-zone';
+    $describedBy = $hasError ? $inputId.'-error' : ($hint ? $inputId.'-hint' : null);
+    $zoneId      = $inputId.'-zone';
+    $effects     = array_filter([
+        $existingBind ? 'existing = '.$existingBind.'; removed = false' : null,
+        $resetOn ? 'reset('.$resetOn.')' : null,
+    ]);
 @endphp
 
 <div class="group min-w-0" x-data="fileUpload({ accept: @js($accept), maxSize: @js($maxSize), multiple: @js((bool) $multiple), submit: @js((bool) $submit), existing: @js($existing) })"
-     @if ($existingBind) x-effect="existing = {{ $existingBind }}; removed = false" @endif
-     @if ($resetOn) x-effect="reset({{ $resetOn }})" @endif>
+     @if ($effects) x-effect="{{ implode('; ', $effects) }}" @endif>
     @if ($label)
         <label for="{{ $zoneId }}" class="{{ $small ? 'mb-1 text-xs' : 'mb-1.5 text-sm' }} flex items-center gap-1 font-semibold text-ink">
             {{ $label }}
@@ -56,7 +62,7 @@
 
     <input
         x-ref="input"
-        id="{{ $name }}"
+        id="{{ $inputId }}"
         name="{{ $name }}@if ($multiple)[]@endif"
         type="file"
         tabindex="-1"
@@ -128,10 +134,10 @@
     <p class="sr-only" role="status" aria-live="polite" x-text="status"></p>
 
     @if ($hint && ! $hasError)
-        <p id="{{ $name }}-hint" class="mt-1.5 text-xs text-muted">{{ $hint }}</p>
+        <p id="{{ $inputId }}-hint" class="mt-1.5 text-xs text-muted">{{ $hint }}</p>
     @endif
 
-    @error($name)
-        <p id="{{ $name }}-error" class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p>
-    @enderror
+    @if ($hasError)
+        <p id="{{ $inputId }}-error" class="mt-1.5 text-xs font-medium text-bad">{{ $errors->first($name) }}</p>
+    @endif
 </div>

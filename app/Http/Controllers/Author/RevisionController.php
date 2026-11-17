@@ -20,7 +20,7 @@ class RevisionController extends Controller
         try {
             $revisions->addFile($submission, $request->user(), $request->file('file'), $kind);
         } catch (RevisionBlockedException $e) {
-            return $this->back($submission)->withErrors([$e->field ?? 'revision' => $e->getMessage()]);
+            return $this->back($submission)->withInput()->withErrors([$e->field ?? 'revision' => $e->getMessage()]);
         }
 
         return $this->back($submission)->with('status', match ($kind) {

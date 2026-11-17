@@ -88,6 +88,39 @@ it('menghapus foto profil bila diminta', function () {
     Storage::disk(JournalTemplate::DISK)->assertMissing($path);
 });
 
+it('mempertahankan foto lama bila penyimpanan foto baru gagal', function () {
+    Storage::fake(JournalTemplate::DISK);
+    Storage::disk(JournalTemplate::DISK)->put('users/lama.jpg', 'foto');
+    $this->user->update(['photo_path' => 'users/lama.jpg']);
+
+    $failingDisk = Mockery::mock(Storage::disk(JournalTemplate::DISK))->makePartial();
+    $failingDisk->shouldReceive('putFileAs')->andReturnFalse();
+    Storage::set(JournalTemplate::DISK, $failingDisk);
+
+    $this->actingAs($this->user)->put(route('settings.profile.update'), [
+        'name'  => $this->user->name,
+        'email' => $this->user->email,
+        'photo' => UploadedFile::fake()->image('b.png'),
+    ]);
+
+    expect($this->user->fresh()->photo_path)->toBe('users/lama.jpg');
+    Storage::disk(JournalTemplate::DISK)->assertExists('users/lama.jpg');
+});
+
+it('menjawab 304 tanpa membaca berkas bila foto profil belum berubah', function () {
+    Storage::fake(JournalTemplate::DISK);
+    $this->actingAs($this->user)->put(route('settings.profile.update'), ['name' => 'X', 'email' => $this->user->email, 'photo' => UploadedFile::fake()->image('a.jpg')]);
+    $etag = $this->actingAs($this->user)->get(route('settings.photo'))->assertOk()->headers->get('ETag');
+
+    $untouchedDisk = Mockery::mock(Storage::disk(JournalTemplate::DISK))->makePartial();
+    $untouchedDisk->shouldNotReceive('exists', 'response', 'readStream');
+    Storage::set(JournalTemplate::DISK, $untouchedDisk);
+
+    $this->actingAs($this->user)->get(route('settings.photo'), ['If-None-Match' => $etag])
+        ->assertStatus(304)
+        ->assertContent('');
+});
+
 it('menolak foto profil yang bukan gambar atau terlalu besar', function () {
     Storage::fake(JournalTemplate::DISK);
 
@@ -122,7 +155,8 @@ it('menolak ganti email tanpa atau dengan password yang salah', function () {
     $payload = ['name' => $this->user->name, 'email' => 'baru@contoh.id'];
     $old     = $this->user->email;
 
-    $this->actingAs($this->user)->put(route('settings.profile.update'), $payload)->assertSessionHasErrors('email_password');
+    $this->actingAs($this->user)->put(route('settings.profile.update'), $payload)
+        ->assertSessionHasErrors(['email_password' => 'Masukkan password Anda untuk mengganti email.']);
     $this->actingAs($this->user)->put(route('settings.profile.update'), $payload + ['email_password' => 'salah'])->assertSessionHasErrors('email_password');
 
     expect($this->user->fresh()->email)->toBe($old);

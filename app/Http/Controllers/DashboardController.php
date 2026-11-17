@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\RoleSlug;
 use App\Support\ActiveContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,30 +20,16 @@ class DashboardController extends Controller
             return view('dashboard.no-role');
         }
 
-        if ($assignment->role->slug === 'author') {
-            return redirect()->route('submissions.index');
-        }
+        $request->session()->reflash();
 
-        if ($assignment->role->slug === 'eic') {
-            return redirect()->route('journal.editorial.screening', $assignment->journal);
-        }
-
-        if ($assignment->role->slug === 'section_editor') {
-            return redirect()->route('journal.editorial.assigned.index', $assignment->journal);
-        }
-
-        if ($assignment->role->slug === 'journal_admin') {
-            return redirect()->route('journal.manage.settings.edit', $assignment->journal);
-        }
-
-        if ($assignment->role->slug === 'system_admin') {
-            return redirect()->route('admin.journals.index');
-        }
-
-        if ($assignment->role->slug === 'reviewer') {
-            return redirect()->route('journal.review.invitations', $assignment->journal);
-        }
-
-        return redirect()->route('journal.copyediting.index', $assignment->journal);
+        return match (RoleSlug::from($assignment->role->slug)) {
+            RoleSlug::Author        => redirect()->route('submissions.index'),
+            RoleSlug::Eic           => redirect()->route('journal.editorial.screening', $assignment->journal),
+            RoleSlug::SectionEditor => redirect()->route('journal.editorial.assigned.index', $assignment->journal),
+            RoleSlug::JournalAdmin  => redirect()->route('journal.manage.settings.edit', $assignment->journal),
+            RoleSlug::SystemAdmin   => redirect()->route('admin.journals.index'),
+            RoleSlug::Reviewer      => redirect()->route('journal.review.invitations', $assignment->journal),
+            RoleSlug::CopyEditor    => redirect()->route('journal.copyediting.index', $assignment->journal),
+        };
     }
 }
