@@ -9,22 +9,17 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TemplateController extends Controller
 {
     /** Bahasa template yang bisa dipilih. */
-    private const LANGUAGES = ['id' => 'Indonesia', 'en' => 'English'];
+    public const LANGUAGES = ['id' => 'Indonesia', 'en' => 'English'];
 
-    public function index(Journal $journal): View
+    /** Template kini dikelola di tab Persyaratan & Template; alamat lama diarahkan ke sana. */
+    public function index(Journal $journal): RedirectResponse
     {
-        return view('manage.templates', [
-            'journal'   => $journal,
-            'templates' => $journal->templates()->with('manuscriptType')->get(),
-            'types'     => $this->typeOptions($journal),
-            'languages' => self::LANGUAGES,
-        ]);
+        return redirect()->route('journal.manage.requirements.index', $journal);
     }
 
     public function store(Request $request, Journal $journal): RedirectResponse
@@ -48,14 +43,14 @@ class TemplateController extends Controller
             : JournalTemplate::storeUpload($journal, $request->file('file'))));
 
         return redirect()
-            ->route('journal.manage.templates.index', $journal)
+            ->route('journal.manage.requirements.index', $journal)
             ->with('status', 'Template ditambahkan.');
     }
 
     /** Ubah template kini lewat panel pada daftar; alamat lama diarahkan ke sana. */
     public function edit(Journal $journal, JournalTemplate $template): RedirectResponse
     {
-        return redirect()->route('journal.manage.templates.index', $journal);
+        return redirect()->route('journal.manage.requirements.index', $journal);
     }
 
     public function update(Request $request, Journal $journal, JournalTemplate $template): RedirectResponse
@@ -97,7 +92,7 @@ class TemplateController extends Controller
         }
 
         return redirect()
-            ->route('journal.manage.templates.index', $journal)
+            ->route('journal.manage.requirements.index', $journal)
             ->with('status', 'Template disimpan.');
     }
 
@@ -107,7 +102,7 @@ class TemplateController extends Controller
         $template->deleteStoredFile();
 
         return redirect()
-            ->route('journal.manage.templates.index', $journal)
+            ->route('journal.manage.requirements.index', $journal)
             ->with('status', 'Template dihapus.');
     }
 
@@ -167,13 +162,5 @@ class TemplateController extends Controller
     private function attributes(): array
     {
         return ['label' => 'label', 'file' => 'berkas', 'url' => 'tautan', 'language' => 'bahasa', 'manuscript_type_id' => 'jenis naskah'];
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function typeOptions(Journal $journal): array
-    {
-        return $journal->manuscriptTypes()->pluck('name', 'id')->all();
     }
 }

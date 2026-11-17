@@ -34,7 +34,7 @@ describe('unggah', function () {
                 'manuscript_type_id' => $type->id,
                 'file'               => UploadedFile::fake()->create('Template Artikel.docx', 200),
             ])
-            ->assertRedirect(route('journal.manage.templates.index', $this->journal))
+            ->assertRedirect(route('journal.manage.requirements.index', $this->journal))
             ->assertSessionHasNoErrors();
 
         $template = JournalTemplate::sole();
@@ -301,7 +301,7 @@ describe('tautan', function () {
     it('menampilkan sumber tautan di daftar kelola', function () {
         JournalTemplate::factory()->for($this->journal)->link('https://docs.google.com/document/d/abc')->create();
 
-        $this->actingAs($this->admin)->get(route('journal.manage.templates.index', $this->journal))
+        $this->actingAs($this->admin)->get(route('journal.manage.requirements.index', $this->journal))
             ->assertOk()->assertSee('docs.google.com')->assertSee('Tautan');
     });
 });
@@ -311,7 +311,7 @@ describe('panel ubah', function () {
         $template = storedTemplate($this->journal, ['label' => 'Template Panel']);
 
         $this->actingAs($this->admin)
-            ->get(route('journal.manage.templates.index', $this->journal))
+            ->get(route('journal.manage.requirements.index', $this->journal))
             ->assertOk()
             ->assertSee("editTemplate('{$template->id}')", false)
             ->assertSee('Template Panel')
@@ -319,27 +319,33 @@ describe('panel ubah', function () {
             ->assertDontSee(route('journal.manage.templates.edit', [$this->journal, $template]), false);
     });
 
+    it('mengarahkan alamat daftar template lama ke tab Persyaratan & Template', function () {
+        $this->actingAs($this->admin)
+            ->get(route('journal.manage.templates.index', $this->journal))
+            ->assertRedirect(route('journal.manage.requirements.index', $this->journal));
+    });
+
     it('mengarahkan alamat ubah lama ke daftar template', function () {
         $template = storedTemplate($this->journal);
 
         $this->actingAs($this->admin)
             ->get(route('journal.manage.templates.edit', [$this->journal, $template]))
-            ->assertRedirect(route('journal.manage.templates.index', $this->journal));
+            ->assertRedirect(route('journal.manage.requirements.index', $this->journal));
     });
 
     it('membuka kembali panel dengan isian lama saat ubah gagal divalidasi', function () {
         $template = storedTemplate($this->journal);
 
         $this->actingAs($this->admin)
-            ->from(route('journal.manage.templates.index', $this->journal))
+            ->from(route('journal.manage.requirements.index', $this->journal))
             ->put(route('journal.manage.templates.update', [$this->journal, $template]), [
                 '_editing_template' => (string) $template->id, 'source' => 'file', 'label' => '', 'is_active' => 1,
             ])
-            ->assertRedirect(route('journal.manage.templates.index', $this->journal))
+            ->assertRedirect(route('journal.manage.requirements.index', $this->journal))
             ->assertSessionHasErrors('label');
 
         $this->actingAs($this->admin)
-            ->get(route('journal.manage.templates.index', $this->journal))
+            ->get(route('journal.manage.requirements.index', $this->journal))
             ->assertSee("templateEditing: '{$template->id}'", false);
     });
 });

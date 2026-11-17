@@ -19,7 +19,13 @@ class RequirementController extends Controller
             ->orderBy('id')
             ->get();
 
-        return view('manage.requirements', compact('journal', 'items'));
+        return view('manage.requirements', [
+            'journal'   => $journal,
+            'items'     => $items,
+            'templates' => $journal->templates()->with('manuscriptType')->get(),
+            'types'     => $journal->manuscriptTypes()->pluck('name', 'id')->all(),
+            'languages' => TemplateController::LANGUAGES,
+        ]);
     }
 
     public function store(Request $request, Journal $journal): RedirectResponse

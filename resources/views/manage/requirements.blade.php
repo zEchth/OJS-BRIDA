@@ -1,4 +1,4 @@
-<x-layouts.app title="Persyaratan Pengiriman" heading="Atur Jurnal">
+<x-layouts.app title="Persyaratan & Template" heading="Atur Jurnal">
     @php
         $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
     @endphp
@@ -104,5 +104,9 @@
                 Wajib dicentang author
             </label>
         </x-form-modal>
+    </div>
+
+    <div class="mt-6">
+        @include('manage.partials.templates-panel')
     </div>
 </x-layouts.app>
