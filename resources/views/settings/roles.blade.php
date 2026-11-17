@@ -4,7 +4,7 @@
     <x-settings-tabs active="roles" />
 
     <div x-data="{ registerOpen: {{ $errors->hasAny(['role', 'journal_id']) ? 'true' : 'false' }} }">
-    <x-panel title="Peran saya" subtitle="Peran yang aktif dapat dipilih lewat kartu pengguna di sidebar.">
+    <x-panel title="Peran saya">
         <x-slot:actions>
             <x-button type="button" variant="gold" size="sm" x-on:click="registerOpen = true">
                 <x-icon name="plus" class="h-4 w-4" /> Daftar

@@ -3,7 +3,7 @@
 <x-layouts.app title="Dasbor" heading="Dasbor Reviewer">
     <x-stat-grid :stats="$stats" />
 
-    <x-panel class="mt-6" title="Undangan dan review aktif" subtitle="Identitas penulis disembunyikan (double-blind).">
+    <x-panel class="mt-6" title="Undangan dan review aktif">
         @if (count($rows) === 0)
             <div class="p-5">
                 <x-empty-state title="Tidak ada undangan atau review aktif">

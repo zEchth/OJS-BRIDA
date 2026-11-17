@@ -69,7 +69,7 @@
 
         {{-- Peran --}}
         <div class="xl:col-span-3" x-data="{ addRoleOpen: {{ $errors->hasAny(['role', 'journal_id']) ? 'true' : 'false' }} }">
-        <x-panel title="Peran" subtitle="Peran yang aktif dapat dipilih pengguna lewat kartu pengguna di sidebar.">
+        <x-panel title="Peran">
             <x-slot:actions>
                 <x-button type="button" variant="gold" size="sm" x-on:click="addRoleOpen = true">
                     <x-icon name="plus" class="h-4 w-4" /> Tambah peran

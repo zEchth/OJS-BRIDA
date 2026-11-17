@@ -4,10 +4,14 @@
      Props : name, label, hint (teks bantu, ditautkan lewat aria-describedby), accept (ekstensi atau MIME, dipisah koma),
              maxSize (byte; berkas lebih besar tampil dengan galat dan tidak dikirim), multiple (bawaan false: berkas baru menggantikan yang lama),
              size (md | sm; sm = zona satu baris untuk bilah form ringkas),
+             existing (berkas yang sudah tersimpan: ['name' => ..., 'url' => ..., 'thumb' => ...]; tampil sebagai baris di bawah zona),
+             existingBind (ekspresi Alpine yang menghasilkan array seperti di atas atau null, untuk panel yang isinya berganti),
+             removeName (nama input tersembunyi yang dikirim bernilai 1 bila berkas lama dihapus, mis. remove_cover; tanpa ini berkas lama hanya bisa diganti),
+             resetOn (ekspresi Alpine; pilihan berkas dibersihkan setiap nilainya berubah),
              submit (true = tanda centang pada baris berkas valid menjadi tombol kirim form, menggantikan tombol Unggah terpisah; tombol X membatalkan pilihan)
      Atribut lain (required, x-bind:required, disabled, ...) diteruskan ke <input type="file">.
      Form induk wajib memakai enctype="multipart/form-data"; input berkas asli tetap ikut terkirim seperti biasa. --}}
-@props(['name', 'label' => null, 'hint' => null, 'accept' => null, 'maxSize' => null, 'multiple' => false, 'size' => 'md', 'submit' => false])
+@props(['name', 'label' => null, 'hint' => null, 'accept' => null, 'maxSize' => null, 'multiple' => false, 'size' => 'md', 'submit' => false, 'existing' => null, 'existingBind' => null, 'removeName' => null, 'resetOn' => null])
 
 @php
     $small       = $size === 'sm';
@@ -17,7 +21,9 @@
     $zoneId      = $name.'-zone';
 @endphp
 
-<div class="group min-w-0" x-data="fileUpload({ accept: @js($accept), maxSize: @js($maxSize), multiple: @js((bool) $multiple), submit: @js((bool) $submit) })">
+<div class="group min-w-0" x-data="fileUpload({ accept: @js($accept), maxSize: @js($maxSize), multiple: @js((bool) $multiple), submit: @js((bool) $submit), existing: @js($existing) })"
+     @if ($existingBind) x-effect="existing = {{ $existingBind }}; removed = false" @endif
+     @if ($resetOn) x-effect="reset({{ $resetOn }})" @endif>
     @if ($label)
         <label for="{{ $zoneId }}" class="{{ $small ? 'mb-1 text-xs' : 'mb-1.5 text-sm' }} flex items-center gap-1 font-semibold text-ink">
             {{ $label }}
@@ -60,7 +66,38 @@
         {{ $attributes->merge(['class' => 'sr-only']) }}
     >
 
-    <ul class="mt-2 space-y-1.5" x-show="items.length" x-cloak>
+    <ul class="mt-2 space-y-1.5" x-show="existing || items.length" x-cloak>
+        {{-- Berkas yang sudah tersimpan --}}
+        <template x-if="existing">
+            <li class="flex items-center gap-3 rounded-md border border-line-strong bg-white px-3 py-2 text-sm" x-bind:class="(removed || replaced) ? 'opacity-60' : ''">
+                <template x-if="existing.thumb"><img x-bind:src="existing.thumb" alt="" class="h-10 w-10 shrink-0 rounded-md object-cover"></template>
+                <template x-if="! existing.thumb"><x-icon name="file-text" class="h-4 w-4 shrink-0 text-muted" /></template>
+                <span class="min-w-0 flex-1">
+                    <template x-if="existing.url">
+                        <a x-bind:href="existing.url" target="_blank" rel="noopener" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2" x-bind:class="removed ? 'line-through' : ''" x-text="existing.name"></a>
+                    </template>
+                    <template x-if="! existing.url">
+                        <span class="block truncate font-semibold text-ink" x-bind:class="removed ? 'line-through' : ''" x-text="existing.name"></span>
+                    </template>
+                    <span class="block text-xs" x-bind:class="removed ? 'font-medium text-bad' : 'text-muted'"
+                          x-text="removed ? 'Akan dihapus saat disimpan' : (replaced ? 'Akan diganti dengan berkas baru' : 'Tersimpan')"></span>
+                </span>
+                @if ($removeName)
+                    <input type="hidden" name="{{ $removeName }}" value="1" x-bind:disabled="! removed">
+                    <button type="button" x-show="! removed" x-bind:disabled="replaced" x-on:click="removed = true; status = 'Berkas ' + existing.name + ' akan dihapus saat disimpan.'"
+                            class="rounded-md p-1.5 text-muted transition hover:bg-sand hover:text-bad focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 disabled:opacity-40"
+                            title="Hapus berkas ini" x-bind:aria-label="'Hapus ' + existing.name">
+                        <x-icon name="trash" class="h-4 w-4" />
+                    </button>
+                    <button type="button" x-show="removed" x-cloak x-on:click="removed = false"
+                            class="rounded-md px-2 py-1 text-xs font-semibold text-gold-dark transition hover:bg-gold-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
+                        Batalkan
+                    </button>
+                @endif
+            </li>
+        </template>
+
+        {{-- Berkas yang baru dipilih --}}
         <template x-for="(item, index) in items" :key="item.id">
             <li class="flex items-center gap-3 rounded-md border bg-white px-3 py-2 text-sm"
                 x-transition.opacity.duration.150ms

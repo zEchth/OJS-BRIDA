@@ -1,7 +1,7 @@
 <x-layouts.app title="Pengumuman" heading="Atur Jurnal">
     @php
         $toLocal = fn ($moment) => $moment?->copy()->setTimezone(\App\Support\Wita::TIMEZONE)->format('Y-m-d\TH:i');
-        $blank   = ['title' => '', 'status' => 'draft', 'is_pinned' => false, 'published_at' => '', 'expires_at' => '', 'has_cover' => false];
+        $blank   = ['title' => '', 'status' => 'draft', 'is_pinned' => false, 'published_at' => '', 'expires_at' => '', 'has_cover' => false, 'cover_name' => ''];
         $map     = $announcements->mapWithKeys(fn ($a) => [(string) $a->id => [
             'title'        => $a->title,
             'status'       => $a->is_published ? 'published' : 'draft',
@@ -9,12 +9,13 @@
             'published_at' => $toLocal($a->published_at) ?? '',
             'expires_at'   => $toLocal($a->expires_at) ?? '',
             'has_cover'    => filled($a->cover_image),
+            'cover_name'   => filled($a->cover_image) ? 'Sampul pengumuman.'.pathinfo($a->cover_image, PATHINFO_EXTENSION) : '',
             'update_url'   => route('journal.manage.announcements.update', [$journal, $a]),
         ]])->all();
         $map['new']      = $blank + ['update_url' => route('journal.manage.announcements.store', $journal)];
         $initialEditing  = old('_editing') ?: null;
         $initialForm     = $initialEditing
-            ? ['title' => (string) old('title'), 'status' => old('status', 'draft'), 'is_pinned' => (bool) old('is_pinned'), 'published_at' => (string) old('published_at'), 'expires_at' => (string) old('expires_at'), 'has_cover' => $map[$initialEditing]['has_cover'] ?? false]
+            ? ['title' => (string) old('title'), 'status' => old('status', 'draft'), 'is_pinned' => (bool) old('is_pinned'), 'published_at' => (string) old('published_at'), 'expires_at' => (string) old('expires_at'), 'has_cover' => $map[$initialEditing]['has_cover'] ?? false, 'cover_name' => $map[$initialEditing]['cover_name'] ?? '']
             : $blank;
         $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
         $statuses = [
@@ -33,7 +34,7 @@
             form: @js($initialForm),
             edit(id) { this.form = { ...this.items[id] }; this.editing = id; },
          }">
-    <x-panel title="Pengumuman" subtitle="Tampil di menu Announcements. Hanya yang terbit, waktunya sudah tiba, dan belum kedaluwarsa yang terlihat publik.">
+    <x-panel title="Pengumuman">
         <x-slot:actions>
             <x-button type="button" variant="gold" size="sm" x-on:click="edit('new')">+ Pengumuman</x-button>
         </x-slot:actions>
@@ -117,15 +118,8 @@
                      hint="Setelah waktu ini pengumuman tidak tampil lagi." />
         </div>
 
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <p x-show="form.has_cover" x-cloak class="shrink-0 rounded-md bg-sand px-3 py-2 text-xs text-ink/80">Sampul terpasang</p>
-            <div class="min-w-0 flex-1 space-y-3">
-                <x-file-upload :max-size="5 * 1024 * 1024" name="cover" label="Gambar sampul (opsional)" accept=".jpg,.jpeg,.png,.webp" hint="JPG, PNG, atau WEBP, maksimal 5 MB." />
-                <div x-show="form.has_cover" x-cloak>
-                    <x-toggle name="remove_cover" value="1" label="Hapus sampul saat ini" />
-                </div>
-            </div>
-        </div>
+        <x-file-upload :max-size="5 * 1024 * 1024" name="cover" label="Gambar sampul (opsional)" accept=".jpg,.jpeg,.png,.webp" hint="JPG, PNG, atau WEBP, maksimal 5 MB."
+                       existing-bind="form.has_cover ? { name: form.cover_name } : null" remove-name="remove_cover" reset-on="editing" />
     </x-side-panel>
     </div>
 </x-layouts.app>

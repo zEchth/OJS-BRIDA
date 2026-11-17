@@ -7,7 +7,7 @@
     <x-settings-tabs active="profile" />
 
     <div x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }">
-        <x-panel title="Profil" subtitle="Informasi ini dipakai pada naskah dan membantu editor memilih reviewer.">
+        <x-panel title="Profil">
             <x-slot:actions>
                 <x-button type="button" variant="gold" size="sm" x-on:click="editOpen = true">
                     <x-icon name="pen-line" class="h-4 w-4" /> Edit

@@ -4,7 +4,7 @@
         $routes  = ['tentang' => 'site.tentang', 'legalitas' => 'site.legalitas', 'akreditasi' => 'site.akreditasi'];
     @endphp
 
-    <x-panel title="Halaman portal" subtitle="Tampil di menu navbar portal. Isinya diatur di sini; halaman yang nonaktif atau kosong menampilkan pesan ramah kepada pengunjung.">
+    <x-panel title="Halaman portal">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="bg-sand text-[0.6875rem] font-bold uppercase tracking-wide text-ink/80">

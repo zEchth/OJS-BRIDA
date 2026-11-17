@@ -3,7 +3,7 @@
 <x-layouts.app title="Dasbor" heading="Dasbor Copy Editor">
     <x-stat-grid :stats="$stats" />
 
-    <x-panel class="mt-6" title="Penugasan copyediting" subtitle="Penugasan yang belum selesai, diurutkan berdasarkan tenggat terdekat.">
+    <x-panel class="mt-6" title="Penugasan copyediting">
         @if (count($rows) === 0)
             <div class="p-5">
                 <x-empty-state title="Tidak ada penugasan aktif">

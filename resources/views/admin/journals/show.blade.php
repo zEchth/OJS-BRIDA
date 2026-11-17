@@ -20,7 +20,7 @@
     <x-accreditation-alert :journal="$journal" class="mb-6" />
 
     <div class="space-y-6" x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }" x-on:open-edit.window="editOpen = true">
-        <x-panel title="Identitas jurnal" subtitle="Nama, nomor ISSN, akreditasi, dan penerbit.">
+        <x-panel title="Identitas jurnal">
             <dl class="grid gap-5 p-5 sm:grid-cols-2">
                 <x-detail-item label="Nama jurnal" :value="$journal->name" class="sm:col-span-2" />
                 <x-detail-item label="Singkatan" :value="$journal->abbreviation" />
@@ -52,7 +52,7 @@
             @endif
         </x-panel>
 
-        <x-panel title="Konten dan kontak" subtitle="Ditampilkan pada halaman publik jurnal.">
+        <x-panel title="Konten dan kontak">
             <dl class="space-y-5 p-5">
                 <x-detail-item label="Deskripsi jurnal"><span class="whitespace-pre-line">{{ $journal->description }}</span></x-detail-item>
                 <x-detail-item label="Fokus dan ruang lingkup"><span class="whitespace-pre-line">{{ $journal->focus_scope }}</span></x-detail-item>
@@ -64,7 +64,7 @@
             </dl>
         </x-panel>
 
-        <x-panel title="Kebijakan" subtitle="Akses, peer review, dan pendaftaran Author.">
+        <x-panel title="Kebijakan">
             <div class="grid gap-5 p-5 sm:grid-cols-2">
                 <x-journal-policy-info />
                 <x-detail-item label="Penerimaan naskah">
@@ -76,7 +76,7 @@
             </div>
         </x-panel>
 
-        <x-panel title="Status dan tampilan" subtitle="Menentukan apakah jurnal tampil di situs publik.">
+        <x-panel title="Status dan tampilan">
             <dl class="grid gap-5 p-5 sm:grid-cols-2">
                 <x-detail-item label="Status jurnal"><x-journal-status-badge :status="$journal->status" /></x-detail-item>
                 <x-detail-item label="Jurnal Unggulan" :value="$journal->is_featured ? 'Ya, tampil di beranda' : 'Tidak'" />

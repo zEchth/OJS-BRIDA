@@ -38,7 +38,7 @@
             editRole(id) { this.roleForm = { name: this.roles[id].name }; this.roleEditing = id; },
             editMember(id, role = null) { this.member = { ...this.members[id], role: role ? String(role) : this.members[id].role }; this.memberEditing = id; },
          }" x-on:keydown.escape.window="roleEditing = null">
-        <x-panel title="Pengantar" subtitle="Teks pembuka di atas daftar anggota pada halaman Editorial Team publik.">
+        <x-panel title="Pengantar">
             <x-slot:actions>
                 <x-button type="button" variant="gold" size="sm" x-on:click="introOpen = true">
                     <x-icon name="pen-line" class="h-4 w-4" /> Edit
@@ -54,7 +54,7 @@
             </div>
         </x-panel>
 
-        <x-panel title="Peran" subtitle="Anggota dikelompokkan per peran, sesuai urutan di bawah.">
+        <x-panel title="Peran">
             <x-slot:actions>
                 <x-button type="button" variant="gold" size="sm" x-on:click="editRole('new')">
                     <x-icon name="plus" class="h-4 w-4" /> Tambah peran
@@ -147,15 +147,8 @@
 
             <x-toggle name="show_email" value="1" x-model="member.show_email" label="Tampilkan email di halaman publik" description="Bawaannya tersembunyi demi privasi." />
 
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
-                <img x-show="member.photo_url" x-cloak x-bind:src="member.photo_url" alt="Foto anggota" class="h-24 w-24 shrink-0 rounded-full object-cover">
-                <div class="min-w-0 flex-1 space-y-3">
-                    <x-file-upload :max-size="5 * 1024 * 1024" name="photo" label="Foto" accept=".jpg,.jpeg,.png,.webp" hint="JPG, PNG, atau WEBP, maksimal 5 MB. Tanpa foto, tampil avatar berinisial." />
-                    <div x-show="member.photo_url" x-cloak>
-                        <x-toggle name="remove_photo" value="1" label="Hapus foto saat ini" />
-                    </div>
-                </div>
-            </div>
+            <x-file-upload :max-size="5 * 1024 * 1024" name="photo" label="Foto" accept=".jpg,.jpeg,.png,.webp" hint="JPG, PNG, atau WEBP, maksimal 5 MB. Tanpa foto, tampil avatar berinisial."
+                           existing-bind="member.photo_url ? { name: 'Foto ' + (member.name || 'anggota'), url: member.photo_url, thumb: member.photo_url } : null" remove-name="remove_photo" reset-on="memberEditing" />
         </x-side-panel>
     </div>
 </x-layouts.app>

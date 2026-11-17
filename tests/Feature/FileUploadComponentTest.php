@@ -43,3 +43,41 @@ it('menjadikan tanda centang tombol kirim form bila mode submit aktif, tanpa tom
     expect($withSubmit)->toContain('type="submit"')->toContain('Tekan centang untuk mengunggah')->toContain('Batalkan ')
         ->and($plain)->not->toContain('type="submit"');
 });
+
+it('menampilkan berkas yang sudah tersimpan sebagai baris dengan ikon hapus dan input penghapusan', function () {
+    $this->withViewErrors([]);
+
+    $html = Blade::render('<x-file-upload name="cover" :existing="[\'name\' => \'sampul.jpg\', \'url\' => \'/sampul.jpg\']" remove-name="remove_cover" />');
+
+    expect($html)
+        ->toContain('Tersimpan')
+        ->toContain('Akan dihapus saat disimpan')
+        ->toContain('name="remove_cover"')
+        ->toContain('Hapus ')
+        ->toContain('Batalkan')
+        ->toContain('sampul.jpg');
+});
+
+it('tidak menampilkan ikon hapus untuk berkas tersimpan bila tidak ada nama input penghapusan', function () {
+    $this->withViewErrors([]);
+
+    $html = Blade::render('<x-file-upload name="file" :existing="[\'name\' => \'template.docx\']" />');
+
+    expect($html)->not->toContain('name="remove_')->not->toContain('Hapus berkas ini');
+});
+
+it('mengikuti ekspresi Alpine untuk berkas tersimpan pada panel yang isinya berganti', function () {
+    $this->withViewErrors([]);
+
+    $html = Blade::render('<x-file-upload name="cover" existing-bind="form.has_cover ? { name: form.cover_name } : null" reset-on="editing" remove-name="remove_cover" />');
+
+    expect($html)->toContain('x-effect="existing = form.has_cover')->toContain('x-effect="reset(editing)"');
+});
+
+it('menampilkan baris berkas tersimpan dengan ikon hapus bila ada route hapus', function () {
+    $with    = Blade::render('<x-file-row name="naskah.docx" url="/unduh" meta="1,2 MB" badge="Terunggah" delete-action="/hapus" />');
+    $without = Blade::render('<x-file-row name="naskah.docx" />');
+
+    expect($with)->toContain('naskah.docx')->toContain('Terunggah')->toContain('action="/hapus"')->toContain('_method')->toContain('Hapus naskah.docx')
+        ->and($without)->not->toContain('<form');
+});

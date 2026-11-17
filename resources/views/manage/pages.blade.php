@@ -23,7 +23,7 @@
             form: @js($initialForm ?? ['title' => '', 'sort_order' => 0, 'is_active' => false]),
             edit(id) { this.form = { ...this.pages[id] }; this.editing = id; },
          }" x-on:keydown.escape.window="addOpen = false">
-    <x-panel title="Halaman Quick Menu" subtitle="Isi dari halaman seperti Author Guidelines dan Editorial Board. Hanya halaman aktif yang tampil di situs publik.">
+    <x-panel title="Halaman Quick Menu">
         <x-slot:actions>
             <x-button type="button" variant="gold" size="sm" x-on:click="addOpen = true">
                 <x-icon name="plus" class="h-4 w-4" /> Tambah halaman

@@ -101,7 +101,7 @@
                 </div>
             </x-panel>
 
-            <x-panel title="Pratinjau" subtitle="Tampilan di beranda jurnal (diperbarui langsung saat Anda mengedit).">
+            <x-panel title="Pratinjau">
                 <div class="p-5">
                     <ol class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                         <template x-for="(step, i) in steps" :key="i">

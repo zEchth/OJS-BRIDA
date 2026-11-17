@@ -33,11 +33,8 @@
                     </fieldset>
 
                     <div x-show="source === 'file'">
-                        @if (! $template->isLink())
-                            <p class="mb-1.5 text-sm font-semibold text-ink">Berkas saat ini</p>
-                            <a href="{{ route('journal.manage.templates.download', [$journal, $template]) }}" class="mb-4 inline-block text-sm font-medium text-ink underline decoration-gold underline-offset-2">{{ $template->file_name }}</a>
-                        @endif
                         <x-file-upload :max-size="10 * 1024 * 1024" name="file" label="{{ $template->isLink() ? 'Berkas template' : 'Ganti berkas' }}" accept=".docx,.doc,.odt,.rtf,.pdf"
+                                      :existing="$template->isLink() ? null : ['name' => $template->file_name, 'url' => route('journal.manage.templates.download', [$journal, $template])]"
                                       hint="{{ $template->isLink() ? 'Wajib diunggah bila beralih dari tautan ke berkas.' : 'Kosongkan bila berkas tidak diganti. Berkas lama dihapus saat berkas baru disimpan.' }}" />
                     </div>
 

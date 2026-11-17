@@ -4,7 +4,7 @@
     <x-settings-tabs active="password" />
 
     <div x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }">
-        <x-panel title="Kata sandi" subtitle="Gunakan password yang panjang dan tidak dipakai di layanan lain.">
+        <x-panel title="Kata sandi">
             <x-slot:actions>
                 <x-button type="button" variant="gold" size="sm" x-on:click="editOpen = true">
                     <x-icon name="pen-line" class="h-4 w-4" /> Ubah password

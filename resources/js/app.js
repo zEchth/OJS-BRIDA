@@ -186,6 +186,9 @@ Alpine.data('fileUpload', (config) => ({
     maxSize: config.maxSize || null,
     multiple: Boolean(config.multiple),
     submitMode: Boolean(config.submit),
+    existing: config.existing || null,
+    removed: false,
+    lastKey: undefined,
     items: [],
     dragging: false,
     status: '',
@@ -212,6 +215,20 @@ Alpine.data('fileUpload', (config) => ({
         if (! this.matchesAccept(file)) return 'Jenis berkas tidak diizinkan.';
         if (this.maxSize && file.size > this.maxSize) return `Ukuran melebihi ${this.formatSize(this.maxSize)}.`;
         return null;
+    },
+
+    /** Berkas lama diganti bila berkas baru yang lolos validasi dipilih (hanya untuk kolom satu berkas). */
+    get replaced() {
+        return ! this.multiple && this.items.some((item) => ! item.error);
+    },
+
+    /** Bersihkan pilihan bila kolom dipakai ulang untuk data lain (mis. panel samping yang berganti item). */
+    reset(key) {
+        if (key === this.lastKey) return;
+        this.lastKey = key;
+        this.items = [];
+        this.status = '';
+        this.$refs.input.value = '';
     },
 
     open() {

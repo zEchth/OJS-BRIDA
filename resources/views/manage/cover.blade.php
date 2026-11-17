@@ -2,9 +2,15 @@
     <x-content-tabs :journal="$journal" active="cover" />
 
     <div class="space-y-6">
-        <x-panel title="Sampul jurnal" subtitle="Tampil di beranda, hasil pencarian, dan halaman jurnal. Tanpa sampul, dipakai gambar bawaan berwarna.">
+        <x-panel title="Sampul jurnal">
             <div class="flex flex-col gap-6 p-5 sm:flex-row">
                 <x-journal-cover :journal="$journal" size="lg" />
+
+                <div class="min-w-0 flex-1 space-y-3">
+                @if ($journal->cover_image)
+                    <x-file-row name="Sampul jurnal" :thumb="$journal->coverUrl()" :url="$journal->coverUrl()" meta="Menggantikan gambar bawaan" badge="Terpasang"
+                                :delete-action="route('journal.manage.cover.destroy', $journal)" confirm="Hapus sampul dan kembali ke gambar bawaan?" />
+                @endif
 
                 <form method="POST" action="{{ route('journal.manage.cover.update', $journal) }}" enctype="multipart/form-data" class="flex min-w-0 flex-1 flex-wrap items-start gap-3">
                     @csrf
@@ -13,19 +19,8 @@
                                       hint="JPG, PNG, atau WEBP. Maksimal 5 MB, minimal 300 × 400 piksel. Disarankan rasio 3:4 (potret); gambar dipotong otomatis agar pas." required />
                     </div>
                 </form>
+                </div>
             </div>
         </x-panel>
-
-        @if ($journal->cover_image)
-            <x-panel title="Hapus sampul" note="dihapus dari penyimpanan">
-                <x-slot:actions>
-                    <form method="POST" action="{{ route('journal.manage.cover.destroy', $journal) }}" data-confirm="Hapus sampul dan kembali ke gambar bawaan?">
-                        @csrf
-                        @method('DELETE')
-                        <x-button type="submit" variant="danger" size="sm"><x-icon name="trash" class="h-4 w-4" /> Hapus sampul</x-button>
-                    </form>
-                </x-slot:actions>
-            </x-panel>
-        @endif
     </div>
 </x-layouts.app>

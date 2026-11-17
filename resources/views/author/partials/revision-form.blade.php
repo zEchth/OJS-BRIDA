@@ -4,6 +4,7 @@
     $trackedFile    = $activeRevision->files->firstWhere('file_type', \App\Models\SubmissionFile::TYPE_TRACKED_CHANGES);
     $supplementary  = $activeRevision->files->where('file_type', \App\Models\SubmissionFile::TYPE_SUPPLEMENTARY);
     $max            = \App\Models\SubmissionFile::SUPPLEMENTARY_MAX_COUNT;
+    $size = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
 @endphp
 <x-panel class="mb-4" icon="file-pen" title="Berkas revisi" subtitle="Unggah naskah revisi lebih dulu, lalu kirim revisi lewat kartu di bawah. Revisi yang sudah dikirim tidak dapat diubah.">
     <div class="border-b border-line px-4 py-2 text-xs">
@@ -19,12 +20,8 @@
 
     <div class="border-b border-line">
         @if ($manuscriptFile)
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2 text-xs">
-                <span>
-                    <a href="{{ route('submissions.files.download', [$submission, $manuscriptFile]) }}" class="font-semibold text-ink underline decoration-gold underline-offset-2">{{ $manuscriptFile->file_name }}</a>
-                    <span class="block text-[0.6875rem] text-muted">Naskah revisi</span>
-                </span>
-                <x-badge tone="ok">Terunggah</x-badge>
+            <div class="px-4 pt-4">
+                <x-file-row :name="$manuscriptFile->file_name" :url="route('submissions.files.download', [$submission, $manuscriptFile])" :meta="'Naskah revisi · '.$size($manuscriptFile->file_size ?? 0)" badge="Terunggah" />
             </div>
         @endif
         <form method="POST" action="{{ route('revision.files.store', [$submission, 'manuscript']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-4">
@@ -36,16 +33,9 @@
 
     <div class="border-b border-line">
         @if ($trackedFile)
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2 text-xs">
-                <span>
-                    <a href="{{ route('submissions.files.download', [$submission, $trackedFile]) }}" class="font-semibold text-ink underline decoration-gold underline-offset-2">{{ $trackedFile->file_name }}</a>
-                    <span class="block text-[0.6875rem] text-muted">Naskah dengan tanda perubahan</span>
-                </span>
-                <form method="POST" action="{{ route('revision.files.destroy', [$submission, $trackedFile]) }}" data-confirm="Hapus berkas ini?">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="text-xs font-semibold text-bad hover:underline">Hapus</button>
-                </form>
+            <div class="px-4 pt-4">
+                <x-file-row :name="$trackedFile->file_name" :url="route('submissions.files.download', [$submission, $trackedFile])" :meta="'Naskah dengan tanda perubahan · '.$size($trackedFile->file_size ?? 0)"
+                            :delete-action="route('revision.files.destroy', [$submission, $trackedFile])" />
             </div>
         @endif
         <form method="POST" action="{{ route('revision.files.store', [$submission, 'tracked_changes']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-4">
@@ -57,21 +47,17 @@
 
     <div class="border-b border-line">
         @if ($supplementary->isNotEmpty())
-            <ul class="divide-y divide-line">
+            <ul class="space-y-1.5 px-4 pt-4">
                 @foreach ($supplementary as $file)
-                    <li class="flex items-center justify-between gap-4 px-4 py-2 text-xs">
-                        <a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="block min-w-0 truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                        <form method="POST" action="{{ route('revision.files.destroy', [$submission, $file]) }}" data-confirm="Hapus berkas ini?">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="text-xs font-semibold text-bad hover:underline">Hapus</button>
-                        </form>
+                    <li>
+                        <x-file-row :name="$file->file_name" :url="route('submissions.files.download', [$submission, $file])" :meta="$size($file->file_size ?? 0)"
+                                    :delete-action="route('revision.files.destroy', [$submission, $file])" />
                     </li>
                 @endforeach
             </ul>
         @endif
         @if ($supplementary->count() < $max)
-            <form method="POST" action="{{ route('revision.files.store', [$submission, 'supplementary']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 {{ $supplementary->isNotEmpty() ? 'border-t border-line' : '' }} p-4">
+            <form method="POST" action="{{ route('revision.files.store', [$submission, 'supplementary']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-4">
                 @csrf
                 <div class="flex-1 basis-64"><x-file-upload submit :max-size="50 * 1024 * 1024" name="file" label="Berkas pendukung (opsional)" /></div>
             <p class="w-full text-[0.6875rem] text-muted">Maksimal {{ $max }} berkas, 50 MB per berkas.</p>

@@ -27,7 +27,7 @@
     <x-accreditation-alert :journal="$journal" class="mb-6" />
     @endunless
 
-    <x-panel title="Identitas jurnal" subtitle="Nama, nomor ISSN, akreditasi, dan penerbit.">
+    <x-panel title="Identitas jurnal">
         <div class="grid gap-5 p-5 sm:grid-cols-2">
             <div class="sm:col-span-2">
                 <x-input size="compact" name="name" label="Nama jurnal" :value="$journal->name" required />
@@ -42,7 +42,7 @@
         </div>
     </x-panel>
 
-    <x-panel title="Konten dan kontak" subtitle="Ditampilkan pada halaman publik jurnal.">
+    <x-panel title="Konten dan kontak">
         <div class="space-y-5 p-5">
             <x-textarea size="compact" name="description" label="Deskripsi jurnal" rows="4" :value="$journal->description" />
             <x-textarea size="compact" name="focus_scope" label="Fokus dan ruang lingkup" rows="4" :value="$journal->focus_scope"
@@ -55,7 +55,7 @@
         </div>
     </x-panel>
 
-    <x-panel title="Kebijakan" subtitle="Akses, peer review, dan pendaftaran Author.">
+    <x-panel title="Kebijakan">
         <div class="grid gap-5 p-5 sm:grid-cols-2">
             <x-journal-policy-info />
 
@@ -73,7 +73,7 @@
         </div>
     </x-panel>
 
-    <x-panel title="Status dan tampilan" subtitle="Menentukan apakah jurnal tampil di situs publik.">
+    <x-panel title="Status dan tampilan">
         <div class="space-y-5 p-5">
             <fieldset>
                 <legend class="text-sm font-semibold text-ink">Status jurnal</legend>

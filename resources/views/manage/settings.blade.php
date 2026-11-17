@@ -28,7 +28,7 @@
     <x-content-tabs :journal="$journal" active="settings" />
 
     <div class="space-y-6" x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }" x-on:open-edit.window="editOpen = true">
-        <x-panel title="Identitas jurnal" subtitle="Nama, nomor ISSN, akreditasi, dan penerbit.">
+        <x-panel title="Identitas jurnal">
             <dl class="grid gap-5 p-5 sm:grid-cols-2">
                 {{-- Info yang hanya bisa diubah Admin Sistem --}}
                 <div class="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-line-strong bg-sand/70 px-4 py-3 sm:col-span-2">
@@ -95,7 +95,7 @@
             @endif
         </x-panel>
 
-        <x-panel title="Konten dan kontak" subtitle="Ditampilkan pada halaman publik jurnal.">
+        <x-panel title="Konten dan kontak">
             <dl class="space-y-5 p-5">
                 <x-detail-item label="Deskripsi jurnal"><span class="whitespace-pre-line">{{ $journal->description }}</span></x-detail-item>
                 <x-detail-item label="Fokus dan ruang lingkup"><span class="whitespace-pre-line">{{ $journal->focus_scope }}</span></x-detail-item>
@@ -107,7 +107,7 @@
             </dl>
         </x-panel>
 
-        <x-panel title="Kebijakan" subtitle="Akses, peer review, dan pendaftaran Author.">
+        <x-panel title="Kebijakan">
             <div class="grid gap-5 p-5 sm:grid-cols-2">
                 <x-journal-policy-info />
                 <x-detail-item label="Penerimaan naskah">
@@ -130,7 +130,7 @@
                 </x-alert>
             @endif
 
-    <x-panel title="Identitas jurnal" subtitle="Nama, nomor ISSN, akreditasi, dan penerbit.">
+    <x-panel title="Identitas jurnal">
         <div class="grid gap-5 p-5 sm:grid-cols-2">
             <div class="sm:col-span-2">
                 <x-input size="compact" name="name" label="Nama jurnal" :value="$journal->name" required />
@@ -143,7 +143,7 @@
         </div>
     </x-panel>
 
-    <x-panel title="Konten dan kontak" subtitle="Ditampilkan pada halaman publik jurnal.">
+    <x-panel title="Konten dan kontak">
         <div class="space-y-5 p-5">
             <x-textarea size="compact" name="description" label="Deskripsi jurnal" rows="4" :value="$journal->description" />
             <x-textarea size="compact" name="focus_scope" label="Fokus dan ruang lingkup" rows="4" :value="$journal->focus_scope"
@@ -156,7 +156,7 @@
         </div>
     </x-panel>
 
-    <x-panel title="Kebijakan" subtitle="Akses, peer review, dan pendaftaran Author.">
+    <x-panel title="Kebijakan">
         <div class="grid gap-5 p-5 sm:grid-cols-2">
             <x-journal-policy-info />
 

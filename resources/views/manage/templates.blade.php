@@ -5,8 +5,7 @@
 
     <x-content-tabs :journal="$journal" active="templates" />
 
-    <x-panel title="Template manuskrip"
-             subtitle="Berkas contoh format naskah yang bisa diunduh calon author di halaman jurnal dan pada langkah Kirim Naskah. Hanya template aktif yang tampil kepada publik.">
+    <x-panel title="Template manuskrip">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="bg-sand text-[0.6875rem] font-bold uppercase tracking-wide text-ink/80">
