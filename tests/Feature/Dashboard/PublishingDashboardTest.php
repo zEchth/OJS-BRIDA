@@ -5,6 +5,7 @@ use App\Enums\SubmissionStatus;
 use App\Models\Issue;
 use App\Models\Journal;
 use App\Models\Submission;
+use App\Support\SectionEditorQueueCounts;
 
 beforeEach(function () {
     $this->journal = Journal::factory()->create();
@@ -28,8 +29,8 @@ function cards(object $test, $user)
     return collect($test->actingAs($user)->get($page)->viewData('stats'))->keyBy('label');
 }
 
-it('menyamakan kartu Copyediting, Production, Edisi Terjadwal EIC (di halaman Screening) dengan daftarnya', function () {
-    $copyA = stage($this, SubmissionStatus::InCopyediting, ['title' => 'Sunting Satu']);
+it('menyamakan kartu Production dan Edisi Terjadwal EIC (di semua tab Naskah) dengan daftarnya, tanpa kartu Copyediting yang kini tab', function () {
+    stage($this, SubmissionStatus::InCopyediting, ['title' => 'Sunting Satu']);
     stage($this, SubmissionStatus::InCopyediting, ['title' => 'Sunting Dua']);
     stage($this, SubmissionStatus::InCopyediting, ['title' => 'Tulisan EIC Sendiri', 'author_id' => $this->eic->id]);
     stage($this, SubmissionStatus::InProduction, ['title' => 'Produksi Satu']);
@@ -41,29 +42,33 @@ it('menyamakan kartu Copyediting, Production, Edisi Terjadwal EIC (di halaman Sc
 
     $stats = cards($this, $this->eic);
 
-    expect($stats['Copyediting']['value'])->toBe(2)
-        ->and($stats['Production']['value'])->toBe(1)
+    expect($stats['Production']['value'])->toBe(1)
         ->and($stats['Edisi Terjadwal']['value'])->toBe(1)
-        ->and($stats)->not->toHaveKeys(['Artikel Terbit', 'Menunggu Keputusan', 'Menunggu Screening']);
+        ->and($stats)->not->toHaveKeys(['Copyediting', 'Artikel Terbit', 'Menunggu Keputusan', 'Menunggu Screening']);
 
-    $this->actingAs($this->eic)->get($stats['Copyediting']['href'])->assertOk()->assertSee('Sunting Satu')->assertSee('Sunting Dua')->assertDontSee('Tulisan EIC Sendiri');
     $this->actingAs($this->eic)->get($stats['Production']['href'])->assertOk()->assertSee('Produksi Satu')->assertDontSee('Terbit Satu')->assertDontSee('Jurnal Lain');
     $this->actingAs($this->eic)->get($stats['Edisi Terjadwal']['href'])->assertOk()->assertSee('Terjadwal');
+
+    $this->actingAs($this->eic)->get(route('journal.editorial.copyediting.index', $this->journal))
+        ->assertOk()->assertSee('Sunting Satu')->assertSee('Sunting Dua')->assertDontSee('Tulisan EIC Sendiri')
+        ->assertSee('Edisi Terjadwal');
 });
 
-it('menyamakan kartu Copyediting dan Production Section Editor dengan daftarnya', function () {
+it('menyamakan jumlah tab Copyediting dan Production Section Editor dengan daftarnya, tanpa kartu untuk keduanya', function () {
     stage($this, SubmissionStatus::InCopyediting, ['title' => 'Sunting Milik Saya']);
     stage($this, SubmissionStatus::InProduction, ['title' => 'Produksi Milik Saya']);
     stage($this, SubmissionStatus::InProduction, ['title' => 'Produksi SE Lain', 'section_editor_id' => userWithRole(RoleSlug::SectionEditor, $this->journal)->id]);
 
     $stats = cards($this, $this->editor);
 
-    expect($stats['Copyediting']['value'])->toBe(1)->and($stats['Production']['value'])->toBe(1);
+    expect($stats)->not->toHaveKeys(['Copyediting', 'Production'])
+        ->and(SectionEditorQueueCounts::for($this->editor, $this->journal))->toBe(['copyediting' => 1, 'production' => 1]);
 
-    $this->actingAs($this->editor)->get($stats['Copyediting']['href'])->assertOk()->assertSee('Sunting Milik Saya');
-    $this->actingAs($this->editor)->get($stats['Production']['href'])->assertOk()
+    $this->actingAs($this->editor)->get(route('journal.editorial.copyediting.index', $this->journal))->assertOk()->assertSee('Sunting Milik Saya');
+    $this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'production']))->assertOk()
         ->assertSee('Produksi Milik Saya')->assertDontSee('Produksi SE Lain')->assertDontSee('Sunting Milik Saya')
-        ->assertSee('Menampilkan 1–1 dari 1');
+        ->assertSee('Menampilkan 1–1 dari 1')
+        ->assertSee('Perlu Reviewer');
 });
 
 it('menampilkan menu Production di sidebar Section Editor', function () {

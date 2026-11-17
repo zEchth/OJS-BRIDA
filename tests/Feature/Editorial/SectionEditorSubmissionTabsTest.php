@@ -72,3 +72,22 @@ it('tidak menampilkan tab Section Editor kepada EIC, yang memakai tab EIC', func
     expect(substr_count($html, 'aria-label="Naskah"'))->toBe(1)
         ->and($html)->toContain('Menunggu Keputusan');
 });
+
+it('tetap menampilkan tab dan kartu Section Editor di halaman Naskah bagi pengguna yang juga EIC', function () {
+    grantRole($this->editor, RoleSlug::Eic, $this->journal);
+
+    $this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal))
+        ->assertOk()
+        ->assertSee('Naskah Aktif')
+        ->assertSee(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'production']), false);
+});
+
+it('menampilkan kartu ringkasan di atas tab pada semua tab Naskah Section Editor, termasuk filter production', function (string $route, array $query) {
+    $this->actingAs($this->editor)->get(route($route, [$this->journal] + $query))
+        ->assertOk()
+        ->assertSeeInOrder(['Naskah Aktif', 'aria-label="Naskah"'], false);
+})->with([
+    'semua'       => ['journal.editorial.assigned.index', []],
+    'production'  => ['journal.editorial.assigned.index', ['filter' => 'production']],
+    'copyediting' => ['journal.editorial.copyediting.index', []],
+]);

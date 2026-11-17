@@ -4,7 +4,6 @@ namespace App\Support;
 
 use App\Enums\SubmissionStatus;
 use App\Models\Journal;
-use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -25,7 +24,6 @@ class EicScreeningStats
         return [
             ['label' => 'Terlambat', 'value' => $late, 'tone' => $late > 0 ? 'bad' : null, 'href' => route('journal.editorial.submissions.index', [$journal, 'terlambat' => 1])],
             ['label' => 'Dalam Review', 'value' => $status(SubmissionStatus::InReview), 'href' => route('journal.editorial.submissions.index', [$journal, 'status' => SubmissionStatus::InReview->value])],
-            ['label' => 'Copyediting', 'value' => Submission::query()->where('journal_id', $journal->id)->inCopyeditingFor($user)->count(), 'href' => route('journal.editorial.copyediting.index', $journal)],
             ['label' => 'Production', 'value' => $status(SubmissionStatus::InProduction), 'href' => route('journal.editorial.submissions.index', [$journal, 'status' => SubmissionStatus::InProduction->value])],
             ['label' => 'Edisi Terjadwal', 'value' => DB::table('issues')->where('journal_id', $journal->id)->where('status', 'scheduled')->count(), 'href' => route('journal.editorial.issues.index', [$journal, 'status' => 'scheduled'])],
         ];

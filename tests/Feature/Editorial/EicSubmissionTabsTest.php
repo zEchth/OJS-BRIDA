@@ -73,3 +73,15 @@ it('tidak menampilkan tab EIC kepada Section Editor di halaman Copyediting', fun
         ->assertDontSee(route('journal.editorial.decisions', $this->journal), false)
         ->assertDontSee(route('journal.editorial.screening', $this->journal), false);
 });
+
+it('menampilkan kartu ringkasan di atas tab pada keempat tab Naskah EIC, tanpa kartu Copyediting', function (string $route) {
+    $this->actingAs($this->eic)->get(route($route, $this->journal))
+        ->assertOk()
+        ->assertSeeInOrder(['Dalam Review', 'aria-label="Naskah"'], false)
+        ->assertSee('Edisi Terjadwal');
+})->with([
+    'journal.editorial.screening',
+    'journal.editorial.decisions',
+    'journal.editorial.copyediting.index',
+    'journal.editorial.submissions.index',
+]);

@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use App\Enums\SubmissionStatus;
 use App\Models\Journal;
 use App\Models\Submission;
 use App\Models\User;
@@ -27,13 +26,11 @@ class SectionEditorStats
         $late           = $mine()->overdue()->count();
 
         return [
-            ['label' => 'Naskah', 'value' => $mine()->active()->count(), 'href' => $list('aktif')],
+            ['label' => 'Naskah Aktif', 'value' => $mine()->active()->count(), 'href' => $list('aktif')],
             ['label' => 'Perlu Reviewer', 'value' => $needReviewer, 'tone' => $tone($needReviewer, 'warn'), 'href' => $list('perlu_reviewer')],
             ['label' => 'Perlu Evaluasi', 'value' => $needEvaluation, 'tone' => $tone($needEvaluation, 'warn'), 'href' => $list('siap_dievaluasi')],
             ['label' => 'Revisi Menunggu Diperiksa', 'value' => $revisionCheck, 'tone' => $tone($revisionCheck, 'warn'), 'href' => $list('revisi_diperiksa')],
             ['label' => 'Terlambat', 'value' => $late, 'tone' => $tone($late, 'bad'), 'href' => $list('terlambat')],
-            ['label' => 'Copyediting', 'value' => $mine()->where('status', SubmissionStatus::InCopyediting->value)->count(), 'href' => route('journal.editorial.copyediting.index', $journal)],
-            ['label' => 'Production', 'value' => $mine()->where('status', SubmissionStatus::InProduction->value)->count(), 'href' => $list('production')],
         ];
     }
 }

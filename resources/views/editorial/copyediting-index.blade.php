@@ -1,6 +1,6 @@
 {{-- editorial/copyediting-index.blade.php -- Copyediting untuk EIC (seluruh jurnal) dan Section Editor (yang ditugaskan). --}}
 <x-layouts.app title="Copyediting" heading="Naskah">
-    <x-section-editor-submission-tabs :journal="$journal" active="copyediting" />
+    <x-section-editor-submission-tabs :journal="$journal" active="copyediting" yield-to-eic />
     <x-eic-submission-tabs :journal="$journal" active="copyediting" />
 
     <form method="GET" data-auto-submit action="{{ route('journal.editorial.copyediting.index', $journal) }}" class="mb-4 flex flex-wrap items-end gap-3">

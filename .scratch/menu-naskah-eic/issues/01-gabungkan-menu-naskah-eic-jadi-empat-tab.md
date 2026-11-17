@@ -14,7 +14,10 @@ Spec induk: `.scratch/menu-naskah-eic/spec.md`.
 - [x] Tab tidak tampil bagi Section Editor di halaman Copyediting bersama
 - [x] Rute, controller, filter, dan aksi tidak berubah; seluruh tes lama tetap hijau
 - [x] Tes Feature baru hijau (10 tes); Pint dijalankan
+- [x] Kartu ringkasan: kartu Copyediting dihapus, kartu tampil di atas tab pada keempat tab (lihat spec, bagian Penyesuaian kartu ringkasan)
 
 ## Comments
 
 Selesai. Suite penuh hijau (1752 tes). Tampilan belum dilihat di browser.
+
+Susulan: kartu ringkasan disesuaikan (4 kartu, di atas tab pada semua tab). Suite penuh hijau (1768 tes).

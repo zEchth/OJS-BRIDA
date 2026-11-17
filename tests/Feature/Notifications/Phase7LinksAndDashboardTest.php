@@ -173,11 +173,11 @@ describe('riwayat naskah untuk author', function () {
     });
 });
 
-it('menyembunyikan kartu ringkasan di halaman Production Section Editor tetapi menampilkannya di Naskah', function () {
+it('menampilkan kartu ringkasan Section Editor di semua tab Naskah, termasuk Production', function () {
     $this->actingAs($this->editor)
         ->get(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'production']))
         ->assertOk()
-        ->assertDontSee('Perlu Reviewer');
+        ->assertSee('Perlu Reviewer');
 
     $this->actingAs($this->editor)
         ->get(route('journal.editorial.assigned.index', $this->journal))

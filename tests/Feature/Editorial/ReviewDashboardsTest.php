@@ -54,7 +54,7 @@ describe('kartu Section Editor di halaman Naskah', function () {
 
         $stats = dashboardStats($this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal)));
 
-        expect($stats['Naskah'])->toBe(4)
+        expect($stats['Naskah Aktif'])->toBe(4)
             ->and($stats['Perlu Reviewer'])->toBe(2)
             ->and($stats['Perlu Evaluasi'])->toBe(1)
             ->and($stats['Terlambat'])->toBe(1);
@@ -89,7 +89,7 @@ describe('kartu Section Editor di halaman Naskah', function () {
 
         $stats = dashboardStats($this->actingAs($this->editor)->get(route('journal.editorial.assigned.index', $this->journal)));
 
-        expect($stats['Naskah'])->toBe(1)->and($stats['Perlu Reviewer'])->toBe(1);
+        expect($stats['Naskah Aktif'])->toBe(1)->and($stats['Perlu Reviewer'])->toBe(1);
     });
 
     it('tidak menghitung ronde yang sudah ditutup sebagai reviewer yang ada', function () {

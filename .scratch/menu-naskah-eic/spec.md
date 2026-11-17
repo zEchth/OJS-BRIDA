@@ -31,6 +31,14 @@ Satu menu sidebar **Naskah** dengan empat tab: **Screening**, **Menunggu Keputus
 
 - **Seam tunggal:** tes HTTP Feature (Pest), `tests/Feature/Editorial/EicSubmissionTabsTest.php`: tab tampil di keempat halaman; sidebar EIC memuat "Naskah" dan "Edisi" tanpa empat nama lama, dan "Naskah" aktif di keempat tab; jumlah tab sesuai isi antrean; Section Editor tidak melihat tab EIC di halaman Copyediting.
 
+## Penyesuaian kartu ringkasan
+
+Dikerjakan menyusul setelah menu jadi tab, karena kartu dan tab saling tumpang tindih.
+
+- **Isi:** kartu "Copyediting" dihapus (sudah menjadi tab). Sisa 4 kartu: Terlambat, Dalam Review, Production, Edisi Terjadwal.
+- **Letak:** kartu tampil di atas tab pada keempat tab (bukan hanya Screening), sama dengan tab Atur Jurnal Admin Jurnal. Komponen `x-eic-submission-tabs` merender kartu lalu tab; prop `stats` opsional dipakai halaman yang sudah menghitung kartunya (Screening) agar tidak ada query ganda, halaman lain menghitung sendiri lewat `EicScreeningStats`.
+- Tes lama yang memeriksa kartu Copyediting dipindahkan ke pemeriksaan daftar di halaman Copyediting.
+
 ## Out of Scope
 
 - Menyamakan menu Section Editor (Naskah, Copyediting, Production) dengan pola ini.

@@ -31,6 +31,15 @@ Satu menu sidebar **Naskah** dengan tiga tab: **Semua** (naskah yang ditugaskan,
 
 - **Seam tunggal:** tes HTTP Feature (Pest), `tests/Feature/Editorial/SectionEditorSubmissionTabsTest.php`: tab tampil di halaman Naskah dan Copyediting; sidebar memuat "Naskah" tanpa "Copyediting" dan "Production", dan menyala di semua tab; jumlah tab hanya naskah milik Section Editor itu; tab Production aktif saat filternya dipilih; EIC tidak melihat deretan tab ganda. Tes EIC diperbarui: Section Editor tidak melihat tab EIC (Menunggu Keputusan, Screening).
 
+## Penyesuaian kartu ringkasan
+
+Dikerjakan menyusul setelah menu jadi tab, karena kartu dan tab saling tumpang tindih.
+
+- **Isi:** kartu "Copyediting" dan "Production" dihapus (sudah menjadi tab dengan jumlah); kartu "Naskah" diganti nama "Naskah Aktif" agar tidak ambigu dengan nama menu. Sisa 5 kartu: Naskah Aktif, Perlu Reviewer, Perlu Evaluasi, Revisi Menunggu Diperiksa, Terlambat.
+- **Letak:** kartu tampil di atas tab pada ketiga tab, termasuk filter Production (pengecualian "sembunyikan kartu di Production" dihapus). Komponen `x-section-editor-submission-tabs` merender kartu lalu tab; prop `stats` opsional dipakai halaman Naskah agar tidak ada query ganda.
+- **Pengguna berperan ganda (EIC dan Section Editor):** tab Section Editor hanya mengalah ke tab EIC di halaman Copyediting yang dipakai bersama (prop `yieldToEic`); di halaman Naskah milik Section Editor, tab dan kartunya tetap tampil.
+- Tes lama yang memeriksa kartu Copyediting dan Production dipindahkan ke pemeriksaan jumlah tab dan daftar; tes "kartu disembunyikan di Production" diubah menjadi "kartu tampil di semua tab".
+
 ## Out of Scope
 
 - Menghapus opsi "Production" dari dropdown filter.
