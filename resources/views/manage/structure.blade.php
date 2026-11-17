@@ -83,7 +83,7 @@
 
                                     <div class="text-left">
                                         <label for="section-desc-{{ $section->id }}" class="{{ $label }}">Deskripsi</label>
-                                        <textarea id="section-desc-{{ $section->id }}" name="description" x-model="description" rows="3" maxlength="1000" class="{{ $field }} resize-y"></textarea>
+                                        <textarea id="section-desc-{{ $section->id }}" name="description" x-model="description" rows="3" maxlength="1000" x-data="{ fit() { const el = this.$el; if (! el.offsetWidth) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; el.style.overflowY = el.scrollHeight > el.clientHeight + 1 ? 'auto' : 'hidden'; } }" x-init="fit(); new ResizeObserver(() => { if ($el.offsetWidth !== $el._w) { $el._w = $el.offsetWidth; fit(); } }).observe($el)" x-on:input.passive="fit()" class="{{ $field }} resize-none overflow-hidden max-h-96"></textarea>
                                         @if ($wasEdited) @error('description') <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p> @enderror @endif
                                     </div>
 
@@ -205,7 +205,7 @@
 
                                     <div class="text-left">
                                         <label for="type-desc-{{ $type->id }}" class="{{ $label }}">Deskripsi</label>
-                                        <textarea id="type-desc-{{ $type->id }}" name="description" x-model="description" rows="3" maxlength="1000" class="{{ $field }} resize-y"></textarea>
+                                        <textarea id="type-desc-{{ $type->id }}" name="description" x-model="description" rows="3" maxlength="1000" x-data="{ fit() { const el = this.$el; if (! el.offsetWidth) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; el.style.overflowY = el.scrollHeight > el.clientHeight + 1 ? 'auto' : 'hidden'; } }" x-init="fit(); new ResizeObserver(() => { if ($el.offsetWidth !== $el._w) { $el._w = $el.offsetWidth; fit(); } }).observe($el)" x-on:input.passive="fit()" class="{{ $field }} resize-none overflow-hidden max-h-96"></textarea>
                                         @if ($wasEdited) @error('description') <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p> @enderror @endif
                                     </div>
 

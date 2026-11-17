@@ -1,7 +1,7 @@
 {{-- components/textarea.blade.php
-     Props : name, label, value, rows, hint, size (md | sm | compact)
+     Props : name, label, value, rows, hint, size (md | sm | compact), autogrow (bawaan true: tinggi mengikuti isi teks tanpa scroll, rows menjadi tinggi minimum dan batas atas 24rem, lebih dari itu kolom bisa digulir; :autogrow="false" mengembalikan kolom dengan tinggi tetap yang bisa ditarik)
      Bila atribut maxlength diisi, penghitung karakter tampil di kanan bawah dan berubah kuning mendekati batas. --}}
-@props(['name', 'label' => null, 'value' => null, 'rows' => 4, 'hint' => null, 'size' => 'md'])
+@props(['name', 'label' => null, 'value' => null, 'rows' => 4, 'hint' => null, 'size' => 'md', 'autogrow' => true])
 
 @php
     $small       = $size === 'sm';
@@ -32,9 +32,14 @@
         name="{{ $name }}"
         rows="{{ $rows }}"
         @if ($max) x-on:input="n = $el.value.length" @endif
+        @if ($autogrow)
+            x-data="{ fit() { const el = this.$el; if (! el.offsetWidth) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; el.style.overflowY = el.scrollHeight > el.clientHeight + 1 ? 'auto' : 'hidden'; } }"
+            x-init="fit(); new ResizeObserver(() => { if ($el.offsetWidth !== $el._w) { $el._w = $el.offsetWidth; fit(); } }).observe($el)"
+            x-on:input.passive="fit()"
+        @endif
         @if ($hasError) aria-invalid="true" @endif
         @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
-        {{ $attributes->merge(['class' => 'block w-full resize-y rounded-md border bg-white '.($small ? 'px-2.5 py-1.5 text-xs' : ($compact ? 'px-3 py-2 text-sm' : 'px-4 py-3 text-sm')).' leading-relaxed text-ink shadow-xs transition duration-200 placeholder:text-muted focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$state]) }}
+        {{ $attributes->merge(['class' => 'block w-full '.($autogrow ? 'resize-none overflow-hidden max-h-96' : 'resize-y').' rounded-md border bg-white '.($small ? 'px-2.5 py-1.5 text-xs' : ($compact ? 'px-3 py-2 text-sm' : 'px-4 py-3 text-sm')).' leading-relaxed text-ink shadow-xs transition duration-200 placeholder:text-muted focus:outline-none focus:ring-4 disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted '.$state]) }}
     >{{ $current }}</textarea>
 
     @if (($hint && ! $hasError) || $max)

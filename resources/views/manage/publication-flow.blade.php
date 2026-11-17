@@ -155,7 +155,7 @@
                     </div>
                     <div>
                         <label for="flow-description" class="mb-1 block text-xs font-semibold text-ink">Deskripsi singkat</label>
-                        <textarea id="flow-description" x-model="draft.description" maxlength="300" rows="3" class="w-full rounded-md border border-control bg-white px-3 py-2 text-sm focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"></textarea>
+                        <textarea id="flow-description" x-model="draft.description" maxlength="300" rows="3" x-data="{ fit() { const el = this.$el; if (! el.offsetWidth) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; el.style.overflowY = el.scrollHeight > el.clientHeight + 1 ? 'auto' : 'hidden'; } }" x-init="fit(); new ResizeObserver(() => { if ($el.offsetWidth !== $el._w) { $el._w = $el.offsetWidth; fit(); } }).observe($el)" x-on:input.passive="fit()" class="w-full resize-none overflow-hidden max-h-96 rounded-md border border-control bg-white px-3 py-2 text-sm focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"></textarea>
                     </div>
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div>
