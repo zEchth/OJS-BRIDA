@@ -86,21 +86,12 @@
             ] as [$heading, $group, $locked, $deletable])
                 @if ($group->isNotEmpty())
                     <p class="{{ $label }} px-3 pt-2">{{ $heading }}</p>
-                    <ul class="divide-y divide-line border-b border-line">
+                    <ul class="space-y-1.5 border-b border-line px-3 pb-3 pt-1">
                         @foreach ($group as $file)
-                            <li class="flex items-center justify-between gap-3 px-3 py-1 text-xs">
-                                <a href="{{ route('journal.copyediting.files.download', [$journal, $submission, $file]) }}" class="min-w-0 truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                <span class="flex shrink-0 items-center gap-3 text-muted">
-                                    @if ($locked)<x-icon name="lock" class="h-3 w-3" />@endif
-                                    {{ $size($file->file_size ?? 0) }}
-                                    @if ($editable && $deletable && ! $locked)
-                                        <form method="POST" action="{{ route('journal.copyediting.files.destroy', [$journal, $submission, $file]) }}" data-confirm="Hapus berkas ini?">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="font-semibold text-bad hover:underline">Hapus</button>
-                                        </form>
-                                    @endif
-                                </span>
+                            <li>
+                                <x-file-row :name="$file->file_name" :url="route('journal.copyediting.files.download', [$journal, $submission, $file])" :meta="$size($file->file_size ?? 0)"
+                                            :badge="$locked ? 'Terkunci' : null"
+                                            :delete-action="$editable && $deletable && ! $locked ? route('journal.copyediting.files.destroy', [$journal, $submission, $file]) : null" />
                             </li>
                         @endforeach
                     </ul>

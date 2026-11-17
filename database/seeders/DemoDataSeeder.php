@@ -67,14 +67,28 @@ class DemoDataSeeder extends Seeder
                     'started_at'    => now()->subDays(5),
                 ]);
 
+            // Review yang belum dikirim tidak boleh menyisakan hasil lama dari data sebelumnya (rekomendasi, komentar, riwayat versi)
+            $pending = $status === 'completed' ? [] : [
+                'recommendation'     => null,
+                'comments_to_author' => null,
+                'comments_to_editor' => null,
+                'forward_to_author'  => false,
+                'submitted_at'       => null,
+            ];
+
             DB::table('reviews')->updateOrInsert(
                 ['review_round_id' => $roundId, 'reviewer_id' => $reviewer->id],
-                $extra + [
+                $extra + $pending + [
                     'invited_by' => $editor->id,
                     'status'     => $status,
                     'invited_at' => now()->subDays(5),
                 ]
             );
+
+            if ($pending !== []) {
+                $reviewId = DB::table('reviews')->where('review_round_id', $roundId)->where('reviewer_id', $reviewer->id)->value('id');
+                DB::table('review_revisions')->where('review_id', $reviewId)->delete();
+            }
         };
 
         // Menugaskan copy editor

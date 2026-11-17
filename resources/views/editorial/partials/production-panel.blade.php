@@ -46,20 +46,11 @@
                 @else
                     <ul class="mt-1.5 space-y-1.5">
                         @foreach ($galleys as $galley)
-                            <li class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 ring-1 ring-line">
-                                <span class="min-w-0 flex-1">
-                                    <a href="{{ route('journal.editorial.production.galleys.download', [$journal, $submission, $galley]) }}" class="block truncate text-xs font-semibold text-ink underline decoration-gold underline-offset-2">{{ $galley->file_name }}</a>
-                                    <span class="block text-xs text-muted">{{ $galley->label }}</span>
-                                </span>
-                                <span class="shrink-0 text-xs text-muted">{{ $psize($galley->file_size ?? 0) }}</span>
-                                @if ($canEditProduction && ! $galleysLocked)
-                                    <form method="POST" action="{{ route('journal.editorial.production.galleys.destroy', [$journal, $submission, $galley]) }}" data-confirm="Hapus galley ini?">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="shrink-0 text-xs font-semibold text-bad hover:underline">Hapus</button>
-                                    </form>
-                                @endif
-                                <a href="{{ route('journal.editorial.production.galleys.download', [$journal, $submission, $galley]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $galley->file_name }}" aria-label="Unduh {{ $galley->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
+                            <li>
+                                <x-file-row :name="$galley->file_name" :url="route('journal.editorial.production.galleys.download', [$journal, $submission, $galley])"
+                                            :meta="$galley->label.' · '.$psize($galley->file_size ?? 0)"
+                                            :delete-action="$canEditProduction && ! $galleysLocked ? route('journal.editorial.production.galleys.destroy', [$journal, $submission, $galley]) : null"
+                                            confirm="Hapus galley ini?" />
                             </li>
                         @endforeach
                     </ul>
