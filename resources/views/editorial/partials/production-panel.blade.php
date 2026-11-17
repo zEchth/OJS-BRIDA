@@ -72,7 +72,7 @@
                         @csrf
                         <div class="flex flex-wrap items-end gap-2">
                             <div class="w-full sm:w-28"><x-input size="sm" name="label" label="Label" placeholder="PDF" :value="old('label')" /></div>
-                            <div class="min-w-0 flex-1 basis-56"><x-file-field name="file" label="Unggah galley PDF" accept=".pdf" size="sm" /></div>
+                            <div class="min-w-0 flex-1 basis-56"><x-file-upload name="file" label="Unggah galley PDF" accept=".pdf" size="sm" /></div>
                             <x-button type="submit" variant="outline" size="xs" class="py-1.5!">Unggah</x-button>
                         </div>
                         @if ($galleys->isNotEmpty())

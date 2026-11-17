@@ -81,7 +81,7 @@
 
             <div class="flex flex-wrap items-start gap-3">
                 <div class="min-w-0 flex-1 basis-64" x-show="source === 'file'">
-                    <x-file-field name="file" label="Berkas template" accept=".docx,.doc,.odt,.rtf,.pdf"
+                    <x-file-upload :max-size="10 * 1024 * 1024" name="file" label="Berkas template" accept=".docx,.doc,.odt,.rtf,.pdf"
                                   hint="DOCX, DOC, ODT, RTF, atau PDF. Maksimal 10 MB." x-bind:required="source === 'file'" />
                 </div>
                 <div class="min-w-0 flex-1 basis-64" x-show="source === 'link'" x-cloak>

@@ -115,8 +115,7 @@
                 @if ($files->count() < $maxFiles)
                     <form method="POST" action="{{ route('journal.copyediting.files.store', [$journal, $submission]) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-2 border-b border-line px-3 py-2">
                         @csrf
-                        <div class="flex-1 basis-56"><x-file-field name="file" :label="$correcting ? 'Unggah berkas perbaikan' : 'Unggah hasil sunting'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
-                        <x-button type="submit" variant="outline" size="sm">Unggah</x-button>
+                        <div class="flex-1 basis-56"><x-file-upload submit :max-size="20 * 1024 * 1024" name="file" :label="$correcting ? 'Unggah berkas perbaikan' : 'Unggah hasil sunting'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
                         <p class="w-full text-[0.6875rem] text-muted">DOCX, DOC, ODT, RTF, atau PDF, maksimal 20 MB per berkas, hingga {{ $maxFiles }} berkas.</p>
                     </form>
                 @endif

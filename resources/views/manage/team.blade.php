@@ -150,7 +150,7 @@
             <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
                 <img x-show="member.photo_url" x-cloak x-bind:src="member.photo_url" alt="Foto anggota" class="h-24 w-24 shrink-0 rounded-full object-cover">
                 <div class="min-w-0 flex-1 space-y-3">
-                    <x-file-field name="photo" label="Foto" accept=".jpg,.jpeg,.png,.webp" hint="JPG, PNG, atau WEBP, maksimal 5 MB. Tanpa foto, tampil avatar berinisial." />
+                    <x-file-upload :max-size="5 * 1024 * 1024" name="photo" label="Foto" accept=".jpg,.jpeg,.png,.webp" hint="JPG, PNG, atau WEBP, maksimal 5 MB. Tanpa foto, tampil avatar berinisial." />
                     <div x-show="member.photo_url" x-cloak>
                         <x-toggle name="remove_photo" value="1" label="Hapus foto saat ini" />
                     </div>

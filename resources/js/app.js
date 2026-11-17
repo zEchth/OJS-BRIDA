@@ -175,6 +175,100 @@ document.addEventListener('submit', (event) => {
 });
 
 /**
+ * Kolom unggah berkas (komponen Blade <x-file-upload>), terinspirasi blok File Upload dari Arc UI.
+ * Zona seret-lepas berperan sebagai tombol (Enter atau Spasi membuka pemilih berkas), berkas terpilih tampil
+ * sebagai daftar dengan tombol hapus, dan berkas yang melanggar jenis atau ukuran tetap tampil dengan pesan galat
+ * tetapi tidak ikut terkirim. Input berkas asli tetap ada di dalam form, jadi pengiriman form biasa tidak berubah.
+ * Pengumuman status lewat wilayah aria-live; setelah berkas dihapus, fokus pindah ke tombol hapus tetangga atau ke zona.
+ */
+Alpine.data('fileUpload', (config) => ({
+    accept: (config.accept || '').split(',').map((token) => token.trim().toLowerCase()).filter(Boolean),
+    maxSize: config.maxSize || null,
+    multiple: Boolean(config.multiple),
+    submitMode: Boolean(config.submit),
+    items: [],
+    dragging: false,
+    status: '',
+    nextId: 1,
+
+    formatSize(bytes) {
+        if (bytes >= 1048576) return `${(bytes / 1048576).toFixed(1).replace('.', ',')} MB`;
+        return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    },
+
+    matchesAccept(file) {
+        if (! this.accept.length) return true;
+        const name = file.name.toLowerCase();
+        const type = (file.type || '').toLowerCase();
+
+        return this.accept.some((token) => {
+            if (token.startsWith('.')) return name.endsWith(token);
+            if (token.endsWith('/*')) return type.startsWith(token.slice(0, -1));
+            return type === token;
+        });
+    },
+
+    problem(file) {
+        if (! this.matchesAccept(file)) return 'Jenis berkas tidak diizinkan.';
+        if (this.maxSize && file.size > this.maxSize) return `Ukuran melebihi ${this.formatSize(this.maxSize)}.`;
+        return null;
+    },
+
+    open() {
+        if (this.$refs.input.disabled) return;
+        this.$refs.input.click();
+    },
+
+    onPick(event) {
+        this.add([...event.target.files]);
+    },
+
+    onDrop(event) {
+        this.dragging = false;
+        if (this.$refs.input.disabled) return;
+        this.add([...event.dataTransfer.files]);
+    },
+
+    add(files) {
+        if (! files.length) return;
+
+        const incoming = (this.multiple ? files : files.slice(0, 1)).map((file) => ({
+            id: this.nextId++,
+            file,
+            error: this.problem(file),
+        }));
+
+        this.items = this.multiple ? [...this.items, ...incoming] : incoming;
+        this.sync();
+
+        const rejected = incoming.filter((item) => item.error);
+        const accepted = incoming.length - rejected.length;
+        const parts = [];
+        if (accepted) parts.push(accepted === 1 ? `Berkas ${incoming.find((item) => ! item.error).file.name} ditambahkan.` : `${accepted} berkas ditambahkan.`);
+        rejected.forEach((item) => parts.push(`Berkas ${item.file.name} ditolak: ${item.error}`));
+        this.status = parts.join(' ');
+    },
+
+    /** Isi input berkas asli hanya dengan berkas yang lolos validasi. */
+    sync() {
+        const transfer = new DataTransfer();
+        this.items.filter((item) => ! item.error).forEach((item) => transfer.items.add(item.file));
+        this.$refs.input.files = transfer.files;
+    },
+
+    remove(index) {
+        const [removed] = this.items.splice(index, 1);
+        this.sync();
+        this.status = this.submitMode ? `Pilihan berkas ${removed.file.name} dibatalkan.` : `Berkas ${removed.file.name} dihapus.`;
+
+        this.$nextTick(() => {
+            const buttons = this.$root.querySelectorAll('[data-file-remove]');
+            (buttons[Math.min(index, buttons.length - 1)] ?? this.$refs.zone).focus();
+        });
+    },
+}));
+
+/**
  * Editor teks kaya (Tiptap). Dimuat dinamis supaya halaman publik tidak ikut menanggung ukurannya.
  * Pemakaian lewat komponen Blade <x-rich-editor>.
  */

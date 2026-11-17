@@ -29,8 +29,7 @@
         @endif
         <form method="POST" action="{{ route('revision.files.store', [$submission, 'manuscript']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-4">
             @csrf
-            <div class="flex-1 basis-64"><x-file-field name="file" :label="$manuscriptFile ? 'Ganti naskah revisi' : 'Naskah revisi (wajib)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
-            <x-button type="submit" variant="outline" size="sm">{{ $manuscriptFile ? 'Ganti berkas' : 'Unggah naskah revisi' }}</x-button>
+            <div class="flex-1 basis-64"><x-file-upload submit :max-size="20 * 1024 * 1024" name="file" :label="$manuscriptFile ? 'Ganti naskah revisi' : 'Naskah revisi (wajib)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
         <p class="w-full text-[0.6875rem] text-muted">DOCX, DOC, ODT, RTF, atau PDF, maksimal 20 MB. Jangan mencantumkan identitas penulis di dalam berkas.</p>
         </form>
     </div>
@@ -51,8 +50,7 @@
         @endif
         <form method="POST" action="{{ route('revision.files.store', [$submission, 'tracked_changes']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-4">
             @csrf
-            <div class="flex-1 basis-64"><x-file-field name="file" :label="$trackedFile ? 'Ganti naskah dengan tanda perubahan' : 'Naskah dengan tanda perubahan (opsional)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
-            <x-button type="submit" variant="outline" size="sm">{{ $trackedFile ? 'Ganti berkas' : 'Unggah' }}</x-button>
+            <div class="flex-1 basis-64"><x-file-upload submit :max-size="20 * 1024 * 1024" name="file" :label="$trackedFile ? 'Ganti naskah dengan tanda perubahan' : 'Naskah dengan tanda perubahan (opsional)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
         <p class="w-full text-[0.6875rem] text-muted">Versi naskah revisi dengan Track Changes atau sorotan, agar editor dan reviewer mudah melihat yang berubah. Naskah revisi di atas tetap versi bersih.</p>
         </form>
     </div>
@@ -75,8 +73,7 @@
         @if ($supplementary->count() < $max)
             <form method="POST" action="{{ route('revision.files.store', [$submission, 'supplementary']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 {{ $supplementary->isNotEmpty() ? 'border-t border-line' : '' }} p-4">
                 @csrf
-                <div class="flex-1 basis-64"><x-file-field name="file" label="Berkas pendukung (opsional)" /></div>
-                <x-button type="submit" variant="outline" size="sm">Tambah berkas</x-button>
+                <div class="flex-1 basis-64"><x-file-upload submit :max-size="50 * 1024 * 1024" name="file" label="Berkas pendukung (opsional)" /></div>
             <p class="w-full text-[0.6875rem] text-muted">Maksimal {{ $max }} berkas, 50 MB per berkas.</p>
         </form>
         @endif

@@ -22,10 +22,9 @@
         <form method="POST" action="{{ route('wizard.files.manuscript', $submission) }}" enctype="multipart/form-data" class="flex flex-wrap items-start gap-3 p-5">
             @csrf
             <div class="min-w-0 flex-1 basis-64">
-                <x-file-field name="file" :label="$manuscript ? 'Ganti berkas naskah' : 'Pilih berkas naskah'" accept=".docx,.doc,.odt,.rtf,.pdf"
+                <x-file-upload submit :max-size="20 * 1024 * 1024" name="file" :label="$manuscript ? 'Ganti berkas naskah' : 'Pilih berkas naskah'" accept=".docx,.doc,.odt,.rtf,.pdf"
                               :hint="$manuscript ? 'Berkas lama dihapus saat berkas baru tersimpan.' : null" required />
             </div>
-            <x-button type="submit" variant="gold" size="sm" class="sm:mt-[1.625rem]">{{ $manuscript ? 'Ganti berkas' : 'Unggah naskah' }}</x-button>
         </form>
     </x-panel>
 
@@ -52,9 +51,8 @@
             <form method="POST" action="{{ route('wizard.files.supplementary', $submission) }}" enctype="multipart/form-data" class="flex flex-wrap items-start gap-3 {{ $supplementary->isNotEmpty() ? 'border-t border-line' : '' }} p-5">
                 @csrf
                 <div class="min-w-0 flex-1 basis-64">
-                    <x-file-field name="file" label="Tambah berkas pendukung" />
+                    <x-file-upload submit :max-size="50 * 1024 * 1024" name="file" label="Tambah berkas pendukung" />
                 </div>
-                <x-button type="submit" variant="outline" size="sm" class="sm:mt-[1.625rem]">Tambah berkas</x-button>
             </form>
         @else
             <p class="border-t border-line px-5 py-4 text-sm text-muted">Batas {{ $max }} berkas pendukung tercapai. Hapus salah satu untuk menambah yang baru.</p>

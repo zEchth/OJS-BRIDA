@@ -1,0 +1,99 @@
+{{-- components/file-upload.blade.php
+     Kolom unggah berkas: zona seret-lepas yang juga bisa dipakai lewat papan ketik, daftar berkas terpilih dengan tombol hapus,
+     validasi jenis dan ukuran di sisi klien, serta pesan galat server. Terinspirasi blok File Upload dari Arc UI (uiarc.dev).
+     Props : name, label, hint (teks bantu, ditautkan lewat aria-describedby), accept (ekstensi atau MIME, dipisah koma),
+             maxSize (byte; berkas lebih besar tampil dengan galat dan tidak dikirim), multiple (bawaan false: berkas baru menggantikan yang lama),
+             size (md | sm; sm = zona satu baris untuk bilah form ringkas),
+             submit (true = tanda centang pada baris berkas valid menjadi tombol kirim form, menggantikan tombol Unggah terpisah; tombol X membatalkan pilihan)
+     Atribut lain (required, x-bind:required, disabled, ...) diteruskan ke <input type="file">.
+     Form induk wajib memakai enctype="multipart/form-data"; input berkas asli tetap ikut terkirim seperti biasa. --}}
+@props(['name', 'label' => null, 'hint' => null, 'accept' => null, 'maxSize' => null, 'multiple' => false, 'size' => 'md', 'submit' => false])
+
+@php
+    $small       = $size === 'sm';
+    $hasError    = $errors->has($name);
+    $required    = $attributes->has('required');
+    $describedBy = $hasError ? $name.'-error' : ($hint ? $name.'-hint' : null);
+    $zoneId      = $name.'-zone';
+@endphp
+
+<div class="group min-w-0" x-data="fileUpload({ accept: @js($accept), maxSize: @js($maxSize), multiple: @js((bool) $multiple), submit: @js((bool) $submit) })">
+    @if ($label)
+        <label for="{{ $zoneId }}" class="{{ $small ? 'mb-1 text-xs' : 'mb-1.5 text-sm' }} flex items-center gap-1 font-semibold text-ink">
+            {{ $label }}
+            @if ($required)
+                <span class="text-bad" aria-hidden="true">*</span>
+            @endif
+        </label>
+    @endif
+
+    <div id="{{ $zoneId }}" x-ref="zone" role="button" tabindex="0"
+         @if ($attributes->has('disabled')) aria-disabled="true" @endif
+         @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
+         x-on:click="open()"
+         x-on:keydown.enter.prevent="open()"
+         x-on:keydown.space.prevent="open()"
+         x-on:dragover.prevent="dragging = true"
+         x-on:dragleave.prevent="dragging = false"
+         x-on:drop.prevent="onDrop($event)"
+         class="flex cursor-pointer items-center justify-center gap-3 rounded-md border border-dashed bg-white text-center text-ink transition duration-200 hover:border-gold hover:bg-gold-soft/40 focus:outline-none focus-visible:ring-4 focus-visible:ring-gold/20 {{ $small ? 'px-3 py-2 text-xs' : 'flex-col px-4 py-6 text-sm sm:flex-row sm:text-left' }} {{ $hasError ? 'border-bad' : 'border-control' }}"
+         x-bind:class="dragging ? 'border-gold bg-gold-soft/60' : ''">
+        <x-icon name="upload" class="{{ $small ? 'h-4 w-4' : 'h-6 w-6' }} shrink-0 text-gold-dark" />
+        <span class="min-w-0">
+            <span class="block font-semibold" x-text="dragging ? 'Lepaskan untuk menambah berkas' : 'Pilih berkas atau seret ke sini'">Pilih berkas atau seret ke sini</span>
+            @unless ($small)
+                <span class="mt-0.5 block text-xs font-normal text-muted">{{ $multiple ? 'Boleh lebih dari satu berkas.' : 'Satu berkas; berkas baru menggantikan yang dipilih.' }}</span>
+            @endunless
+        </span>
+    </div>
+
+    <input
+        x-ref="input"
+        id="{{ $name }}"
+        name="{{ $name }}@if ($multiple)[]@endif"
+        type="file"
+        tabindex="-1"
+        @if ($multiple) multiple @endif
+        @if ($accept) accept="{{ $accept }}" @endif
+        @if ($hasError) aria-invalid="true" @endif
+        x-on:change="onPick($event)"
+        {{ $attributes->merge(['class' => 'sr-only']) }}
+    >
+
+    <ul class="mt-2 space-y-1.5" x-show="items.length" x-cloak>
+        <template x-for="(item, index) in items" :key="item.id">
+            <li class="flex items-center gap-3 rounded-md border bg-white px-3 py-2 text-sm"
+                x-transition.opacity.duration.150ms
+                x-bind:class="item.error ? 'border-bad/40 bg-bad-soft/40' : 'border-line-strong'">
+                <x-icon name="file-text" class="h-4 w-4 shrink-0 text-muted" />
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate font-semibold text-ink" x-text="item.file.name"></span>
+                    <span class="block text-xs" x-bind:class="item.error ? 'font-medium text-bad' : 'text-muted'" x-text="item.error || formatSize(item.file.size) + (submitMode ? ' · Tekan centang untuk mengunggah' : '')"></span>
+                </span>
+                @if ($submit)
+                    <button type="submit" x-show="! item.error" title="Unggah berkas ini" x-bind:aria-label="'Unggah ' + item.file.name"
+                            class="rounded-md bg-ok-soft p-1.5 text-ok transition hover:bg-ok hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ok/50">
+                        <x-icon name="check" class="h-4 w-4" />
+                    </button>
+                @else
+                    <x-icon name="check" class="h-4 w-4 shrink-0 text-ok" x-show="! item.error" />
+                @endif
+                <button type="button" data-file-remove x-on:click="remove(index)"
+                        class="rounded-md p-1.5 text-muted transition hover:bg-sand hover:text-bad focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+                        x-bind:title="submitMode ? 'Batalkan pilihan' : 'Hapus berkas'" x-bind:aria-label="(submitMode ? 'Batalkan ' : 'Hapus ') + item.file.name">
+                    <x-icon name="x" class="h-4 w-4" />
+                </button>
+            </li>
+        </template>
+    </ul>
+
+    <p class="sr-only" role="status" aria-live="polite" x-text="status"></p>
+
+    @if ($hint && ! $hasError)
+        <p id="{{ $name }}-hint" class="mt-1.5 text-xs text-muted">{{ $hint }}</p>
+    @endif
+
+    @error($name)
+        <p id="{{ $name }}-error" class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p>
+    @enderror
+</div>

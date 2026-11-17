@@ -120,7 +120,7 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
             <p x-show="form.has_cover" x-cloak class="shrink-0 rounded-md bg-sand px-3 py-2 text-xs text-ink/80">Sampul terpasang</p>
             <div class="min-w-0 flex-1 space-y-3">
-                <x-file-field name="cover" label="Gambar sampul (opsional)" accept=".jpg,.jpeg,.png,.webp" hint="JPG, PNG, atau WEBP, maksimal 5 MB." />
+                <x-file-upload :max-size="5 * 1024 * 1024" name="cover" label="Gambar sampul (opsional)" accept=".jpg,.jpeg,.png,.webp" hint="JPG, PNG, atau WEBP, maksimal 5 MB." />
                 <div x-show="form.has_cover" x-cloak>
                     <x-toggle name="remove_cover" value="1" label="Hapus sampul saat ini" />
                 </div>
