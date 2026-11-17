@@ -15,10 +15,10 @@
             <div>
                 <h3 class="text-sm font-bold tracking-tight text-ink">{{ $title }}</h3>
                 @isset($description)
-                    <p class="mt-0.5 max-w-2xl text-[11px] text-muted">{{ $description }}</p>
+                    <p class="mt-0.5 max-w-2xl text-[0.6875rem] text-muted">{{ $description }}</p>
                 @endisset
                 @unless ($withAttachments)
-                    <p class="mt-1 flex items-center gap-1 text-[11px] font-semibold text-ink/70"><x-icon name="paperclip" class="h-3 w-3" /> {{ $attachmentCount > 0 ? $attachmentCount.' lampiran terlampir' : ($requireAttachment ? 'Lampiran wajib: unggah minimal satu berkas di panel Lampiran review' : 'Belum ada lampiran (opsional)') }}</p>
+                    <p class="mt-1 flex items-center gap-1 text-[0.6875rem] font-semibold text-ink/70"><x-icon name="paperclip" class="h-3 w-3" /> {{ $attachmentCount > 0 ? $attachmentCount.' lampiran terlampir' : ($requireAttachment ? 'Lampiran wajib: unggah minimal satu berkas di panel Lampiran review' : 'Belum ada lampiran (opsional)') }}</p>
                 @endunless
             </div>
             <x-button type="button" variant="gold" size="sm" x-on:click="open = true" :disabled="$blocked" :title="$blocked ? 'Unggah minimal satu lampiran terlebih dahulu' : null">{{ $buttonLabel }}</x-button>
@@ -28,9 +28,9 @@
             <div class="border-t border-line">
                 <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-4 pt-3">
                     <h4 class="text-xs font-bold text-ink">Lampiran review</h4>
-                    <p class="flex items-center gap-1 text-[11px] font-semibold text-ink/70"><x-icon name="paperclip" class="h-3 w-3" /> {{ $attachmentCount > 0 ? $attachmentCount.' lampiran terlampir' : ($requireAttachment ? 'Lampiran wajib: unggah minimal satu berkas' : 'Belum ada lampiran (opsional)') }}</p>
+                    <p class="flex items-center gap-1 text-[0.6875rem] font-semibold text-ink/70"><x-icon name="paperclip" class="h-3 w-3" /> {{ $attachmentCount > 0 ? $attachmentCount.' lampiran terlampir' : ($requireAttachment ? 'Lampiran wajib: unggah minimal satu berkas' : 'Belum ada lampiran (opsional)') }}</p>
                 </div>
-                <p class="px-4 text-[11px] text-muted">{{ $review->status === 'completed' ? 'Menambah atau menghapus lampiran menyimpan versi baru review. Minimal satu lampiran harus tetap ada.' : 'Wajib minimal satu berkas sebelum review dapat dikirim. Maksimal '.$attachmentMax.' berkas.' }}</p>
+                <p class="px-4 text-[0.6875rem] text-muted">{{ $review->status === 'completed' ? 'Menambah atau menghapus lampiran menyimpan versi baru review. Minimal satu lampiran harus tetap ada.' : 'Wajib minimal satu berkas sebelum review dapat dikirim. Maksimal '.$attachmentMax.' berkas.' }}</p>
                 @include('reviewer.partials.attachments-list')
             </div>
         @endif

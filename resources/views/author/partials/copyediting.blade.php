@@ -3,7 +3,7 @@
     $copyediting = $copyedit['copyediting'];
     $answered    = $copyediting->author_response !== null;
     $approved    = $copyediting->author_response === 'approved';
-    $label       = 'text-[10px] font-semibold uppercase tracking-wide text-muted';
+    $label       = 'text-[0.625rem] font-semibold uppercase tracking-wide text-muted';
 @endphp
 <x-panel class="mb-4 {{ $copyedit['canAnswer'] ? 'border-gold/50' : '' }}" icon="file-pen" title="Copyediting" subtitle="Dikirim {{ \App\Support\Wita::format($copyediting->sent_to_author_at) }}. Jawaban hanya bisa diberikan sekali.">
     <div class="space-y-1.5 px-3 py-2 text-xs">

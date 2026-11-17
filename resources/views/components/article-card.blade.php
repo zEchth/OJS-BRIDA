@@ -13,7 +13,7 @@
         </h3>
 
         @if ($authors !== '')
-            <p class="mt-2 text-[13px] text-ink/80">{{ $authors }}</p>
+            <p class="mt-2 text-[0.8125rem] text-ink/80">{{ $authors }}</p>
         @endif
 
         @if ($submission->metadata?->doi)
@@ -51,17 +51,17 @@
         </h3>
 
         @if ($authors !== '')
-            <p class="mt-1 text-[13px] text-ink/80">{{ $authors }}</p>
+            <p class="mt-1 text-[0.8125rem] text-ink/80">{{ $authors }}</p>
         @endif
 
         @if ($showJournal && $issue)
-            <p class="mt-0.5 text-[13px] text-info">
+            <p class="mt-0.5 text-[0.8125rem] text-info">
                 <a href="{{ route('journal.issue', ['journal' => $submission->journal->slug, 'issue' => $issue->id]) }}" class="hover:underline">{{ $issue->label() }}</a>
             </p>
         @endif
 
         @if ($submission->abstract)
-            <p class="mt-2 line-clamp-2 text-[13px] leading-relaxed text-ink/70">{{ str($submission->abstract)->limit(240) }}</p>
+            <p class="mt-2 line-clamp-2 text-[0.8125rem] leading-relaxed text-ink/70">{{ str($submission->abstract)->limit(240) }}</p>
         @endif
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-3">

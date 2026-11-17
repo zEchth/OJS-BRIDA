@@ -66,8 +66,8 @@
                     @foreach ($files as $file)
                         <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong bg-white px-2.5 py-1.5 {{ $file->file_type === $manuscript ? 'border-l-gold' : 'border-l-info' }}">
                             <span class="min-w-0 flex-1">
-                                <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate text-[11px] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                <span class="block text-[11px] text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }}</span>
+                                <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate text-[0.6875rem] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                <span class="block text-[0.6875rem] text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }}</span>
                             </span>
                             @unless ($file->visible_to_reviewer)
                                 <x-badge tone="neutral">Tidak terlihat reviewer</x-badge>
@@ -79,8 +79,8 @@
                     @foreach ($revisionFiles as [$rev, $file])
                         <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-ok bg-ok-soft/30 px-2.5 py-1.5">
                             <span class="min-w-0 flex-1">
-                                <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate text-[11px] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                <span class="block text-[11px] text-muted">{{ $file->revisionLabel() }} ke-{{ $rev->revision_number }}</span>
+                                <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate text-[0.6875rem] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                <span class="block text-[0.6875rem] text-muted">{{ $file->revisionLabel() }} ke-{{ $rev->revision_number }}</span>
                             </span>
                             <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
                             <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
@@ -89,8 +89,8 @@
                     @foreach ($copyeditFiles as $file)
                         <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-warn bg-white px-2.5 py-1.5">
                             <span class="min-w-0 flex-1">
-                                <a href="{{ route('journal.editorial.copyediting.files.download', [$journal, $submission, $file]) }}" class="block truncate text-[11px] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                <span class="block text-[11px] text-muted">{{ $file->version_number === \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION ? 'Copyediting · Perbaikan' : 'Copyediting · Hasil sunting' }}</span>
+                                <a href="{{ route('journal.editorial.copyediting.files.download', [$journal, $submission, $file]) }}" class="block truncate text-[0.6875rem] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                <span class="block text-[0.6875rem] text-muted">{{ $file->version_number === \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION ? 'Copyediting · Perbaikan' : 'Copyediting · Hasil sunting' }}</span>
                             </span>
                             <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
                             <a href="{{ route('journal.editorial.copyediting.files.download', [$journal, $submission, $file]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
@@ -99,8 +99,8 @@
                     @foreach ($galleyFiles as $galley)
                         <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-gold-dark bg-white px-2.5 py-1.5">
                             <span class="min-w-0 flex-1">
-                                <a href="{{ route('journal.editorial.production.galleys.download', [$journal, $submission, $galley]) }}" class="block truncate text-[11px] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $galley->file_name }}</a>
-                                <span class="block text-[11px] text-muted">Galley · {{ $galley->label }}</span>
+                                <a href="{{ route('journal.editorial.production.galleys.download', [$journal, $submission, $galley]) }}" class="block truncate text-[0.6875rem] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $galley->file_name }}</a>
+                                <span class="block text-[0.6875rem] text-muted">Galley · {{ $galley->label }}</span>
                             </span>
                             <span class="shrink-0 text-xs text-muted">{{ $size($galley->file_size ?? 0) }}</span>
                             <a href="{{ route('journal.editorial.production.galleys.download', [$journal, $submission, $galley]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $galley->file_name }}" aria-label="Unduh {{ $galley->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
@@ -316,7 +316,7 @@
                                 <span class="font-semibold text-ink">{{ $loop->iteration }}. {{ $contributor->author_name }}</span>
                                 @if ($contributor->is_corresponding) <x-badge tone="gold">Korespondensi</x-badge> @endif
                                 @if ($contributor->user_id === $submission->author_id) <x-badge tone="neutral">Pengirim</x-badge> @endif
-                                <span class="block text-[11px] text-muted">{{ collect([$contributor->email, $contributor->affiliation, $countries[$contributor->country] ?? null, $contributor->orcid])->filter()->implode(' · ') }}</span>
+                                <span class="block text-[0.6875rem] text-muted">{{ collect([$contributor->email, $contributor->affiliation, $countries[$contributor->country] ?? null, $contributor->orcid])->filter()->implode(' · ') }}</span>
                             </li>
                         @endforeach
                     </ol>
@@ -331,7 +331,7 @@
                         @foreach ($snapshot as $item)
                             <li class="flex items-start gap-2 px-4 py-2 text-xs">
                                 <x-icon name="check-circle" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-ok" />
-                                <span>{{ $item['content'] ?? '' }} @if (! empty($item['is_required'])) <span class="text-[11px] text-muted">(wajib)</span> @endif</span>
+                                <span>{{ $item['content'] ?? '' }} @if (! empty($item['is_required'])) <span class="text-[0.6875rem] text-muted">(wajib)</span> @endif</span>
                             </li>
                         @endforeach
                     </ul>
@@ -342,11 +342,11 @@
         <div class="space-y-6">
             <x-panel icon="info" title="Ringkasan">
                 <dl class="divide-y divide-line text-xs">
-                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Author (pengirim)</dt><dd>{{ $submission->author->name }}<span class="block text-[11px] text-muted">{{ $submission->author->email }}</span></dd></div>
-                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
+                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Author (pengirim)</dt><dd>{{ $submission->author->name }}<span class="block text-[0.6875rem] text-muted">{{ $submission->author->email }}</span></dd></div>
+                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
                     @if ($submission->sectionEditor)
                         <div class="px-4 py-2" x-data="{ reassignOpen: {{ $errors->has('section_editor_id') ? 'true' : 'false' }} }" x-on:keydown.escape.window="reassignOpen = false">
-                            <dt class="text-[11px] font-semibold text-ink/70">Section Editor</dt>
+                            <dt class="text-[0.6875rem] font-semibold text-ink/70">Section Editor</dt>
                             <dd class="flex flex-wrap items-center justify-between gap-2">
                                 <span>{{ $submission->sectionEditor->name }}</span>
                                 @if (($sectionEditorCandidates ?? collect())->isNotEmpty())
@@ -361,8 +361,8 @@
                             </dd>
                         </div>
                     @endif
-                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
-                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Dikirim</dt><dd>{{ \App\Support\Wita::format($submission->submitted_at) ?? '-' }}</dd></div>
+                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
+                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Dikirim</dt><dd>{{ \App\Support\Wita::format($submission->submitted_at) ?? '-' }}</dd></div>
                 </dl>
             </x-panel>
 
@@ -375,9 +375,9 @@
                             @foreach ($history as $log)
                                 <li class="relative pb-4 pl-6 last:pb-0">
                                     @unless ($loop->last)
-                                        <span class="absolute bottom-0 left-[5px] top-3 w-px bg-line-strong" aria-hidden="true"></span>
+                                        <span class="absolute bottom-0 left-[0.3125rem] top-3 w-px bg-line-strong" aria-hidden="true"></span>
                                     @endunless
-                                    <span class="absolute left-0 top-1.5 h-[11px] w-[11px] rounded-full {{ ($log->from_status || $log->to_status) ? 'bg-gold' : 'bg-info' }}" aria-hidden="true"></span>
+                                    <span class="absolute left-0 top-1.5 h-[0.6875rem] w-[0.6875rem] rounded-full {{ ($log->from_status || $log->to_status) ? 'bg-gold' : 'bg-info' }}" aria-hidden="true"></span>
                                     <p class="text-xs font-bold text-ink">{{ $actions[$log->action] ?? $log->action }}</p>
                                     @if ($log->from_status || $log->to_status)
                                         <p class="text-xs text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>

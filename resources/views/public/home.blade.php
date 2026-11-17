@@ -77,11 +77,11 @@
 
                                 <div class="mt-auto flex flex-wrap gap-2 pt-4">
                                     <a href="{{ route('journal.home', ['journal' => $journal]) }}"
-                                       class="rounded-full bg-navy px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-white transition hover:bg-navy-soft">
+                                       class="rounded-full bg-navy px-4 py-2 text-[0.6875rem] font-bold uppercase tracking-wide text-white transition hover:bg-navy-soft">
                                         Lihat Jurnal
                                     </a>
                                     <a href="{{ route('journal.home', ['journal' => $journal]) }}#terbitan-terbaru"
-                                       class="rounded-full bg-navy px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-white transition hover:bg-navy-soft">
+                                       class="rounded-full bg-navy px-4 py-2 text-[0.6875rem] font-bold uppercase tracking-wide text-white transition hover:bg-navy-soft">
                                         Terbitan Terbaru
                                     </a>
                                 </div>

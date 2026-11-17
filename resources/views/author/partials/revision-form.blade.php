@@ -22,7 +22,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2 text-xs">
                 <span>
                     <a href="{{ route('submissions.files.download', [$submission, $manuscriptFile]) }}" class="font-semibold text-ink underline decoration-gold underline-offset-2">{{ $manuscriptFile->file_name }}</a>
-                    <span class="block text-[11px] text-muted">Naskah revisi</span>
+                    <span class="block text-[0.6875rem] text-muted">Naskah revisi</span>
                 </span>
                 <x-badge tone="ok">Terunggah</x-badge>
             </div>
@@ -31,7 +31,7 @@
             @csrf
             <div class="flex-1 basis-64"><x-file-field name="file" :label="$manuscriptFile ? 'Ganti naskah revisi' : 'Naskah revisi (wajib)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
             <x-button type="submit" variant="outline" size="sm">{{ $manuscriptFile ? 'Ganti berkas' : 'Unggah naskah revisi' }}</x-button>
-        <p class="w-full text-[11px] text-muted">DOCX, DOC, ODT, RTF, atau PDF, maksimal 20 MB. Jangan mencantumkan identitas penulis di dalam berkas.</p>
+        <p class="w-full text-[0.6875rem] text-muted">DOCX, DOC, ODT, RTF, atau PDF, maksimal 20 MB. Jangan mencantumkan identitas penulis di dalam berkas.</p>
         </form>
     </div>
 
@@ -40,7 +40,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2 text-xs">
                 <span>
                     <a href="{{ route('submissions.files.download', [$submission, $trackedFile]) }}" class="font-semibold text-ink underline decoration-gold underline-offset-2">{{ $trackedFile->file_name }}</a>
-                    <span class="block text-[11px] text-muted">Naskah dengan tanda perubahan</span>
+                    <span class="block text-[0.6875rem] text-muted">Naskah dengan tanda perubahan</span>
                 </span>
                 <form method="POST" action="{{ route('revision.files.destroy', [$submission, $trackedFile]) }}" data-confirm="Hapus berkas ini?">
                     @csrf
@@ -53,7 +53,7 @@
             @csrf
             <div class="flex-1 basis-64"><x-file-field name="file" :label="$trackedFile ? 'Ganti naskah dengan tanda perubahan' : 'Naskah dengan tanda perubahan (opsional)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
             <x-button type="submit" variant="outline" size="sm">{{ $trackedFile ? 'Ganti berkas' : 'Unggah' }}</x-button>
-        <p class="w-full text-[11px] text-muted">Versi naskah revisi dengan Track Changes atau sorotan, agar editor dan reviewer mudah melihat yang berubah. Naskah revisi di atas tetap versi bersih.</p>
+        <p class="w-full text-[0.6875rem] text-muted">Versi naskah revisi dengan Track Changes atau sorotan, agar editor dan reviewer mudah melihat yang berubah. Naskah revisi di atas tetap versi bersih.</p>
         </form>
     </div>
 
@@ -77,7 +77,7 @@
                 @csrf
                 <div class="flex-1 basis-64"><x-file-field name="file" label="Berkas pendukung (opsional)" /></div>
                 <x-button type="submit" variant="outline" size="sm">Tambah berkas</x-button>
-            <p class="w-full text-[11px] text-muted">Maksimal {{ $max }} berkas, 50 MB per berkas.</p>
+            <p class="w-full text-[0.6875rem] text-muted">Maksimal {{ $max }} berkas, 50 MB per berkas.</p>
         </form>
         @endif
     </div>
@@ -87,7 +87,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold/50 bg-white px-4 py-3 shadow-card">
         <div>
             <h3 class="text-sm font-bold tracking-tight text-ink">Kirim revisi</h3>
-            <p class="mt-0.5 text-[11px] text-muted">
+            <p class="mt-0.5 text-[0.6875rem] text-muted">
                 {{ $manuscriptFile ? 'Naskah revisi sudah terunggah. Jelaskan perubahan Anda lalu kirim.' : 'Unggah naskah revisi terlebih dahulu sebelum mengirim.' }}
                 @if ($supplementary->isNotEmpty()) {{ $supplementary->count() }} berkas pendukung terlampir. @endif
             </p>

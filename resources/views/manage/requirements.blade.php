@@ -13,7 +13,7 @@
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
+                <thead class="bg-sand text-[0.6875rem] font-bold uppercase tracking-wide text-ink/80">
                     <tr>
                         <th scope="col" class="px-5 py-3">Urutan</th>
                         <th scope="col" class="px-5 py-3">Persyaratan</th>

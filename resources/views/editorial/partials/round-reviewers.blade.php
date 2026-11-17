@@ -11,7 +11,7 @@
                 <span class="flex min-w-0 items-center">
                     <span class="min-w-0">
                         <span class="block font-semibold text-ink">{{ $review->reviewer->name }}</span>
-                        <span class="block text-[11px] text-muted">{{ $review->reviewer->email }}</span>
+                        <span class="block text-[0.6875rem] text-muted">{{ $review->reviewer->email }}</span>
                         @if ($review->status === 'declined' && $review->decline_reason)
                             <span class="mt-1 block whitespace-pre-line text-xs text-ink/80">Alasan menolak: {{ $review->decline_reason }}</span>
                         @endif

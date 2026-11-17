@@ -67,6 +67,10 @@
         font-family: var(--font-sans);
     }
 
+    html.ui-compact {
+        font-size: 90%;
+    }
+
     body {
         background-color: var(--color-cream);
         color: var(--color-ink);

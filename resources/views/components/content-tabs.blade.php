@@ -26,7 +26,7 @@
         @else
             <span class="flex cursor-not-allowed items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-muted/60" title="Segera tersedia">
                 {{ $label }}
-                <span class="text-[11px] font-semibold uppercase tracking-wide">segera</span>
+                <span class="text-[0.6875rem] font-semibold uppercase tracking-wide">segera</span>
             </span>
         @endif
     @endforeach

@@ -6,7 +6,7 @@
     ['copyediting' => $copyediting, 'canAssign' => $canAssign, 'locked' => $locked, 'copyEditors' => $copyEditors, 'history' => $copyHistory, 'actions' => $copyActions, 'files' => $copyFiles, 'canClose' => $canClose, 'phase' => $copyPhase] = $copyeditingPanel;
     $statusLabel = ['assigned' => 'Ditugaskan', 'in_progress' => 'Dikerjakan', 'completed' => 'Selesai'];
     $statusTone  = ['assigned' => 'neutral', 'in_progress' => 'gold', 'completed' => 'ok'];
-    $label       = 'text-[11px] font-semibold uppercase tracking-wide text-muted';
+    $label       = 'text-[0.6875rem] font-semibold uppercase tracking-wide text-muted';
     $fileSize    = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
     $dotTone     = ['copyedit_sent' => 'bg-ok', 'copyedit_author_responded' => 'bg-ok', 'copyedit_revision_sent' => 'bg-gold'];
     $tiles       = ['info' => 'bg-info-soft text-info', 'ok' => 'bg-ok-soft text-ok', 'gold' => 'bg-gold-soft text-gold-dark', 'warn' => 'bg-warn-soft text-warn'];
@@ -161,9 +161,9 @@
                     @foreach ($copyHistory as $log)
                         <li class="relative pb-4 pl-6 last:pb-0">
                             @unless ($loop->last)
-                                <span class="absolute bottom-0 left-[5px] top-3 w-px bg-line-strong" aria-hidden="true"></span>
+                                <span class="absolute bottom-0 left-[0.3125rem] top-3 w-px bg-line-strong" aria-hidden="true"></span>
                             @endunless
-                            <span class="absolute left-0 top-1.5 h-[11px] w-[11px] rounded-full {{ $dotTone[$log->action] ?? 'bg-info' }}" aria-hidden="true"></span>
+                            <span class="absolute left-0 top-1.5 h-[0.6875rem] w-[0.6875rem] rounded-full {{ $dotTone[$log->action] ?? 'bg-info' }}" aria-hidden="true"></span>
                             <p class="text-xs font-bold text-ink">{{ $copyActions[$log->action] ?? $log->action }}</p>
                             @if ($log->description)
                                 <p class="text-xs text-ink/80">{{ $log->description }}</p>

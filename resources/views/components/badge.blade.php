@@ -15,6 +15,6 @@
     ];
 @endphp
 
-<span {{ $attributes->merge(['class' => 'inline-flex items-center whitespace-nowrap rounded px-2.5 py-1 text-[11px] font-bold uppercase leading-none tracking-wide ring-1 ring-inset '.($tones[$tone] ?? $tones['neutral'])]) }}>
+<span {{ $attributes->merge(['class' => 'inline-flex items-center whitespace-nowrap rounded px-2.5 py-1 text-[0.6875rem] font-bold uppercase leading-none tracking-wide ring-1 ring-inset '.($tones[$tone] ?? $tones['neutral'])]) }}>
     {{ $slot }}
 </span>

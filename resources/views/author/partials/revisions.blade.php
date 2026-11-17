@@ -5,23 +5,23 @@
             <div class="min-w-0">
                 <h2 class="text-sm font-bold tracking-tight text-ink">Revisi ke-{{ $sent->revision_number }}</h2>
                 @if ($sent->submitted_at)
-                    <p class="text-[11px] text-muted">Dikirim {{ \App\Support\Wita::format($sent->submitted_at) }}</p>
+                    <p class="text-[0.6875rem] text-muted">Dikirim {{ \App\Support\Wita::format($sent->submitted_at) }}</p>
                 @endif
             </div>
-            <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-ink transition hover:bg-white/70">
+            <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.6875rem] font-semibold text-ink transition hover:bg-white/70">
                 <span x-text="open ? 'Sembunyikan' : 'Lihat detail'">Lihat detail</span>
                 <x-icon name="chevron-down" class="h-3 w-3 transition-transform" x-bind:class="open && 'rotate-180'" />
             </button>
         </header>
         <div x-show="open" x-cloak class="space-y-3 border-t border-info/20 p-4 text-xs">
             <div>
-                <h3 class="mb-0.5 text-[10px] font-bold uppercase tracking-wide text-ink/70">Balasan untuk reviewer</h3>
+                <h3 class="mb-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-ink/70">Balasan untuk reviewer</h3>
                 <p class="whitespace-pre-line text-ink/90">{{ $sent->author_response }}</p>
             </div>
             <ul class="list-disc space-y-0.5 pl-4">
                 @foreach ($sent->files as $file)
                     <li><a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                        <span class="text-[11px] text-muted">{{ $file->revisionLabel() }}</span></li>
+                        <span class="text-[0.6875rem] text-muted">{{ $file->revisionLabel() }}</span></li>
                 @endforeach
             </ul>
         </div>

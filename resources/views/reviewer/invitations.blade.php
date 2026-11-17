@@ -20,7 +20,7 @@
                         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                             <x-submission-id :id="$submission->id" />
                             @if ($submission->section?->name)
-                                <span class="text-[11px] font-semibold text-ink/70">{{ $submission->section->name }}</span>
+                                <span class="text-[0.6875rem] font-semibold text-ink/70">{{ $submission->section->name }}</span>
                             @endif
                             <span class="ml-auto flex items-center gap-1.5 text-xs text-muted"><x-icon name="clock" class="h-3.5 w-3.5" /> Jawab sebelum <x-due-badge :at="$review->response_due_at" /></span>
                         </div>
@@ -28,7 +28,7 @@
                         <div>
                             <p class="whitespace-pre-line text-xs text-ink/80" x-bind:class="! abstract && 'line-clamp-2'">{{ $submission->abstract ?: 'Abstrak belum tersedia.' }}</p>
                             @if (mb_strlen((string) $submission->abstract) > 160)
-                                <button type="button" x-on:click="abstract = ! abstract" class="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-ink hover:underline">
+                                <button type="button" x-on:click="abstract = ! abstract" class="mt-1 inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-ink hover:underline">
                                     <span x-text="abstract ? 'Sembunyikan abstrak' : 'Lihat abstrak lengkap'">Lihat abstrak lengkap</span>
                                     <x-icon name="chevron-down" class="h-3 w-3 transition-transform" x-bind:class="abstract && 'rotate-180'" />
                                 </button>

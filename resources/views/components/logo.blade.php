@@ -22,7 +22,7 @@
     @unless ($markOnly)
         <span class="leading-tight">
             <span class="block text-lg font-extrabold tracking-tight {{ $title }}">OJS BRIDA</span>
-            <span class="block text-[11px] font-medium uppercase tracking-wide {{ $sub }}">Kota Makassar</span>
+            <span class="block text-[0.6875rem] font-medium uppercase tracking-wide {{ $sub }}">Kota Makassar</span>
         </span>
     @endunless
 </span>

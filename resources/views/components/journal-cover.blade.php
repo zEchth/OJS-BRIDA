@@ -2,7 +2,7 @@
 
 @php
     $sizes = [
-        'sm' => 'h-28 w-20 text-[10px]',
+        'sm' => 'h-28 w-20 text-[0.625rem]',
         'md' => 'h-40 w-28 text-xs',
         'lg' => 'h-52 w-40 text-sm',
         'xl' => 'h-96 w-72 text-base',

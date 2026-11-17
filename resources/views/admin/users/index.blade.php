@@ -90,7 +90,7 @@
                     <tr>
                         <td class="relative px-5 py-4">
                             @if ($hasPending)
-                                <span class="absolute inset-y-0 left-0 w-[3px] bg-gold" aria-hidden="true" title="Ada permintaan peran yang menunggu"></span>
+                                <span class="absolute inset-y-0 left-0 w-[0.1875rem] bg-gold" aria-hidden="true" title="Ada permintaan peran yang menunggu"></span>
                             @endif
                             <div class="flex items-center gap-3">
                                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>

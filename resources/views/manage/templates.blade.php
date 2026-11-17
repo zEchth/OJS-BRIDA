@@ -9,7 +9,7 @@
              subtitle="Berkas contoh format naskah yang bisa diunduh calon author di halaman jurnal dan pada langkah Kirim Naskah. Hanya template aktif yang tampil kepada publik.">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="bg-sand text-[11px] font-bold uppercase tracking-wide text-ink/80">
+                <thead class="bg-sand text-[0.6875rem] font-bold uppercase tracking-wide text-ink/80">
                     <tr>
                         <th scope="col" class="px-5 py-3">Label</th>
                         <th scope="col" class="px-5 py-3">Jenis naskah</th>

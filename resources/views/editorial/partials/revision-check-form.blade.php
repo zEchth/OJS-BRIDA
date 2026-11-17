@@ -19,7 +19,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <div>
                 <h3 class="text-sm font-bold tracking-tight text-ink">Periksa revisi</h3>
-                <p class="mt-0.5 text-[11px] text-muted">Nilai revisi author. Jika perlu, mulai ronde review baru; jika tidak, kirim rekomendasi baru ke EIC.</p>
+                <p class="mt-0.5 text-[0.6875rem] text-muted">Nilai revisi author. Jika perlu, mulai ronde review baru; jika tidak, kirim rekomendasi baru ke EIC.</p>
             </div>
             <div class="flex items-center gap-2">
                 @if ($roundNumber)
@@ -36,7 +36,7 @@
                 <ul class="flex flex-wrap gap-x-4 gap-y-1">
                     @foreach ($pending->files as $file)
                         <li class="flex items-center gap-1"><x-icon name="paperclip" class="h-3 w-3 text-muted" /><a href="{{ route($dlRoute, [$journal, $submission, $file]) }}" class="font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                            <span class="text-[11px] text-muted">{{ $file->revisionLabel() }}</span></li>
+                            <span class="text-[0.6875rem] text-muted">{{ $file->revisionLabel() }}</span></li>
                     @endforeach
                 </ul>
             </div>

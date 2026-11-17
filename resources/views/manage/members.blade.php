@@ -64,7 +64,7 @@
                     <tr @class(['bg-gold-soft/40' => $pending])>
                         <td class="relative px-5 py-4">
                             @if ($pending)
-                                <span class="absolute inset-y-0 left-0 w-[3px] bg-gold" aria-hidden="true"></span>
+                                <span class="absolute inset-y-0 left-0 w-[0.1875rem] bg-gold" aria-hidden="true"></span>
                             @endif
                             <div class="flex items-center gap-3">
                                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($member->user->name, 0, 1)) }}</span>

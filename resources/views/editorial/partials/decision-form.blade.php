@@ -14,7 +14,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold/50 bg-white px-4 py-3 shadow-card">
         <div>
             <h3 class="text-sm font-bold tracking-tight text-ink">Putuskan naskah</h3>
-            <p class="mt-0.5 text-[11px] text-muted">Keputusan bersifat final. Surat dan komentar reviewer yang Anda teruskan akan dibaca author.</p>
+            <p class="mt-0.5 text-[0.6875rem] text-muted">Keputusan bersifat final. Surat dan komentar reviewer yang Anda teruskan akan dibaca author.</p>
         </div>
         <x-button type="button" variant="gold" size="sm" x-on:click="open = true">Putuskan naskah</x-button>
     </div>

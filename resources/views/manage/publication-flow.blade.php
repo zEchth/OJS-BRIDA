@@ -109,11 +109,11 @@
                                 <div class="flex items-center gap-3">
                                     <span class="relative flex size-7 shrink-0 items-center justify-center rounded-full text-white shadow-sm" :class="colors[step.color]">
                                         <span x-html="icons[step.icon]"></span>
-                                        <span class="absolute -right-1.5 -top-1.5 flex size-3.5 items-center justify-center rounded-full bg-white text-[9px] font-bold text-ink ring-1 ring-line-strong" x-text="i + 1"></span>
+                                        <span class="absolute -right-1.5 -top-1.5 flex size-3.5 items-center justify-center rounded-full bg-white text-[0.5625rem] font-bold text-ink ring-1 ring-line-strong" x-text="i + 1"></span>
                                     </span>
                                     <h3 class="text-base font-bold leading-tight text-ink" x-text="step.title || 'Judul langkah'"></h3>
                                 </div>
-                                <p class="mt-3 text-[13px] leading-relaxed text-ink/80" x-show="step.description" x-text="step.description"></p>
+                                <p class="mt-3 text-[0.8125rem] leading-relaxed text-ink/80" x-show="step.description" x-text="step.description"></p>
                             </li>
                         </template>
                     </ol>

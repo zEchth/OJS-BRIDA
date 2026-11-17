@@ -3,7 +3,7 @@
 
 @php
     $current = old($name, $value);
-    $btn = 'inline-flex h-8 min-w-8 items-center justify-center rounded px-2 text-[13px] font-semibold text-ink/80 transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 disabled:opacity-40 pointer-coarse:h-10 pointer-coarse:min-w-10';
+    $btn = 'inline-flex h-8 min-w-8 items-center justify-center rounded px-2 text-[0.8125rem] font-semibold text-ink/80 transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 disabled:opacity-40 pointer-coarse:h-10 pointer-coarse:min-w-10';
     $on  = 'bg-gold-soft text-ink';
 @endphp
 

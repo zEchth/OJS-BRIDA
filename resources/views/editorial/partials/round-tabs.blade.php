@@ -29,13 +29,13 @@
                 <x-icon :name="$item['round']->isOpen() ? 'refresh-cw' : 'check-circle'" class="h-3 w-3" />
                 Ronde {{ $n }}
                 @if ($item['round']->isOpen())
-                    <span class="rounded-full bg-gold-soft px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gold-dark">Berjalan</span>
+                    <span class="rounded-full bg-gold-soft px-1.5 py-0.5 text-[0.5625rem] font-bold uppercase tracking-wide text-gold-dark">Berjalan</span>
                 @endif
-                <span class="rounded-full bg-sand px-1.5 py-0.5 text-[10px] font-bold text-ink/70" title="Review masuk dari reviewer yang diundang">{{ $done }}/{{ $item['reviews']->count() }}</span>
+                <span class="rounded-full bg-sand px-1.5 py-0.5 text-[0.625rem] font-bold text-ink/70" title="Review masuk dari reviewer yang diundang">{{ $done }}/{{ $item['reviews']->count() }}</span>
             </button>
         @empty
             <button type="button" role="tab" aria-selected="true" class="flex items-center gap-2 rounded-t-lg border-b-2 border-gold bg-white px-3 py-2 text-xs font-semibold text-ink">
-                <x-icon name="refresh-cw" class="h-3 w-3" /> Ronde 1 <span class="rounded-full bg-sand px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-ink/70">Belum dimulai</span>
+                <x-icon name="refresh-cw" class="h-3 w-3" /> Ronde 1 <span class="rounded-full bg-sand px-1.5 py-0.5 text-[0.5625rem] font-bold uppercase tracking-wide text-ink/70">Belum dimulai</span>
             </button>
         @endforelse
     </div>

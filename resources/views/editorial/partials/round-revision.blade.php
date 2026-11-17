@@ -8,7 +8,7 @@
     <header class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-info/20 px-3 py-2">
         <div class="min-w-0">
             <h4 class="text-xs font-bold text-ink">Revisi ke-{{ $sent->revision_number }} ({{ $levelLabels[$sent->decision->decision] ?? 'Revisi' }})</h4>
-            <p class="text-[11px] text-muted">
+            <p class="text-[0.6875rem] text-muted">
                 @if ($sent->submitted_at) Dikirim author {{ \App\Support\Wita::format($sent->submitted_at) }} @endif
                 @if ($sent->due_date) · tenggat {{ $sent->due_date->translatedFormat('j F Y') }} @endif
             </p>
@@ -24,7 +24,7 @@
                 <ul class="space-y-1">
                     @foreach ($sent->files as $file)
                         <li><a href="{{ route($dlRoute, [$journal, $submission, $file]) }}" class="font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                            <span class="text-[11px] text-muted">{{ $file->revisionLabel() }} · {{ $size($file->file_size ?? 0) }}</span></li>
+                            <span class="text-[0.6875rem] text-muted">{{ $file->revisionLabel() }} · {{ $size($file->file_size ?? 0) }}</span></li>
                     @endforeach
                 </ul>
             </dd>

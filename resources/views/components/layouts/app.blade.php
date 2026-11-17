@@ -3,7 +3,7 @@
 @props(['title' => null, 'heading' => null])
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="ui-compact">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -62,19 +62,19 @@
                         @if ($item['active'])
                             <span class="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-gold" aria-hidden="true"></span>
                         @endif
-                        <x-icon :name="$item['icon']" class="h-[18px] w-[18px] shrink-0 transition duration-200 {{ $item['active'] ? 'text-gold' : 'text-white/60 group-hover:text-white' }}" />
+                        <x-icon :name="$item['icon']" class="h-[1.125rem] w-[1.125rem] shrink-0 transition duration-200 {{ $item['active'] ? 'text-gold' : 'text-white/60 group-hover:text-white' }}" />
                         <span class="flex-1">{{ $item['label'] }}</span>
                         @if ($item['badge'])
-                            <span class="rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold tabular-nums text-ink">
+                            <span class="rounded-full bg-gold px-2 py-0.5 text-[0.6875rem] font-bold tabular-nums text-ink">
                                 {{ $item['badge'] > 99 ? '99+' : $item['badge'] }}
                             </span>
                         @endif
                     </a>
                 @else
                     <span class="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-white/40" title="Segera tersedia" aria-disabled="true">
-                        <x-icon :name="$item['icon']" class="h-[18px] w-[18px] shrink-0" />
+                        <x-icon :name="$item['icon']" class="h-[1.125rem] w-[1.125rem] shrink-0" />
                         <span class="flex-1">{{ $item['label'] }}</span>
-                        <span class="rounded-full border border-white/15 px-2 py-0.5 text-[11px] font-semibold">Segera</span>
+                        <span class="rounded-full border border-white/15 px-2 py-0.5 text-[0.6875rem] font-semibold">Segera</span>
                     </span>
                 @endif
             @endforeach
@@ -92,7 +92,7 @@
                  class="absolute bottom-full left-3 right-3 mb-2 max-h-80 origin-bottom overflow-y-auto rounded-xl border border-line-strong bg-white p-2 text-ink shadow-pop">
 
                 @if ($myAssignments->count() > 1)
-                    <p class="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wide text-muted">Ganti peran</p>
+                    <p class="px-3 pb-1 pt-2 text-[0.6875rem] font-bold uppercase tracking-wide text-muted">Ganti peran</p>
 
                     @foreach ($myAssignments as $a)
                         @php

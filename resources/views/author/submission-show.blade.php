@@ -88,7 +88,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line-strong bg-white px-4 py-3 shadow-card">
                 <div>
                     <h3 class="text-sm font-bold tracking-tight text-ink">Tarik naskah</h3>
-                    <p class="mt-0.5 text-[11px] text-muted">Naskah dapat ditarik selama belum diterima untuk penyuntingan. Setelah ditarik, naskah tidak diproses lagi.</p>
+                    <p class="mt-0.5 text-[0.6875rem] text-muted">Naskah dapat ditarik selama belum diterima untuk penyuntingan. Setelah ditarik, naskah tidak diproses lagi.</p>
                 </div>
                 <x-button type="button" variant="outline" size="sm" x-on:click="open = true">Tarik naskah</x-button>
             </div>
@@ -129,7 +129,7 @@
             @method('DELETE')
             <div>
                 <h3 class="text-sm font-bold tracking-tight text-ink">Hapus draft</h3>
-                <p class="mt-0.5 max-w-xl text-[11px] text-muted">Draft dan semua berkas yang sudah diunggah dihapus permanen. Untuk pindah jurnal, hapus draft lalu mulai yang baru.</p>
+                <p class="mt-0.5 max-w-xl text-[0.6875rem] text-muted">Draft dan semua berkas yang sudah diunggah dihapus permanen. Untuk pindah jurnal, hapus draft lalu mulai yang baru.</p>
             </div>
             <x-button type="submit" variant="danger" size="sm"><x-icon name="trash" class="h-3.5 w-3.5" /> Hapus draft</x-button>
         </form>
@@ -160,7 +160,7 @@
                             <li class="px-4 py-2 text-xs">
                                 <span class="font-semibold text-ink">{{ $loop->iteration }}. {{ $contributor->author_name }}</span>
                                 @if ($contributor->is_corresponding) <x-badge tone="gold">Korespondensi</x-badge> @endif
-                                <span class="block text-[11px] text-muted">{{ collect([$contributor->email, $contributor->affiliation, $countries[$contributor->country] ?? null])->filter()->implode(' · ') }}</span>
+                                <span class="block text-[0.6875rem] text-muted">{{ collect([$contributor->email, $contributor->affiliation, $countries[$contributor->country] ?? null])->filter()->implode(' · ') }}</span>
                             </li>
                         @endforeach
                     </ol>
@@ -176,7 +176,7 @@
                             <li class="flex items-center justify-between gap-4 px-4 py-2 text-xs">
                                 <span class="min-w-0">
                                     <a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                    <span class="block text-[11px] text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }} · {{ $size($file->file_size ?? 0) }}</span>
+                                    <span class="block text-[0.6875rem] text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }} · {{ $size($file->file_size ?? 0) }}</span>
                                 </span>
                             </li>
                         @endforeach
@@ -188,10 +188,10 @@
         <div class="space-y-6">
             <x-panel title="Ringkasan">
                 <dl class="divide-y divide-line text-xs">
-                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Jurnal</dt><dd>{{ $submission->journal->name }}</dd></div>
-                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
-                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
-                    <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Dikirim</dt><dd>{{ \App\Support\Wita::format($submission->submitted_at) ?? 'Belum dikirim' }}</dd></div>
+                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Jurnal</dt><dd>{{ $submission->journal->name }}</dd></div>
+                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
+                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
+                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Dikirim</dt><dd>{{ \App\Support\Wita::format($submission->submitted_at) ?? 'Belum dikirim' }}</dd></div>
                 </dl>
             </x-panel>
 
@@ -204,12 +204,12 @@
                             <li class="px-4 py-2 text-xs">
                                 <p class="font-semibold text-ink">{{ $historyLabels[$log->action] }}</p>
                                 @if ($log->from_status || $log->to_status)
-                                    <p class="text-[11px] text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
+                                    <p class="text-[0.6875rem] text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
                                 @endif
                                 @if ($log->description && in_array($log->action, $ownActions, true))
-                                    <p class="mt-0.5 whitespace-pre-line text-[11px] text-ink/80">{{ $log->description }}</p>
+                                    <p class="mt-0.5 whitespace-pre-line text-[0.6875rem] text-ink/80">{{ $log->description }}</p>
                                 @endif
-                                <p class="mt-0.5 text-[11px] text-muted">{{ \App\Support\Wita::format($log->created_at) }}</p>
+                                <p class="mt-0.5 text-[0.6875rem] text-muted">{{ \App\Support\Wita::format($log->created_at) }}</p>
                             </li>
                         @endforeach
                     </ol>

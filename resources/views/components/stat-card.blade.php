@@ -31,11 +31,11 @@
     <span class="absolute inset-x-0 top-0 h-0.5 origin-left transition-transform duration-300 {{ $t['bar'] }} {{ $barState }}" aria-hidden="true"></span>
 
     <div class="flex items-start justify-between gap-3">
-        <p class="text-[11px] font-bold uppercase tracking-wide text-muted">{{ $label }}</p>
+        <p class="text-[0.6875rem] font-bold uppercase tracking-wide text-muted">{{ $label }}</p>
 
         @if ($icon)
             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition duration-300 {{ $t['chip'] }} {{ $href ? 'group-hover:scale-110' : '' }}">
-                <x-icon :name="$icon" class="h-[18px] w-[18px]" />
+                <x-icon :name="$icon" class="h-[1.125rem] w-[1.125rem]" />
             </span>
         @endif
     </div>

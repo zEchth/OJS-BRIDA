@@ -11,9 +11,9 @@
             <span class="{{ $compact ? 'h-1.5 w-1.5' : 'h-2 w-2' }} scale-0 rounded-full bg-white transition duration-200 group-has-[:checked]:scale-100"></span>
         </span>
         <span class="min-w-0">
-            <span class="block {{ $compact ? 'text-[13px]' : 'text-sm' }} font-semibold text-ink">{{ $label }}</span>
+            <span class="block {{ $compact ? 'text-[0.8125rem]' : 'text-sm' }} font-semibold text-ink">{{ $label }}</span>
             @if ($description)
-                <span class="mt-0.5 block {{ $compact ? 'text-[11px]' : 'text-xs' }} leading-snug text-ink/70">{{ $description }}</span>
+                <span class="mt-0.5 block {{ $compact ? 'text-[0.6875rem]' : 'text-xs' }} leading-snug text-ink/70">{{ $description }}</span>
             @endif
         </span>
     </span>

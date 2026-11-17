@@ -30,8 +30,8 @@
                     @foreach ($files as $file)
                         <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong bg-white px-2.5 py-1.5 {{ $file->file_type === $manuscript ? 'border-l-gold' : 'border-l-info' }}">
                             <span class="min-w-0 flex-1">
-                                <a href="{{ route('journal.review.files.download', [$journal, $review, $file]) }}" class="block truncate text-[11px] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                <span class="block text-[11px] text-muted">{{ $file->file_type === \App\Models\SubmissionFile::TYPE_TRACKED_CHANGES ? $file->revisionLabel() : ($file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung') }}</span>
+                                <a href="{{ route('journal.review.files.download', [$journal, $review, $file]) }}" class="block truncate text-[0.6875rem] font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                <span class="block text-[0.6875rem] text-muted">{{ $file->file_type === \App\Models\SubmissionFile::TYPE_TRACKED_CHANGES ? $file->revisionLabel() : ($file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung') }}</span>
                             </span>
                             <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
                             <a href="{{ route('journal.review.files.download', [$journal, $review, $file]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
@@ -117,9 +117,9 @@
 
         <x-panel title="Ringkasan">
             <dl class="divide-y divide-line text-xs">
-                <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
-                <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
-                <div class="px-4 py-2"><dt class="text-[11px] font-semibold text-ink/70">Tenggat review</dt><dd><x-due-badge :at="$review->deadline" /></dd></div>
+                <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
+                <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
+                <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Tenggat review</dt><dd><x-due-badge :at="$review->deadline" /></dd></div>
             </dl>
         </x-panel>
     </div>

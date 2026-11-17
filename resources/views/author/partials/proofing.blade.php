@@ -3,7 +3,7 @@
     $galleyProof = $proof['proof'];
     $answered    = $galleyProof->response !== null;
     $approved    = $galleyProof->response === 'approved';
-    $label       = 'text-[10px] font-semibold uppercase tracking-wide text-muted';
+    $label       = 'text-[0.625rem] font-semibold uppercase tracking-wide text-muted';
 @endphp
 <x-panel class="mb-4 {{ $proof['canAnswer'] ? 'border-gold/50' : '' }}" icon="file-text" title="Pemeriksaan galley" subtitle="Dikirim {{ \App\Support\Wita::format($galleyProof->sent_at) }}. Periksa berkas final yang akan terbit. Jawaban hanya bisa diberikan sekali.">
     <div class="space-y-1.5 px-3 py-2 text-xs">

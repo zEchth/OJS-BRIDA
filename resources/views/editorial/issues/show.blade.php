@@ -1,5 +1,5 @@
 {{-- editorial/issues/show.blade.php -- Susunan edisi: artikel di dalamnya (urutan, halaman) dan artikel siap dijadwalkan yang bisa dimasukkan. --}}
-@php $label = 'text-[10px] font-semibold uppercase tracking-wide text-muted'; @endphp
+@php $label = 'text-[0.625rem] font-semibold uppercase tracking-wide text-muted'; @endphp
 <x-layouts.app :title="$issue->label()" :heading="$issue->label()">
     <x-slot:actions>
         <x-button size="sm" :href="route('journal.editorial.issues.index', $journal)">&larr; Edisi</x-button>
@@ -84,7 +84,7 @@
                             <td class="px-3 py-2 tabular-nums text-ink/80">{{ $article->sequence }}</td>
                             <td class="max-w-xs px-3 py-2">
                                 <p class="line-clamp-2 text-xs font-semibold text-ink" title="{{ $article->submission->display_title }}">{{ $article->submission->display_title }}</p>
-                                <p class="text-[11px] text-muted">{{ $article->submission->display_id }} · {{ $article->submission->author->name }}@if ($own) · Anda penulisnya, hanya EIC lain yang dapat mengaturnya @endif</p>
+                                <p class="text-[0.6875rem] text-muted">{{ $article->submission->display_id }} · {{ $article->submission->author->name }}@if ($own) · Anda penulisnya, hanya EIC lain yang dapat mengaturnya @endif</p>
                             </td>
                             <td class="whitespace-nowrap px-3 py-2">
                                 @if ($canCompose && ! $own)
@@ -147,7 +147,7 @@
                             <li class="flex items-center justify-between gap-3 px-3 py-2">
                                 <span class="min-w-0">
                                     <span class="line-clamp-2 text-xs font-semibold text-ink" title="{{ $candidate->display_title }}">{{ $candidate->display_title }}</span>
-                                    <span class="text-[11px] text-muted">{{ $candidate->display_id }} · {{ $candidate->author->name }}</span>
+                                    <span class="text-[0.6875rem] text-muted">{{ $candidate->display_id }} · {{ $candidate->author->name }}</span>
                                 </span>
                                 <form method="POST" action="{{ route('journal.editorial.issues.articles.store', [$journal, $issue]) }}">
                                     @csrf
