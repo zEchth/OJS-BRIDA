@@ -52,13 +52,13 @@
         @endphp
         <div class="p-4" x-data="{ open: false }">
             @if ($fileTotal === 0)
-                <p class="text-xs text-muted">Belum ada berkas.</p>
+                <p class="text-xs text-muted">Belum ada submission.</p>
             @else
                 <div class="flex items-center justify-between gap-3">
-                    <p class="text-xs text-muted">{{ $fileTotal }} berkas</p>
+                    <p class="text-xs text-muted">{{ $fileTotal }} submission</p>
                     <button type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-dark hover:underline" x-on:click="open = ! open" x-bind:aria-expanded="open">
-                        <span x-show="! open">Lihat berkas</span>
-                        <span x-show="open" x-cloak>Sembunyikan berkas</span>
+                        <span x-show="! open">Lihat submission</span>
+                        <span x-show="open" x-cloak>Sembunyikan submission</span>
                         <x-icon name="chevron-down" class="h-3.5 w-3.5 transition" x-bind:class="open && 'rotate-180'" />
                     </button>
                 </div>

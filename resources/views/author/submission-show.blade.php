@@ -18,6 +18,74 @@
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
 
+    <x-panel class="mb-6">
+        @php
+            $copyeditFiles = $copyedit['files'] ?? collect();
+            $galleyFiles   = $proof['files'] ?? collect();
+            $revisionFiles = $revisions->flatMap(fn ($rev) => $rev->files->map(fn ($f) => [$rev, $f]));
+            $fileTotal     = $files->count() + $revisionFiles->count() + $copyeditFiles->count() + $galleyFiles->count();
+            $fileRow       = 'flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong bg-white px-2.5 py-1.5';
+            $fileLink      = 'block truncate text-sm font-semibold text-ink underline decoration-gold underline-offset-2';
+            $fileButton    = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand';
+        @endphp
+        <div class="p-4" x-data="{ open: false }">
+            @if ($fileTotal === 0)
+                <p class="text-xs text-muted">Belum ada submission.</p>
+            @else
+                <div class="flex items-center justify-between gap-3">
+                    <p class="text-xs text-muted">{{ $fileTotal }} submission</p>
+                    <button type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-dark hover:underline" x-on:click="open = ! open" x-bind:aria-expanded="open">
+                        <span x-show="! open">Lihat submission</span>
+                        <span x-show="open" x-cloak>Sembunyikan submission</span>
+                        <x-icon name="chevron-down" class="h-3.5 w-3.5 transition" x-bind:class="open && 'rotate-180'" />
+                    </button>
+                </div>
+                <ul x-show="open" x-cloak class="mt-2 space-y-1.5">
+                    @foreach ($files as $file)
+                        <li class="{{ $fileRow }} {{ $file->file_type === $manuscript ? 'border-l-gold' : 'border-l-info' }}">
+                            <span class="min-w-0 flex-1">
+                                <a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="{{ $fileLink }}">{{ $file->file_name }}</a>
+                                <span class="block text-xs text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }}</span>
+                            </span>
+                            <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
+                            <a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="{{ $fileButton }}" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
+                        </li>
+                    @endforeach
+                    @foreach ($revisionFiles as [$rev, $file])
+                        <li class="{{ $fileRow }} border-l-ok bg-ok-soft/30">
+                            <span class="min-w-0 flex-1">
+                                <a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="{{ $fileLink }}">{{ $file->file_name }}</a>
+                                <span class="block text-xs text-muted">{{ $file->revisionLabel() }} ke-{{ $rev->revision_number }}</span>
+                            </span>
+                            <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
+                            <a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="{{ $fileButton }}" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
+                        </li>
+                    @endforeach
+                    @foreach ($copyeditFiles as $file)
+                        <li class="{{ $fileRow }} border-l-warn">
+                            <span class="min-w-0 flex-1">
+                                <a href="{{ route('submissions.copyedit-files.download', [$submission, $file]) }}" class="{{ $fileLink }}">{{ $file->file_name }}</a>
+                                <span class="block text-xs text-muted">{{ $file->version_number === \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION ? 'Copyediting · Perbaikan' : 'Copyediting · Hasil sunting' }}</span>
+                            </span>
+                            <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
+                            <a href="{{ route('submissions.copyedit-files.download', [$submission, $file]) }}" class="{{ $fileButton }}" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
+                        </li>
+                    @endforeach
+                    @foreach ($galleyFiles as $galley)
+                        <li class="{{ $fileRow }} border-l-gold-dark">
+                            <span class="min-w-0 flex-1">
+                                <a href="{{ route('submissions.proof-files.download', [$submission, $galley]) }}" class="{{ $fileLink }}">{{ $galley->file_name }}</a>
+                                <span class="block text-xs text-muted">Galley · {{ $galley->label }}</span>
+                            </span>
+                            <span class="shrink-0 text-xs text-muted">{{ $size($galley->file_size ?? 0) }}</span>
+                            <a href="{{ route('submissions.proof-files.download', [$submission, $galley]) }}" class="{{ $fileButton }}" title="Unduh {{ $galley->file_name }}" aria-label="Unduh {{ $galley->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    </x-panel>
+
     @php
         $tabs = array_filter([
             'keputusan'   => $screeningRejection || $decisions->isNotEmpty() ? ['label' => 'Keputusan', 'icon' => 'messages-square'] : null,
@@ -164,23 +232,6 @@
                             </li>
                         @endforeach
                     </ol>
-                @endif
-            </x-panel>
-
-            <x-panel title="Berkas">
-                @if ($files->isEmpty())
-                    <p class="px-4 py-3 text-xs text-muted">Belum ada berkas.</p>
-                @else
-                    <ul class="divide-y divide-line">
-                        @foreach ($files as $file)
-                            <li class="flex items-center justify-between gap-4 px-4 py-2 text-xs">
-                                <span class="min-w-0">
-                                    <a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                    <span class="block text-[0.6875rem] text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }} · {{ $size($file->file_size ?? 0) }}</span>
-                                </span>
-                            </li>
-                        @endforeach
-                    </ul>
                 @endif
             </x-panel>
         </div>

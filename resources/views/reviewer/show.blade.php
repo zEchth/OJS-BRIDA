@@ -16,13 +16,13 @@
     <x-panel class="mb-6">
         <div class="p-4" x-data="{ open: false }">
             @if ($files->isEmpty())
-                <p class="text-xs text-muted">Belum ada berkas yang disediakan.</p>
+                <p class="text-xs text-muted">Belum ada submission yang disediakan.</p>
             @else
                 <div class="flex items-center justify-between gap-3">
-                    <p class="text-xs text-muted">{{ $files->count() }} berkas</p>
+                    <p class="text-xs text-muted">{{ $files->count() }} submission</p>
                     <button type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-dark hover:underline" x-on:click="open = ! open" x-bind:aria-expanded="open">
-                        <span x-show="! open">Lihat berkas</span>
-                        <span x-show="open" x-cloak>Sembunyikan berkas</span>
+                        <span x-show="! open">Lihat submission</span>
+                        <span x-show="open" x-cloak>Sembunyikan submission</span>
                         <x-icon name="chevron-down" class="h-3.5 w-3.5 transition" x-bind:class="open && 'rotate-180'" />
                     </button>
                 </div>

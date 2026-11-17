@@ -331,7 +331,7 @@ it('menampilkan berkas copyediting dan galley di panel Berkas detail naskah', fu
         [$this->sectionEd, route('journal.editorial.assigned.show', [$this->journal, $this->submission])],
     ] as [$user, $url]) {
         $this->actingAs($user)->get($url)->assertOk()
-            ->assertSee('2 berkas')
+            ->assertSee('2 submission')
             ->assertSee('hasil-sunting.docx')->assertSee('Copyediting · Hasil sunting')
             ->assertSee('artikel-final.pdf')->assertSee('Galley · PDF Inggris');
     }

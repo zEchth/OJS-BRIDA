@@ -6,18 +6,18 @@
     <section x-data="{ open: false }" class="mb-4 overflow-hidden rounded-lg border border-line-strong bg-white shadow-card">
         <header class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5" x-bind:class="open && 'border-b border-line bg-sand/60'">
             <div class="min-w-0">
-                <h2 class="text-base font-bold tracking-tight {{ $text }}">Keputusan: {{ $letter['label'] }}</h2>
-                <p class="text-xs text-muted">Diputuskan {{ \App\Support\Wita::format($letter['decided_at']) }}</p>
+                <h2 class="text-sm font-bold tracking-tight {{ $text }}">Keputusan: {{ $letter['label'] }}</h2>
+                <p class="text-[0.6875rem] text-muted">Diputuskan {{ \App\Support\Wita::format($letter['decided_at']) }}</p>
             </div>
-            <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold text-ink transition hover:bg-sand">
+            <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.6875rem] font-semibold text-ink transition hover:bg-sand">
                 <span x-text="open ? 'Sembunyikan' : 'Lihat detail'">Lihat detail</span>
                 <x-icon name="chevron-down" class="h-3 w-3 transition-transform" x-bind:class="open && 'rotate-180'" />
             </button>
         </header>
 
-        <div x-show="open" x-cloak class="space-y-3 p-4 text-sm">
+        <div x-show="open" x-cloak class="space-y-3 p-4 text-xs">
             <div>
-                <h3 class="mb-0.5 text-[0.6875rem] font-bold uppercase tracking-wide text-ink/70">Surat dari editor</h3>
+                <h3 class="mb-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-ink/70">Surat dari editor</h3>
                 <p class="whitespace-pre-line text-ink">{{ $letter['letter'] ?: 'Tanpa surat.' }}</p>
             </div>
 
@@ -27,7 +27,7 @@
 
             @foreach ($letter['comments'] as $comment)
                 <div class="rounded-md border border-line p-3">
-                    <h3 class="mb-0.5 text-[0.6875rem] font-bold uppercase tracking-wide text-ink/70">{{ $comment['label'] }}</h3>
+                    <h3 class="mb-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-ink/70">{{ $comment['label'] }}</h3>
                     <p class="whitespace-pre-line text-ink/90">{{ $comment['text'] }}</p>
                     @if (count($comment['files']) > 0)
                         <ul class="mt-3 space-y-1.5 border-t border-line pt-3">
