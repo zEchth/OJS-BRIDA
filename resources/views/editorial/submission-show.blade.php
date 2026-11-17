@@ -257,14 +257,15 @@
 
     @php
         $tabs = array_filter([
-            'produksi'    => ($productionPanel ?? null) ? ['label' => 'Produksi', 'icon' => 'layers'] : null,
-            'copyediting' => ($copyeditingPanel ?? null) ? ['label' => 'Copyediting', 'icon' => 'file-pen'] : null,
             'review'      => (($productionPanel ?? null) || ($copyeditingPanel ?? null)) && $showReview ? ['label' => 'Riwayat review', 'icon' => 'messages-square'] : null,
+            'copyediting' => ($copyeditingPanel ?? null) ? ['label' => 'Copyediting', 'icon' => 'file-pen'] : null,
+            'produksi'    => ($productionPanel ?? null) ? ['label' => 'Produksi', 'icon' => 'layers'] : null,
         ]);
+        $defaultTab = array_key_last($tabs);
     @endphp
     @if (count($tabs) > 0)
         <section class="mb-6" aria-label="Proses naskah"
-                 x-data="{ tab: '{{ array_key_first($tabs) }}', keys: @js(array_keys($tabs)),
+                 x-data="{ tab: '{{ $defaultTab }}', keys: @js(array_keys($tabs)),
                            init() { const hit = location.hash.replace('#', ''); if (this.keys.includes(hit)) { this.tab = hit; } },
                            pick(key) { this.tab = key; history.replaceState(null, '', '#' + key); } }">
             <div role="tablist" aria-label="Bagian proses" class="mb-3 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line-strong">
@@ -278,13 +279,13 @@
             </div>
 
             @if (isset($tabs['produksi']))
-                <div x-show="tab === 'produksi'" @if (array_key_first($tabs) !== 'produksi') x-cloak @endif>@include('editorial.partials.production-panel')</div>
+                <div x-show="tab === 'produksi'" @if ($defaultTab !== 'produksi') x-cloak @endif>@include('editorial.partials.production-panel')</div>
             @endif
             @if (isset($tabs['copyediting']))
-                <div x-show="tab === 'copyediting'" @if (array_key_first($tabs) !== 'copyediting') x-cloak @endif>@include('editorial.partials.copyediting-panel')</div>
+                <div x-show="tab === 'copyediting'" @if ($defaultTab !== 'copyediting') x-cloak @endif>@include('editorial.partials.copyediting-panel')</div>
             @endif
             @if (isset($tabs['review']))
-                <div x-show="tab === 'review'" x-cloak>@include('editorial.partials.round-tabs')</div>
+                <div x-show="tab === 'review'" @if ($defaultTab !== 'review') x-cloak @endif>@include('editorial.partials.round-tabs')</div>
             @endif
         </section>
     @elseif ($showReview)

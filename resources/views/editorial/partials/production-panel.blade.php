@@ -131,7 +131,7 @@
             <div class="rounded-lg border border-l-4 border-line-strong border-l-ok bg-white p-2.5">
                 <h3 class="text-xs font-bold text-ink">Metadata artikel</h3>
                 @if ($canEditProduction)
-                    <form method="POST" action="{{ route('journal.editorial.production.metadata.update', [$journal, $submission]) }}" class="mt-1.5 space-y-2">
+                    <form method="POST" action="{{ route('journal.editorial.production.metadata.update', [$journal, $submission]) }}" id="metadata-form" class="mt-1.5 space-y-2">
                         @csrf
                         @method('PUT')
                         <x-input size="sm" name="keywords" label="Kata kunci" :value="old('keywords', $meta?->keywords ?? $defaultKeywords)" hint="Pisahkan dengan koma." />
@@ -147,15 +147,17 @@
                                 <p class="text-xs text-ink/80">{{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}</p>
                             </div>
                         </div>
-                        <x-button type="submit" variant="gold" size="sm">Simpan metadata</x-button>
                     </form>
                     @if (blank($meta?->doi) && filled($journal->doi_prefix))
-                        <form method="POST" action="{{ route('journal.editorial.production.doi.generate', [$journal, $submission]) }}" class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                        <form method="POST" action="{{ route('journal.editorial.production.doi.generate', [$journal, $submission]) }}" class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5">
                             @csrf
                             <span class="text-xs text-muted">Pola {{ $journal->doi_prefix }}/singkatan.tahun.nomor urut. DOI juga dibuat otomatis saat artikel dimasukkan ke edisi.</span>
-                            <x-button type="submit" variant="outline" size="sm">Buat DOI otomatis</x-button>
+                            <x-button type="submit" variant="outline" size="xs">Buat DOI otomatis</x-button>
                         </form>
                     @endif
+                    <div class="mt-3 flex justify-end border-t border-line pt-2.5">
+                        <x-button type="submit" form="metadata-form" variant="gold" size="sm">Simpan metadata</x-button>
+                    </div>
                 @else
                     <dl class="mt-1.5 grid gap-x-3 gap-y-1.5 rounded-md bg-sand px-2.5 py-2 text-xs sm:grid-cols-2">
                         <div><dt class="{{ $plabel }}">Kata kunci</dt><dd class="text-ink/80">{{ $meta?->keywords ?: '-' }}</dd></div>
