@@ -66,7 +66,7 @@
                                 <span class="block text-xs text-muted">Tautan</span>
                             @else
                                 <a href="{{ route('journal.manage.templates.download', [$journal, $template]) }}" class="font-medium text-ink underline decoration-gold underline-offset-2">{{ $template->file_name }}</a>
-                                <span class="block text-xs text-muted">{{ number_format(($template->file_size ?? 0) / 1024, 0, ',', '.') }} KB</span>
+                                <span class="block text-xs text-muted">{{ \App\Support\FileSize::format($template->file_size) }}</span>
                             @endif
                         </td>
                         <td class="px-5 py-4">

@@ -62,4 +62,4 @@ lolos (1806 test). Setiap perbaikan bug punya test yang gagal pada kode lama. Ya
 |---|---|---|---|
 | [001 #10](001-gabung-menu-reviewer-dan-copy-editor.md#10-query-count-tambahan-di-setiap-tab-reviewer) / [002 #15](002-review-35-commit-belum-push.md#15-query-count-berlebih-di-komponen-tab) | Query COUNT berlebih di komponen tab | Refactor | ⏸ Ditunda |
 | [001 #9](001-gabung-menu-reviewer-dan-copy-editor.md#9-markup-tab-nav-terduplikasi) | Markup tab nav terduplikasi, buat `x-tab-nav` | Refactor | ⏸ Ditunda |
-| [002 #13](002-review-35-commit-belum-push.md#13-format-ukuran-file-disalin-13-kali) | Format ukuran file disalin 13 kali, buat satu helper | Refactor | ⏸ Ditunda |
+| [002 #13](002-review-35-commit-belum-push.md#13-format-ukuran-file-disalin-13-kali) | Format ukuran file disalin 13 kali, buat satu helper | Refactor | ✅ Selesai: `App\Support\FileSize::format()`; panel template kini juga memakai MB untuk berkas ≥ 1 MB |

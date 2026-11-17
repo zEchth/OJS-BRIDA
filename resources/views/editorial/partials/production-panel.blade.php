@@ -4,7 +4,7 @@
      Butuh: $productionPanel (App\Support\ProductionPanel::for), $journal, $submission. --}}
 @php
     ['files' => $galleys, 'metadata' => $meta, 'canEdit' => $canEditProduction, 'proof' => $proof, 'canSendProof' => $canSendProof, 'readiness' => $readiness, 'defaultKeywords' => $defaultKeywords, 'languages' => $languages, 'licenses' => $licenses] = $productionPanel;
-    $psize  = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
+    $psize  = \App\Support\FileSize::format(...);
     $plabel = 'text-[0.6875rem] font-semibold uppercase tracking-wide text-muted';
     $galleysLocked = $proof?->locksGalleys() ?? false;
     $doiLocked = $meta?->isDoiLocked() ?? false;

@@ -23,9 +23,7 @@
                     @foreach ($sent->files as $file)
                         @php
                             $fileUrl  = route('submissions.files.download', [$submission, $file]);
-                            $fileSize = ($file->file_size ?? 0) >= 1048576
-                                ? number_format($file->file_size / 1048576, 1, ',', '.').' MB'
-                                : number_format(max($file->file_size ?? 0, 1024) / 1024, 0, ',', '.').' KB';
+                            $fileSize = \App\Support\FileSize::format($file->file_size);
                         @endphp
                         <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-ok bg-white px-2.5 py-1.5">
                             <span class="min-w-0 flex-1">

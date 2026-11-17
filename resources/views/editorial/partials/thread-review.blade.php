@@ -36,9 +36,7 @@
                         @foreach ($review->currentFiles() as $attachment)
                             @php
                                 $attachmentUrl  = route($reviewFileRoute, [$journal, $submission, $review, $attachment]);
-                                $attachmentSize = ($attachment->file_size ?? 0) >= 1048576
-                                    ? number_format($attachment->file_size / 1048576, 1, ',', '.').' MB'
-                                    : number_format(max($attachment->file_size ?? 0, 1024) / 1024, 0, ',', '.').' KB';
+                                $attachmentSize = \App\Support\FileSize::format($attachment->file_size);
                             @endphp
                             <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-info bg-white px-2.5 py-1.5">
                                 <span class="min-w-0 flex-1">

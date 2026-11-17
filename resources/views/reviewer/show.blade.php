@@ -1,6 +1,6 @@
 {{-- reviewer/show.blade.php -- Naskah untuk reviewer (double-blind): tanpa data author, riwayat, atau komentar untuk editor. --}}
 @php
-    $size = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
+    $size = \App\Support\FileSize::format(...);
 @endphp
 
 <x-layouts.app :title="$submission->display_id" heading="Review Berjalan">

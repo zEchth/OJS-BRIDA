@@ -7,7 +7,7 @@
     $statusLabel = ['assigned' => 'Ditugaskan', 'in_progress' => 'Dikerjakan', 'completed' => 'Selesai'];
     $statusTone  = ['assigned' => 'neutral', 'in_progress' => 'gold', 'completed' => 'ok'];
     $label       = 'text-[0.6875rem] font-semibold uppercase tracking-wide text-muted';
-    $fileSize    = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
+    $fileSize    = \App\Support\FileSize::format(...);
     $dotTone     = ['copyedit_sent' => 'bg-ok', 'copyedit_author_responded' => 'bg-ok', 'copyedit_revision_sent' => 'bg-gold'];
     $tiles       = ['info' => 'bg-info-soft text-info', 'ok' => 'bg-ok-soft text-ok', 'gold' => 'bg-gold-soft text-gold-dark', 'warn' => 'bg-warn-soft text-warn'];
 @endphp

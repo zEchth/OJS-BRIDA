@@ -1,7 +1,7 @@
 {{-- editorial/submission-show.blade.php -- Detail naskah untuk EIC (hanya baca; aksi keputusan di tiket berikutnya). --}}
 @php
     $row   = 'grid gap-0.5 px-4 py-2 text-xs sm:grid-cols-4';
-    $size  = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
+    $size  = \App\Support\FileSize::format(...);
     $statusLabel = fn (?string $value) => \App\Enums\SubmissionStatus::tryFrom((string) $value)?->label() ?? $value;
     $snapshot = collect($submission->requirements_snapshot ?? []);
 @endphp

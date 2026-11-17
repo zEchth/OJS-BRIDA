@@ -1,7 +1,7 @@
 {{-- author/wizard-upload.blade.php
      Langkah 2: Upload Submission. Satu naskah utama (wajib) + hingga 10 berkas pendukung. --}}
 @php
-    $size = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
+    $size = \App\Support\FileSize::format(...);
     $max  = \App\Models\SubmissionFile::SUPPLEMENTARY_MAX_COUNT;
     $failedUpload = old('upload_kind', 'manuscript');
 @endphp

@@ -1,6 +1,6 @@
 {{-- copyeditor/show.blade.php -- Tugas copyediting satu naskah: unduh naskah final, unggah hasil sunting, kirim ke author, lalu perbaikan bila diminta. --}}
 @php
-    $size   = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
+    $size   = \App\Support\FileSize::format(...);
     $label  = 'text-[0.625rem] font-semibold uppercase tracking-wide text-muted';
     $correctionVersion = \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION;
     $firstFiles        = $files->where('version_number', '!=', $correctionVersion);

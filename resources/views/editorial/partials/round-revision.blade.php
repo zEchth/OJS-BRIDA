@@ -2,7 +2,7 @@
 @php
     $levelLabels = ['minor_revision' => 'Revisi minor', 'major_revision' => 'Revisi major'];
     $dlRoute     = $downloadRoute ?? 'journal.editorial.submissions.files.download';
-    $size        = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
+    $size        = \App\Support\FileSize::format(...);
 @endphp
 <article class="overflow-hidden rounded-xl border border-dashed border-info/50 bg-info-soft/30">
     <header class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-info/20 px-3 py-2">

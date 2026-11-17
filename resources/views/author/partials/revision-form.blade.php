@@ -5,7 +5,7 @@
     $supplementary  = $activeRevision->files->where('file_type', \App\Models\SubmissionFile::TYPE_SUPPLEMENTARY);
     $max            = \App\Models\SubmissionFile::SUPPLEMENTARY_MAX_COUNT;
     $failedUpload   = old('upload_kind', 'manuscript');
-    $size = fn ($bytes) => $bytes >= 1048576 ? number_format($bytes / 1048576, 1, ',', '.').' MB' : number_format(max($bytes, 1024) / 1024, 0, ',', '.').' KB';
+    $size = \App\Support\FileSize::format(...);
 @endphp
 <x-panel class="mb-4" icon="file-pen" title="Berkas revisi" subtitle="Unggah naskah revisi lebih dulu, lalu kirim revisi lewat kartu di bawah. Revisi yang sudah dikirim tidak dapat diubah.">
     <div class="border-b border-line px-4 py-2 text-xs">
