@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * Naskah yang sedang ditelaah reviewer. Double-blind: view hanya menerima kolom naskah yang dipilih
  * eksplisit (tanpa author, co-author, riwayat, komentar untuk editor); berkas hanya yang terlihat reviewer.
- * `single_blind` dan `open` sementara diperlakukan seperti `double_blind`.
+ * Form jurnal belum menyediakan pilihan jenis review; `single_blind` dan `open` (bila ada di data lama) diperlakukan seperti `double_blind`.
  */
 class ReviewController extends Controller
 {

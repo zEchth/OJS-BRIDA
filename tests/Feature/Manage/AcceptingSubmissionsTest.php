@@ -17,8 +17,6 @@ function settingsPayload(Journal $journal, array $extra = []): array
     return $extra + [
         'name'          => $journal->name,
         'contact_email' => 'redaksi@example.test',
-        'access_policy' => 'open_access',
-        'review_type'   => 'double_blind',
     ];
 }
 
@@ -110,4 +108,20 @@ it('menerima draft lagi setelah penerimaan dibuka kembali', function () {
         ->assertSessionHasNoErrors();
 
     expect(Submission::count())->toBe(1);
+});
+
+it('menutup dan membuka kembali penerimaan naskah lewat form jurnal Admin Sistem', function () {
+    $systemAdmin = userWithRole(RoleSlug::SystemAdmin);
+    $url         = route('admin.journals.update', $this->journal);
+    $payload     = settingsPayload($this->journal, ['slug' => $this->journal->slug, 'status' => $this->journal->status]);
+
+    $this->actingAs($systemAdmin)->get(route('admin.journals.edit', $this->journal))
+        ->assertOk()
+        ->assertSee('name="accepting_submissions"', false);
+
+    $this->actingAs($systemAdmin)->put($url, $payload)->assertSessionHasNoErrors();
+    expect($this->journal->fresh()->accepting_submissions)->toBeFalse();
+
+    $this->actingAs($systemAdmin)->put($url, $payload + ['accepting_submissions' => '1'])->assertSessionHasNoErrors();
+    expect($this->journal->fresh()->accepting_submissions)->toBeTrue();
 });

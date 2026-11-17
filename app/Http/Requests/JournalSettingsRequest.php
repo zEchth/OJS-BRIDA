@@ -16,8 +16,6 @@ class JournalSettingsRequest extends JournalRequest
 
     public function rules(): array
     {
-        return Arr::except(parent::rules(), ['slug', 'status', 'is_featured']) + [
-            'accepting_submissions' => ['boolean'],
-        ];
+        return Arr::except(parent::rules(), ['slug', 'status', 'is_featured']);
     }
 }

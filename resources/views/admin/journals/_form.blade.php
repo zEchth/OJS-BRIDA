@@ -2,6 +2,7 @@
 @php
     $hasOld        = session()->hasOldInput();
     $selfRegister  = $hasOld ? (bool) old('allow_author_self_register') : (bool) $journal->allow_author_self_register;
+    $accepting     = $hasOld ? (bool) old('accepting_submissions') : (bool) $journal->accepting_submissions;
     $featured      = $hasOld ? (bool) old('is_featured') : (bool) $journal->is_featured;
     $currentStatus = (string) old('status', $journal->status ?? 'pending_config');
 
@@ -61,10 +62,13 @@
 
     <x-panel title="Kebijakan" subtitle="Akses, peer review, dan pendaftaran Author.">
         <div class="grid gap-5 p-5 sm:grid-cols-2">
-            <x-select size="compact" name="access_policy" label="Kebijakan akses" :value="$journal->access_policy"
-                      :options="['open_access' => 'Open access', 'delayed_open_access' => 'Delayed open access', 'subscription' => 'Berlangganan']" />
-            <x-select size="compact" name="review_type" label="Jenis peer review" :value="$journal->review_type"
-                      :options="['double_blind' => 'Double blind', 'single_blind' => 'Single blind', 'open' => 'Open review']" />
+            <x-journal-policy-info />
+
+            <div class="sm:col-span-2">
+                <x-checkbox name="accepting_submissions" value="1" :checked="$accepting"
+                            label="Jurnal sedang menerima naskah"
+                            description="Bila dimatikan, Author tidak dapat memulai atau mengirim naskah baru ke jurnal ini. Naskah yang sudah berjalan tidak terpengaruh." />
+            </div>
 
             <div class="sm:col-span-2">
                 <x-checkbox name="allow_author_self_register" value="1" :checked="$selfRegister"

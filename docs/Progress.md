@@ -1,6 +1,6 @@
 # PROGRESS: OJS BRIDA (Multi-Jurnal)
 
-Terakhir diperbarui: 8 November 2026 · Skema database: v3.12 (`docs/schema.sql`)
+Terakhir diperbarui: 17 November 2026 · Skema database: v3.12 (`docs/schema.sql`)
 
 Aturan kerja:
 - Setiap perubahan migration wajib diikuti pembaruan `docs/schema.sql`.
@@ -286,6 +286,7 @@ Spec dan 9 tiket: `.scratch/fase-9-scheduler-tenggat-email/`. Skema v3.12 (migra
 Spec dan tiket: `.scratch/fase-9-1-penerimaan-naskah-jurnal/`. Skema v3.14 (migration `add_accepting_submissions_to_journals_table`). Database dev: `php artisan migrate`.
 - Kotak centang **Jurnal sedang menerima naskah** di Atur Jurnal (tab Umum, panel Kebijakan), diatur Admin Jurnal; bawaan menerima. `Journal::acceptsSubmissions()` = jurnal aktif dan `accepting_submissions`.
 - Saat ditutup: jurnal hilang dari pilihan wizard dan pembuatan draft ditolak (`Journal::scopeOpenToAuthor`), draft lama tidak bisa dikirim (penghalang di `SubmissionSubmitter::blockers()`), naskah berjalan tidak terpengaruh. Beranda publik jurnal menampilkan penanda "Sedang menerima naskah" atau "Tidak menerima naskah".
+- Kotak centang yang sama tersedia di form jurnal Admin Sistem (panel Kebijakan); jurnal baru bawaan menerima.
 
 ### Fase 9.2 (Akreditasi SINTA terstruktur)
 Spec dan 2 tiket: `.scratch/fase-9-2-akreditasi-sinta/`. Skema v3.15 (migration `create_journal_accreditations_table`; kolom `journals.accreditation` dihapus). Database dev: `php artisan migrate`.
@@ -298,6 +299,10 @@ Spec dan 3 tiket: `.scratch/fase-9-3-pengingat-akreditasi/`. Skema v3.16 (migrat
 - **Pengingat (tiket 01):** `accreditation:send-expiry-reminders` harian 03.00 (`AccreditationExpiryReminder`). Sasaran: catatan akreditasi terbaru tiap jurnal aktif yang punya tanggal berakhir. Admin Jurnal aktif menerima notifikasi (`accreditation_expiring`, `accreditation_expired`; in-app + email) pada ambang `config/accreditation.php` (`ACCREDITATION_REMINDER_DAYS`, bawaan 90,30,7), sekali per ambang per masa berlaku, lalu sekali saat berakhir. Pemeriksaan yang terlewat hanya mengirim ambang terdekat. Dedup lewat `accreditation_reminder_logs`; mengubah `valid_until` menghitung ulang. Tautan notifikasi ke isian akreditasi di Atur Jurnal.
 - **Status (tiket 02):** `JournalAccreditation::status()` (`valid`, `expiring` <= 90 hari, `expired`, `incomplete`) dipakai bersama. Daftar jurnal Admin Sistem punya penanda dan filter `accreditation_status`; Atur Jurnal dan form Admin Sistem menampilkan `x-accreditation-alert` di atas halaman. Akreditasi hasil migrasi lama tanpa SK dan tanggal berakhir ditandai "Perlu dilengkapi".
 - **Data demo (tiket 03):** tiga jurnal contoh berstatus segera berakhir, berakhir, dan perlu dilengkapi; Admin Jurnal demo ditugaskan ke ketiganya agar pengingat punya penerima.
+
+### Kebijakan akses dan jenis peer review dikunci
+- Panel Kebijakan (Atur Jurnal dan form Admin Sistem) tidak lagi berisi pilihan kebijakan akses dan jenis peer review; keduanya tampil sebagai info (`x-journal-policy-info`): **Open access** dan **Double blind**. Sebelumnya pilihan lain hanya mengubah badge beranda, tidak perilaku aplikasi.
+- `JournalRequest` tidak lagi menerima `access_policy` dan `review_type`; nilai yang dikirim diabaikan. Kolom tetap ada dengan bawaan `open_access` dan `double_blind`.
 
 ### Perbaikan setelah uji pengguna
 - Tombol X dipindah ke dalam kartu login/register (komponen baru `auth-card`).
@@ -374,6 +379,7 @@ Spec dan 3 tiket: `.scratch/fase-9-3-pengingat-akreditasi/`. Skema v3.16 (migrat
 61. **Pergantian Section Editor:** EIC dan Admin Jurnal (bukan penulis naskah), naskah punya SE dan belum berstatus akhir; kandidat dari `Section::assignableEditors()` minus SE sekarang dan penulis/co-author. Admin Jurnal tidak membuka isi naskah (halaman Penugasan Editor hanya identitas, status, SE).
 62. **Penerbitan otomatis (memperbarui keputusan 50):** scheduler menerbitkan edisi `scheduled` yang tanggalnya tiba lewat jalur `IssuePublisher::publish` yang sama dengan tombol manual, tanpa pelaku (Sistem); pemeriksaan "naskah tulisan EIC pelaku" dilewati karena sudah diperiksa saat penjadwalan.
 63. **Draft terbengkalai:** idle diukur dari perubahan data atau unggahan berkas terakhir; penghapusan selalu didahului peringatan penuh. Penanda peringatan (`draft_warned_at`) ditulis lewat query builder agar tidak menggeser `updated_at`.
+64. **Kebijakan jurnal tetap:** semua jurnal open access (PDF artikel terbit bebas diunduh) dan double blind. Pilihan `single_blind`, `open`, `delayed_open_access`, `subscription` ditutup sampai perilakunya benar-benar diterapkan; data lama dengan nilai itu tetap diperlakukan double blind dan open access.
 
 ---
 

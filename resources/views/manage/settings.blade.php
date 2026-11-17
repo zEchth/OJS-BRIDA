@@ -96,10 +96,7 @@
 
         <x-panel title="Kebijakan" subtitle="Akses, peer review, dan pendaftaran Author.">
             <div class="grid gap-5 p-5 sm:grid-cols-2">
-                <x-select size="compact" name="access_policy" label="Kebijakan akses" :value="$journal->access_policy"
-                          :options="['open_access' => 'Open access', 'delayed_open_access' => 'Delayed open access', 'subscription' => 'Berlangganan']" />
-                <x-select size="compact" name="review_type" label="Jenis peer review" :value="$journal->review_type"
-                          :options="['double_blind' => 'Double blind', 'single_blind' => 'Single blind', 'open' => 'Open review']" />
+                <x-journal-policy-info />
 
                 <div class="sm:col-span-2">
                     <x-checkbox name="accepting_submissions" value="1" :checked="$accepting"

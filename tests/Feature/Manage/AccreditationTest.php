@@ -15,8 +15,6 @@ function accreditationPayload(Journal $journal, array $extra = []): array
     return $extra + [
         'name'                      => $journal->name,
         'contact_email'             => 'redaksi@example.test',
-        'access_policy'             => 'open_access',
-        'review_type'               => 'double_blind',
         'accreditation_rank'        => '2',
         'accreditation_sk'          => 'SK-123/E5/2025',
         'accreditation_valid_from'  => today()->subMonth()->toDateString(),
@@ -61,8 +59,8 @@ describe('menyimpan akreditasi', function () {
 
     it('membolehkan peringkat kosong tanpa isian lain', function () {
         $this->actingAs($this->admin)->put($this->url, [
-            'name'        => $this->journal->name, 'contact_email' => 'redaksi@example.test', 'access_policy' => 'open_access',
-            'review_type' => 'double_blind', 'accreditation_rank' => '',
+            'name'               => $this->journal->name, 'contact_email' => 'redaksi@example.test',
+            'accreditation_rank' => '',
         ])->assertSessionHasNoErrors();
 
         expect($this->journal->accreditations()->count())->toBe(0);
@@ -99,7 +97,7 @@ describe('riwayat', function () {
         JournalAccreditation::factory()->for($this->journal)->rank(3)->create();
 
         $this->actingAs($this->admin)->put($this->url, [
-            'name' => $this->journal->name, 'contact_email' => 'redaksi@example.test', 'access_policy' => 'open_access', 'review_type' => 'double_blind',
+            'name' => $this->journal->name, 'contact_email' => 'redaksi@example.test',
         ])->assertSessionHasNoErrors();
 
         expect($this->journal->accreditations()->count())->toBe(1);

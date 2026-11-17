@@ -48,8 +48,7 @@ class JournalController extends Controller
     {
         $journal = new Journal([
             'allow_author_self_register' => true,
-            'access_policy'              => 'open_access',
-            'review_type'                => 'double_blind',
+            'accepting_submissions'      => true,
             'status'                     => Journal::STATUS_PENDING,
             'is_featured'                => false,
         ]);

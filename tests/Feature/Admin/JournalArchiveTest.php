@@ -27,8 +27,6 @@ function journalFormPayload(Journal $journal, string $status): array
         'name'          => $journal->name,
         'slug'          => $journal->slug,
         'contact_email' => $journal->contact_email,
-        'access_policy' => 'open_access',
-        'review_type'   => 'double_blind',
         'status'        => $status,
     ];
 }

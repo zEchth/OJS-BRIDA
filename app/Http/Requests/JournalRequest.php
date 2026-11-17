@@ -21,6 +21,7 @@ class JournalRequest extends FormRequest
     {
         $this->merge([
             'allow_author_self_register' => $this->boolean('allow_author_self_register'),
+            'accepting_submissions'      => $this->boolean('accepting_submissions'),
             'is_featured'                => $this->boolean('is_featured'),
             // Slug dari input, atau dibuat otomatis dari nama bila dikosongkan
             'slug' => Str::slug((string) ($this->input('slug') ?: $this->input('name'))),
@@ -52,9 +53,8 @@ class JournalRequest extends FormRequest
             'contact_email'              => ['required', 'email', 'max:100'],
             'website'                    => ['nullable', 'url', 'max:255'],
             'doi_prefix'                 => ['nullable', 'regex:/^10\.\d{4,9}$/'],
-            'access_policy'              => ['required', Rule::in(['open_access', 'delayed_open_access', 'subscription'])],
-            'review_type'                => ['required', Rule::in(['double_blind', 'single_blind', 'open'])],
             'allow_author_self_register' => ['boolean'],
+            'accepting_submissions'      => ['boolean'],
             'is_featured'                => ['boolean'],
             'status'                     => ['required', Rule::in(['pending_config', 'active', 'archived'])],
         ];
@@ -88,8 +88,6 @@ class JournalRequest extends FormRequest
             'contact_email'             => 'email kontak',
             'website'                   => 'situs web',
             'doi_prefix'                => 'prefix DOI',
-            'access_policy'             => 'kebijakan akses',
-            'review_type'               => 'jenis review',
             'status'                    => 'status',
             'accreditation_rank'        => 'peringkat akreditasi',
             'accreditation_sk'          => 'nomor SK',
