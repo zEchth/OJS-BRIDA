@@ -10,7 +10,7 @@
     <div class="border-b border-line px-4 py-2 text-xs">
         <span class="font-semibold text-ink">Revisi ke-{{ $activeRevision->revision_number }}</span>
         @if ($activeRevision->due_date)
-            <span class="ml-2 text-muted">Tenggat {{ $activeRevision->due_date->translatedFormat('j F Y') }}</span> <x-due-badge :at="$activeRevision->due_date" />
+            <span class="ml-2 text-muted">Tenggat {{ $activeRevision->due_date->translatedFormat('j F Y') }}</span> <x-due-badge :at="$activeRevision->due_date" urgent-only />
         @endif
     </div>
 

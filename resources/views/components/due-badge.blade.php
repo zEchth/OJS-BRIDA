@@ -1,7 +1,8 @@
 {{-- components/due-badge.blade.php
      Tenggat: teks biasa -> "N hari lagi" (kuning, <= 3 hari) -> "Terlambat N hari" (merah).
-     Arahkan kursor ke badge untuk melihat tanggal lengkap. --}}
-@props(['at' => null])
+     Arahkan kursor ke badge untuk melihat tanggal lengkap.
+     Prop urgentOnly: hanya tampil bila sudah terlambat atau sisa <= 3 hari (tanpa mengulang tanggal bila tanggalnya sudah ditulis di sebelahnya). --}}
+@props(['at' => null, 'urgentOnly' => false])
 
 @php
     $due  = $at ? \Illuminate\Support\Carbon::parse($at) : null;
@@ -10,11 +11,11 @@
 @endphp
 
 @if (! $due)
-    <span class="text-muted">-</span>
+    @unless ($urgentOnly)<span class="text-muted">-</span>@endunless
 @elseif ($due->isPast())
     <x-badge tone="bad" :title="$full">Terlambat {{ max($days, 1) }} hari</x-badge>
 @elseif ($due->lte(now()->addDays(3)))
     <x-badge tone="warn" :title="$full">{{ max($days, 1) }} hari lagi</x-badge>
-@else
+@elseif (! $urgentOnly)
     <span class="text-sm tabular-nums text-ink/80" title="{{ $full }}">{{ $due->translatedFormat('d M Y') }}</span>
 @endif
