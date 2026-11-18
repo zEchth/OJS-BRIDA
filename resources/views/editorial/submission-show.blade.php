@@ -328,7 +328,7 @@
     </div>
     <x-side-panel model="historyOpen" title="Riwayat naskah" readonly width="max-w-xl">
         @if ($history->isEmpty())
-            <p class="text-xs text-muted">Belum ada riwayat.</p>
+            <p class="text-sm text-muted">Belum ada riwayat.</p>
         @else
             <ol>
                 @foreach ($history->reverse() as $log)
@@ -337,14 +337,14 @@
                             <span class="absolute bottom-0 left-[0.3125rem] top-3 w-px bg-line-strong" aria-hidden="true"></span>
                         @endunless
                         <span class="absolute left-0 top-1.5 h-[0.6875rem] w-[0.6875rem] rounded-full {{ ($log->from_status || $log->to_status) ? 'bg-gold' : 'bg-info' }}" aria-hidden="true"></span>
-                        <p class="text-xs font-bold text-ink">{{ $actions[$log->action] ?? $log->action }}</p>
+                        <p class="text-sm font-bold text-ink">{{ $actions[$log->action] ?? $log->action }}</p>
                         @if ($log->from_status || $log->to_status)
-                            <p class="text-xs text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
+                            <p class="text-sm text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
                         @endif
                         @if ($log->description)
-                            <p class="whitespace-pre-line text-xs text-ink/80">{{ $log->description }}</p>
+                            <p class="whitespace-pre-line text-sm text-ink/80">{{ $log->description }}</p>
                         @endif
-                        <p class="text-xs text-muted">{{ $log->user?->name ?? 'Sistem' }} · {{ \App\Support\Wita::format($log->created_at) }}</p>
+                        <p class="text-sm text-muted">{{ $log->user?->name ?? 'Sistem' }} · {{ \App\Support\Wita::format($log->created_at) }}</p>
                     </li>
                 @endforeach
             </ol>

@@ -124,7 +124,7 @@
 
         <x-side-panel model="historyOpen" title="Riwayat copyediting" readonly width="max-w-xl">
             @if ($copyHistory->isEmpty())
-                <p class="text-xs text-muted">Belum ada riwayat.</p>
+                <p class="text-sm text-muted">Belum ada riwayat.</p>
             @else
                 <ol>
                     @foreach ($copyHistory->reverse() as $log)
@@ -133,11 +133,11 @@
                                 <span class="absolute bottom-0 left-[0.3125rem] top-3 w-px bg-line-strong" aria-hidden="true"></span>
                             @endunless
                             <span class="absolute left-0 top-1.5 h-[0.6875rem] w-[0.6875rem] rounded-full {{ $dotTone[$log->action] ?? 'bg-info' }}" aria-hidden="true"></span>
-                            <p class="text-xs font-bold text-ink">{{ $copyActions[$log->action] ?? $log->action }}</p>
+                            <p class="text-sm font-bold text-ink">{{ $copyActions[$log->action] ?? $log->action }}</p>
                             @if ($log->description)
-                                <p class="whitespace-pre-line text-xs text-ink/80">{{ $log->description }}</p>
+                                <p class="whitespace-pre-line text-sm text-ink/80">{{ $log->description }}</p>
                             @endif
-                            <p class="text-xs text-muted">{{ $log->user?->name ?? 'Sistem' }} · {{ \App\Support\Wita::format($log->created_at) }}</p>
+                            <p class="text-sm text-muted">{{ $log->user?->name ?? 'Sistem' }} · {{ \App\Support\Wita::format($log->created_at) }}</p>
                         </li>
                     @endforeach
                 </ol>
