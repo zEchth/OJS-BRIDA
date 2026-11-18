@@ -60,7 +60,8 @@
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
 
-    <x-panel class="mb-6">
+    <x-panel class="sticky top-24 z-20 mb-6" x-data="{ stuck: false }" x-init="stuck = $el.getBoundingClientRect().top <= 97" x-on:scroll.window.passive="stuck = $el.getBoundingClientRect().top <= 97"
+             x-bind:class="stuck && 'shadow-[0_10px_24px_-8px_rgb(15_27_51/0.4)]!'">
         @php $revisionFiles = isset($revisions) ? $revisions->flatMap(fn ($rev) => $rev->files->map(fn ($f) => [$rev, $f])) : collect(); @endphp
         @php
             $copyeditFiles = ($copyeditingPanel ?? null)['files'] ?? collect();
@@ -79,7 +80,7 @@
                         <x-icon name="chevron-down" class="h-3.5 w-3.5 transition" x-bind:class="open && 'rotate-180'" />
                     </button>
                 </div>
-                <ul x-show="open" x-cloak class="mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
+                <ul x-show="open" x-cloak class="mt-2 max-h-72 divide-y divide-line overflow-y-auto rounded-lg border border-line-strong bg-white">
                     @foreach ($files as $file)
                         <li>
                             <x-file-card :name="$file->file_name" :url="route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file])"

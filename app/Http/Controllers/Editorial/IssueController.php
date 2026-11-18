@@ -154,7 +154,7 @@ class IssueController extends Controller
             return $this->backToShow($journal, $issue)->withErrors([$e->field ?? 'issue' => $e->getMessage()]);
         }
 
-        return $this->backToShow($journal, $issue)->with('status', 'Artikel dimasukkan ke edisi.');
+        return $this->backToShow($journal, $issue)->with('status', 'Artikel dimasukkan ke edisi.')->with('open_add', true);
     }
 
     public function removeArticle(Request $request, Journal $journal, Issue $issue, IssueArticle $article, IssueComposer $composer): RedirectResponse

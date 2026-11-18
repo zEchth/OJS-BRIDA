@@ -5,7 +5,7 @@
         <x-button size="sm" :href="route('journal.editorial.issues.index', $journal)">&larr; Edisi</x-button>
     </x-slot:actions>
 
-    <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+    <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <x-badge :tone="$issue->statusTone()">{{ $issue->statusLabel() }}</x-badge>
         @if ($issue->title)<span class="font-semibold text-ink">{{ $issue->title }}</span>@endif
         @if ($issue->published_at)<span class="text-muted">{{ $issue->isPublished() ? 'Terbit '.\App\Support\Wita::format($issue->published_at) : 'Dijadwalkan '.\App\Support\Wita::date($issue->published_at) }}</span>@endif
@@ -26,12 +26,12 @@
             <x-panel title="Penerbitan">
                 <x-slot:actions>
                     @can('schedule', $issue)
-                        <x-button type="button" variant="outline" size="xs" class="py-1.5!" x-on:click="scheduleOpen = true">Jadwalkan terbit</x-button>
+                        <x-button type="button" variant="outline" size="sm" x-on:click="scheduleOpen = true">Jadwalkan terbit</x-button>
                     @endcan
                     @can('publish', $issue)
                         <form method="POST" action="{{ route('journal.editorial.issues.publish', [$journal, $issue]) }}" data-confirm="Terbitkan {{ $issue->label() }} sekarang? Semua artikelnya terbit dan tidak dapat ditarik kembali.">
                             @csrf
-                            <x-button type="submit" variant="gold" size="xs" class="py-1.5!">Terbitkan sekarang</x-button>
+                            <x-button type="submit" variant="gold" size="sm">Terbitkan sekarang</x-button>
                         </form>
                     @endcan
                     @can('unschedule', $issue)
@@ -45,7 +45,7 @@
 
             @can('schedule', $issue)
                 <x-form-modal model="scheduleOpen" title="Jadwalkan terbit" :action="route('journal.editorial.issues.schedule', [$journal, $issue])" submit="Jadwalkan" width="max-w-md">
-                    <p class="text-xs text-muted">Edisi terbit otomatis pada tanggal yang dipilih. Semua artikelnya ikut berstatus terjadwal.</p>
+                    <p class="text-sm text-muted">Edisi terbit otomatis pada tanggal yang dipilih. Semua artikelnya ikut berstatus terjadwal.</p>
                     <x-input size="compact" type="date" name="scheduled_for" label="Tanggal terbit" required :value="old('scheduled_for')" />
                 </x-form-modal>
             @endcan
@@ -64,11 +64,14 @@
         </x-alert>
     @endif
 
-    <div class="space-y-3">
-        <x-panel title="Artikel dalam edisi" icon="layers" subtitle="Urutan tampil sesuai nomor. Halaman diisi lalu disimpan sekaligus.">
-            @if ($articles->isEmpty())
-                <p class="px-3 py-3 text-xs text-muted">Belum ada artikel. Masukkan artikel siap dijadwalkan dari daftar di samping.</p>
-            @else
+    <div class="space-y-3" x-data="{ addOpen: {{ session('open_add') ? 'true' : 'false' }} }">
+        <x-panel title="Artikel dalam edisi" icon="layers">
+            @if ($canCompose)
+                <x-slot:actions>
+                    <x-button type="button" variant="gold" size="sm" x-on:click="addOpen = true"><x-icon name="plus" class="h-4 w-4" /> Tambah artikel{{ $candidates->isNotEmpty() ? ' ('.$candidates->count().')' : '' }}</x-button>
+                </x-slot:actions>
+            @endif
+            @if ($articles->isNotEmpty())
                 <x-table>
                     <x-slot:head>
                         <tr>
@@ -83,20 +86,20 @@
                         <tr>
                             <td class="px-3 py-2 tabular-nums text-ink/80">{{ $article->sequence }}</td>
                             <td class="max-w-xs px-3 py-2">
-                                <p class="line-clamp-2 text-xs font-semibold text-ink" title="{{ $article->submission->display_title }}">{{ $article->submission->display_title }}</p>
-                                <p class="text-[0.6875rem] text-muted">{{ $article->submission->display_id }} · {{ $article->submission->author->name }}@if ($own) · Anda penulisnya, hanya EIC lain yang dapat mengaturnya @endif</p>
+                                <p class="line-clamp-2 text-sm font-semibold text-ink" title="{{ $article->submission->display_title }}">{{ $article->submission->display_title }}</p>
+                                <p class="text-xs text-muted">{{ $article->submission->display_id }} · {{ $article->submission->author->name }}@if ($own) · Anda penulisnya, hanya EIC lain yang dapat mengaturnya @endif</p>
                             </td>
                             <td class="whitespace-nowrap px-3 py-2">
                                 @if ($canCompose && ! $own)
                                     <span class="inline-flex items-center gap-1">
                                         <input form="pages-form" name="pages[{{ $article->id }}][start]" value="{{ old('pages.'.$article->id.'.start', $article->page_start) }}" aria-label="Halaman awal {{ $article->submission->display_id }}" maxlength="20"
-                                               class="w-14 rounded-md border border-control bg-white px-2 py-1 text-xs text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
+                                               class="w-14 rounded-md border border-control bg-white px-2 py-1 text-sm text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
                                         <span class="text-muted">–</span>
                                         <input form="pages-form" name="pages[{{ $article->id }}][end]" value="{{ old('pages.'.$article->id.'.end', $article->page_end) }}" aria-label="Halaman akhir {{ $article->submission->display_id }}" maxlength="20"
-                                               class="w-14 rounded-md border border-control bg-white px-2 py-1 text-xs text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
+                                               class="w-14 rounded-md border border-control bg-white px-2 py-1 text-sm text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
                                     </span>
                                 @else
-                                    <span class="text-xs text-ink/80">{{ $article->page_start ? $article->page_start.($article->page_end ? '–'.$article->page_end : '') : '-' }}</span>
+                                    <span class="text-sm text-ink/80">{{ $article->page_start ? $article->page_start.($article->page_end ? '–'.$article->page_end : '') : '-' }}</span>
                                 @endif
                             </td>
                             @if ($canCompose)
@@ -134,20 +137,24 @@
                         <x-button type="submit" variant="gold" size="sm">Simpan halaman</x-button>
                     </form>
                 @endif
+            @else
+                <x-empty-state class="m-4 py-8!" icon="layers" title="Belum ada artikel">
+                    Artikel yang sudah siap dijadwalkan akan tersedia untuk dimasukkan ke edisi ini.
+                </x-empty-state>
             @endif
         </x-panel>
 
         @if ($canCompose)
-            <x-panel title="Siap dimasukkan" icon="plus" subtitle="Artikel di production dengan galley PDF, bahasa, dan lisensi terisi.">
+            <x-side-panel model="addOpen" title="Tambah artikel ke edisi" readonly width="max-w-xl">
                 @if ($candidates->isEmpty())
-                    <p class="px-3 py-3 text-xs text-muted">Belum ada artikel siap. Artikel harus sudah di tahap production (copyediting ditutup), punya galley PDF, serta bahasa dan lisensi terisi di tab Produksi. Naskah yang Anda tulis sendiri tidak ditampilkan.</p>
+                    <p class="text-sm text-muted">Belum ada artikel siap. Artikel harus sudah di tahap production (copyediting ditutup), punya galley PDF, serta bahasa dan lisensi terisi di tab Produksi. Naskah yang Anda tulis sendiri tidak ditampilkan.</p>
                 @else
-                    <ul class="divide-y divide-line">
+                    <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
                         @foreach ($candidates as $candidate)
                             <li class="flex items-center justify-between gap-3 px-3 py-2">
                                 <span class="min-w-0">
-                                    <span class="line-clamp-2 text-xs font-semibold text-ink" title="{{ $candidate->display_title }}">{{ $candidate->display_title }}</span>
-                                    <span class="text-[0.6875rem] text-muted">{{ $candidate->display_id }} · {{ $candidate->author->name }}</span>
+                                    <span class="line-clamp-2 text-sm font-semibold text-ink" title="{{ $candidate->display_title }}">{{ $candidate->display_title }}</span>
+                                    <span class="text-xs text-muted">{{ $candidate->display_id }} · {{ $candidate->author->name }}</span>
                                 </span>
                                 <form method="POST" action="{{ route('journal.editorial.issues.articles.store', [$journal, $issue]) }}">
                                     @csrf
@@ -158,7 +165,7 @@
                         @endforeach
                     </ul>
                 @endif
-            </x-panel>
+            </x-side-panel>
         @endif
     </div>
 
