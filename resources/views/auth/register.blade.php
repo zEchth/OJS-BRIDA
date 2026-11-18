@@ -9,6 +9,18 @@
             <x-input name="password" type="password" label="Password" hint="Minimal 8 karakter." required autocomplete="new-password" />
             <x-input name="password_confirmation" type="password" label="Konfirmasi Password" required autocomplete="new-password" />
 
+            @if ($privacyPolicy)
+                <div>
+                    <x-checkbox name="privacy" value="1" :checked="(bool) old('privacy')" required>
+                        Saya telah membaca dan menyetujui
+                        <a href="{{ route('site.privacy') }}" target="_blank" rel="noopener" class="text-gold underline-offset-2 hover:text-gold-dark hover:underline">Kebijakan Privasi</a>.
+                    </x-checkbox>
+                    @error('privacy')
+                        <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p>
+                    @enderror
+                </div>
+            @endif
+
             <x-button type="submit" class="w-full">Buat Akun</x-button>
         </form>
 

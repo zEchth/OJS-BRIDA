@@ -27,6 +27,7 @@ class SitePageController extends Controller
             'title'    => $page?->title ?? ucfirst($slug),
             'html'     => RichText::render($live?->content),
             'journals' => $slug === 'akreditasi' ? $catalog->accreditedJournals() : null,
+            'since'    => $slug === SitePage::PRIVACY ? $live?->effective_at : null,
         ]);
     }
 

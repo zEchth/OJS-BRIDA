@@ -23,8 +23,8 @@ beforeEach(function () {
 });
 
 describe('halaman otomatis', function () {
-    it('menyediakan ketiga halaman portal dari migration', function () {
-        expect(SitePage::whereIn('slug', SitePage::SLUGS)->count())->toBe(3);
+    it('menyediakan keempat halaman portal dari migration', function () {
+        expect(SitePage::whereIn('slug', SitePage::SLUGS)->count())->toBe(4);
     });
 
     it('menampilkan daftar tiga halaman dengan status dan aksi ubah, tanpa aksi hapus', function () {

@@ -308,6 +308,12 @@ Spec dan 4 tiket: `.scratch/lisensi-artikel-jurnal/`. Skema v3.18 (migration `ad
 - Pemegang hak cipta (Penulis atau Jurnal, bawaan Penulis) diatur di Atur Jurnal, ikut disetujui author, dan tampil di halaman artikel sebagai "© tahun pemegang" (`Submission::copyrightNotice()`).
 - Deposit Crossref memuat `ai:program` AccessIndicators (free_to_read dan license_ref `vor`), divalidasi terhadap `crossref5.3.1.xsd` resmi.
 
+### Kebijakan Privasi dan persetujuan pengguna (18 November 2026)
+Spec dan tiket: `.scratch/kebijakan-privasi/`. Skema v3.19 (migration `add_privacy_policy_consent`). Database dev: `php artisan migrate`.
+- Halaman portal **Kebijakan Privasi** (`/kebijakan-privasi`) berisi draf nonaktif mengacu UU PDP; teks dalam [kurung siku] harus dilengkapi dan disahkan BRIDA sebelum diaktifkan.
+- Saat diaktifkan: registrasi wajib mencentang persetujuan (`users.privacy_accepted_at`), pengguna lama diarahkan sekali ke `/privacy-consent` oleh middleware `privacy`, footer portal menautkan kebijakan.
+- Mengubah teks: Admin Sistem → Halaman Portal → Kebijakan Privasi → Edit. Perbaikan kecil langsung tampil; perubahan penting memakai centang "minta semua pengguna menyetujui ulang" (memperbarui `site_pages.effective_at`).
+
 ### Kebijakan akses dan jenis peer review dikunci
 - Panel Kebijakan (Atur Jurnal dan form Admin Sistem) tidak lagi berisi pilihan kebijakan akses dan jenis peer review; keduanya tampil sebagai info (`x-journal-policy-info`): **Open access** dan **Double blind**. Sebelumnya pilihan lain hanya mengubah badge beranda, tidak perilaku aplikasi.
 - `JournalRequest` tidak lagi menerima `access_policy` dan `review_type`; nilai yang dikirim diabaikan. Kolom tetap ada dengan bawaan `open_access` dan `double_blind`.
@@ -405,6 +411,8 @@ Hanya tampilan dan alur; tidak ada perubahan skema.
 65. **Edit lewat detail:** halaman pengelolaan Admin Sistem dibuka sebagai detail hanya baca; perubahan lewat tombol Edit yang membuka panel samping (isian panjang atau editor) atau modal (isian pendek). Aksi langsung seperti peran dan tautan reset password tetap di halaman detail. Form Tambah jurnal tetap halaman penuh.
 
 66. **Lisensi dan hak cipta artikel (memperbarui keputusan 49):** lisensi dan pemegang hak cipta ditetapkan jurnal (satu per jurnal) dan disetujui author di langkah Persyaratan; author yang tidak setuju tidak bisa mengirim. Keduanya disalin ke naskah sehingga perubahan pengaturan jurnal tidak mengubah naskah terkirim atau artikel terbit. Lisensi tersetujui tidak bisa diganti SE di production dan dikirim ke Crossref. Pengecualian per naskah (EIC dengan alasan, riwayat, dan notifikasi author) dan formulir bertanda tangan sengaja tidak dibuat.
+67. **Persetujuan Kebijakan Privasi:** baru diminta setelah Admin Sistem mengaktifkan halaman Kebijakan Privasi; versi = `site_pages.effective_at`, diperbarui hanya bila Admin Sistem memintanya (bukan setiap kali teks diubah). Tanpa persetujuan, area login tidak dapat dipakai (hanya bisa keluar). Hanya persetujuan terakhir yang disimpan.
+
 ---
 
 ## 6. Akun uji (password: `password`)

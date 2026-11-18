@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.18  (lisensi artikel jurnal)
+-- Versi   : 3.19  (kebijakan privasi)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,8 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.19 site_pages: tambah effective_at (tanggal berlaku Kebijakan Privasi) dan baris slug kebijakan-privasi (draf,
+--       nonaktif). users: tambah privacy_accepted_at (waktu persetujuan Kebijakan Privasi). Tidak ada tabel baru.
 -- v3.18 journals: tambah license_url (lisensi artikel yang ditetapkan jurnal) dan copyright_holder (author|journal,
 --       default author). submissions: tambah license_url dan copyright_holder (yang disetujui author di langkah
 --       Persyaratan; dipakai saat production dan di halaman artikel). Tidak ada tabel baru.
@@ -110,6 +112,7 @@ CREATE TABLE `users` (
   `email` VARCHAR(255) NOT NULL COMMENT 'Unik, dipakai login & notifikasi',
   `pending_email` VARCHAR(255) NULL COMMENT 'Email baru yang menunggu konfirmasi lewat link; email tetap berlaku sampai dikonfirmasi',
   `email_verified_at` TIMESTAMP NULL,
+  `privacy_accepted_at` TIMESTAMP NULL COMMENT 'Waktu menyetujui Kebijakan Privasi; perlu setuju ulang bila lebih awal dari site_pages.effective_at',
   `password` VARCHAR(255) NOT NULL COMMENT 'Hash (bcrypt/argon2)',
   `affiliation` VARCHAR(255) NULL,
   `country` CHAR(2) NULL COMMENT 'ISO 3166-1 alpha-2',
@@ -397,10 +400,11 @@ CREATE TABLE `publication_flow_steps` (
 
 CREATE TABLE `site_pages` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `slug` VARCHAR(50) NOT NULL COMMENT 'tentang | legalitas | akreditasi (tetap)',
+  `slug` VARCHAR(50) NOT NULL COMMENT 'tentang | legalitas | akreditasi | kebijakan-privasi (tetap)',
   `title` VARCHAR(150) NOT NULL,
   `content` LONGTEXT NULL COMMENT 'HTML hasil sanitasi',
   `is_active` TINYINT(1) NOT NULL DEFAULT 0,
+  `effective_at` TIMESTAMP NULL COMMENT 'Kebijakan Privasi: berlaku sejak (versi yang wajib disetujui); NULL = belum berlaku',
   `sort_order` INT UNSIGNED NOT NULL DEFAULT 0,
   `created_at` TIMESTAMP NULL,
   `updated_at` TIMESTAMP NULL,

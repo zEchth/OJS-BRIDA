@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\PrivacyConsentController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Author\ContributorController;
 use App\Http\Controllers\Author\CopyeditController as AuthorCopyeditController;
@@ -70,10 +71,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/cari', [PortalController::class, 'index'])->name('portal');
 
-// Halaman portal (Tentang, Legalitas, Akreditasi); isi diatur Admin Sistem
+// Halaman portal (Tentang, Legalitas, Akreditasi, Kebijakan Privasi); isi diatur Admin Sistem
 Route::get('/tentang', [SitePageController::class, 'show'])->defaults('slug', 'tentang')->name('site.tentang');
 Route::get('/legalitas', [SitePageController::class, 'show'])->defaults('slug', 'legalitas')->name('site.legalitas');
 Route::get('/akreditasi', [SitePageController::class, 'show'])->defaults('slug', 'akreditasi')->name('site.akreditasi');
+Route::get('/kebijakan-privasi', [SitePageController::class, 'show'])->defaults('slug', 'kebijakan-privasi')->name('site.privacy');
 Route::get('/media/{file}', [SitePageController::class, 'media'])
     ->where('file', '[A-Za-z0-9\-]+\.(jpg|jpeg|png|webp)')
     ->name('site.media');
@@ -101,10 +103,16 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
+// Persetujuan Kebijakan Privasi (tanpa middleware privacy agar tidak berputar)
+Route::middleware(['auth', 'active'])->group(function () {
+    Route::get('/privacy-consent', [PrivacyConsentController::class, 'show'])->name('privacy.consent');
+    Route::post('/privacy-consent', [PrivacyConsentController::class, 'store'])->name('privacy.consent.store');
+});
+
 // ---------------------------------------------------------------
 // Area login (global): "context" membagikan peran aktif dan menu sidebar ke view
 // ---------------------------------------------------------------
-Route::middleware(['auth', 'active', 'context'])->group(function () {
+Route::middleware(['auth', 'active', 'privacy', 'context'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::post('/context', [ContextController::class, 'update'])->name('context.update');
 
@@ -189,7 +197,7 @@ Route::middleware(['auth', 'active', 'context'])->group(function () {
 // ---------------------------------------------------------------
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', 'active', 'context', 'role:system_admin'])
+    ->middleware(['auth', 'active', 'privacy', 'context', 'role:system_admin'])
     ->group(function () {
         Route::get('/', fn () => redirect()->route('dashboard'))->name('index');
 
@@ -306,7 +314,7 @@ Route::prefix('j/{journal:slug}')
         // Admin Jurnal + Admin Sistem (boleh untuk jurnal yang belum aktif agar bisa dikonfigurasi)
         Route::prefix('manage')
             ->name('manage.')
-            ->middleware(['journal:any', 'auth', 'active', 'context', 'role:journal_admin,system_admin'])
+            ->middleware(['journal:any', 'auth', 'active', 'privacy', 'context', 'role:journal_admin,system_admin'])
             ->group(function () {
                 Route::get('/', fn (Journal $journal) => redirect()->route('dashboard'))->name('index');
 
@@ -405,7 +413,7 @@ Route::prefix('j/{journal:slug}')
         // Editorial (EIC, Section Editor, Admin Jurnal)
         Route::prefix('editorial')
             ->name('editorial.')
-            ->middleware(['journal', 'auth', 'active', 'context', 'role:eic,section_editor,journal_admin'])
+            ->middleware(['journal', 'auth', 'active', 'privacy', 'context', 'role:eic,section_editor,journal_admin'])
             ->group(function () {
                 Route::get('/', fn (Journal $journal) => 'Area Editorial: '.$journal->name)->name('index');
 
@@ -476,7 +484,7 @@ Route::prefix('j/{journal:slug}')
         // Reviewer
         Route::prefix('review')
             ->name('review.')
-            ->middleware(['journal', 'auth', 'active', 'context', 'role:reviewer'])
+            ->middleware(['journal', 'auth', 'active', 'privacy', 'context', 'role:reviewer'])
             ->group(function () {
                 Route::get('/', fn (Journal $journal) => 'Area Reviewer: '.$journal->name)->name('index');
                 Route::get('invitations', [InvitationController::class, 'index'])->name('invitations');
@@ -496,7 +504,7 @@ Route::prefix('j/{journal:slug}')
         // Copy Editor
         Route::prefix('copyediting')
             ->name('copyediting.')
-            ->middleware(['journal', 'auth', 'active', 'context', 'role:copy_editor'])
+            ->middleware(['journal', 'auth', 'active', 'privacy', 'context', 'role:copy_editor'])
             ->group(function () {
                 Route::get('/', [CopyEditorTaskController::class, 'index'])->name('index');
                 Route::get('{submission}', [CopyEditorTaskController::class, 'show'])->name('show');

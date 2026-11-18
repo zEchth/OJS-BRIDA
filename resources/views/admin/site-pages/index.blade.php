@@ -1,7 +1,7 @@
 <x-layouts.app title="Halaman Portal" heading="Halaman Portal">
     @php
         $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
-        $routes  = ['tentang' => 'site.tentang', 'legalitas' => 'site.legalitas', 'akreditasi' => 'site.akreditasi'];
+        $routes  = ['tentang' => 'site.tentang', 'legalitas' => 'site.legalitas', 'akreditasi' => 'site.akreditasi', 'kebijakan-privasi' => 'site.privacy'];
     @endphp
 
     <x-panel title="Halaman portal">

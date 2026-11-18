@@ -2,6 +2,9 @@
     <div class="mx-auto max-w-4xl px-6 py-12">
         <h1 class="text-3xl font-bold tracking-tight text-ink">{{ $title }}</h1>
         <div class="mt-2 h-1 w-14 rounded-full bg-gold" aria-hidden="true"></div>
+        @if ($since)
+            <p class="mt-3 text-sm text-muted">Berlaku sejak {{ \App\Support\Wita::date($since, 'j F Y') }}</p>
+        @endif
 
         @if (filled($html))
             {{-- $html sudah dibersihkan oleh RichText, aman ditampilkan --}}

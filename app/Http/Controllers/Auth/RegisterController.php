@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\SitePage;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,19 +15,27 @@ class RegisterController extends Controller
 {
     public function create(): View
     {
-        return view('auth.register');
+        return view('auth.register', ['privacyPolicy' => SitePage::activePrivacyPolicy()]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'name'        => ['required', 'string', 'max:100'],
-            'email'       => ['required', 'email', 'max:255', 'unique:users,email'],
-            'affiliation' => ['nullable', 'string', 'max:255'],
-            'password'    => ['required', 'confirmed', Password::min(8)],
-        ]);
+        // Persetujuan Kebijakan Privasi hanya diminta setelah kebijakannya diaktifkan Admin Sistem
+        $privacyPolicy = SitePage::activePrivacyPolicy();
 
-        $user = User::create($data); // password di-hash otomatis oleh cast "hashed"
+        $data = $request->validate(
+            [
+                'name'        => ['required', 'string', 'max:100'],
+                'email'       => ['required', 'email', 'max:255', 'unique:users,email'],
+                'affiliation' => ['nullable', 'string', 'max:255'],
+                'password'    => ['required', 'confirmed', Password::min(8)],
+            ] + ($privacyPolicy !== null ? ['privacy' => ['accepted']] : []),
+            ['privacy.accepted' => 'Setujui Kebijakan Privasi untuk membuat akun.']
+        );
+
+        unset($data['privacy']);
+
+        $user = User::create($data + ['privacy_accepted_at' => $privacyPolicy !== null ? now() : null]); // password di-hash otomatis oleh cast "hashed"
 
         Auth::login($user);
         $request->session()->regenerate();

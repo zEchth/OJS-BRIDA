@@ -21,6 +21,7 @@ class User extends Authenticatable
         'email',
         'pending_email',
         'email_verified_at',
+        'privacy_accepted_at',
         'password',
         'affiliation',
         'country',
@@ -40,10 +41,11 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'last_login_at'     => 'datetime',
-            'password'          => 'hashed',
-            'is_active'         => 'boolean',
+            'email_verified_at'   => 'datetime',
+            'privacy_accepted_at' => 'datetime',
+            'last_login_at'       => 'datetime',
+            'password'            => 'hashed',
+            'is_active'           => 'boolean',
         ];
     }
 
@@ -116,6 +118,14 @@ class User extends Authenticatable
 
             return $journal !== null && $assignment->journal_id === $journal->id;
         });
+    }
+
+    /** Pengguna belum menyetujui Kebijakan Privasi yang sedang berlaku (versi terbaru menurut tanggal berlakunya). */
+    public function needsPrivacyConsent(?SitePage $policy = null): bool
+    {
+        $policy ??= SitePage::activePrivacyPolicy();
+
+        return $policy !== null && ($this->privacy_accepted_at === null || $this->privacy_accepted_at->lt($policy->effective_at));
     }
 
     public function hasRole(RoleSlug $role, ?Journal $journal = null): bool

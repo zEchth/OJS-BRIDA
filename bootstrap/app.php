@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsurePrivacyConsent;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\SetCurrentJournal;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'journal' => SetCurrentJournal::class,
             'context' => ShareActiveContext::class,
             'active'  => EnsureUserIsActive::class,
+            'privacy' => EnsurePrivacyConsent::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
