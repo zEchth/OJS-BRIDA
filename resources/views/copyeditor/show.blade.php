@@ -70,7 +70,7 @@
 
             @if ($correcting)
                 <div class="border-b border-line p-3">
-                    <x-comment-card :name="$submission->author->name" role="Author" tone="gold" :at="\App\Support\Wita::format($copyediting->author_responded_at)"><span class="block font-semibold text-warn">Meminta perbaikan</span>@if ($copyediting->author_response_notes){{ $copyediting->author_response_notes }}@endif</x-comment-card>
+                    <x-comment-card :name="$submission->author->name" role="Author" :at="\App\Support\Wita::format($copyediting->author_responded_at)"><span class="block font-semibold text-warn">Meminta perbaikan</span>@if ($copyediting->author_response_notes){{ $copyediting->author_response_notes }}@endif</x-comment-card>
                 </div>
             @endif
 
@@ -125,7 +125,7 @@
                 @endif
             @elseif ($copyediting->copyeditor_notes)
                 <div class="px-3 py-2 text-sm">
-                    <x-comment-card :name="$copyediting->copyeditor?->name ?? 'Copy Editor'" role="Copy Editor" tone="info" :at="$copyediting->sent_to_author_at ? \App\Support\Wita::format($copyediting->sent_to_author_at) : null">{{ $copyediting->copyeditor_notes }}</x-comment-card>
+                    <x-comment-card :name="$copyediting->copyeditor?->name ?? 'Copy Editor'" role="Copy Editor" :at="$copyediting->sent_to_author_at ? \App\Support\Wita::format($copyediting->sent_to_author_at) : null">{{ $copyediting->copyeditor_notes }}</x-comment-card>
                 </div>
             @endif
         </x-panel>

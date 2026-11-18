@@ -7,8 +7,8 @@
 <article class="overflow-hidden rounded-xl border border-dashed border-info/50 bg-info-soft/30">
     <header class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-info/20 px-3 py-2">
         <div class="min-w-0">
-            <h4 class="text-xs font-bold text-ink">Revisi ke-{{ $sent->revision_number }} ({{ $levelLabels[$sent->decision->decision] ?? 'Revisi' }})</h4>
-            <p class="text-[0.6875rem] text-muted">
+            <h4 class="text-sm font-bold text-ink">Revisi ke-{{ $sent->revision_number }} ({{ $levelLabels[$sent->decision->decision] ?? 'Revisi' }})</h4>
+            <p class="text-xs text-muted">
                 @if ($sent->submitted_at) Dikirim author {{ \App\Support\Wita::format($sent->submitted_at) }} @endif
                 @if ($sent->due_date) · tenggat {{ $sent->due_date->translatedFormat('j F Y') }} @endif
             </p>
@@ -16,7 +16,7 @@
         <x-badge :tone="$sent->status === 'checked' ? 'ok' : 'warn'" class="ml-auto">{{ $sent->status === 'checked' ? 'Sudah diperiksa' : 'Menunggu pemeriksaan' }}</x-badge>
     </header>
 
-    <dl class="divide-y divide-info/15 text-xs">
+    <dl class="divide-y divide-info/15 text-sm">
         <div class="grid gap-1 px-3 py-2 sm:grid-cols-4"><dt class="flex items-start gap-1.5 font-semibold text-ink/70"><x-icon name="user" class="mt-0.5 h-3 w-3 shrink-0" /> Balasan author</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $sent->author_response }}</dd></div>
         <div class="grid gap-1 px-3 py-2 sm:grid-cols-4">
             <dt class="flex items-start gap-1.5 font-semibold text-ink/70"><x-icon name="paperclip" class="mt-0.5 h-3 w-3 shrink-0" /> Berkas revisi</dt>
@@ -24,7 +24,7 @@
                 <ul class="space-y-1">
                     @foreach ($sent->files as $file)
                         <li><a href="{{ route($dlRoute, [$journal, $submission, $file]) }}" class="font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                            <span class="text-[0.6875rem] text-muted">{{ $file->revisionLabel() }} · {{ $size($file->file_size ?? 0) }}</span></li>
+                            <span class="text-xs text-muted">{{ $file->revisionLabel() }} · {{ $size($file->file_size ?? 0) }}</span></li>
                     @endforeach
                 </ul>
             </dd>

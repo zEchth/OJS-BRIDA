@@ -42,6 +42,20 @@
             <span class="font-semibold text-ink/70">Tenggat tahap</span>
             <x-due-badge :at="$submission->due_at" />
             <x-button type="button" variant="outline" size="sm" x-on:click="historyOpen = true"><x-icon name="history" class="h-3.5 w-3.5" /> Riwayat <span class="rounded-full bg-sand px-1.5 text-[0.625rem] font-bold text-ink/70">{{ $history->count() }}</span></x-button>
+            @if ($canTerminate ?? false)
+                <span class="contents"
+                      x-data="{ terminateOpen: {{ $errors->hasAny(['termination', 'termination_reason']) ? 'true' : 'false' }} }"
+                      x-on:keydown.escape.window="terminateOpen = false">
+                    <x-button type="button" variant="danger" size="sm" x-on:click="terminateOpen = true">Hentikan naskah</x-button>
+
+                    <x-form-modal model="terminateOpen" title="Hentikan naskah" :action="route('journal.editorial.submissions.terminate', [$journal, $submission])"
+                                  submit="Hentikan naskah" variant="danger"
+                                  confirm="Hentikan naskah ini? Naskah dikeluarkan dari edisi dan tugas copyediting dibatalkan. Tindakan ini tidak dapat dibatalkan.">
+                        <x-termination-guidance />
+                        <x-textarea size="compact" name="termination_reason" label="Alasan penghentian" required rows="4" maxlength="2000" :value="old('termination_reason')" hint="Alasan ini dicatat di riwayat dan dikirim ke author." />
+                    </x-form-modal>
+                </span>
+            @endif
         </span>
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
@@ -199,23 +213,6 @@
         @if ($wantsRecomm) @include('editorial.partials.recommendation-form') @endif
         @if ($wantsCheck) @include('editorial.partials.revision-check-form') @endif
         @if ($wantsDecide) @include('editorial.partials.decision-form') @endif
-    @endif
-
-    @if ($canTerminate ?? false)
-        <div class="mb-2"
-             x-data="{ terminateOpen: {{ $errors->hasAny(['termination', 'termination_reason']) ? 'true' : 'false' }} }"
-             x-on:keydown.escape.window="terminateOpen = false">
-            <div class="flex justify-end">
-                <x-button type="button" variant="danger" size="sm" x-on:click="terminateOpen = true">Hentikan naskah</x-button>
-            </div>
-
-            <x-form-modal model="terminateOpen" title="Hentikan naskah" :action="route('journal.editorial.submissions.terminate', [$journal, $submission])"
-                          submit="Hentikan naskah" variant="danger"
-                          confirm="Hentikan naskah ini? Naskah dikeluarkan dari edisi dan tugas copyediting dibatalkan. Tindakan ini tidak dapat dibatalkan.">
-                <x-termination-guidance />
-                <x-textarea size="compact" name="termination_reason" label="Alasan penghentian" required rows="4" maxlength="2000" :value="old('termination_reason')" hint="Alasan ini dicatat di riwayat dan dikirim ke author." />
-            </x-form-modal>
-        </div>
     @endif
 
     @php

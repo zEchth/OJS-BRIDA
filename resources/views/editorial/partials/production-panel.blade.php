@@ -88,9 +88,9 @@
                             @endif
                         </div>
                     @else
-                        <dl class="mt-1.5 grid gap-x-3 gap-y-1.5 px-0 py-1 text-sm sm:grid-cols-3">
-                            <div><dt class="{{ $plabel }}">Dikirim</dt><dd class="text-ink/80">{{ \App\Support\Wita::format($proof->sent_at) }}</dd></div>
-                            <div>
+                        <dl class="mt-2 grid divide-y divide-line overflow-hidden rounded-lg border border-line text-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                            <div class="px-3 py-2"><dt class="{{ $plabel }}">Dikirim</dt><dd class="text-ink/80">{{ \App\Support\Wita::format($proof->sent_at) }}</dd></div>
+                            <div class="px-3 py-2">
                                 <dt class="{{ $plabel }}">Jawaban author</dt>
                                 <dd>
                                     @if ($proof->response === null)
@@ -102,13 +102,13 @@
                                     @endif
                                 </dd>
                             </div>
-                            <div><dt class="{{ $plabel }}">Dijawab</dt><dd class="text-ink/80">{{ $proof->responded_at ? \App\Support\Wita::format($proof->responded_at) : '-' }}</dd></div>
+                            <div class="px-3 py-2"><dt class="{{ $plabel }}">Dijawab</dt><dd class="text-ink/80">{{ $proof->responded_at ? \App\Support\Wita::format($proof->responded_at) : '-' }}</dd></div>
                         </dl>
                         @if ($proof->sent_notes)
-                            <dl class="mt-2 overflow-hidden rounded-lg border border-line"><div class="space-y-1 px-4 py-2 text-sm"><dt class="font-semibold text-ink/70">Catatan Anda</dt><dd class="whitespace-pre-line">{{ $proof->sent_notes }}</dd></div></dl>
+                            <x-comment-card class="mt-2" :name="$proof->sender?->name ?? 'Editor'" role="Editor" :at="\App\Support\Wita::format($proof->sent_at)">{{ $proof->sent_notes }}</x-comment-card>
                         @endif
                         @if ($proof->response_notes)
-                            <dl class="mt-2 overflow-hidden rounded-lg border border-line"><div class="space-y-1 px-4 py-2 text-sm"><dt class="font-semibold text-ink/70">Catatan author</dt><dd class="whitespace-pre-line">{{ $proof->response_notes }}</dd></div></dl>
+                            <x-comment-card class="mt-2" :name="$submission->author->name" role="Author" :at="$proof->responded_at ? \App\Support\Wita::format($proof->responded_at) : null">{{ $proof->response_notes }}</x-comment-card>
                         @endif
                         @if ($proof->needsCorrection())
                             <p class="mt-1.5 px-0 py-0.5 text-sm text-muted">Ganti galley sesuai catatan author lewat form unggah di atas (pakai "Ganti galley yang ada"). Setelah galley diperbarui, artikel dianggap siap.</p>

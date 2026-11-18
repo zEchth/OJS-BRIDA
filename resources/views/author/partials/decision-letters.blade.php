@@ -16,7 +16,7 @@
         </header>
 
         <div x-show="open" x-cloak class="space-y-3 p-4 text-sm">
-            <x-comment-card name="Editor in Chief" role="Surat keputusan" tone="navy" :at="\App\Support\Wita::format($letter['decided_at'])">{{ $letter['letter'] ?: 'Tanpa surat.' }}</x-comment-card>
+            <x-comment-card name="Editor in Chief" role="Surat keputusan" :at="\App\Support\Wita::format($letter['decided_at'])">{{ $letter['letter'] ?: 'Tanpa surat.' }}</x-comment-card>
 
             @if ($letter['due_date'])
                 <p class="flex flex-wrap items-center gap-2"><span class="font-semibold text-ink">Tenggat revisi:</span> {{ $letter['due_date']->translatedFormat('j F Y') }} <x-due-badge :at="$letter['due_date']" urgent-only /></p>
@@ -24,7 +24,7 @@
 
             @foreach ($letter['comments'] as $comment)
                 <div class="space-y-2">
-                    <x-comment-card :name="$comment['label']" role="Reviewer" tone="info">{{ $comment['text'] }}</x-comment-card>
+                    <x-comment-card :name="$comment['label']" role="Reviewer">{{ $comment['text'] }}</x-comment-card>
                     @if (count($comment['files']) > 0)
                         <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
                             @foreach ($comment['files'] as $attachment)

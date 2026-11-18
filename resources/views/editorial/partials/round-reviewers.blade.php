@@ -7,18 +7,18 @@
 @else
     <ul class="divide-y divide-line">
         @foreach ($item['reviews'] as $review)
-            <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-2 text-xs">
+            <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-2 text-sm">
                 <span class="flex min-w-0 items-center">
                     <span class="min-w-0">
                         <span class="block font-semibold text-ink">{{ $review->reviewer->name }}</span>
-                        <span class="block text-[0.6875rem] text-muted">{{ $review->reviewer->email }}</span>
+                        <span class="block text-xs text-muted">{{ $review->reviewer->email }}</span>
                         @if ($review->status === 'declined' && $review->decline_reason)
-                            <span class="mt-1 block whitespace-pre-line text-xs text-ink/80">Alasan menolak: {{ $review->decline_reason }}</span>
+                            <span class="mt-1 block whitespace-pre-line text-sm text-ink/80">Alasan menolak: {{ $review->decline_reason }}</span>
                         @endif
                     </span>
                 </span>
                 <span class="flex flex-wrap items-center gap-3">
-                    <span class="flex items-center gap-1 text-right text-xs text-muted">
+                    <span class="flex items-center gap-1 text-right text-sm text-muted">
                         @if ($review->status === 'invited' && $review->response_due_at) Jawab sebelum {{ \App\Support\Wita::date($review->response_due_at) }} @endif
                         @if ($review->status === 'accepted' && $review->deadline) Tenggat {{ \App\Support\Wita::date($review->deadline) }} @endif
                         @if ($review->status === 'completed' && $review->submitted_at) Masuk {{ \App\Support\Wita::format($review->submitted_at) }} @endif

@@ -44,7 +44,7 @@
         @php $round = $item['round']; $n = $round->round_number; @endphp
         <div role="tabpanel" id="ronde-panel-{{ $n }}" aria-labelledby="ronde-tab-{{ $n }}" x-show="tab === {{ $n }}" x-cloak class="space-y-6">
 
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line-strong bg-sand/60 px-4 py-3 text-xs text-ink/80">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line-strong bg-sand/60 px-4 py-3 text-sm text-ink/80">
                 <h3 class="text-sm font-bold text-ink">Ronde {{ $n }}{{ $item['round']->isOpen() ? ' (berjalan)' : '' }}</h3>
                 <span class="flex items-center gap-1"><x-icon name="calendar" class="h-3.5 w-3.5" /> Dimulai {{ \App\Support\Wita::format($round->started_at) ?? '-' }}</span>
                 @if ($round->closed_at)

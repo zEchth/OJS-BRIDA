@@ -19,9 +19,7 @@
     @if ($galleyProof->sent_notes || $errors->has('proof'))
         <div class="space-y-3 border-b border-line p-4 text-sm">
             @if ($galleyProof->sent_notes)
-                <dl class="overflow-hidden rounded-lg border border-line">
-                    <div class="space-y-1 px-4 py-2 text-sm"><dt class="font-semibold text-ink/70">Catatan editor</dt><dd class="whitespace-pre-line">{{ $galleyProof->sent_notes }}</dd></div>
-                </dl>
+                <x-comment-card :name="$galleyProof->sender?->name ?? 'Editor'" role="Editor" :at="\App\Support\Wita::format($galleyProof->sent_at)">{{ $galleyProof->sent_notes }}</x-comment-card>
             @endif
 
             @if ($errors->has('proof'))
@@ -50,13 +48,7 @@
         </form>
     @elseif ($answered)
         <div class="px-4 py-4 text-sm">
-            <div class="space-y-1.5 rounded-md border border-line p-3">
-                <p class="{{ $label }} flex flex-wrap items-baseline justify-between gap-x-3"><span>Jawaban Anda</span> <span class="font-normal normal-case tracking-normal">{{ \App\Support\Wita::format($galleyProof->responded_at) }}</span></p>
-                <p class="font-semibold {{ $approved ? 'text-ok' : 'text-warn' }}">{{ $approved ? 'Anda menyetujui galley' : 'Anda meminta perbaikan' }}</p>
-                @if ($galleyProof->response_notes)
-                    <p class="whitespace-pre-line text-ink/80">{{ $galleyProof->response_notes }}</p>
-                @endif
-            </div>
+            <x-comment-card :name="$submission->author->name" role="Author" :at="\App\Support\Wita::format($galleyProof->responded_at)"><span class="block font-semibold {{ $approved ? 'text-ok' : 'text-warn' }}">{{ $approved ? 'Menyetujui galley' : 'Meminta perbaikan' }}</span>@if ($galleyProof->response_notes){{ $galleyProof->response_notes }}@endif</x-comment-card>
             <p class="mt-3 text-muted">
                 @if ($approved)
                     Galley disetujui. Artikel Anda menunggu dijadwalkan terbit.

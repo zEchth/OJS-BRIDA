@@ -4,14 +4,14 @@
     $border = ['ok' => 'border-ok/40', 'info' => 'border-info/40', 'warn' => 'border-warn/40', 'bad' => 'border-bad/40'][$tone] ?? 'border-line-strong';
 @endphp
 <article x-data="{ open: false }" class="flex" aria-label="Keputusan Editor in Chief">
-    <div class="min-w-0 flex-1 overflow-hidden rounded-xl border-2 {{ $border }} bg-white">
-        <header class="flex flex-wrap items-center gap-x-2 gap-y-1 bg-sand/70 px-3 py-1.5 text-xs" x-bind:class="open && 'border-b border-line'">
-            <span class="text-sm font-bold text-ink">{{ $made->editor->name }}</span>
+    <div class="min-w-0 flex-1 overflow-hidden rounded-lg border {{ $border }} bg-white">
+        <header class="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-4 py-2.5 text-sm" x-bind:class="open && 'border-b border-line'">
+            <span class="font-semibold text-ink">{{ $made->editor->name }}</span>
             <span class="font-semibold text-ink/70">· Editor in Chief</span>
             <span class="text-muted">memutuskan</span>
             <span class="font-bold {{ ['ok' => 'text-ok', 'info' => 'text-info', 'warn' => 'text-warn', 'bad' => 'text-bad'][$tone] ?? 'text-ink/70' }}">Keputusan: {{ \App\Support\AuthorDecisionLetters::LABELS[$made->decision] ?? $made->decision }}</span>
             <span class="ml-auto flex items-center gap-3">
-                <time class="text-muted" datetime="{{ $made->decided_at->toIso8601String() }}">{{ \App\Support\Wita::format($made->decided_at) }}</time>
+                <time class="text-xs text-muted" datetime="{{ $made->decided_at->toIso8601String() }}">{{ \App\Support\Wita::format($made->decided_at) }}</time>
                 <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold text-ink transition hover:bg-white/70">
                     <span x-text="open ? 'Sembunyikan' : 'Lihat detail'">Lihat detail</span>
                     <x-icon name="chevron-down" class="h-3 w-3 transition-transform" x-bind:class="open && 'rotate-180'" />

@@ -6,7 +6,7 @@
 @endphp
 <div class="border-t border-line bg-cream/60 p-5">
     @if (! $item)
-        <p class="mb-3 text-xs text-muted">Undangan pertama memulai ronde review 1.</p>
+        <p class="mb-3 text-sm text-muted">Undangan pertama memulai ronde review 1.</p>
     @endif
     <form method="GET" action="{{ route('journal.editorial.assigned.show', [$journal, $submission]) }}" class="flex flex-wrap items-end gap-3">
         <x-search-field size="compact" name="cari_reviewer" class="flex-1 basis-64 border-line-strong!" placeholder="Cari reviewer (nama atau email) di jurnal ini..." :value="$reviewerQuery" />
