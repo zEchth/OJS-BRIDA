@@ -21,18 +21,8 @@
             @if ($sent->files->isNotEmpty())
                 <ul class="space-y-1.5 border-t border-line pt-3">
                     @foreach ($sent->files as $file)
-                        @php
-                            $fileUrl  = route('submissions.files.download', [$submission, $file]);
-                            $fileSize = \App\Support\FileSize::format($file->file_size);
-                        @endphp
-                        <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-ok bg-white px-2.5 py-1.5">
-                            <span class="min-w-0 flex-1">
-                                <a href="{{ $fileUrl }}" class="block truncate text-sm font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                <span class="block text-xs text-muted">{{ $file->revisionLabel() }}</span>
-                            </span>
-                            <span class="shrink-0 text-xs text-muted">{{ $fileSize }}</span>
-                            <a href="{{ $fileUrl }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
-                        </li>
+                        <li><x-file-card :name="$file->file_name" :url="route('submissions.files.download', [$submission, $file])"
+                                         :caption="$file->revisionLabel()" :size="\App\Support\FileSize::format($file->file_size)" /></li>
                     @endforeach
                 </ul>
             @endif

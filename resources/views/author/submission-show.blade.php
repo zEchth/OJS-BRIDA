@@ -10,11 +10,14 @@
         <x-button size="sm" :href="route('submissions.index')">&larr; Naskah</x-button>
     </x-slot:actions>
 
+    <div x-data="{ historyOpen: false }">
+
     <x-progress-tracker :submission="$submission" class="mb-4" />
 
     <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <x-submission-id :id="$submission->id" />
         <x-status-badge :status="$submission->status->value" />
+        <x-button type="button" variant="outline" size="sm" class="ml-auto" x-on:click="historyOpen = true"><x-icon name="history" class="h-3.5 w-3.5" /> Riwayat <span class="rounded-full bg-sand px-1.5 text-[0.625rem] font-bold text-ink/70">{{ $history->count() }}</span></x-button>
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
 
@@ -24,9 +27,6 @@
             $galleyFiles   = $proof['files'] ?? collect();
             $revisionFiles = $revisions->flatMap(fn ($rev) => $rev->files->map(fn ($f) => [$rev, $f]));
             $fileTotal     = $files->count() + $revisionFiles->count() + $copyeditFiles->count() + $galleyFiles->count();
-            $fileRow       = 'flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong bg-white px-2.5 py-1.5';
-            $fileLink      = 'block truncate text-sm font-semibold text-ink underline decoration-gold underline-offset-2';
-            $fileButton    = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand';
         @endphp
         <div class="p-4" x-data="{ open: false }">
             @if ($fileTotal === 0)
@@ -42,44 +42,20 @@
                 </div>
                 <ul x-show="open" x-cloak class="mt-2 space-y-1.5">
                     @foreach ($files as $file)
-                        <li class="{{ $fileRow }} {{ $file->file_type === $manuscript ? 'border-l-gold' : 'border-l-info' }}">
-                            <span class="min-w-0 flex-1">
-                                <a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="{{ $fileLink }}">{{ $file->file_name }}</a>
-                                <span class="block text-xs text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }}</span>
-                            </span>
-                            <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
-                            <a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="{{ $fileButton }}" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
-                        </li>
+                        <li><x-file-card :name="$file->file_name" :url="route('submissions.files.download', [$submission, $file])"
+                                         :caption="$file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung'" :size="$size($file->file_size ?? 0)" /></li>
                     @endforeach
                     @foreach ($revisionFiles as [$rev, $file])
-                        <li class="{{ $fileRow }} border-l-ok bg-ok-soft/30">
-                            <span class="min-w-0 flex-1">
-                                <a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="{{ $fileLink }}">{{ $file->file_name }}</a>
-                                <span class="block text-xs text-muted">{{ $file->revisionLabel() }} ke-{{ $rev->revision_number }}</span>
-                            </span>
-                            <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
-                            <a href="{{ route('submissions.files.download', [$submission, $file]) }}" class="{{ $fileButton }}" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
-                        </li>
+                        <li><x-file-card :name="$file->file_name" :url="route('submissions.files.download', [$submission, $file])"
+                                         :caption="$file->revisionLabel().' ke-'.$rev->revision_number" :size="$size($file->file_size ?? 0)" /></li>
                     @endforeach
                     @foreach ($copyeditFiles as $file)
-                        <li class="{{ $fileRow }} border-l-warn">
-                            <span class="min-w-0 flex-1">
-                                <a href="{{ route('submissions.copyedit-files.download', [$submission, $file]) }}" class="{{ $fileLink }}">{{ $file->file_name }}</a>
-                                <span class="block text-xs text-muted">{{ $file->version_number === \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION ? 'Copyediting · Perbaikan' : 'Copyediting · Hasil sunting' }}</span>
-                            </span>
-                            <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
-                            <a href="{{ route('submissions.copyedit-files.download', [$submission, $file]) }}" class="{{ $fileButton }}" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
-                        </li>
+                        <li><x-file-card :name="$file->file_name" :url="route('submissions.copyedit-files.download', [$submission, $file])"
+                                         :caption="$file->version_number === \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION ? 'Copyediting · Perbaikan' : 'Copyediting · Hasil sunting'" :size="$size($file->file_size ?? 0)" /></li>
                     @endforeach
                     @foreach ($galleyFiles as $galley)
-                        <li class="{{ $fileRow }} border-l-gold-dark">
-                            <span class="min-w-0 flex-1">
-                                <a href="{{ route('submissions.proof-files.download', [$submission, $galley]) }}" class="{{ $fileLink }}">{{ $galley->file_name }}</a>
-                                <span class="block text-xs text-muted">Galley · {{ $galley->label }}</span>
-                            </span>
-                            <span class="shrink-0 text-xs text-muted">{{ $size($galley->file_size ?? 0) }}</span>
-                            <a href="{{ route('submissions.proof-files.download', [$submission, $galley]) }}" class="{{ $fileButton }}" title="Unduh {{ $galley->file_name }}" aria-label="Unduh {{ $galley->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
-                        </li>
+                        <li><x-file-card :name="$galley->file_name" :url="route('submissions.proof-files.download', [$submission, $galley])"
+                                         :caption="'Galley · '.$galley->label" :size="$size($galley->file_size ?? 0)" /></li>
                     @endforeach
                 </ul>
             @endif
@@ -203,9 +179,17 @@
         </form>
     @endcan
 
-    <div class="grid items-start gap-6 xl:grid-cols-3">
-        <div class="space-y-6 xl:col-span-2">
+    <div class="grid items-start gap-6">
+        <div class="space-y-6">
             <x-panel title="Metadata">
+                <h3 class="border-b border-line bg-sand/40 px-4 py-1.5 text-[0.625rem] font-semibold uppercase tracking-wide text-muted">Ringkasan</h3>
+                <dl class="divide-y divide-line">
+                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jurnal</dt><dd class="sm:col-span-3">{{ $submission->journal->name }}</dd></div>
+                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Seksi</dt><dd class="sm:col-span-3">{{ $submission->section->name }}</dd></div>
+                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jenis naskah</dt><dd class="sm:col-span-3">{{ $submission->manuscriptType->name }}</dd></div>
+                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Dikirim</dt><dd class="sm:col-span-3">{{ \App\Support\Wita::format($submission->submitted_at) ?? 'Belum dikirim' }}</dd></div>
+                </dl>
+                <h3 class="border-y border-line bg-sand/40 px-4 py-1.5 text-[0.625rem] font-semibold uppercase tracking-wide text-muted">Isi naskah</h3>
                 <dl class="divide-y divide-line">
                     <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Judul</dt><dd class="font-semibold sm:col-span-3">{{ trim($submission->prefix.' '.$submission->display_title) }}</dd></div>
                     @if ($submission->subtitle)
@@ -236,36 +220,31 @@
             </x-panel>
         </div>
 
-        <div class="space-y-6">
-            <x-panel title="Ringkasan">
-                <dl class="divide-y divide-line text-xs">
-                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Jurnal</dt><dd>{{ $submission->journal->name }}</dd></div>
-                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
-                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
-                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Dikirim</dt><dd>{{ \App\Support\Wita::format($submission->submitted_at) ?? 'Belum dikirim' }}</dd></div>
-                </dl>
-            </x-panel>
+    </div>
 
-            <x-panel title="Riwayat">
-                @if ($history->isEmpty())
-                    <p class="px-4 py-3 text-xs text-muted">Belum ada riwayat.</p>
-                @else
-                    <ol class="divide-y divide-line">
-                        @foreach ($history as $log)
-                            <li class="px-4 py-2 text-xs">
-                                <p class="font-semibold text-ink">{{ $historyLabels[$log->action] }}</p>
-                                @if ($log->from_status || $log->to_status)
-                                    <p class="text-[0.6875rem] text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
-                                @endif
-                                @if ($log->description && in_array($log->action, $ownActions, true))
-                                    <p class="mt-0.5 whitespace-pre-line text-[0.6875rem] text-ink/80">{{ $log->description }}</p>
-                                @endif
-                                <p class="mt-0.5 text-[0.6875rem] text-muted">{{ \App\Support\Wita::format($log->created_at) }}</p>
-                            </li>
-                        @endforeach
-                    </ol>
-                @endif
-            </x-panel>
-        </div>
+    <x-side-panel model="historyOpen" title="Riwayat naskah" readonly width="max-w-xl">
+        @if ($history->isEmpty())
+            <p class="text-xs text-muted">Belum ada riwayat.</p>
+        @else
+            <ol>
+                @foreach ($history->reverse() as $log)
+                    <li class="relative pb-4 pl-6 last:pb-0">
+                        @unless ($loop->last)
+                            <span class="absolute bottom-0 left-[0.3125rem] top-3 w-px bg-line-strong" aria-hidden="true"></span>
+                        @endunless
+                        <span class="absolute left-0 top-1.5 h-[0.6875rem] w-[0.6875rem] rounded-full {{ ($log->from_status || $log->to_status) ? 'bg-gold' : 'bg-info' }}" aria-hidden="true"></span>
+                        <p class="text-xs font-bold text-ink">{{ $historyLabels[$log->action] }}</p>
+                        @if ($log->from_status || $log->to_status)
+                            <p class="text-xs text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
+                        @endif
+                        @if ($log->description && in_array($log->action, $ownActions, true))
+                            <p class="whitespace-pre-line text-xs text-ink/80">{{ $log->description }}</p>
+                        @endif
+                        <p class="text-xs text-muted">{{ \App\Support\Wita::format($log->created_at) }}</p>
+                    </li>
+                @endforeach
+            </ol>
+        @endif
+    </x-side-panel>
     </div>
 </x-layouts.app>

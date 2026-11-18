@@ -76,14 +76,8 @@
                             <h3 class="text-xs font-bold text-ink">{{ $heading }}</h3>
                             <ul class="mt-1.5 space-y-1.5">
                                 @foreach ($group as $file)
-                                    <li class="flex items-center gap-2.5 rounded-md bg-white px-2.5 py-1.5 ring-1 ring-line">
-                                        <span class="min-w-0 flex-1">
-                                            <a href="{{ route('journal.editorial.copyediting.files.download', [$journal, $submission, $file]) }}" class="block truncate text-xs font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                            <span class="block text-xs text-muted">{{ $caption }}</span>
-                                        </span>
-                                        <span class="shrink-0 text-xs text-muted">{{ $fileSize($file->file_size ?? 0) }}</span>
-                                        <a href="{{ route('journal.editorial.copyediting.files.download', [$journal, $submission, $file]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
-                                    </li>
+                                    <li><x-file-card :name="$file->file_name" :url="route('journal.editorial.copyediting.files.download', [$journal, $submission, $file])"
+                                                     :caption="$caption" :size="$fileSize($file->file_size ?? 0)" /></li>
                                 @endforeach
                             </ul>
                         </div>

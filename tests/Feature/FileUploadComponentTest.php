@@ -82,3 +82,28 @@ it('menampilkan baris berkas tersimpan dengan ikon hapus bila ada route hapus', 
     expect($with)->toContain('naskah.docx')->toContain('Terunggah')->toContain('action="/hapus"')->toContain('_method')->toContain('Hapus naskah.docx')
         ->and($without)->not->toContain('<form');
 });
+
+it('menampilkan kartu lampiran dengan judul biru, ikon lampiran, keterangan, ukuran, dan tombol unduh tanpa garis kiri', function () {
+    $html    = Blade::render('<x-file-card name="lampiran.pdf" url="/unduh" caption="Lampiran review" size="1,2 MB"><span>Lencana</span></x-file-card>');
+    $minimal = Blade::render('<x-file-card name="lampiran.pdf" url="/unduh" />');
+
+    expect($html)->toContain('lampiran.pdf')->toContain('Lampiran review')->toContain('1,2 MB')->toContain('Lencana')
+        ->toContain('text-info')->toContain('hover:underline')->not->toContain('bg-info-soft')->toContain('Unduh lampiran.pdf')->toContain('href="/unduh"')->not->toContain('border-l-4')
+        ->and($minimal)->not->toContain('text-xs text-muted');
+});
+
+it('menampilkan ikon hapus di kartu lampiran hanya bila ada route hapus', function () {
+    $with    = Blade::render('<x-file-card name="galley.pdf" url="/unduh" delete-action="/hapus" confirm="Hapus galley ini?" />');
+    $without = Blade::render('<x-file-card name="galley.pdf" url="/unduh" />');
+
+    expect($with)->toContain('action="/hapus"')->toContain('_method')->toContain('data-confirm="Hapus galley ini?"')->toContain('Hapus galley.pdf')
+        ->and($without)->not->toContain('<form');
+});
+
+it('menampilkan panel samping mode readonly tanpa form dan tanpa footer', function () {
+    $html = Blade::render('<div x-data="{ open: false }"><x-side-panel model="open" title="Riwayat naskah" readonly>isi riwayat</x-side-panel></div>');
+    $form = Blade::render('<div x-data="{ open: false }"><x-side-panel model="open" title="Ubah" action="/simpan">isi form</x-side-panel></div>');
+
+    expect($html)->toContain('Riwayat naskah')->toContain('isi riwayat')->not->toContain('<form')->not->toContain('Batal')->not->toContain('csrf')
+        ->and($form)->toContain('<form')->toContain('action="/simpan"')->toContain('Batal');
+});

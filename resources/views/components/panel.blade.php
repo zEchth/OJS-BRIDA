@@ -1,10 +1,10 @@
 {{-- components/panel.blade.php
-     Props : title, subtitle, note (teks kecil di kanan judul), icon (diterima tetapi tidak ditampilkan; header selalu memakai garis vertikal emas), hover (kartu naik saat disorot; pakai hanya bila panel bisa diklik)
+     Props : title, subtitle, note (teks kecil di kanan judul), meta (keterangan kecil rata kanan di header, mis. waktu dikirim), icon (diterima tetapi tidak ditampilkan; header selalu memakai garis vertikal emas), hover (kartu naik saat disorot; pakai hanya bila panel bisa diklik)
      Slot  : default, actions (kanan judul), footer (bilah bawah) --}}
-@props(['title' => null, 'subtitle' => null, 'note' => null, 'icon' => null, 'hover' => false])
+@props(['title' => null, 'subtitle' => null, 'note' => null, 'meta' => null, 'icon' => null, 'hover' => false])
 
 <section {{ $attributes->merge(['class' => 'overflow-hidden rounded-xl border border-line-strong bg-white shadow-card transition duration-300 '.($hover ? 'hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-0.5' : '')]) }}>
-    @if ($title || isset($actions))
+    @if ($title || $meta || isset($actions))
         <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-linear-to-b from-white to-cream/70 px-5 py-4">
             <div class="flex min-w-0 flex-1 items-center gap-3">
                 <span class="h-6 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
@@ -18,6 +18,10 @@
                     @endif
                 </div>
             </div>
+
+            @if ($meta)
+                <p class="shrink-0 text-xs text-muted">{{ $meta }}</p>
+            @endif
 
             @isset($actions)
                 <div class="flex shrink-0 flex-wrap items-center gap-2">{{ $actions }}</div>

@@ -32,14 +32,7 @@
                     @if (count($comment['files']) > 0)
                         <ul class="mt-3 space-y-1.5 border-t border-line pt-3">
                             @foreach ($comment['files'] as $attachment)
-                                @php $attachmentUrl = route('submissions.decision-files.download', [$submission, $attachment['id']]); @endphp
-                                <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-info bg-white px-2.5 py-1.5">
-                                    <span class="min-w-0 flex-1">
-                                        <a href="{{ $attachmentUrl }}" class="block truncate text-sm font-semibold text-ink underline decoration-gold underline-offset-2">{{ $attachment['name'] }}</a>
-                                        <span class="block text-xs text-muted">Lampiran keputusan</span>
-                                    </span>
-                                    <a href="{{ $attachmentUrl }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $attachment['name'] }}" aria-label="Unduh {{ $attachment['name'] }}"><x-icon name="download" class="h-4 w-4" /></a>
-                                </li>
+                                <li><x-file-card :name="$attachment['name']" :url="route('submissions.decision-files.download', [$submission, $attachment['id']])" caption="Lampiran keputusan" /></li>
                             @endforeach
                         </ul>
                     @endif

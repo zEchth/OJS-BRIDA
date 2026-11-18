@@ -39,19 +39,15 @@
                         <p class="whitespace-pre-line text-ink/80">{{ $copyediting->notes }}</p>
                     </div>
                 @endif
-                <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line px-2.5 py-1.5">
-                    <span class="min-w-0">
+                @if ($manuscript)
+                    <x-file-card :name="$manuscript->file_name" :url="route('journal.copyediting.files.download', [$journal, $submission, $manuscript])"
+                                 caption="Naskah final untuk disunting" :size="$size($manuscript->file_size ?? 0)" />
+                @else
+                    <div class="rounded-md border border-line px-2.5 py-1.5">
                         <span class="{{ $label }}">Naskah final untuk disunting</span><br>
-                        @if ($manuscript)
-                            <span class="block truncate font-semibold text-ink">{{ $manuscript->file_name }}</span>
-                        @else
-                            <span class="text-muted">Berkas naskah tidak ditemukan.</span>
-                        @endif
-                    </span>
-                    @if ($manuscript)
-                        <x-button variant="outline" size="sm" :href="route('journal.copyediting.files.download', [$journal, $submission, $manuscript])"><x-icon name="download" class="h-3.5 w-3.5" /> Unduh</x-button>
-                    @endif
-                </div>
+                        <span class="text-muted">Berkas naskah tidak ditemukan.</span>
+                    </div>
+                @endif
             </div>
         </x-panel>
 
@@ -89,9 +85,13 @@
                     <ul class="space-y-1.5 border-b border-line px-3 pb-3 pt-1">
                         @foreach ($group as $file)
                             <li>
-                                <x-file-row :name="$file->file_name" :url="route('journal.copyediting.files.download', [$journal, $submission, $file])" :meta="$size($file->file_size ?? 0)"
-                                            :badge="$locked ? 'Terkunci' : null"
-                                            :delete-action="$editable && $deletable && ! $locked ? route('journal.copyediting.files.destroy', [$journal, $submission, $file]) : null" />
+                                <x-file-card :name="$file->file_name" :url="route('journal.copyediting.files.download', [$journal, $submission, $file])"
+                                             :caption="$file->version_number === $correctionVersion ? 'Copyediting · Perbaikan' : 'Copyediting · Hasil sunting'" :size="$size($file->file_size ?? 0)"
+                                             :delete-action="$editable && $deletable && ! $locked ? route('journal.copyediting.files.destroy', [$journal, $submission, $file]) : null">
+                                    @if ($locked)
+                                        <x-badge tone="ok">Terkunci</x-badge>
+                                    @endif
+                                </x-file-card>
                             </li>
                         @endforeach
                     </ul>

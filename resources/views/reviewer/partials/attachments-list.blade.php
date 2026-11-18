@@ -10,10 +10,11 @@
     <ul class="space-y-1.5 px-4 py-3">
         @foreach ($attachments as $attachment)
             <li>
-                <x-file-row :name="$attachment->file_name" :url="route('journal.review.attachments.download', [$journal, $review, $attachment])"
-                            :delete-action="$canAttach ? route('journal.review.attachments.destroy', [$journal, $review, $attachment]) : null"
-                            confirm="Hapus lampiran ini?" :delete-disabled="$isLastSent"
-                            :delete-title="$isLastSent ? 'Review terkirim harus tetap punya satu lampiran. Unggah pengganti dahulu.' : 'Hapus lampiran'" />
+                <x-file-card :name="$attachment->file_name" :url="route('journal.review.attachments.download', [$journal, $review, $attachment])"
+                             caption="Lampiran review" :size="\App\Support\FileSize::format($attachment->file_size)"
+                             :delete-action="$canAttach ? route('journal.review.attachments.destroy', [$journal, $review, $attachment]) : null"
+                             confirm="Hapus lampiran ini?" :delete-disabled="$isLastSent"
+                             :delete-title="$isLastSent ? 'Review terkirim harus tetap punya satu lampiran. Unggah pengganti dahulu.' : 'Hapus lampiran'" />
             </li>
         @endforeach
     </ul>

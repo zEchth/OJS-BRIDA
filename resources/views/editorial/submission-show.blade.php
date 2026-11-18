@@ -11,6 +11,8 @@
         <x-button size="sm" :href="$backUrl ?? route('journal.editorial.screening', $journal)">&larr; {{ $backLabel ?? 'Screening' }}</x-button>
     </x-slot:actions>
 
+    <div x-data="{ historyOpen: false }">
+
     <x-progress-tracker :submission="$submission" class="mb-4" />
 
     <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -39,6 +41,7 @@
             @endif
             <span class="font-semibold text-ink/70">Tenggat tahap</span>
             <x-due-badge :at="$submission->due_at" />
+            <x-button type="button" variant="outline" size="sm" x-on:click="historyOpen = true"><x-icon name="history" class="h-3.5 w-3.5" /> Riwayat <span class="rounded-full bg-sand px-1.5 text-[0.625rem] font-bold text-ink/70">{{ $history->count() }}</span></x-button>
         </span>
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
@@ -64,47 +67,26 @@
                 </div>
                 <ul x-show="open" x-cloak class="mt-2 space-y-1.5">
                     @foreach ($files as $file)
-                        <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong bg-white px-2.5 py-1.5 {{ $file->file_type === $manuscript ? 'border-l-gold' : 'border-l-info' }}">
-                            <span class="min-w-0 flex-1">
-                                <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate text-sm font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                <span class="block text-xs text-muted">{{ $file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung' }}</span>
-                            </span>
-                            @unless ($file->visible_to_reviewer)
-                                <x-badge tone="neutral">Tidak terlihat reviewer</x-badge>
-                            @endunless
-                            <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
-                            <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
+                        <li>
+                            <x-file-card :name="$file->file_name" :url="route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file])"
+                                         :caption="$file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung'" :size="$size($file->file_size ?? 0)">
+                                @unless ($file->visible_to_reviewer)
+                                    <x-badge tone="neutral">Tidak terlihat reviewer</x-badge>
+                                @endunless
+                            </x-file-card>
                         </li>
                     @endforeach
                     @foreach ($revisionFiles as [$rev, $file])
-                        <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-ok bg-ok-soft/30 px-2.5 py-1.5">
-                            <span class="min-w-0 flex-1">
-                                <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="block truncate text-sm font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                <span class="block text-xs text-muted">{{ $file->revisionLabel() }} ke-{{ $rev->revision_number }}</span>
-                            </span>
-                            <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
-                            <a href="{{ route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
-                        </li>
+                        <li><x-file-card :name="$file->file_name" :url="route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file])"
+                                         :caption="$file->revisionLabel().' ke-'.$rev->revision_number" :size="$size($file->file_size ?? 0)" /></li>
                     @endforeach
                     @foreach ($copyeditFiles as $file)
-                        <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-warn bg-white px-2.5 py-1.5">
-                            <span class="min-w-0 flex-1">
-                                <a href="{{ route('journal.editorial.copyediting.files.download', [$journal, $submission, $file]) }}" class="block truncate text-sm font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                                <span class="block text-xs text-muted">{{ $file->version_number === \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION ? 'Copyediting · Perbaikan' : 'Copyediting · Hasil sunting' }}</span>
-                            </span>
-                            <span class="shrink-0 text-xs text-muted">{{ $size($file->file_size ?? 0) }}</span>
-                            <a href="{{ route('journal.editorial.copyediting.files.download', [$journal, $submission, $file]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $file->file_name }}" aria-label="Unduh {{ $file->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
-                        </li>
+                        <li><x-file-card :name="$file->file_name" :url="route('journal.editorial.copyediting.files.download', [$journal, $submission, $file])"
+                                         :caption="$file->version_number === \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION ? 'Copyediting · Perbaikan' : 'Copyediting · Hasil sunting'" :size="$size($file->file_size ?? 0)" /></li>
                     @endforeach
                     @foreach ($galleyFiles as $galley)
-                        <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-gold-dark bg-white px-2.5 py-1.5">
-                            <span class="min-w-0 flex-1">
-                                <a href="{{ route('journal.editorial.production.galleys.download', [$journal, $submission, $galley]) }}" class="block truncate text-sm font-semibold text-ink underline decoration-gold underline-offset-2">{{ $galley->file_name }}</a>
-                                <span class="block text-xs text-muted">Galley · {{ $galley->label }}</span>
-                            </span>
-                            <span class="shrink-0 text-xs text-muted">{{ $size($galley->file_size ?? 0) }}</span>
-                            <a href="{{ route('journal.editorial.production.galleys.download', [$journal, $submission, $galley]) }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $galley->file_name }}" aria-label="Unduh {{ $galley->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
-                        </li>
+                        <li><x-file-card :name="$galley->file_name" :url="route('journal.editorial.production.galleys.download', [$journal, $submission, $galley])"
+                                         :caption="'Galley · '.$galley->label" :size="$size($galley->file_size ?? 0)" /></li>
                     @endforeach
                 </ul>
             @endif
@@ -273,9 +255,34 @@
         @include('editorial.partials.round-tabs')
     @endif
 
-    <div class="grid items-start gap-6 xl:grid-cols-3">
-        <div class="space-y-6 xl:col-span-2">
+    <div class="grid items-start gap-6">
+        <div class="space-y-6">
             <x-panel icon="file-text" title="Metadata">
+                <h3 class="border-b border-line bg-sand/40 px-4 py-1.5 text-[0.625rem] font-semibold uppercase tracking-wide text-muted">Ringkasan</h3>
+                <dl class="divide-y divide-line">
+                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Author (pengirim)</dt><dd class="sm:col-span-3">{{ $submission->author->name }}<span class="block text-[0.6875rem] text-muted">{{ $submission->author->email }}</span></dd></div>
+                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Seksi</dt><dd class="sm:col-span-3">{{ $submission->section->name }}</dd></div>
+                    @if ($submission->sectionEditor)
+                        <div class="{{ $row }}" x-data="{ reassignOpen: {{ $errors->has('section_editor_id') ? 'true' : 'false' }} }" x-on:keydown.escape.window="reassignOpen = false">
+                            <dt class="font-semibold text-ink/70">Section Editor</dt>
+                            <dd class="flex flex-wrap items-center justify-between gap-2 sm:col-span-3">
+                                <span>{{ $submission->sectionEditor->name }}</span>
+                                @if (($sectionEditorCandidates ?? collect())->isNotEmpty())
+                                    <x-button type="button" variant="outline" size="sm" x-on:click="reassignOpen = true">Ganti</x-button>
+                                    <x-form-modal model="reassignOpen" title="Ganti Section Editor"
+                                                  :action="route('journal.editorial.submissions.section-editor', [$journal, $submission])" submit="Ganti Section Editor"
+                                                  confirm="Ganti Section Editor naskah ini? Section Editor sekarang kehilangan akses.">
+                                        <p class="text-left text-xs text-muted">Saat ini: {{ $submission->sectionEditor->name }}. Review yang berjalan ditangani Section Editor baru.</p>
+                                        <x-select size="compact" name="section_editor_id" label="Section Editor pengganti" required :options="$sectionEditorCandidates->pluck('name', 'id')->all()" placeholder="Pilih Section Editor" />
+                                    </x-form-modal>
+                                @endif
+                            </dd>
+                        </div>
+                    @endif
+                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jenis naskah</dt><dd class="sm:col-span-3">{{ $submission->manuscriptType->name }}</dd></div>
+                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Dikirim</dt><dd class="sm:col-span-3">{{ \App\Support\Wita::format($submission->submitted_at) ?? '-' }}</dd></div>
+                </dl>
+                <h3 class="border-y border-line bg-sand/40 px-4 py-1.5 text-[0.625rem] font-semibold uppercase tracking-wide text-muted">Isi naskah</h3>
                 <dl class="divide-y divide-line">
                     <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Judul</dt><dd class="font-semibold sm:col-span-3">{{ trim($submission->prefix.' '.$submission->display_title) }}</dd></div>
                     @if ($submission->subtitle)
@@ -304,7 +311,7 @@
                 @endif
             </x-panel>
 
-            <x-panel icon="clipboard-check" title="Persyaratan yang disetujui author" :subtitle="$submission->requirements_agreed_at ? 'Disetujui '.\App\Support\Wita::format($submission->requirements_agreed_at) : null">
+            <x-panel icon="clipboard-check" title="Persyaratan yang disetujui author" :meta="$submission->requirements_agreed_at ? 'Disetujui '.\App\Support\Wita::format($submission->requirements_agreed_at) : null">
                 @if ($snapshot->isEmpty())
                     <p class="px-4 py-3 text-xs text-muted">Tidak ada butir persyaratan yang dicentang.</p>
                 @else
@@ -320,59 +327,30 @@
             </x-panel>
         </div>
 
-        <div class="space-y-6">
-            <x-panel icon="info" title="Ringkasan">
-                <dl class="divide-y divide-line text-xs">
-                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Author (pengirim)</dt><dd>{{ $submission->author->name }}<span class="block text-[0.6875rem] text-muted">{{ $submission->author->email }}</span></dd></div>
-                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
-                    @if ($submission->sectionEditor)
-                        <div class="px-4 py-2" x-data="{ reassignOpen: {{ $errors->has('section_editor_id') ? 'true' : 'false' }} }" x-on:keydown.escape.window="reassignOpen = false">
-                            <dt class="text-[0.6875rem] font-semibold text-ink/70">Section Editor</dt>
-                            <dd class="flex flex-wrap items-center justify-between gap-2">
-                                <span>{{ $submission->sectionEditor->name }}</span>
-                                @if (($sectionEditorCandidates ?? collect())->isNotEmpty())
-                                    <x-button type="button" variant="outline" size="sm" x-on:click="reassignOpen = true">Ganti</x-button>
-                                    <x-form-modal model="reassignOpen" title="Ganti Section Editor"
-                                                  :action="route('journal.editorial.submissions.section-editor', [$journal, $submission])" submit="Ganti Section Editor"
-                                                  confirm="Ganti Section Editor naskah ini? Section Editor sekarang kehilangan akses.">
-                                        <p class="text-left text-xs text-muted">Saat ini: {{ $submission->sectionEditor->name }}. Review yang berjalan ditangani Section Editor baru.</p>
-                                        <x-select size="compact" name="section_editor_id" label="Section Editor pengganti" required :options="$sectionEditorCandidates->pluck('name', 'id')->all()" placeholder="Pilih Section Editor" />
-                                    </x-form-modal>
-                                @endif
-                            </dd>
-                        </div>
-                    @endif
-                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
-                    <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Dikirim</dt><dd>{{ \App\Support\Wita::format($submission->submitted_at) ?? '-' }}</dd></div>
-                </dl>
-            </x-panel>
-
-            <x-panel icon="history" title="Riwayat">
-                <div class="p-4">
-                    @if ($history->isEmpty())
-                        <p class="text-xs text-muted">Belum ada riwayat.</p>
-                    @else
-                        <ol class="max-h-96 overflow-y-auto overscroll-contain">
-                            @foreach ($history as $log)
-                                <li class="relative pb-4 pl-6 last:pb-0">
-                                    @unless ($loop->last)
-                                        <span class="absolute bottom-0 left-[0.3125rem] top-3 w-px bg-line-strong" aria-hidden="true"></span>
-                                    @endunless
-                                    <span class="absolute left-0 top-1.5 h-[0.6875rem] w-[0.6875rem] rounded-full {{ ($log->from_status || $log->to_status) ? 'bg-gold' : 'bg-info' }}" aria-hidden="true"></span>
-                                    <p class="text-xs font-bold text-ink">{{ $actions[$log->action] ?? $log->action }}</p>
-                                    @if ($log->from_status || $log->to_status)
-                                        <p class="text-xs text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
-                                    @endif
-                                    @if ($log->description)
-                                        <p class="whitespace-pre-line text-xs text-ink/80">{{ $log->description }}</p>
-                                    @endif
-                                    <p class="text-xs text-muted">{{ $log->user?->name ?? 'Sistem' }} · {{ \App\Support\Wita::format($log->created_at) }}</p>
-                                </li>
-                            @endforeach
-                        </ol>
-                    @endif
-                </div>
-            </x-panel>
-        </div>
+    </div>
+    <x-side-panel model="historyOpen" title="Riwayat naskah" readonly width="max-w-xl">
+        @if ($history->isEmpty())
+            <p class="text-xs text-muted">Belum ada riwayat.</p>
+        @else
+            <ol>
+                @foreach ($history->reverse() as $log)
+                    <li class="relative pb-4 pl-6 last:pb-0">
+                        @unless ($loop->last)
+                            <span class="absolute bottom-0 left-[0.3125rem] top-3 w-px bg-line-strong" aria-hidden="true"></span>
+                        @endunless
+                        <span class="absolute left-0 top-1.5 h-[0.6875rem] w-[0.6875rem] rounded-full {{ ($log->from_status || $log->to_status) ? 'bg-gold' : 'bg-info' }}" aria-hidden="true"></span>
+                        <p class="text-xs font-bold text-ink">{{ $actions[$log->action] ?? $log->action }}</p>
+                        @if ($log->from_status || $log->to_status)
+                            <p class="text-xs text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
+                        @endif
+                        @if ($log->description)
+                            <p class="whitespace-pre-line text-xs text-ink/80">{{ $log->description }}</p>
+                        @endif
+                        <p class="text-xs text-muted">{{ $log->user?->name ?? 'Sistem' }} · {{ \App\Support\Wita::format($log->created_at) }}</p>
+                    </li>
+                @endforeach
+            </ol>
+        @endif
+    </x-side-panel>
     </div>
 </x-layouts.app>

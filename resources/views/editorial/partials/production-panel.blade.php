@@ -47,10 +47,10 @@
                     <ul class="mt-1.5 space-y-1.5">
                         @foreach ($galleys as $galley)
                             <li>
-                                <x-file-row :name="$galley->file_name" :url="route('journal.editorial.production.galleys.download', [$journal, $submission, $galley])"
-                                            :meta="$galley->label.' · '.$psize($galley->file_size ?? 0)"
-                                            :delete-action="$canEditProduction && ! $galleysLocked ? route('journal.editorial.production.galleys.destroy', [$journal, $submission, $galley]) : null"
-                                            confirm="Hapus galley ini?" />
+                                <x-file-card :name="$galley->file_name" :url="route('journal.editorial.production.galleys.download', [$journal, $submission, $galley])"
+                                             :caption="'Galley · '.$galley->label" :size="$psize($galley->file_size ?? 0)"
+                                             :delete-action="$canEditProduction && ! $galleysLocked ? route('journal.editorial.production.galleys.destroy', [$journal, $submission, $galley]) : null"
+                                             confirm="Hapus galley ini?" delete-title="Hapus galley" />
                             </li>
                         @endforeach
                     </ul>

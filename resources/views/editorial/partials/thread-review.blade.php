@@ -34,18 +34,8 @@
                     <h4 class="mb-0.5 flex items-center gap-1 text-[0.6875rem] font-bold uppercase tracking-wide text-ink/70"><x-icon name="paperclip" class="h-3 w-3" /> Lampiran</h4>
                     <ul class="space-y-1.5">
                         @foreach ($review->currentFiles() as $attachment)
-                            @php
-                                $attachmentUrl  = route($reviewFileRoute, [$journal, $submission, $review, $attachment]);
-                                $attachmentSize = \App\Support\FileSize::format($attachment->file_size);
-                            @endphp
-                            <li class="flex items-center gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-info bg-white px-2.5 py-1.5">
-                                <span class="min-w-0 flex-1">
-                                    <a href="{{ $attachmentUrl }}" class="block truncate text-sm font-semibold text-ink underline decoration-gold underline-offset-2">{{ $attachment->file_name }}</a>
-                                    <span class="block text-xs text-muted">Lampiran review</span>
-                                </span>
-                                <span class="shrink-0 text-xs text-muted">{{ $attachmentSize }}</span>
-                                <a href="{{ $attachmentUrl }}" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand" title="Unduh {{ $attachment->file_name }}" aria-label="Unduh {{ $attachment->file_name }}"><x-icon name="download" class="h-4 w-4" /></a>
-                            </li>
+                            <li><x-file-card :name="$attachment->file_name" :url="route($reviewFileRoute, [$journal, $submission, $review, $attachment])"
+                                             caption="Lampiran review" :size="\App\Support\FileSize::format($attachment->file_size)" /></li>
                         @endforeach
                     </ul>
                 </section>
