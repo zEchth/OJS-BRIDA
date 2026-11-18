@@ -32,7 +32,7 @@
             @if ($review->currentFiles()->isNotEmpty())
                 <section class="border-t border-line pt-3">
                     <h4 class="mb-0.5 flex items-center gap-1 text-[0.6875rem] font-bold uppercase tracking-wide text-ink/70"><x-icon name="paperclip" class="h-3 w-3" /> Lampiran</h4>
-                    <ul class="space-y-1.5">
+                    <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
                         @foreach ($review->currentFiles() as $attachment)
                             <li><x-file-card :name="$attachment->file_name" :url="route($reviewFileRoute, [$journal, $submission, $review, $attachment])"
                                              caption="Lampiran review" :size="\App\Support\FileSize::format($attachment->file_size)" /></li>

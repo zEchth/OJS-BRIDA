@@ -7,7 +7,7 @@
 @if ($attachments->isEmpty())
     <p class="px-4 py-3 text-xs text-muted">Belum ada lampiran.</p>
 @else
-    <ul class="space-y-1.5 px-4 py-3">
+    <div class="p-4"><ul class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
         @foreach ($attachments as $attachment)
             <li>
                 <x-file-card :name="$attachment->file_name" :url="route('journal.review.attachments.download', [$journal, $review, $attachment])"
@@ -17,7 +17,7 @@
                              :delete-title="$isLastSent ? 'Review terkirim harus tetap punya satu lampiran. Unggah pengganti dahulu.' : 'Hapus lampiran'" />
             </li>
         @endforeach
-    </ul>
+    </ul></div>
 @endif
 
 @if ($canAttach && $attachments->count() < $attachmentMax)

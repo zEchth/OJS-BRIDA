@@ -5,13 +5,16 @@
 @php
     ['files' => $galleys, 'metadata' => $meta, 'canEdit' => $canEditProduction, 'proof' => $proof, 'canSendProof' => $canSendProof, 'readiness' => $readiness, 'defaultKeywords' => $defaultKeywords, 'languages' => $languages, 'licenses' => $licenses] = $productionPanel;
     $psize  = \App\Support\FileSize::format(...);
-    $plabel = 'text-[0.6875rem] font-semibold uppercase tracking-wide text-muted';
+    $plabel = 'text-xs font-semibold uppercase tracking-wide text-muted';
     $galleysLocked = $proof?->locksGalleys() ?? false;
     $doiLocked = $meta?->isDoiLocked() ?? false;
+    $showDoiStatus = filled($journal->doi_prefix) || ($meta?->doi_status ?? 'none') !== 'none';
     $doiStatus = ['none' => 'Belum didaftarkan', 'pending' => 'Menunggu', 'registered' => 'Terdaftar', 'failed' => 'Gagal'];
 @endphp
 <div class="space-y-3">
-    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl border border-line-strong bg-white px-3 py-2 text-xs shadow-card">
+    <div class="sticky top-24 z-20 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl border border-line-strong bg-white px-3 py-2 text-sm shadow-card transition-shadow duration-200"
+         x-data="{ stuck: false }" x-init="stuck = $el.getBoundingClientRect().top <= 97" x-on:scroll.window.passive="stuck = $el.getBoundingClientRect().top <= 97"
+         x-bind:class="stuck && 'shadow-[0_10px_24px_-8px_rgb(15_27_51/0.4)]!'">
         @foreach ($readiness['checks'] as $check)
             <span class="inline-flex items-center gap-1.5 {{ $check['ok'] ? 'text-ink' : 'text-ink/70' }}">
                 <x-icon :name="$check['ok'] ? 'check-circle' : 'alert-triangle'" class="h-3.5 w-3.5 shrink-0 {{ $check['ok'] ? 'text-ok' : 'text-warn' }}" />
@@ -30,7 +33,7 @@
             <span class="mt-0.5 h-8 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
             <div class="min-w-0">
                 <h2 class="text-lg font-bold tracking-tight text-ink">Produksi</h2>
-                <p class="mt-0.5 text-xs text-muted">Persiapan galley, pemeriksaan author, dan metadata sebelum artikel dijadwalkan.</p>
+                <p class="mt-0.5 text-sm text-muted">Persiapan galley, pemeriksaan author, dan metadata sebelum artikel dijadwalkan.</p>
             </div>
         </header>
 
@@ -39,12 +42,12 @@
                 <x-alert type="error">{{ $errors->first('production') ?: $errors->first('replace_id') }}</x-alert>
             @endif
 
-            <div class="rounded-lg border border-l-4 border-line-strong border-l-gold bg-white p-2.5">
-                <h3 class="text-xs font-bold text-ink">Galley dan pemeriksaan author</h3>
+            <div class="rounded-lg border border-line p-4">
+                <h3 class="text-sm font-bold text-ink">Galley dan pemeriksaan author</h3>
                 @if ($galleys->isEmpty())
-                    <p class="mt-1.5 px-0 py-0.5 text-xs text-muted">Belum ada galley. Unggah PDF artikel yang akan diterbitkan.</p>
+                    <p class="mt-1.5 px-0 py-0.5 text-sm text-muted">Belum ada galley. Unggah PDF artikel yang akan diterbitkan.</p>
                 @else
-                    <ul class="mt-1.5 space-y-1.5">
+                    <ul class="mt-1.5 divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
                         @foreach ($galleys as $galley)
                             <li>
                                 <x-file-card :name="$galley->file_name" :url="route('journal.editorial.production.galleys.download', [$journal, $submission, $galley])"
@@ -57,17 +60,14 @@
                 @endif
 
                 @if ($canEditProduction && $galleysLocked)
-                    <p class="mt-2 px-0 py-0.5 text-xs text-muted">{{ $proof->isApproved() ? 'Galley sudah disetujui author dan dikunci.' : 'Galley sedang diperiksa author dan dikunci sampai author menjawab.' }}</p>
+                    <p class="mt-2 px-0 py-0.5 text-sm text-muted">{{ $proof->isApproved() ? 'Galley sudah disetujui author dan dikunci.' : 'Galley sedang diperiksa author dan dikunci sampai author menjawab.' }}</p>
                 @elseif ($canEditProduction)
-                    <form method="POST" action="{{ route('journal.editorial.production.galleys.store', [$journal, $submission]) }}" enctype="multipart/form-data" class="mt-2 space-y-2 px-0 py-1">
+                    <form method="POST" action="{{ route('journal.editorial.production.galleys.store', [$journal, $submission]) }}" enctype="multipart/form-data" class="mt-3 space-y-2 border-t border-line pt-3">
                         @csrf
-                        <div class="flex flex-wrap items-end gap-2">
-                            <div class="w-full sm:w-28"><x-input size="sm" name="label" label="Label" placeholder="PDF" :value="old('label')" /></div>
-                            <div class="min-w-0 flex-1 basis-56"><x-file-upload name="file" label="Unggah galley PDF" accept=".pdf" size="sm" /></div>
-                            <x-button type="submit" variant="outline" size="xs" class="py-1.5!">Unggah</x-button>
-                        </div>
+                        <x-input size="compact" name="label" label="Label tombol unduh" placeholder="PDF" :value="old('label')" hint="Teks tombol unduh di halaman artikel. Kosongkan untuk memakai PDF." />
+                        <div class="pt-2"><x-file-upload submit name="file" label="Unggah galley PDF" accept=".pdf" /></div>
                         @if ($galleys->isNotEmpty())
-                            <x-select size="sm" name="replace_id" label="Ganti galley yang ada (opsional)" :options="$galleys->mapWithKeys(fn ($galley) => [$galley->id => $galley->label.' · '.$galley->file_name])->all()" :value="old('replace_id')" placeholder="Tambah sebagai galley baru" />
+                            <div class="pt-2"><x-select size="compact" name="replace_id" label="Ganti galley yang ada (opsional)" :options="$galleys->mapWithKeys(fn ($galley) => [$galley->id => $galley->label.' · '.$galley->file_name])->all()" :value="old('replace_id')" placeholder="Tambah sebagai galley baru" /></div>
                         @endif
                         <div class="flex flex-wrap items-center gap-3">
                             <span class="text-xs text-muted">PDF, maksimal 20 MB, hingga {{ \App\Models\SubmissionFile::GALLEY_MAX_COUNT }} galley.</span>
@@ -76,21 +76,19 @@
                 @endif
 
                 <div class="mt-3 border-t border-line pt-2.5">
-                    <h3 class="text-xs font-bold text-ink">Pemeriksaan author</h3>
-                    <p class="text-xs text-muted">Author memeriksa galley final sekali sebelum artikel dijadwalkan.</p>
+                    <h3 class="text-sm font-bold text-ink">Pemeriksaan author</h3>
                     @if ($proof === null)
                         <div class="mt-1.5 space-y-2">
-                            <p class="px-0 py-0.5 text-xs text-muted">Galley belum dikirim ke author. Artikel baru siap dijadwalkan setelah author menjawab.</p>
                             @if ($canSendProof)
                                 <form method="POST" action="{{ route('journal.editorial.production.proof.send', [$journal, $submission]) }}" class="space-y-2" data-confirm="Kirim galley ke author? Pengiriman hanya bisa dilakukan sekali dan galley dikunci sampai author menjawab.">
                                     @csrf
-                                    <x-textarea size="sm" name="sent_notes" label="Catatan untuk author (opsional)" rows="2" maxlength="5000" :value="old('sent_notes')" />
-                                    <div class="flex justify-end"><x-button type="submit" variant="gold" size="sm">Kirim ke author</x-button></div>
+                                    <x-textarea size="compact" name="sent_notes" label="Catatan untuk author (opsional)" rows="2" maxlength="5000" :value="old('sent_notes')" />
+                                    <div class="flex justify-end border-t border-line pt-3"><x-button type="submit" variant="gold" size="sm">Kirim ke author</x-button></div>
                                 </form>
                             @endif
                         </div>
                     @else
-                        <dl class="mt-1.5 grid gap-x-3 gap-y-1.5 px-0 py-1 text-xs sm:grid-cols-3">
+                        <dl class="mt-1.5 grid gap-x-3 gap-y-1.5 px-0 py-1 text-sm sm:grid-cols-3">
                             <div><dt class="{{ $plabel }}">Dikirim</dt><dd class="text-ink/80">{{ \App\Support\Wita::format($proof->sent_at) }}</dd></div>
                             <div>
                                 <dt class="{{ $plabel }}">Jawaban author</dt>
@@ -107,62 +105,64 @@
                             <div><dt class="{{ $plabel }}">Dijawab</dt><dd class="text-ink/80">{{ $proof->responded_at ? \App\Support\Wita::format($proof->responded_at) : '-' }}</dd></div>
                         </dl>
                         @if ($proof->sent_notes)
-                            <div class="mt-1.5 px-0 py-0.5 text-xs"><p class="{{ $plabel }}">Catatan Anda</p><p class="whitespace-pre-line text-ink/80">{{ $proof->sent_notes }}</p></div>
+                            <dl class="mt-2 overflow-hidden rounded-lg border border-line"><div class="space-y-1 px-4 py-2 text-sm"><dt class="font-semibold text-ink/70">Catatan Anda</dt><dd class="whitespace-pre-line">{{ $proof->sent_notes }}</dd></div></dl>
                         @endif
                         @if ($proof->response_notes)
-                            <div class="mt-1.5 px-0 py-0.5 text-xs"><p class="{{ $plabel }}">Catatan author</p><p class="whitespace-pre-line text-ink/80">{{ $proof->response_notes }}</p></div>
+                            <dl class="mt-2 overflow-hidden rounded-lg border border-line"><div class="space-y-1 px-4 py-2 text-sm"><dt class="font-semibold text-ink/70">Catatan author</dt><dd class="whitespace-pre-line">{{ $proof->response_notes }}</dd></div></dl>
                         @endif
                         @if ($proof->needsCorrection())
-                            <p class="mt-1.5 px-0 py-0.5 text-xs text-muted">Ganti galley sesuai catatan author lewat form unggah di atas (pakai "Ganti galley yang ada"). Setelah galley diperbarui, artikel dianggap siap.</p>
+                            <p class="mt-1.5 px-0 py-0.5 text-sm text-muted">Ganti galley sesuai catatan author lewat form unggah di atas (pakai "Ganti galley yang ada"). Setelah galley diperbarui, artikel dianggap siap.</p>
                         @endif
                     @endif
                 </div>
             </div>
 
-            <div class="rounded-lg border border-l-4 border-line-strong border-l-ok bg-white p-2.5">
-                <h3 class="text-xs font-bold text-ink">Metadata artikel</h3>
+            <div class="rounded-lg border border-line p-4">
+                <h3 class="text-sm font-bold text-ink">Metadata artikel</h3>
                 @if ($canEditProduction)
                     <form method="POST" action="{{ route('journal.editorial.production.metadata.update', [$journal, $submission]) }}" id="metadata-form" class="mt-1.5 space-y-2">
                         @csrf
                         @method('PUT')
-                        <x-input size="sm" name="keywords" label="Kata kunci" :value="old('keywords', $meta?->keywords ?? $defaultKeywords)" hint="Pisahkan dengan koma." />
+                        <x-input size="compact" name="keywords" label="Kata kunci" :value="old('keywords', $meta?->keywords ?? $defaultKeywords)" hint="Pisahkan dengan koma." />
                         <div class="grid gap-2 sm:grid-cols-2">
-                            <x-select size="sm" name="language" label="Bahasa artikel" required :options="$languages" :value="old('language', $meta?->language)" placeholder="Pilih bahasa" />
+                            <x-select size="compact" name="language" label="Bahasa artikel" required :options="$languages" :value="old('language', $meta?->language)" placeholder="Pilih bahasa" />
                             @if (filled($submission->license_url))
                                 <div>
                                     <p class="{{ $plabel }} mb-1">Lisensi</p>
-                                    <p class="text-xs font-semibold text-ink">{{ $licenses[$submission->license_url] ?? $submission->license_url }}</p>
-                                    <p class="mt-0.5 text-xs text-muted">Disetujui author saat mengirim naskah dan tidak dapat diganti.</p>
+                                    <p class="text-sm font-semibold text-ink">{{ $licenses[$submission->license_url] ?? $submission->license_url }}</p>
+                                    <p class="mt-0.5 text-sm text-muted">Disetujui author saat mengirim naskah dan tidak dapat diganti.</p>
                                 </div>
                             @else
-                                <x-select size="sm" name="license_url" label="Lisensi" required :options="$licenses" :value="old('license_url', $meta?->license_url)" placeholder="Pilih lisensi" />
+                                <x-select size="compact" name="license_url" label="Lisensi" required :options="$licenses" :value="old('license_url', $meta?->license_url)" placeholder="Pilih lisensi" />
                             @endif
                         </div>
-                        <x-textarea size="sm" name="references_text" label="Daftar pustaka" rows="3" :value="old('references_text', $meta?->references_text)" />
+                        <x-textarea size="compact" name="references_text" label="Daftar pustaka" rows="3" :value="old('references_text', $meta?->references_text)" />
                         <div class="grid gap-2 sm:grid-cols-2">
-                            <x-input size="sm" name="doi" label="DOI" placeholder="10.12345/jti.2026.0001" :value="old('doi', $meta?->doi)" :disabled="$doiLocked" :hint="$doiLocked ? 'DOI sudah terdaftar di Crossref dan tidak dapat diubah.' : 'Opsional. Kosongkan bila jurnal tidak memakai DOI.'" />
-                            <div>
-                                <p class="{{ $plabel }} mb-1">Status DOI</p>
-                                <p class="text-xs text-ink/80">{{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}</p>
-                            </div>
+                            <x-input size="compact" name="doi" label="DOI" placeholder="10.12345/jti.2026.0001" :value="old('doi', $meta?->doi)" :disabled="$doiLocked" :hint="$doiLocked ? 'DOI sudah terdaftar di Crossref dan tidak dapat diubah.' : 'Opsional. Kosongkan bila jurnal tidak memakai DOI.'" />
+                            @if ($showDoiStatus)
+                                <div>
+                                    <p class="{{ $plabel }} mb-1">Status DOI</p>
+                                    <p class="text-sm text-ink/80">{{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}</p>
+                                </div>
+                            @endif
                         </div>
                     </form>
                     @if (blank($meta?->doi) && filled($journal->doi_prefix))
                         <form method="POST" action="{{ route('journal.editorial.production.doi.generate', [$journal, $submission]) }}" class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5">
                             @csrf
-                            <span class="text-xs text-muted">Pola {{ $journal->doi_prefix }}/singkatan.tahun.nomor urut. DOI juga dibuat otomatis saat artikel dimasukkan ke edisi.</span>
-                            <x-button type="submit" variant="outline" size="xs">Buat DOI otomatis</x-button>
+                            <span class="text-sm text-muted">Pola {{ $journal->doi_prefix }}/singkatan.tahun.nomor urut. DOI juga dibuat otomatis saat artikel dimasukkan ke edisi.</span>
+                            <x-button type="submit" variant="outline" size="sm">Buat DOI otomatis</x-button>
                         </form>
                     @endif
                     <div class="mt-3 flex justify-end border-t border-line pt-2.5">
                         <x-button type="submit" form="metadata-form" variant="gold" size="sm">Simpan metadata</x-button>
                     </div>
                 @else
-                    <dl class="mt-1.5 grid gap-x-3 gap-y-1.5 rounded-md bg-sand px-2.5 py-2 text-xs sm:grid-cols-2">
+                    <dl class="mt-1.5 grid gap-x-3 gap-y-1.5 text-sm sm:grid-cols-2">
                         <div><dt class="{{ $plabel }}">Kata kunci</dt><dd class="text-ink/80">{{ $meta?->keywords ?: '-' }}</dd></div>
                         <div><dt class="{{ $plabel }}">Bahasa</dt><dd class="text-ink/80">{{ $languages[$meta?->language] ?? '-' }}</dd></div>
                         <div><dt class="{{ $plabel }}">Lisensi</dt><dd class="text-ink/80">{{ $licenses[$meta?->license_url ?? $submission->license_url] ?? '-' }}</dd></div>
-                        <div><dt class="{{ $plabel }}">DOI</dt><dd class="text-ink/80">{{ $meta?->doi ?: '-' }} · {{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}@if ($meta?->doi_deposited_at) · {{ \App\Support\Wita::format($meta->doi_deposited_at) }}@endif</dd></div>
+                        <div><dt class="{{ $plabel }}">DOI</dt><dd class="text-ink/80">{{ $meta?->doi ?: '-' }}@if ($showDoiStatus) · {{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}@endif @if ($meta?->doi_deposited_at) · {{ \App\Support\Wita::format($meta->doi_deposited_at) }}@endif</dd></div>
                         @if ($meta?->doi_last_error && $meta->doi_status === 'failed')
                             <div class="sm:col-span-2"><dt class="{{ $plabel }}">Galat pendaftaran DOI</dt><dd class="text-bad">{{ $meta->doi_last_error }}</dd></div>
                         @endif
@@ -171,7 +171,7 @@
                         @if ($meta?->doi_status === 'failed')
                             <form method="POST" action="{{ route('journal.editorial.production.doi.retry', [$journal, $submission]) }}" class="mt-2 flex flex-wrap items-center justify-between gap-2">
                                 @csrf
-                                <span class="text-xs text-muted">Mengirim ulang deposit DOI ke Crossref lewat antrean.</span>
+                                <span class="text-sm text-muted">Mengirim ulang deposit DOI ke Crossref lewat antrean.</span>
                                 <x-button type="submit" variant="outline" size="sm">Coba lagi</x-button>
                             </form>
                         @endif
@@ -180,7 +180,7 @@
                 @can('previewCrossrefXml', $submission)
                     @if (filled($meta?->doi) && $submission->issueArticle)
                         <div class="mt-2">
-                            <a href="{{ route('journal.editorial.production.crossref-xml', [$journal, $submission]) }}" class="text-xs font-semibold text-gold-dark hover:underline">Lihat XML Crossref</a>
+                            <a href="{{ route('journal.editorial.production.crossref-xml', [$journal, $submission]) }}" class="text-sm font-semibold text-gold-dark hover:underline">Lihat XML Crossref</a>
                         </div>
                     @endif
                 @endcan

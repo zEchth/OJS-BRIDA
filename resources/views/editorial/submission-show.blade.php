@@ -1,6 +1,6 @@
 {{-- editorial/submission-show.blade.php -- Detail naskah untuk EIC (hanya baca; aksi keputusan di tiket berikutnya). --}}
 @php
-    $row   = 'grid gap-0.5 px-4 py-2 text-xs sm:grid-cols-4';
+    $row   = 'grid gap-0.5 px-4 py-2 text-sm sm:grid-cols-4';
     $size  = \App\Support\FileSize::format(...);
     $statusLabel = fn (?string $value) => \App\Enums\SubmissionStatus::tryFrom((string) $value)?->label() ?? $value;
     $snapshot = collect($submission->requirements_snapshot ?? []);
@@ -65,7 +65,7 @@
                         <x-icon name="chevron-down" class="h-3.5 w-3.5 transition" x-bind:class="open && 'rotate-180'" />
                     </button>
                 </div>
-                <ul x-show="open" x-cloak class="mt-2 space-y-1.5">
+                <ul x-show="open" x-cloak class="mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
                     @foreach ($files as $file)
                         <li>
                             <x-file-card :name="$file->file_name" :url="route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file])"
@@ -258,53 +258,53 @@
     <div class="grid items-start gap-6">
         <div class="space-y-6">
             <x-panel icon="file-text" title="Metadata">
-                <h3 class="border-b border-line bg-sand/40 px-4 py-1.5 text-[0.625rem] font-semibold uppercase tracking-wide text-muted">Ringkasan</h3>
-                <dl class="divide-y divide-line">
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Author (pengirim)</dt><dd class="sm:col-span-3">{{ $submission->author->name }}<span class="block text-[0.6875rem] text-muted">{{ $submission->author->email }}</span></dd></div>
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Seksi</dt><dd class="sm:col-span-3">{{ $submission->section->name }}</dd></div>
-                    @if ($submission->sectionEditor)
-                        <div class="{{ $row }}" x-data="{ reassignOpen: {{ $errors->has('section_editor_id') ? 'true' : 'false' }} }" x-on:keydown.escape.window="reassignOpen = false">
-                            <dt class="font-semibold text-ink/70">Section Editor</dt>
-                            <dd class="flex flex-wrap items-center justify-between gap-2 sm:col-span-3">
-                                <span>{{ $submission->sectionEditor->name }}</span>
-                                @if (($sectionEditorCandidates ?? collect())->isNotEmpty())
-                                    <x-button type="button" variant="outline" size="sm" x-on:click="reassignOpen = true">Ganti</x-button>
-                                    <x-form-modal model="reassignOpen" title="Ganti Section Editor"
-                                                  :action="route('journal.editorial.submissions.section-editor', [$journal, $submission])" submit="Ganti Section Editor"
-                                                  confirm="Ganti Section Editor naskah ini? Section Editor sekarang kehilangan akses.">
-                                        <p class="text-left text-xs text-muted">Saat ini: {{ $submission->sectionEditor->name }}. Review yang berjalan ditangani Section Editor baru.</p>
-                                        <x-select size="compact" name="section_editor_id" label="Section Editor pengganti" required :options="$sectionEditorCandidates->pluck('name', 'id')->all()" placeholder="Pilih Section Editor" />
-                                    </x-form-modal>
-                                @endif
-                            </dd>
-                        </div>
-                    @endif
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jenis naskah</dt><dd class="sm:col-span-3">{{ $submission->manuscriptType->name }}</dd></div>
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Dikirim</dt><dd class="sm:col-span-3">{{ \App\Support\Wita::format($submission->submitted_at) ?? '-' }}</dd></div>
-                </dl>
-                <h3 class="border-y border-line bg-sand/40 px-4 py-1.5 text-[0.625rem] font-semibold uppercase tracking-wide text-muted">Isi naskah</h3>
-                <dl class="divide-y divide-line">
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Judul</dt><dd class="font-semibold sm:col-span-3">{{ trim($submission->prefix.' '.$submission->display_title) }}</dd></div>
-                    @if ($submission->subtitle)
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
-                    @endif
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->comments_for_editor ?: '-' }}</dd></div>
-                </dl>
+                <div class="space-y-3 p-4">
+                    <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line">
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Author (pengirim)</dt><dd class="sm:col-span-3">{{ $submission->author->name }}<span class="block text-xs text-muted">{{ $submission->author->email }}</span></dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Seksi</dt><dd class="sm:col-span-3">{{ $submission->section->name }}</dd></div>
+                        @if ($submission->sectionEditor)
+                            <div class="{{ $row }}" x-data="{ reassignOpen: {{ $errors->has('section_editor_id') ? 'true' : 'false' }} }" x-on:keydown.escape.window="reassignOpen = false">
+                                <dt class="font-semibold text-ink/70">Section Editor</dt>
+                                <dd class="flex flex-wrap items-center justify-between gap-2 sm:col-span-3">
+                                    <span>{{ $submission->sectionEditor->name }}</span>
+                                    @if (($sectionEditorCandidates ?? collect())->isNotEmpty())
+                                        <x-button type="button" variant="outline" size="sm" x-on:click="reassignOpen = true">Ganti</x-button>
+                                        <x-form-modal model="reassignOpen" title="Ganti Section Editor"
+                                                      :action="route('journal.editorial.submissions.section-editor', [$journal, $submission])" submit="Ganti Section Editor"
+                                                      confirm="Ganti Section Editor naskah ini? Section Editor sekarang kehilangan akses.">
+                                            <p class="text-left text-xs text-muted">Saat ini: {{ $submission->sectionEditor->name }}. Review yang berjalan ditangani Section Editor baru.</p>
+                                            <x-select size="compact" name="section_editor_id" label="Section Editor pengganti" required :options="$sectionEditorCandidates->pluck('name', 'id')->all()" placeholder="Pilih Section Editor" />
+                                        </x-form-modal>
+                                    @endif
+                                </dd>
+                            </div>
+                        @endif
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jenis naskah</dt><dd class="sm:col-span-3">{{ $submission->manuscriptType->name }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Dikirim</dt><dd class="sm:col-span-3">{{ \App\Support\Wita::format($submission->submitted_at) ?? '-' }}</dd></div>
+                    </dl>
+                    <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line">
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Judul</dt><dd class="font-semibold sm:col-span-3">{{ trim($submission->prefix.' '.$submission->display_title) }}</dd></div>
+                        @if ($submission->subtitle)
+                            <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
+                        @endif
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->comments_for_editor ?: '-' }}</dd></div>
+                    </dl>
+                </div>
             </x-panel>
 
             <x-panel icon="users" title="Penulis">
                 @if ($submission->contributors->isEmpty())
-                    <p class="px-4 py-3 text-xs text-muted">Belum ada penulis tercatat.</p>
+                    <p class="px-4 py-3 text-sm text-muted">Belum ada penulis tercatat.</p>
                 @else
                     <ol class="divide-y divide-line">
                         @foreach ($submission->contributors as $contributor)
-                            <li class="px-4 py-2 text-xs">
+                            <li class="px-4 py-2 text-sm">
                                 <span class="font-semibold text-ink">{{ $loop->iteration }}. {{ $contributor->author_name }}</span>
                                 @if ($contributor->is_corresponding) <x-badge tone="gold">Korespondensi</x-badge> @endif
                                 @if ($contributor->user_id === $submission->author_id) <x-badge tone="neutral">Pengirim</x-badge> @endif
-                                <span class="block text-[0.6875rem] text-muted">{{ collect([$contributor->email, $contributor->affiliation, $countries[$contributor->country] ?? null, $contributor->orcid])->filter()->implode(' · ') }}</span>
+                                <span class="block text-xs text-muted">{{ collect([$contributor->email, $contributor->affiliation, $countries[$contributor->country] ?? null, $contributor->orcid])->filter()->implode(' · ') }}</span>
                             </li>
                         @endforeach
                     </ol>
@@ -313,13 +313,13 @@
 
             <x-panel icon="clipboard-check" title="Persyaratan yang disetujui author" :meta="$submission->requirements_agreed_at ? 'Disetujui '.\App\Support\Wita::format($submission->requirements_agreed_at) : null">
                 @if ($snapshot->isEmpty())
-                    <p class="px-4 py-3 text-xs text-muted">Tidak ada butir persyaratan yang dicentang.</p>
+                    <p class="px-4 py-3 text-sm text-muted">Tidak ada butir persyaratan yang dicentang.</p>
                 @else
                     <ul class="divide-y divide-line">
                         @foreach ($snapshot as $item)
-                            <li class="flex items-start gap-2 px-4 py-2 text-xs">
+                            <li class="flex items-start gap-2 px-4 py-2 text-sm">
                                 <x-icon name="check-circle" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-ok" />
-                                <span>{{ $item['content'] ?? '' }} @if (! empty($item['is_required'])) <span class="text-[0.6875rem] text-muted">(wajib)</span> @endif</span>
+                                <span>{{ $item['content'] ?? '' }} @if (! empty($item['is_required'])) <span class="text-xs text-muted">(wajib)</span> @endif</span>
                             </li>
                         @endforeach
                     </ul>

@@ -16,17 +16,17 @@
     <x-panel class="mb-6">
         <div class="p-4" x-data="{ open: false }">
             @if ($files->isEmpty())
-                <p class="text-xs text-muted">Belum ada submission yang disediakan.</p>
+                <p class="text-sm text-muted">Belum ada submission yang disediakan.</p>
             @else
                 <div class="flex items-center justify-between gap-3">
-                    <p class="text-xs text-muted">{{ $files->count() }} submission</p>
-                    <button type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-dark hover:underline" x-on:click="open = ! open" x-bind:aria-expanded="open">
+                    <p class="text-sm text-muted">{{ $files->count() }} submission</p>
+                    <button type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-dark hover:underline" x-on:click="open = ! open" x-bind:aria-expanded="open">
                         <span x-show="! open">Lihat submission</span>
                         <span x-show="open" x-cloak>Sembunyikan submission</span>
                         <x-icon name="chevron-down" class="h-3.5 w-3.5 transition" x-bind:class="open && 'rotate-180'" />
                     </button>
                 </div>
-                <ul x-show="open" x-cloak class="mt-2 space-y-1.5">
+                <ul x-show="open" x-cloak class="mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
                     @foreach ($files as $file)
                         <li><x-file-card :name="$file->file_name" :url="route('journal.review.files.download', [$journal, $review, $file])"
                                          :caption="$file->file_type === \App\Models\SubmissionFile::TYPE_TRACKED_CHANGES ? $file->revisionLabel() : ($file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung')" :size="$size($file->file_size ?? 0)" /></li>
@@ -42,7 +42,7 @@
 
     @if ($review->status === 'completed')
         <x-panel class="mb-6" title="Review Anda" :meta="'Dikirim '.\App\Support\Wita::format($review->submitted_at)">
-            <dl class="divide-y divide-line text-xs">
+            <dl class="divide-y divide-line text-sm">
                 <div class="grid gap-1 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Rekomendasi</dt><dd class="sm:col-span-3"><x-badge tone="gold">{{ $review->recommendationLabel() }}</x-badge></dd></div>
                 <div class="grid gap-1 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Komentar untuk author</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $review->comments_to_author }}</dd></div>
                 <div class="grid gap-1 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $review->comments_to_editor ?: '-' }}</dd></div>
@@ -93,7 +93,7 @@
     <div class="grid items-start gap-6 xl:grid-cols-3">
         <div class="space-y-6 xl:col-span-2">
             <x-panel title="Naskah">
-                <dl class="divide-y divide-line text-xs">
+                <dl class="divide-y divide-line text-sm">
                     @if ($submission->subtitle)
                         <div class="grid gap-0.5 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
                     @endif
@@ -104,16 +104,16 @@
 
             @if ($authorResponse)
                 <x-panel title="Balasan author" subtitle="Tanggapan author atas ronde review sebelumnya. Naskah di bawah adalah versi revisi.">
-                    <p class="whitespace-pre-line px-4 py-3 text-xs text-ink">{{ $authorResponse }}</p>
+                    <p class="whitespace-pre-line px-4 py-3 text-sm text-ink">{{ $authorResponse }}</p>
                 </x-panel>
             @endif
         </div>
 
         <x-panel title="Ringkasan">
-            <dl class="divide-y divide-line text-xs">
-                <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
-                <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
-                <div class="px-4 py-2"><dt class="text-[0.6875rem] font-semibold text-ink/70">Tenggat review</dt><dd><x-due-badge :at="$review->deadline" /></dd></div>
+            <dl class="divide-y divide-line text-sm">
+                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
+                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
+                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink/70">Tenggat review</dt><dd><x-due-badge :at="$review->deadline" /></dd></div>
             </dl>
         </x-panel>
     </div>

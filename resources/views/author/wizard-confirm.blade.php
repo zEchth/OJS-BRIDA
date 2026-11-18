@@ -84,7 +84,7 @@
             <ul class="list-disc space-y-1 py-4 pl-10 pr-5 text-sm text-ink/90">
                 @foreach ($agreed as $item) <li>{{ $item['content'] }}</li> @endforeach
             </ul>
-            <p class="border-t border-line px-5 py-3 text-xs text-muted">Disetujui {{ \App\Support\Wita::format($submission->requirements_agreed_at) }}.</p>
+            <p class="border-t border-line px-5 py-3 text-sm text-muted">Disetujui {{ \App\Support\Wita::format($submission->requirements_agreed_at) }}.</p>
         @elseif ($submission->requirements_agreed_at)
             <p class="px-5 py-4 text-sm text-muted">Jurnal ini tidak memiliki persyaratan tambahan.</p>
         @else

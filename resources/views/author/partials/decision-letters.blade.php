@@ -7,30 +7,26 @@
         <header class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5" x-bind:class="open && 'border-b border-line bg-sand/60'">
             <div class="min-w-0">
                 <h2 class="text-sm font-bold tracking-tight {{ $text }}">Keputusan: {{ $letter['label'] }}</h2>
-                <p class="text-[0.6875rem] text-muted">Diputuskan {{ \App\Support\Wita::format($letter['decided_at']) }}</p>
+                <p class="text-xs text-muted">Diputuskan {{ \App\Support\Wita::format($letter['decided_at']) }}</p>
             </div>
-            <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.6875rem] font-semibold text-ink transition hover:bg-sand">
+            <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold text-ink transition hover:bg-sand">
                 <span x-text="open ? 'Sembunyikan' : 'Lihat detail'">Lihat detail</span>
                 <x-icon name="chevron-down" class="h-3 w-3 transition-transform" x-bind:class="open && 'rotate-180'" />
             </button>
         </header>
 
-        <div x-show="open" x-cloak class="space-y-3 p-4 text-xs">
-            <div>
-                <h3 class="mb-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-ink/70">Surat dari editor</h3>
-                <p class="whitespace-pre-line text-ink">{{ $letter['letter'] ?: 'Tanpa surat.' }}</p>
-            </div>
+        <div x-show="open" x-cloak class="space-y-3 p-4 text-sm">
+            <x-comment-card name="Editor in Chief" role="Surat keputusan" tone="navy" :at="\App\Support\Wita::format($letter['decided_at'])">{{ $letter['letter'] ?: 'Tanpa surat.' }}</x-comment-card>
 
             @if ($letter['due_date'])
                 <p class="flex flex-wrap items-center gap-2"><span class="font-semibold text-ink">Tenggat revisi:</span> {{ $letter['due_date']->translatedFormat('j F Y') }} <x-due-badge :at="$letter['due_date']" urgent-only /></p>
             @endif
 
             @foreach ($letter['comments'] as $comment)
-                <div class="rounded-md border border-line p-3">
-                    <h3 class="mb-0.5 text-[0.625rem] font-bold uppercase tracking-wide text-ink/70">{{ $comment['label'] }}</h3>
-                    <p class="whitespace-pre-line text-ink/90">{{ $comment['text'] }}</p>
+                <div class="space-y-2">
+                    <x-comment-card :name="$comment['label']" role="Reviewer" tone="info">{{ $comment['text'] }}</x-comment-card>
                     @if (count($comment['files']) > 0)
-                        <ul class="mt-3 space-y-1.5 border-t border-line pt-3">
+                        <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
                             @foreach ($comment['files'] as $attachment)
                                 <li><x-file-card :name="$attachment['name']" :url="route('submissions.decision-files.download', [$submission, $attachment['id']])" caption="Lampiran keputusan" /></li>
                             @endforeach

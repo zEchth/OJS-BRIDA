@@ -1,6 +1,6 @@
 {{-- author/submission-show.blade.php -- Detail naskah untuk author. Hanya baca; draft punya tombol lanjutkan. --}}
 @php
-    $row   = 'grid gap-0.5 px-4 py-2 text-xs sm:grid-cols-4';
+    $row   = 'grid gap-0.5 px-4 py-2 text-sm sm:grid-cols-4';
     $size  = \App\Support\FileSize::format(...);
     $statusLabel = fn (?string $value) => \App\Enums\SubmissionStatus::tryFrom((string) $value)?->label() ?? $value;
 @endphp
@@ -40,7 +40,7 @@
                         <x-icon name="chevron-down" class="h-3.5 w-3.5 transition" x-bind:class="open && 'rotate-180'" />
                     </button>
                 </div>
-                <ul x-show="open" x-cloak class="mt-2 space-y-1.5">
+                <ul x-show="open" x-cloak class="mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
                     @foreach ($files as $file)
                         <li><x-file-card :name="$file->file_name" :url="route('submissions.files.download', [$submission, $file])"
                                          :caption="$file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung'" :size="$size($file->file_size ?? 0)" /></li>
@@ -182,37 +182,37 @@
     <div class="grid items-start gap-6">
         <div class="space-y-6">
             <x-panel title="Metadata">
-                <h3 class="border-b border-line bg-sand/40 px-4 py-1.5 text-[0.625rem] font-semibold uppercase tracking-wide text-muted">Ringkasan</h3>
-                <dl class="divide-y divide-line">
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jurnal</dt><dd class="sm:col-span-3">{{ $submission->journal->name }}</dd></div>
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Seksi</dt><dd class="sm:col-span-3">{{ $submission->section->name }}</dd></div>
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jenis naskah</dt><dd class="sm:col-span-3">{{ $submission->manuscriptType->name }}</dd></div>
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Dikirim</dt><dd class="sm:col-span-3">{{ \App\Support\Wita::format($submission->submitted_at) ?? 'Belum dikirim' }}</dd></div>
-                </dl>
-                <h3 class="border-y border-line bg-sand/40 px-4 py-1.5 text-[0.625rem] font-semibold uppercase tracking-wide text-muted">Isi naskah</h3>
-                <dl class="divide-y divide-line">
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Judul</dt><dd class="font-semibold sm:col-span-3">{{ trim($submission->prefix.' '.$submission->display_title) }}</dd></div>
-                    @if ($submission->subtitle)
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
-                    @endif
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
-                    <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
-                    @if ($submission->comments_for_editor)
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->comments_for_editor }}</dd></div>
-                    @endif
-                </dl>
+                <div class="space-y-3 p-4">
+                    <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line">
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jurnal</dt><dd class="sm:col-span-3">{{ $submission->journal->name }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Seksi</dt><dd class="sm:col-span-3">{{ $submission->section->name }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jenis naskah</dt><dd class="sm:col-span-3">{{ $submission->manuscriptType->name }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Dikirim</dt><dd class="sm:col-span-3">{{ \App\Support\Wita::format($submission->submitted_at) ?? 'Belum dikirim' }}</dd></div>
+                    </dl>
+                    <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line">
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Judul</dt><dd class="font-semibold sm:col-span-3">{{ trim($submission->prefix.' '.$submission->display_title) }}</dd></div>
+                        @if ($submission->subtitle)
+                            <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
+                        @endif
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
+                        @if ($submission->comments_for_editor)
+                            <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->comments_for_editor }}</dd></div>
+                        @endif
+                    </dl>
+                </div>
             </x-panel>
 
             <x-panel title="Penulis">
                 @if ($submission->contributors->isEmpty())
-                    <p class="px-4 py-3 text-xs text-muted">Belum ada penulis tercatat.</p>
+                    <p class="px-4 py-3 text-sm text-muted">Belum ada penulis tercatat.</p>
                 @else
                     <ol class="divide-y divide-line">
                         @foreach ($submission->contributors as $contributor)
-                            <li class="px-4 py-2 text-xs">
+                            <li class="px-4 py-2 text-sm">
                                 <span class="font-semibold text-ink">{{ $loop->iteration }}. {{ $contributor->author_name }}</span>
                                 @if ($contributor->is_corresponding) <x-badge tone="gold">Korespondensi</x-badge> @endif
-                                <span class="block text-[0.6875rem] text-muted">{{ collect([$contributor->email, $contributor->affiliation, $countries[$contributor->country] ?? null])->filter()->implode(' · ') }}</span>
+                                <span class="block text-xs text-muted">{{ collect([$contributor->email, $contributor->affiliation, $countries[$contributor->country] ?? null])->filter()->implode(' · ') }}</span>
                             </li>
                         @endforeach
                     </ol>

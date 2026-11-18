@@ -34,7 +34,7 @@
             </div>
             <x-input size="compact" name="abbreviation" label="Singkatan" :value="$journal->abbreviation" />
             <x-input size="compact" name="slug" label="Alamat jurnal (slug)" :value="$journal->slug"
-                     hint="Dipakai pada URL: /j/alamat-jurnal. Kosongkan untuk dibuat otomatis dari nama." />
+                     hint="Kosongkan untuk dibuat otomatis dari nama." />
             <x-input size="compact" name="issn" label="p-ISSN (cetak)" :value="$journal->issn" />
             <x-input size="compact" name="eissn" label="e-ISSN (online)" :value="$journal->eissn" />
             <x-input size="compact" name="publisher" label="Penerbit" :value="$journal->publisher" />
@@ -63,14 +63,12 @@
 
             <div class="sm:col-span-2">
                 <x-checkbox name="accepting_submissions" value="1" :checked="$accepting"
-                            label="Jurnal sedang menerima naskah"
-                            description="Bila dimatikan, Author tidak dapat memulai atau mengirim naskah baru ke jurnal ini. Naskah yang sudah berjalan tidak terpengaruh." />
+                            label="Jurnal sedang menerima naskah" />
             </div>
 
             <div class="sm:col-span-2">
                 <x-checkbox name="allow_author_self_register" value="1" :checked="$selfRegister"
-                            label="Izinkan pengguna mendaftar sebagai Author sendiri"
-                            description="Bila dimatikan, pendaftaran Author menunggu persetujuan Admin Jurnal." />
+                            label="Izinkan pengguna mendaftar sebagai Author sendiri" />
             </div>
         </div>
     </x-panel>
@@ -79,9 +77,8 @@
         <div class="space-y-5 p-5">
             <fieldset>
                 <legend class="text-sm font-semibold text-ink">Status jurnal</legend>
-                <p class="mb-3 mt-0.5 text-xs text-muted">Hanya jurnal berstatus Aktif yang tampil di situs publik.</p>
 
-                <div class="grid gap-3 sm:grid-cols-3">
+                <div class="mt-3 grid gap-3 sm:grid-cols-3">
                     @foreach ($statusOptions as $value => $opt)
                         <label class="group relative cursor-pointer">
                             <input type="radio" name="status" value="{{ $value }}" class="peer sr-only" @checked($currentStatus === (string) $value)>

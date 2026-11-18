@@ -1,7 +1,7 @@
 {{-- editorial/partials/copyediting-panel.blade.php
      Isi tab Copyediting di halaman detail naskah (menggantikan "Proses review" saat naskah di copyediting).
      Butuh: $copyeditingPanel (App\Support\CopyeditingPanel::for), $journal, $submission.
-     Tata letak: kartu kiri (info penugasan + bagian bernomor ikon) dan kartu kanan (utas bergaris waktu). --}}
+     Tata letak: satu kartu (info penugasan + berkas + catatan) dengan tombol Riwayat di header yang membuka panel samping bergaris waktu. --}}
 @php
     ['copyediting' => $copyediting, 'canAssign' => $canAssign, 'locked' => $locked, 'copyEditors' => $copyEditors, 'history' => $copyHistory, 'actions' => $copyActions, 'files' => $copyFiles, 'canClose' => $canClose, 'phase' => $copyPhase] = $copyeditingPanel;
     $statusLabel = ['assigned' => 'Ditugaskan', 'in_progress' => 'Dikerjakan', 'completed' => 'Selesai'];
@@ -11,13 +11,14 @@
     $dotTone     = ['copyedit_sent' => 'bg-ok', 'copyedit_author_responded' => 'bg-ok', 'copyedit_revision_sent' => 'bg-gold'];
     $tiles       = ['info' => 'bg-info-soft text-info', 'ok' => 'bg-ok-soft text-ok', 'gold' => 'bg-gold-soft text-gold-dark', 'warn' => 'bg-warn-soft text-warn'];
 @endphp
-<div class="grid items-start gap-4 xl:grid-cols-3">
-    <section class="overflow-hidden rounded-xl border border-line-strong bg-white shadow-card xl:col-span-2" x-data="{ assignOpen: @js($canAssign && $errors->hasAny(['copyeditor_id', 'due_date', 'notes'])) }">
+<div>
+    <section class="overflow-hidden rounded-xl border border-line-strong bg-white shadow-card" x-data="{ historyOpen: false, assignOpen: @js($canAssign && $errors->hasAny(['copyeditor_id', 'due_date', 'notes'])) }">
         <header class="flex items-center gap-3 px-4 pt-4">
             <span class="h-6 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
             <div class="min-w-0 flex-1">
                 <h2 class="text-lg font-bold tracking-tight text-ink">Copy Editor</h2>
             </div>
+            <x-button type="button" variant="outline" size="sm" class="shrink-0" x-on:click="historyOpen = true"><x-icon name="history" class="h-3.5 w-3.5" /> Riwayat <span class="rounded-full bg-sand px-1.5 text-[0.625rem] font-bold text-ink/70">{{ $copyHistory->count() }}</span></x-button>
             @if ($canAssign)
                 <x-button type="button" variant="gold" size="sm" class="shrink-0" x-on:click="assignOpen = true">{{ $copyediting ? 'Ganti Copy Editor' : 'Tugaskan Copy Editor' }}</x-button>
             @endif
@@ -25,36 +26,35 @@
 
         <div class="space-y-2.5 p-4">
             @if ($copyediting)
-                <dl class="grid divide-y divide-line-strong/60 rounded-lg bg-sand sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-                    <div class="flex items-start gap-2.5 px-3 py-2">
-                        <div class="min-w-0"><dt class="{{ $label }}">Copy Editor</dt><dd class="truncate text-xs font-semibold text-ink" title="{{ $copyediting->copyeditor->email }}">{{ $copyediting->copyeditor->name }}</dd></div>
-                    </div>
-                    <div class="flex items-start gap-2.5 px-3 py-2">
-                        <div class="min-w-0"><dt class="{{ $label }}">Ditugaskan oleh</dt><dd class="truncate text-xs text-ink">{{ $copyediting->assigner->name }}</dd></div>
-                    </div>
-                    <div class="flex items-start gap-2.5 px-3 py-2">
-                        <div class="min-w-0"><dt class="{{ $label }}">Tenggat</dt><dd class="text-xs text-ink"><x-due-badge :at="$copyediting->due_date" /></dd></div>
-                    </div>
-                    <div class="flex items-start gap-2.5 px-3 py-2">
-                        <div class="min-w-0"><dt class="{{ $label }}">Status</dt><dd class="mt-0.5"><x-badge :tone="$statusTone[$copyediting->status] ?? 'neutral'">{{ $statusLabel[$copyediting->status] ?? $copyediting->status }}</x-badge></dd></div>
-                    </div>
-                </dl>
-
-                @if ($copyediting->notes)
-                    <div class="flex gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-info bg-white p-2.5">
-                        <div class="min-w-0 flex-1">
-                            <h3 class="text-xs font-bold text-ink">Catatan penugasan</h3>
-                            <p class="mt-1.5 whitespace-pre-line rounded-md bg-sand px-2.5 py-1.5 text-xs text-ink/90">{{ $copyediting->notes }}</p>
-                            @if ($locked)
-                                <p class="mt-2 text-xs text-muted">Copy Editor tidak bisa diganti karena hasil sunting sudah diunggah.</p>
-                            @endif
+                <div class="overflow-hidden rounded-lg border border-line">
+                    <dl class="grid divide-y divide-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+                        <div class="flex items-start gap-2.5 px-3 py-2">
+                            <div class="min-w-0"><dt class="{{ $label }}">Copy Editor</dt><dd class="truncate text-sm font-semibold text-ink" title="{{ $copyediting->copyeditor->email }}">{{ $copyediting->copyeditor->name }}</dd></div>
                         </div>
-                    </div>
-                @elseif ($locked)
-                    <p class="text-xs text-muted">Copy Editor tidak bisa diganti karena hasil sunting sudah diunggah.</p>
-                @endif
+                        <div class="flex items-start gap-2.5 px-3 py-2">
+                            <div class="min-w-0"><dt class="{{ $label }}">Ditugaskan oleh</dt><dd class="truncate text-sm text-ink">{{ $copyediting->assigner->name }}</dd></div>
+                        </div>
+                        <div class="flex items-start gap-2.5 px-3 py-2">
+                            <div class="min-w-0"><dt class="{{ $label }}">Tenggat</dt><dd class="text-sm text-ink"><x-due-badge :at="$copyediting->due_date" /></dd></div>
+                        </div>
+                        <div class="flex items-start gap-2.5 px-3 py-2">
+                            <div class="min-w-0"><dt class="{{ $label }}">Status</dt><dd class="mt-0.5"><x-badge :tone="$statusTone[$copyediting->status] ?? 'neutral'">{{ $statusLabel[$copyediting->status] ?? $copyediting->status }}</x-badge></dd></div>
+                        </div>
+                    </dl>
+                    @if ($copyediting->notes)
+                        <div class="border-t border-line px-3 py-2.5">
+                            <p class="{{ $label }}">Catatan penugasan</p>
+                            <p class="mt-0.5 whitespace-pre-line text-sm text-ink/90">{{ $copyediting->notes }}</p>
+                        </div>
+                    @endif
+                    @if ($locked)
+                        <div class="border-t border-line px-3 py-2.5">
+                            <p class="text-sm text-muted">Copy Editor tidak bisa diganti karena hasil sunting sudah diunggah.</p>
+                        </div>
+                    @endif
+                </div>
             @else
-                <p class="rounded-lg bg-sand px-3 py-2 text-xs text-muted">Belum ada Copy Editor.@unless ($canAssign) Section Editor atau EIC akan menugaskannya.@endunless</p>
+                <p class="rounded-lg border border-line px-3 py-2.5 text-sm text-muted">Belum ada Copy Editor.@unless ($canAssign) Section Editor atau EIC akan menugaskannya.@endunless</p>
             @endif
 
             @php
@@ -69,46 +69,28 @@
                     ['Draf Copy Editor', 'Belum dikirim ke author', $draftFiles, 'info'],
                 ];
             @endphp
-            @foreach ($fileGroups as [$heading, $caption, $group, $tone])
-                @if ($group->isNotEmpty())
-                    <div class="flex gap-2.5 rounded-lg border p-2.5 border-l-4 {{ $tone === 'ok' ? 'border-ok/30 border-l-ok bg-ok-soft/40' : ($tone === 'gold' ? 'border-line-strong border-l-gold bg-white' : 'border-line-strong border-l-info bg-white') }}">
-                        <div class="min-w-0 flex-1">
-                            <h3 class="text-xs font-bold text-ink">{{ $heading }}</h3>
-                            <ul class="mt-1.5 space-y-1.5">
-                                @foreach ($group as $file)
-                                    <li><x-file-card :name="$file->file_name" :url="route('journal.editorial.copyediting.files.download', [$journal, $submission, $file])"
-                                                     :caption="$caption" :size="$fileSize($file->file_size ?? 0)" /></li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    </div>
-                @endif
-            @endforeach
+            @if (collect($fileGroups)->contains(fn ($g) => $g[2]->isNotEmpty()))
+                <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
+                    @foreach ($fileGroups as [$heading, $caption, $group, $tone])
+                        @foreach ($group as $file)
+                            <li><x-file-card :name="$file->file_name" :url="route('journal.editorial.copyediting.files.download', [$journal, $submission, $file])"
+                                             :caption="$heading.' · '.$caption" :size="$fileSize($file->file_size ?? 0)" /></li>
+                        @endforeach
+                    @endforeach
+                </ul>
+            @endif
 
             @if ($copyediting?->copyeditor_notes)
-                <div class="flex gap-2.5 rounded-lg border border-l-4 border-line-strong border-l-gold bg-white p-2.5">
-                    <div class="min-w-0 flex-1">
-                        <h3 class="text-xs font-bold text-ink">Catatan Copy Editor untuk author</h3>
-                        <p class="mt-1.5 whitespace-pre-line rounded-md bg-sand px-2.5 py-1.5 text-xs text-ink/90">{{ $copyediting->copyeditor_notes }}</p>
-                    </div>
-                </div>
+                <x-comment-card :name="$copyediting->copyeditor?->name ?? 'Copy Editor'" role="Copy Editor" tone="info" :at="$copyediting->sent_to_author_at ? \App\Support\Wita::format($copyediting->sent_to_author_at) : null">{{ $copyediting->copyeditor_notes }}</x-comment-card>
             @endif
 
             @if ($copyediting?->author_response)
                 @php $approved = $copyediting->author_response === 'approved'; @endphp
-                <div class="flex gap-2.5 rounded-lg border p-2.5 border-l-4 {{ $approved ? 'border-ok/30 border-l-ok bg-ok-soft/40' : 'border-warn/30 border-l-warn bg-warn-soft/40' }}">
-                    <div class="min-w-0 flex-1">
-                        <h3 class="text-xs font-bold text-ink">{{ $approved ? 'Menyetujui hasil sunting' : 'Meminta perbaikan' }}</h3>
-                        @if ($copyediting->author_response_notes)
-                            <p class="mt-1.5 whitespace-pre-line rounded-md bg-white px-2.5 py-1.5 text-xs text-ink/90 ring-1 ring-line">{{ $copyediting->author_response_notes }}</p>
-                        @endif
-                        <p class="mt-1.5 text-xs text-muted">Jawaban author · {{ \App\Support\Wita::format($copyediting->author_responded_at) }}</p>
-                    </div>
-                </div>
+                <x-comment-card :name="$submission->author->name" role="Author" tone="gold" :at="\App\Support\Wita::format($copyediting->author_responded_at)"><span class="block font-semibold {{ $approved ? 'text-ok' : 'text-warn' }}">{{ $approved ? 'Menyetujui hasil sunting' : 'Meminta perbaikan' }}</span>@if ($copyediting->author_response_notes){{ $copyediting->author_response_notes }}@endif</x-comment-card>
             @endif
 
             @if ($copyediting && $copyPhase !== \App\Models\Copyediting::PHASE_COMPLETED)
-                <div class="flex flex-wrap items-center justify-between gap-2.5 rounded-lg bg-sand px-3 py-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm">
                     <p class="text-muted">
                         @switch ($copyPhase)
                             @case (\App\Models\Copyediting::PHASE_DRAFTING) Copy Editor belum mengirim hasil sunting ke author. @break
@@ -139,20 +121,13 @@
                 <x-textarea size="compact" name="notes" label="Catatan untuk Copy Editor" rows="2" maxlength="2000" :value="old('notes', $copyediting?->notes)" />
             </x-form-modal>
         @endif
-    </section>
 
-    <section class="overflow-hidden rounded-xl border border-line-strong bg-white shadow-card">
-        <header class="flex items-center gap-3 px-4 pt-4">
-            <span class="h-6 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
-            <h2 class="text-base font-bold tracking-tight text-ink">Utas Copyediting</h2>
-        </header>
-
-        <div class="p-4">
+        <x-side-panel model="historyOpen" title="Riwayat copyediting" readonly width="max-w-xl">
             @if ($copyHistory->isEmpty())
-                <p class="text-xs text-muted">Belum ada aktivitas.</p>
+                <p class="text-xs text-muted">Belum ada riwayat.</p>
             @else
-                <ol class="max-h-[28rem] space-y-0 overflow-y-auto overscroll-contain">
-                    @foreach ($copyHistory as $log)
+                <ol>
+                    @foreach ($copyHistory->reverse() as $log)
                         <li class="relative pb-4 pl-6 last:pb-0">
                             @unless ($loop->last)
                                 <span class="absolute bottom-0 left-[0.3125rem] top-3 w-px bg-line-strong" aria-hidden="true"></span>
@@ -160,13 +135,13 @@
                             <span class="absolute left-0 top-1.5 h-[0.6875rem] w-[0.6875rem] rounded-full {{ $dotTone[$log->action] ?? 'bg-info' }}" aria-hidden="true"></span>
                             <p class="text-xs font-bold text-ink">{{ $copyActions[$log->action] ?? $log->action }}</p>
                             @if ($log->description)
-                                <p class="text-xs text-ink/80">{{ $log->description }}</p>
+                                <p class="whitespace-pre-line text-xs text-ink/80">{{ $log->description }}</p>
                             @endif
-                            <p class="text-xs text-muted">{{ $log->user?->name }} · {{ \App\Support\Wita::format($log->created_at) }}</p>
+                            <p class="text-xs text-muted">{{ $log->user?->name ?? 'Sistem' }} · {{ \App\Support\Wita::format($log->created_at) }}</p>
                         </li>
                     @endforeach
                 </ol>
             @endif
-        </div>
+        </x-side-panel>
     </section>
 </div>

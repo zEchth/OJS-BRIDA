@@ -163,14 +163,12 @@
 
             <div class="sm:col-span-2">
                 <x-checkbox name="accepting_submissions" value="1" :checked="$accepting"
-                            label="Jurnal sedang menerima naskah"
-                            description="Bila dimatikan, Author tidak dapat memulai atau mengirim naskah baru ke jurnal ini. Naskah yang sudah berjalan tidak terpengaruh." />
+                            label="Jurnal sedang menerima naskah" />
             </div>
 
             <div class="sm:col-span-2">
                 <x-checkbox name="allow_author_self_register" value="1" :checked="$selfRegister"
-                            label="Izinkan pengguna mendaftar sebagai Author sendiri"
-                            description="Bila dimatikan, pendaftaran Author menunggu persetujuan Anda di menu Pengguna & Peran." />
+                            label="Izinkan pengguna mendaftar sebagai Author sendiri" />
             </div>
         </div>
     </x-panel>

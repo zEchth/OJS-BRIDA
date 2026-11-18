@@ -72,7 +72,7 @@
                                 <button name="direction" value="up" class="{{ $iconBtn }}" title="Naikkan peran" aria-label="Naikkan peran" @disabled($loop->first)>↑</button>
                                 <button name="direction" value="down" class="{{ $iconBtn }}" title="Turunkan peran" aria-label="Turunkan peran" @disabled($loop->last)>↓</button>
                             </form>
-                            <x-button type="button" size="sm" variant="ghost" class="border border-gold hover:bg-gold-soft!" x-on:click="editMember('new', {{ $role->id }})">+ Anggota</x-button>
+                            <button type="button" x-on:click="editMember('new', {{ $role->id }})" class="{{ $iconBtn }}" title="Tambah anggota" aria-label="Tambah anggota pada peran {{ $role->name }}"><x-icon name="plus" class="h-4 w-4" /></button>
                             <form method="POST" action="{{ route('journal.manage.team.roles.destroy', [$journal, $role]) }}"
                                   data-confirm="Hapus peran {{ $role->name }} beserta {{ $role->members->count() }} anggotanya?">
                                 @csrf @method('DELETE')

@@ -26,7 +26,7 @@
 
     <div class="space-y-3">
         <x-panel title="Naskah dan penugasan" icon="file-text">
-            <div class="space-y-2 px-3 py-2.5 text-xs">
+            <div class="space-y-2 px-3 py-2.5 text-sm">
                 <dl class="grid gap-x-3 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-4">
                     <div><dt class="{{ $label }}">Seksi</dt><dd class="truncate text-ink/80">{{ $submission->section->name }}</dd></div>
                     <div><dt class="{{ $label }}">Jenis</dt><dd class="truncate text-ink/80">{{ $submission->manuscriptType->name }}</dd></div>
@@ -40,8 +40,8 @@
                     </div>
                 @endif
                 @if ($manuscript)
-                    <x-file-card :name="$manuscript->file_name" :url="route('journal.copyediting.files.download', [$journal, $submission, $manuscript])"
-                                 caption="Naskah final untuk disunting" :size="$size($manuscript->file_size ?? 0)" />
+                    <div class="overflow-hidden rounded-lg border border-line-strong bg-white"><x-file-card :name="$manuscript->file_name" :url="route('journal.copyediting.files.download', [$journal, $submission, $manuscript])"
+                                 caption="Naskah final untuk disunting" :size="$size($manuscript->file_size ?? 0)" /></div>
                 @else
                     <div class="rounded-md border border-line px-2.5 py-1.5">
                         <span class="{{ $label }}">Naskah final untuk disunting</span><br>
@@ -53,7 +53,7 @@
 
         <x-panel title="Hasil sunting" icon="file-pen">
             {{-- Status tugas --}}
-            <div class="border-b border-line px-3 py-1.5 text-xs">
+            <div class="border-b border-line px-3 py-1.5 text-sm">
                 @switch ($phase)
                     @case (\App\Models\Copyediting::PHASE_DRAFTING)
                         <span class="text-muted">Unggah hasil sunting, lalu kirim ke author.</span> @break
@@ -69,20 +69,18 @@
             </div>
 
             @if ($correcting)
-                <div class="border-b border-line bg-warn-soft/50 px-3 py-1.5 text-xs">
-                    <p class="{{ $label }}">Permintaan perbaikan author</p>
-                    <p class="whitespace-pre-line text-ink/80">{{ $copyediting->author_response_notes }}</p>
+                <div class="border-b border-line p-3">
+                    <x-comment-card :name="$submission->author->name" role="Author" tone="gold" :at="\App\Support\Wita::format($copyediting->author_responded_at)"><span class="block font-semibold text-warn">Meminta perbaikan</span>@if ($copyediting->author_response_notes){{ $copyediting->author_response_notes }}@endif</x-comment-card>
                 </div>
             @endif
 
             {{-- Hasil sunting awal (draf, atau terkunci setelah dikirim ke author) dan berkas perbaikan --}}
-            @foreach ([
-                [$firstSent ? 'Dikirim ke author' : 'Berkas', $firstFiles, $firstSent, ! $firstSent],
-                ['Perbaikan', $correctionFiles, $copyediting->revision_sent_at !== null, $correcting],
-            ] as [$heading, $group, $locked, $deletable])
-                @if ($group->isNotEmpty())
-                    <p class="{{ $label }} px-3 pt-2">{{ $heading }}</p>
-                    <ul class="space-y-1.5 border-b border-line px-3 pb-3 pt-1">
+            @if ($firstFiles->isNotEmpty() || $correctionFiles->isNotEmpty())
+                <ul class="mx-3 mb-3 mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
+                    @foreach ([
+                        [$firstSent ? 'Dikirim ke author' : 'Berkas', $firstFiles, $firstSent, ! $firstSent],
+                        ['Perbaikan', $correctionFiles, $copyediting->revision_sent_at !== null, $correcting],
+                    ] as [$heading, $group, $locked, $deletable])
                         @foreach ($group as $file)
                             <li>
                                 <x-file-card :name="$file->file_name" :url="route('journal.copyediting.files.download', [$journal, $submission, $file])"
@@ -94,12 +92,12 @@
                                 </x-file-card>
                             </li>
                         @endforeach
-                    </ul>
-                @endif
-            @endforeach
+                    @endforeach
+                </ul>
+            @endif
 
             @if ($files->isEmpty() && ! $editable)
-                <p class="px-3 py-2 text-xs text-muted">Tidak ada berkas hasil sunting.</p>
+                <p class="px-3 py-2 text-sm text-muted">Tidak ada berkas hasil sunting.</p>
             @endif
 
             @if ($editable)
@@ -107,7 +105,7 @@
                     <form method="POST" action="{{ route('journal.copyediting.files.store', [$journal, $submission]) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-2 border-b border-line px-3 py-2">
                         @csrf
                         <div class="flex-1 basis-56"><x-file-upload submit :max-size="20 * 1024 * 1024" name="file" :label="$correcting ? 'Unggah berkas perbaikan' : 'Unggah hasil sunting'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
-                        <p class="w-full text-[0.6875rem] text-muted">DOCX, DOC, ODT, RTF, atau PDF, maksimal 20 MB per berkas, hingga {{ $maxFiles }} berkas.</p>
+                        <p class="w-full text-xs text-muted">DOCX, DOC, ODT, RTF, atau PDF, maksimal 20 MB per berkas, hingga {{ $maxFiles }} berkas.</p>
                     </form>
                 @endif
 
@@ -115,19 +113,19 @@
                     <form method="POST" action="{{ route('journal.copyediting.send-revision', [$journal, $submission]) }}" class="space-y-1.5 bg-sand/40 px-3 py-2" data-confirm="Kirim perbaikan ke Section Editor? Perbaikan hanya dapat dikirim satu kali.">
                         @csrf
                         <x-button type="submit" variant="gold" size="sm" :disabled="$correctionFiles->isEmpty()">Kirim perbaikan ke Section Editor</x-button>
-                        @if ($correctionFiles->isEmpty())<p class="text-[0.6875rem] text-muted">Unggah minimal satu berkas perbaikan terlebih dahulu.</p>@endif
+                        @if ($correctionFiles->isEmpty())<p class="text-xs text-muted">Unggah minimal satu berkas perbaikan terlebih dahulu.</p>@endif
                     </form>
                 @else
                     <form method="POST" action="{{ route('journal.copyediting.send', [$journal, $submission]) }}" class="space-y-1.5 bg-sand/40 px-3 py-2" data-confirm="Kirim hasil sunting ke author? Berkas tidak dapat diubah setelah dikirim.">
                         @csrf
                         <x-textarea size="sm" name="copyeditor_notes" label="Catatan untuk author (opsional)" rows="2" maxlength="5000" :value="old('copyeditor_notes')" hint="Jelaskan perubahan besar agar author mudah memeriksanya." />
                         <x-button type="submit" variant="gold" size="sm" :disabled="$files->isEmpty()">Kirim ke author</x-button>
-                        @if ($files->isEmpty())<p class="text-[0.6875rem] text-muted">Unggah minimal satu berkas hasil sunting terlebih dahulu.</p>@endif
+                        @if ($files->isEmpty())<p class="text-xs text-muted">Unggah minimal satu berkas hasil sunting terlebih dahulu.</p>@endif
                     </form>
                 @endif
             @elseif ($copyediting->copyeditor_notes)
-                <div class="px-3 py-2 text-xs">
-                    <div class="rounded-md bg-sand/70 px-2.5 py-1.5"><p class="{{ $label }}">Catatan Anda untuk author</p><p class="whitespace-pre-line text-ink/80">{{ $copyediting->copyeditor_notes }}</p></div>
+                <div class="px-3 py-2 text-sm">
+                    <x-comment-card :name="$copyediting->copyeditor?->name ?? 'Copy Editor'" role="Copy Editor" tone="info" :at="$copyediting->sent_to_author_at ? \App\Support\Wita::format($copyediting->sent_to_author_at) : null">{{ $copyediting->copyeditor_notes }}</x-comment-card>
                 </div>
             @endif
         </x-panel>

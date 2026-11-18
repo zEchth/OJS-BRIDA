@@ -13,5 +13,5 @@
 <div class="sm:col-span-2">
     <x-select size="compact" name="copyright_holder" label="Pemegang hak cipta" required :options="\App\Support\ArticleOptions::copyrightHolders()"
               :value="old('copyright_holder', $journal->copyright_holder ?? \App\Models\Journal::COPYRIGHT_AUTHOR)"
-              hint="Ditampilkan bersama lisensi di halaman artikel (mis. © 2026 nama penulis) dan disetujui author bersama lisensi. Jurnal open access umumnya membiarkan hak cipta pada penulis." />
+              hint="Ditampilkan bersama lisensi di halaman artikel (mis. © 2026 nama penulis) dan disetujui author bersama lisensi." />
 </div>

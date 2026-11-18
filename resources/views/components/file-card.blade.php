@@ -1,4 +1,5 @@
 {{-- components/file-card.blade.php
+     Baris berkas/lampiran tanpa border sendiri; bungkus daftarnya dengan <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white"> supaya semua lampiran satu grup dipisah garis horizontal.
      Kartu berkas/lampiran: ikon lampiran, nama tertaut berwarna biru (bergaris bawah saat hover), keterangan, ukuran, tombol unduh, dan ikon hapus opsional.
      Dipakai untuk daftar submission, lampiran review, lampiran keputusan, revisi, copyediting, dan galley.
      Props : name, url (alamat unduh), caption (keterangan di bawah nama, opsional), size (ukuran terformat, opsional),
@@ -7,7 +8,7 @@
      Slot  : isi tambahan sebelum ukuran, mis. <x-badge> --}}
 @props(['name', 'url', 'caption' => null, 'size' => null, 'deleteAction' => null, 'confirm' => 'Hapus berkas ini?', 'deleteDisabled' => false, 'deleteTitle' => 'Hapus berkas ini'])
 
-<div {{ $attributes->merge(['class' => 'flex items-center gap-2.5 rounded-lg border border-line-strong bg-white px-2.5 py-1.5']) }}>
+<div {{ $attributes->merge(['class' => 'flex items-center gap-2.5 px-3 py-2']) }}>
     <x-icon name="paperclip" class="h-4 w-4 shrink-0 text-muted" />
 
     <span class="min-w-0 flex-1">

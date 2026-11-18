@@ -19,7 +19,7 @@
                 <p class="whitespace-pre-line text-ink/90">{{ $sent->author_response }}</p>
             </div>
             @if ($sent->files->isNotEmpty())
-                <ul class="space-y-1.5 border-t border-line pt-3">
+                <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
                     @foreach ($sent->files as $file)
                         <li><x-file-card :name="$file->file_name" :url="route('submissions.files.download', [$submission, $file])"
                                          :caption="$file->revisionLabel()" :size="\App\Support\FileSize::format($file->file_size)" /></li>
