@@ -9,6 +9,7 @@
         'flow'          => ['Alur Publikasi', 'journal.manage.flow.edit'],
         'requirements'  => ['Persyaratan & Template', 'journal.manage.requirements.index'],
         'crossref'      => ['Crossref & DOI', 'journal.manage.crossref.edit'],
+        'links'         => ['Sidebar', 'journal.manage.links.index'],
         'cover'         => ['Sampul', 'journal.manage.cover.edit'],
     ];
     $tabs = array_map(fn (array $tab) => ['label' => $tab[0], 'url' => Route::has($tab[1]) ? route($tab[1], $journal) : null], $routes);

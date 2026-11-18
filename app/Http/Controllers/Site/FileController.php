@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\Journal;
+use App\Models\JournalLink;
 use App\Models\JournalTemplate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Berkas publik jurnal (sampul dan template aktif), selalu disajikan lewat controller. */
+/** Berkas publik jurnal (sampul, logo tautan sidebar, dan template aktif), selalu disajikan lewat controller. */
 class FileController extends Controller
 {
     public function cover(Request $request, Journal $journal): Response
@@ -25,6 +26,21 @@ class FileController extends Controller
         ]);
         $response->setEtag(md5($journal->cover_image));
 
+        $response->isNotModified($request);
+
+        return $response;
+    }
+
+    /** Logo tautan sidebar. Nama berkas UUID baru di setiap unggahan, jadi aman dipakai sebagai ETag. */
+    public function link(Request $request, Journal $journal, JournalLink $link): Response
+    {
+        abort_unless($link->image_path, 404);
+
+        $disk = Storage::disk(JournalTemplate::DISK);
+        abort_unless($disk->exists($link->image_path), 404);
+
+        $response = $disk->response($link->image_path, null, ['Cache-Control' => 'public, max-age=86400']);
+        $response->setEtag(md5($link->image_path));
         $response->isNotModified($request);
 
         return $response;

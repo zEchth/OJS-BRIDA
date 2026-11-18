@@ -314,6 +314,11 @@ Spec dan tiket: `.scratch/kebijakan-privasi/`. Skema v3.19 (migration `add_priva
 - Saat diaktifkan: registrasi wajib mencentang persetujuan (`users.privacy_accepted_at`), pengguna lama diarahkan sekali ke `/privacy-consent` oleh middleware `privacy`, footer portal menautkan kebijakan.
 - Mengubah teks: Admin Sistem → Halaman Portal → Kebijakan Privasi → Edit. Perbaikan kecil langsung tampil; perubahan penting memakai centang "minta semua pengguna menyetujui ulang" (memperbarui `site_pages.effective_at`).
 
+### Tautan sidebar jurnal (18 November 2026)
+Spec dan tiket: `.scratch/tautan-sidebar-jurnal/`. Skema v3.20 (migration `create_journal_links_table`). Database dev: `php artisan migrate`, lalu `php artisan db:seed --class=DemoDataSeeder` untuk tautan contoh.
+- Atur Jurnal → **Sidebar**: logo bertautan kelompok **Diindeks oleh** dan **Tools** (nama, alamat https, logo JPG/PNG/WEBP maks. 1 MB, tampil/sembunyi, urutan per kelompok, maks. 20 per kelompok).
+- Sidebar publik menampilkan logo dalam grid dua kolom (tanpa logo: tombol teks); kelompok kosong disembunyikan, placeholder Tools dihapus.
+
 ### Kebijakan akses dan jenis peer review dikunci
 - Panel Kebijakan (Atur Jurnal dan form Admin Sistem) tidak lagi berisi pilihan kebijakan akses dan jenis peer review; keduanya tampil sebagai info (`x-journal-policy-info`): **Open access** dan **Double blind**. Sebelumnya pilihan lain hanya mengubah badge beranda, tidak perilaku aplikasi.
 - `JournalRequest` tidak lagi menerima `access_policy` dan `review_type`; nilai yang dikirim diabaikan. Kolom tetap ada dengan bawaan `open_access` dan `double_blind`.

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.19  (kebijakan privasi)
+-- Versi   : 3.20  (tautan sidebar jurnal)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,7 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.20 Tabel baru journal_links (logo bertautan sidebar publik jurnal: kelompok indexing "Diindeks oleh" dan tools).
 -- v3.19 site_pages: tambah effective_at (tanggal berlaku Kebijakan Privasi) dan baris slug kebijakan-privasi (draf,
 --       nonaktif). users: tambah privacy_accepted_at (waktu persetujuan Kebijakan Privasi). Tidak ada tabel baru.
 -- v3.18 journals: tambah license_url (lisensi artikel yang ditetapkan jurnal) dan copyright_holder (author|journal,
@@ -410,6 +411,22 @@ CREATE TABLE `site_pages` (
   `updated_at` TIMESTAMP NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `spages_slug_unique` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE `journal_links` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `journal_id` BIGINT UNSIGNED NOT NULL,
+  `group` VARCHAR(20) NOT NULL COMMENT 'indexing (Diindeks oleh) | tools',
+  `name` VARCHAR(100) NOT NULL COMMENT 'Nama layanan; teks alternatif logo dan teks tombol bila tanpa logo',
+  `url` VARCHAR(500) NOT NULL COMMENT 'Alamat https, dibuka di tab baru',
+  `image_path` VARCHAR(255) NULL COMMENT 'Logo di S3 journals/{id}/links/; NULL = tombol teks',
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `sort_order` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Urutan di dalam kelompok',
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  KEY `journal_links_journal_id_group_sort_order_index` (`journal_id`, `group`, `sort_order`),
+  CONSTRAINT `journal_links_journal_id_foreign` FOREIGN KEY (`journal_id`) REFERENCES `journals` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `journal_templates` (

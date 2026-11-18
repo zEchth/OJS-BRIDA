@@ -192,6 +192,12 @@ class Journal extends Model
         return $this->hasMany(Submission::class)->latest('id');
     }
 
+    /** Logo bertautan sidebar publik ("Diindeks oleh" dan "Tools"), per kelompok lalu urutan. */
+    public function links(): HasMany
+    {
+        return $this->hasMany(JournalLink::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function templates(): HasMany
     {
         return $this->hasMany(JournalTemplate::class)->orderBy('label')->orderBy('id');

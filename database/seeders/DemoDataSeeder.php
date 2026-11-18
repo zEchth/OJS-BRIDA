@@ -543,6 +543,25 @@ class DemoDataSeeder extends Seeder
         DB::table('journal_pages')->where(['journal_id' => $journal->id, 'slug' => 'about'])->whereNull('content')
             ->update(['content' => $about, 'is_active' => true, 'updated_at' => now()]);
 
+        // Tautan sidebar contoh (tanpa logo: tampil sebagai tombol teks); hanya bila jurnal belum punya tautan
+        if (! DB::table('journal_links')->where('journal_id', $journal->id)->exists()) {
+            $links = [
+                ['indexing', 'Google Scholar', 'https://scholar.google.com'],
+                ['indexing', 'Garuda', 'https://garuda.kemdikbud.go.id'],
+                ['indexing', 'SINTA', 'https://sinta.kemdikbud.go.id'],
+                ['indexing', 'Crossref', 'https://search.crossref.org'],
+                ['tools', 'Mendeley', 'https://www.mendeley.com'],
+                ['tools', 'Zotero', 'https://www.zotero.org'],
+            ];
+
+            foreach ($links as $i => [$group, $name, $url]) {
+                DB::table('journal_links')->insert([
+                    'journal_id' => $journal->id, 'group' => $group, 'name' => $name, 'url' => $url,
+                    'is_active'  => true, 'sort_order' => $i + 1, 'created_at' => now(), 'updated_at' => now(),
+                ]);
+            }
+        }
+
         DB::table('journals')->where('id', $journal->id)->whereNull('editorial_intro')
             ->update(['editorial_intro' => '<p>Dewan redaksi terdiri atas akademisi dan praktisi yang berpengalaman di bidang teknologi dan tata kelola daerah.</p>']);
 

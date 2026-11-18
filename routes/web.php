@@ -39,6 +39,7 @@ use App\Http\Controllers\Manage\CoverController;
 use App\Http\Controllers\Manage\DeadlineController;
 use App\Http\Controllers\Manage\EditorAssignmentController;
 use App\Http\Controllers\Manage\EditorialTeamController as ManageEditorialTeamController;
+use App\Http\Controllers\Manage\JournalLinkController;
 use App\Http\Controllers\Manage\JournalSettingsController;
 use App\Http\Controllers\Manage\ManuscriptTypeController;
 use App\Http\Controllers\Manage\MemberController;
@@ -307,6 +308,11 @@ Route::prefix('j/{journal:slug}')
             ->middleware('journal:any')
             ->name('media');
 
+        Route::get('tautan/{link}/logo', [FileController::class, 'link'])
+            ->whereNumber('link')
+            ->middleware('journal:any')
+            ->name('link.image');
+
         Route::get('template/{template}', [FileController::class, 'template'])
             ->middleware('journal')
             ->name('template.download');
@@ -403,6 +409,13 @@ Route::prefix('j/{journal:slug}')
                 Route::put('templates/{template}', [TemplateController::class, 'update'])->name('templates.update');
                 Route::delete('templates/{template}', [TemplateController::class, 'destroy'])->name('templates.destroy');
                 Route::get('templates/{template}/download', [TemplateController::class, 'download'])->name('templates.download');
+
+                // Tautan sidebar (Diindeks oleh dan Tools)
+                Route::get('links', [JournalLinkController::class, 'index'])->name('links.index');
+                Route::post('links', [JournalLinkController::class, 'store'])->name('links.store');
+                Route::put('links/{link}', [JournalLinkController::class, 'update'])->name('links.update');
+                Route::post('links/{link}/move', [JournalLinkController::class, 'move'])->name('links.move');
+                Route::delete('links/{link}', [JournalLinkController::class, 'destroy'])->name('links.destroy');
 
                 // Sampul jurnal
                 Route::get('cover', [CoverController::class, 'edit'])->name('cover.edit');

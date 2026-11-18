@@ -1,4 +1,5 @@
-{{-- Sidebar halaman publik jurnal: akreditasi, Quick Menu, template manuskrip, dan tools. --}}
+{{-- Sidebar halaman publik jurnal: akreditasi, Diindeks oleh, Quick Menu, template manuskrip, dan Tools.
+     Kelompok tautan tanpa item aktif tidak ditampilkan. --}}
 @props(['journal'])
 
 @php
@@ -7,6 +8,7 @@
     $dots      = ['bg-info', 'bg-gold', 'bg-navy'];
     $activeSlug = request()->route('slug');
     $accreditation = $journal->currentAccreditation;
+    $links     = $journal->links()->where('is_active', true)->get()->each->setRelation('journal', $journal)->groupBy('group');
 @endphp
 
 <aside class="space-y-4">
@@ -29,6 +31,8 @@
             <p class="mt-2 text-sm text-ink/80">Informasi akreditasi dan keterindeksan jurnal.</p>
         @endif
     </section>
+
+    <x-journal-link-group :links="$links->get(\App\Models\JournalLink::GROUP_INDEXING)" :title="\App\Models\JournalLink::groups()[\App\Models\JournalLink::GROUP_INDEXING]" />
 
     <section class="rounded-xl border border-line-strong bg-white p-5">
         <h2 class="border-b-2 border-navy pb-2 text-lg font-bold text-navy">Quick Menu</h2>
@@ -66,8 +70,5 @@
         </section>
     @endif
 
-    <section class="rounded-xl border border-line-strong bg-white p-5">
-        <h2 class="border-b-2 border-navy pb-2 text-lg font-bold text-navy">Tools</h2>
-        <p class="mt-2 text-sm text-ink/80">Alat pendukung untuk penulis, reviewer, dan pengelola jurnal.</p>
-    </section>
+    <x-journal-link-group :links="$links->get(\App\Models\JournalLink::GROUP_TOOLS)" :title="\App\Models\JournalLink::groups()[\App\Models\JournalLink::GROUP_TOOLS]" />
 </aside>
