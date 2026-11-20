@@ -10,7 +10,7 @@
 
     <h3 class="mt-5 text-2xl font-bold tracking-tight text-ink">{{ $title }}</h3>
 
-    <div class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink/70">
+    <div class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-soft">
         {{ $slot }}
     </div>
 

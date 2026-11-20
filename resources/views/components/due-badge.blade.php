@@ -17,5 +17,5 @@
 @elseif ($due->lte(now()->addDays(3)))
     <x-badge tone="warn" :title="$full">{{ max($days, 1) }} hari lagi</x-badge>
 @elseif (! $urgentOnly)
-    <span class="text-sm tabular-nums text-ink/80" title="{{ $full }}">{{ $due->translatedFormat('d M Y') }}</span>
+    <span class="text-sm tabular-nums text-ink-soft" title="{{ $full }}">{{ $due->translatedFormat('d M Y') }}</span>
 @endif

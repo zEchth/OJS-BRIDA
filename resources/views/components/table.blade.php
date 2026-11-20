@@ -7,7 +7,7 @@
      Kepala tabel sand, pemisah baris halus, baris menyala emas lembut saat disorot. --}}
 <div {{ $attributes->merge(['class' => 'overflow-x-auto']) }}>
     <table class="w-full text-left text-sm">
-        <thead class="border-b border-line bg-sand/80 text-[0.6875rem] font-bold uppercase tracking-wide text-ink/70">
+        <thead class="border-b border-line bg-sand/80 eyebrow font-bold text-ink-soft">
             {{ $head ?? '' }}
         </thead>
         <tbody class="divide-y divide-line [&>tr]:transition-colors [&>tr:hover]:bg-gold-soft/40">

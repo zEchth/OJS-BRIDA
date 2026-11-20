@@ -4,7 +4,7 @@
         <h1 class="mx-auto max-w-4xl text-4xl font-normal tracking-tight text-ink sm:text-5xl">
             Pusat Informasi Publikasi Ilmiah Daerah
         </h1>
-        <p class="mx-auto mt-4 max-w-2xl text-base text-ink/70">
+        <p class="mx-auto mt-4 max-w-2xl text-base text-ink-soft">
             Akses dan temukan berbagai publikasi ilmiah, jurnal, serta hasil penelitian dari Kota Makassar.
         </p>
         <div class="mt-8">
@@ -34,7 +34,7 @@
                     @foreach ($featured as $journal)
                         <a href="{{ route('journal.home', ['journal' => $journal]) }}"
                            class="group flex flex-col items-center gap-5 rounded-xl px-6 py-8 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60">
-                            <x-journal-cover :journal="$journal" size="xl" class="transition duration-300 motion-safe:group-hover:-translate-y-1 group-hover:shadow-lg" />
+                            <x-journal-cover :journal="$journal" size="xl" class="transition duration-300 motion-safe:group-hover:-translate-y-1 group-hover:shadow-cover-hover" />
                             <div class="flex min-w-0 flex-col items-center gap-2">
                                 <h3 class="line-clamp-3 text-base font-bold leading-snug text-ink underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 group-hover:text-gold-dark group-hover:decoration-gold group-focus-visible:text-gold-dark group-focus-visible:decoration-gold">{{ $journal->name }}</h3>
                                 @if ($journal->eissn)
@@ -77,11 +77,11 @@
 
                                 <div class="mt-auto flex flex-wrap gap-2 pt-4">
                                     <a href="{{ route('journal.home', ['journal' => $journal]) }}"
-                                       class="rounded-full bg-navy px-4 py-2 text-[0.6875rem] font-bold uppercase tracking-wide text-white transition hover:bg-navy-soft">
+                                       class="rounded-full bg-navy px-4 py-2 eyebrow font-bold text-white transition hover:bg-navy-soft">
                                         Lihat Jurnal
                                     </a>
                                     <a href="{{ route('journal.home', ['journal' => $journal]) }}#terbitan-terbaru"
-                                       class="rounded-full bg-navy px-4 py-2 text-[0.6875rem] font-bold uppercase tracking-wide text-white transition hover:bg-navy-soft">
+                                       class="rounded-full bg-navy px-4 py-2 eyebrow font-bold text-white transition hover:bg-navy-soft">
                                         Terbitan Terbaru
                                     </a>
                                 </div>

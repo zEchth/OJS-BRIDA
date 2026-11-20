@@ -11,7 +11,7 @@
             <x-input name="password" type="password" label="Password" placeholder="••••••••••••" required autocomplete="current-password" />
 
             <div class="flex items-center justify-between text-sm">
-                <label class="inline-flex items-center gap-2 text-ink/80">
+                <label class="inline-flex items-center gap-2 text-ink-soft">
                     <input type="checkbox" name="remember" value="1" class="h-4 w-4 rounded border-control accent-gold">
                     Remember me
                 </label>
@@ -23,7 +23,7 @@
             <x-button type="submit" class="w-full">Masuk</x-button>
         </form>
 
-        <p class="mt-6 text-center text-sm text-ink/80">
+        <p class="mt-6 text-center text-sm text-ink-soft">
             Belum Mempunyai Akun?
             <a href="{{ route('register') }}" class="font-semibold text-gold hover:text-gold-dark">Buat akun</a>
         </p>

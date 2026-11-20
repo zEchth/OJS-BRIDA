@@ -15,14 +15,14 @@
 
         @if ($journals !== null)
             <section class="mt-12" aria-labelledby="daftar-akreditasi">
-                <h2 id="daftar-akreditasi" class="text-lg font-bold text-ink">Jurnal Terakreditasi</h2>
+                <h2 id="daftar-akreditasi" class="text-lg font-bold tracking-tight text-ink">Jurnal Terakreditasi</h2>
 
                 @if ($journals->isEmpty())
                     <p class="mt-4 rounded-lg border border-dashed border-line-strong px-4 py-10 text-center text-sm text-muted">Belum ada jurnal dengan peringkat akreditasi.</p>
                 @else
                     <div class="mt-4 overflow-x-auto border border-line-strong bg-white">
                         <table class="w-full text-left text-sm">
-                            <thead class="bg-sand text-[0.6875rem] font-bold uppercase tracking-wide text-ink/80">
+                            <thead class="bg-sand eyebrow font-bold text-ink-soft">
                                 <tr>
                                     <th scope="col" class="px-5 py-3">Jurnal</th>
                                     <th scope="col" class="px-5 py-3">Akreditasi</th>
@@ -47,8 +47,8 @@
                                                 <p class="mt-1 text-xs text-muted">Berlaku s.d. {{ $accreditation->valid_until->translatedFormat('j F Y') }}</p>
                                             @endif
                                         </td>
-                                        <td class="px-5 py-4 text-ink/80">{{ $journal->issn ?: '—' }}</td>
-                                        <td class="px-5 py-4 text-ink/80">{{ $journal->eissn ?: '—' }}</td>
+                                        <td class="px-5 py-4 text-ink-soft">{{ $journal->issn ?: '—' }}</td>
+                                        <td class="px-5 py-4 text-ink-soft">{{ $journal->eissn ?: '—' }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

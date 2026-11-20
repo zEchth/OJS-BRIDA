@@ -7,17 +7,17 @@
 @endphp
 
 @if ($inJournal)
-    <article class="rounded-xl border border-line bg-cream/60 p-4">
-        <h3 class="text-sm font-bold uppercase leading-snug text-navy">
+    <article class="rounded-xl border border-line-strong bg-cream/60 p-4">
+        <h3 class="text-sm font-bold uppercase leading-snug text-ink">
             <a href="{{ route('journal.article', [$submission->journal, $submission->id]) }}" class="hover:underline">{{ $submission->title }}</a>
         </h3>
 
         @if ($authors !== '')
-            <p class="mt-2 text-[0.8125rem] text-ink/80">{{ $authors }}</p>
+            <p class="mt-2 text-compact text-ink-soft">{{ $authors }}</p>
         @endif
 
         @if ($submission->metadata?->doi)
-            <p class="mt-2 text-xs text-ink/80"><span class="font-bold">DOI:</span> <span class="text-info">{{ $submission->metadata->doi }}</span></p>
+            <p class="mt-2 text-xs text-ink-soft"><span class="font-bold">DOI:</span> <span class="text-info">{{ $submission->metadata->doi }}</span></p>
         @endif
 
         @foreach ($submission->publicGalleys as $galley)
@@ -51,17 +51,17 @@
         </h3>
 
         @if ($authors !== '')
-            <p class="mt-1 text-[0.8125rem] text-ink/80">{{ $authors }}</p>
+            <p class="mt-1 text-compact text-ink-soft">{{ $authors }}</p>
         @endif
 
         @if ($showJournal && $issue)
-            <p class="mt-0.5 text-[0.8125rem] text-info">
+            <p class="mt-0.5 text-compact text-info">
                 <a href="{{ route('journal.issue', ['journal' => $submission->journal->slug, 'issue' => $issue->id]) }}" class="hover:underline">{{ $issue->label() }}</a>
             </p>
         @endif
 
         @if ($submission->abstract)
-            <p class="mt-2 line-clamp-2 text-[0.8125rem] leading-relaxed text-ink/70">{{ str($submission->abstract)->limit(240) }}</p>
+            <p class="mt-2 line-clamp-2 text-compact leading-relaxed text-ink-soft">{{ str($submission->abstract)->limit(240) }}</p>
         @endif
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-3">

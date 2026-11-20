@@ -24,7 +24,7 @@
             <x-button type="submit" class="w-full">Buat Akun</x-button>
         </form>
 
-        <p class="mt-6 text-center text-sm text-ink/80">
+        <p class="mt-6 text-center text-sm text-ink-soft">
             Sudah punya akun?
             <a href="{{ route('login') }}" class="font-semibold text-gold hover:text-gold-dark">Masuk</a>
         </p>

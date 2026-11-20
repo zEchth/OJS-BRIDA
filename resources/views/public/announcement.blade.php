@@ -5,7 +5,7 @@
         <nav class="mb-6 text-sm text-muted" aria-label="Breadcrumb">
             <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">Home</a>
             / <a href="{{ route('journal.announcements.index', $journal) }}" class="hover:text-ink">Pengumuman</a>
-            / <span class="text-ink/70">{{ \Illuminate\Support\Str::limit($announcement->title, 60) }}</span>
+            / <span class="text-ink-soft">{{ \Illuminate\Support\Str::limit($announcement->title, 60) }}</span>
         </nav>
 
         <article class="border border-line-strong bg-white">

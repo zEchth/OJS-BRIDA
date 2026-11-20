@@ -26,7 +26,7 @@
                             <p class="text-sm font-semibold text-ink">{{ $n->title }}</p>
                         @endif
                         @if ($n->message)
-                            <p class="mt-0.5 text-sm text-ink/70">{{ $n->message }}</p>
+                            <p class="mt-0.5 text-sm text-ink-soft">{{ $n->message }}</p>
                         @endif
                         <p class="mt-1 text-xs text-muted">{{ $n->created_at->diffForHumans() }}</p>
                     </div>

@@ -1,5 +1,4 @@
 {{-- editorial/issues/show.blade.php -- Susunan edisi: artikel di dalamnya (urutan, halaman) dan artikel siap dijadwalkan yang bisa dimasukkan. --}}
-@php $label = 'text-[0.625rem] font-semibold uppercase tracking-wide text-muted'; @endphp
 <x-layouts.app :title="$issue->label()" :heading="$issue->label()">
     <x-slot:actions>
         <x-button size="sm" :href="route('journal.editorial.issues.index', $journal)">&larr; Edisi</x-button>
@@ -64,7 +63,7 @@
         </x-alert>
     @endif
 
-    <div class="space-y-3" x-data="{ addOpen: {{ session('open_add') ? 'true' : 'false' }} }">
+    <div class="space-y-stack" x-data="{ addOpen: {{ session('open_add') ? 'true' : 'false' }} }">
         <x-panel title="Artikel dalam edisi" icon="layers">
             @if ($canCompose)
                 <x-slot:actions>
@@ -84,7 +83,7 @@
                     @foreach ($articles as $article)
                         @php $own = in_array($article->id, $conflicts, true); @endphp
                         <tr>
-                            <td class="px-3 py-2 tabular-nums text-ink/80">{{ $article->sequence }}</td>
+                            <td class="px-3 py-2 tabular-nums text-ink-soft">{{ $article->sequence }}</td>
                             <td class="max-w-xs px-3 py-2">
                                 <p class="line-clamp-2 text-sm font-semibold text-ink" title="{{ $article->submission->display_title }}">{{ $article->submission->display_title }}</p>
                                 <p class="text-xs text-muted">{{ $article->submission->display_id }} · {{ $article->submission->author->name }}@if ($own) · Anda penulisnya, hanya EIC lain yang dapat mengaturnya @endif</p>
@@ -99,7 +98,7 @@
                                                class="w-14 rounded-md border border-control bg-white px-2 py-1 text-sm text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
                                     </span>
                                 @else
-                                    <span class="text-sm text-ink/80">{{ $article->page_start ? $article->page_start.($article->page_end ? '–'.$article->page_end : '') : '-' }}</span>
+                                    <span class="text-sm text-ink-soft">{{ $article->page_start ? $article->page_start.($article->page_end ? '–'.$article->page_end : '') : '-' }}</span>
                                 @endif
                             </td>
                             @if ($canCompose)

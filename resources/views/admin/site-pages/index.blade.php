@@ -1,13 +1,13 @@
 <x-layouts.app title="Halaman Portal" heading="Halaman Portal">
     @php
-        $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
+        $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand hover:text-ink';
         $routes  = ['tentang' => 'site.tentang', 'legalitas' => 'site.legalitas', 'akreditasi' => 'site.akreditasi', 'kebijakan-privasi' => 'site.privacy'];
     @endphp
 
     <x-panel title="Halaman portal">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="bg-sand text-[0.6875rem] font-bold uppercase tracking-wide text-ink/80">
+                <thead class="bg-sand eyebrow font-bold text-ink-soft">
                     <tr>
                         <th scope="col" class="px-5 py-3">Halaman</th>
                         <th scope="col" class="px-5 py-3">Konten</th>
@@ -29,7 +29,7 @@
                             <td class="px-5 py-4">
                                 @if ($page->is_active) <x-badge tone="ok">Aktif</x-badge> @else <x-badge tone="neutral">Nonaktif</x-badge> @endif
                             </td>
-                            <td class="px-5 py-4 text-ink/80">{{ \App\Support\Wita::format($page->updated_at, 'j M Y H.i') }}</td>
+                            <td class="px-5 py-4 text-ink-soft">{{ \App\Support\Wita::format($page->updated_at, 'j M Y H.i') }}</td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
                                     @if (isset($routes[$page->slug]))

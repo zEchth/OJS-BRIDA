@@ -41,7 +41,7 @@
             x-data="{ open: false, scrolled: false }"
             @scroll.window.passive="scrolled = window.scrollY > 4"
             @keydown.escape.window="open = false"
-            :class="scrolled && 'shadow-[0_6px_16px_-12px_rgb(15_27_51/0.35)]'">
+            :class="scrolled && 'shadow-header'">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-3">
             <a href="{{ route('home') }}" aria-label="OJS BRIDA, ke beranda" class="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 focus-visible:ring-offset-2">
                 <x-logo />
@@ -51,7 +51,7 @@
                 @foreach ($nav as $item)
                     <a href="{{ $item['href'] }}"
                        @if ($item['active']) aria-current="page" @endif
-                       class="relative py-1 text-[0.8125rem] font-medium uppercase tracking-wide transition-colors duration-200 after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:rounded-full after:bg-gold after:transition-transform after:duration-300 hover:text-ink hover:after:scale-x-100 focus:outline-none focus-visible:text-ink focus-visible:after:scale-x-100 {{ $item['active'] ? 'text-ink after:scale-x-100' : 'text-ink/70 after:scale-x-0' }}">
+                       class="relative py-1 text-compact font-medium uppercase tracking-wide transition-colors duration-200 after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:rounded-full after:bg-gold after:transition-transform after:duration-300 hover:text-ink hover:after:scale-x-100 focus:outline-none focus-visible:text-ink focus-visible:after:scale-x-100 {{ $item['active'] ? 'text-ink after:scale-x-100' : 'text-ink-soft after:scale-x-0' }}">
                         {{ $item['label'] }}
                     </a>
                 @endforeach
@@ -120,7 +120,7 @@
             @foreach ($nav as $item)
                 <a href="{{ $item['href'] }}" @click="open = false"
                    @if ($item['active']) aria-current="page" @endif
-                   class="block rounded-md px-3 py-2.5 text-[0.8125rem] font-medium uppercase tracking-wide transition {{ $item['active'] ? 'bg-gold-soft text-ink' : 'text-ink/80 hover:bg-sand hover:text-ink' }}">
+                   class="block rounded-md px-3 py-2.5 text-compact font-medium uppercase tracking-wide transition {{ $item['active'] ? 'bg-gold-soft text-ink' : 'text-ink-soft hover:bg-sand hover:text-ink' }}">
                     {{ $item['label'] }}
                 </a>
             @endforeach

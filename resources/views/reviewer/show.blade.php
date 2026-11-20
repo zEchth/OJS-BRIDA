@@ -13,8 +13,8 @@
         <h2 class="text-xl font-bold tracking-tight text-ink">{{ trim($submission->prefix.' '.$submission->display_title) }}</h2>
     </div>
 
-    <x-panel class="sticky top-24 z-20 mb-6" x-data="{ stuck: false }" x-init="stuck = $el.getBoundingClientRect().top <= 97" x-on:scroll.window.passive="stuck = $el.getBoundingClientRect().top <= 97"
-             x-bind:class="stuck && 'shadow-[0_10px_24px_-8px_rgb(15_27_51/0.4)]!'">
+    <x-panel class="sticky top-24 z-20 mb-stack" x-data="{ stuck: false }" x-init="stuck = $el.getBoundingClientRect().top <= 97" x-on:scroll.window.passive="stuck = $el.getBoundingClientRect().top <= 97"
+             x-bind:class="stuck && 'shadow-sticky!'">
         <div class="p-4" x-data="{ open: false }">
             @if ($files->isEmpty())
                 <p class="text-sm text-muted">Belum ada submission yang disediakan.</p>
@@ -42,11 +42,11 @@
     @endif
 
     @if ($review->status === 'completed')
-        <x-panel class="mb-6" title="Review Anda" :meta="'Dikirim '.\App\Support\Wita::format($review->submitted_at)">
+        <x-panel class="mb-stack" title="Review Anda" :meta="'Dikirim '.\App\Support\Wita::format($review->submitted_at)">
             <dl class="divide-y divide-line text-sm">
-                <div class="grid gap-1 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Rekomendasi</dt><dd class="sm:col-span-3"><x-badge tone="gold">{{ $review->recommendationLabel() }}</x-badge></dd></div>
-                <div class="grid gap-1 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Komentar untuk author</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $review->comments_to_author }}</dd></div>
-                <div class="grid gap-1 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $review->comments_to_editor ?: '-' }}</dd></div>
+                <div class="grid gap-1 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink-soft">Rekomendasi</dt><dd class="sm:col-span-3"><x-badge tone="gold">{{ $review->recommendationLabel() }}</x-badge></dd></div>
+                <div class="grid gap-1 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink-soft">Komentar untuk author</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $review->comments_to_author }}</dd></div>
+                <div class="grid gap-1 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink-soft">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $review->comments_to_editor ?: '-' }}</dd></div>
             </dl>
         </x-panel>
 
@@ -70,8 +70,8 @@
         @endif
 
         @if ($revisions->count() > 1)
-            <x-panel class="mb-6" title="Riwayat versi">
-                <div class="p-5">@include('editorial.partials.review-versions', ['revisions' => $revisions])</div>
+            <x-panel class="mb-stack" title="Riwayat versi">
+                <div class="p-panel">@include('editorial.partials.review-versions', ['revisions' => $revisions])</div>
             </x-panel>
         @endif
     @elseif ($canSubmit)
@@ -92,29 +92,29 @@
     @endif
 
     <div class="grid items-start gap-6 xl:grid-cols-3">
-        <div class="space-y-6 xl:col-span-2">
+        <div class="space-y-stack xl:col-span-2">
             <x-panel title="Naskah">
                 <dl class="divide-y divide-line text-sm">
                     @if ($submission->subtitle)
-                        <div class="grid gap-0.5 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
+                        <div class="grid gap-0.5 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink-soft">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
                     @endif
-                    <div class="grid gap-0.5 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
-                    <div class="grid gap-0.5 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink/70">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
+                    <div class="grid gap-0.5 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink-soft">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
+                    <div class="grid gap-0.5 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink-soft">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
                 </dl>
             </x-panel>
 
             @if ($authorResponse)
                 <x-panel title="Balasan author" subtitle="Tanggapan author atas ronde review sebelumnya. Naskah di bawah adalah versi revisi.">
-                    <p class="whitespace-pre-line px-4 py-3 text-sm text-ink">{{ $authorResponse }}</p>
+                    <p class="whitespace-pre-line px-panel-dense py-3 text-sm text-ink">{{ $authorResponse }}</p>
                 </x-panel>
             @endif
         </div>
 
         <x-panel title="Ringkasan">
             <dl class="divide-y divide-line text-sm">
-                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink/70">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
-                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink/70">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
-                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink/70">Tenggat review</dt><dd><x-due-badge :at="$review->deadline" /></dd></div>
+                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink-soft">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
+                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink-soft">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
+                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink-soft">Tenggat review</dt><dd><x-due-badge :at="$review->deadline" /></dd></div>
             </dl>
         </x-panel>
     </div>

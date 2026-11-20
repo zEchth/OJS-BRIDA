@@ -48,7 +48,7 @@
     </div>
 
     @if ($hint && ! $hasError)
-        <p id="{{ $name }}-hint" class="{{ $small ? 'mt-1 text-[0.6875rem]' : 'mt-1.5 text-xs' }} text-muted">{{ $hint }}</p>
+        <p id="{{ $name }}-hint" class="{{ $small ? 'mt-1 text-2xs' : 'mt-1.5 text-xs' }} text-muted">{{ $hint }}</p>
     @endif
 
     @if (! $standalone) @error($name)

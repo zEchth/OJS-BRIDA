@@ -29,7 +29,7 @@
             @if ($locked) @method('PUT') @endif
 
             <x-panel title="Pilih jurnal tujuan" subtitle="{{ $locked ? 'Jurnal tidak dapat diganti setelah draft dibuat. Untuk pindah jurnal, hapus draft lalu mulai yang baru.' : 'Naskah dikirim ke satu jurnal tempat Anda terdaftar sebagai Author.' }}">
-                <div class="p-5">
+                <div class="p-panel">
                     <x-dropdown-field name="journal_id" label="Jurnal" placeholder="Pilih jurnal"
                                       :options="$journals->mapWithKeys(fn ($journal) => [$journal->id => $journal->name.($journal->abbreviation ? ' ('.$journal->abbreviation.')' : '')])->all()"
                                       :value="old('journal_id', $submission?->journal_id ?? ($journals->count() === 1 ? $journals->first()->id : null))"
@@ -37,8 +37,8 @@
                 </div>
             </x-panel>
 
-            <x-panel class="mt-6" title="Seksi dan jenis naskah" subtitle="Menentukan persyaratan dan template yang ditampilkan pada langkah berikutnya.">
-                <div class="grid gap-4 p-5 md:grid-cols-2" x-show="journal" x-cloak>
+            <x-panel class="mt-stack" title="Seksi dan jenis naskah" subtitle="Menentukan persyaratan dan template yang ditampilkan pada langkah berikutnya.">
+                <div class="grid gap-4 p-panel md:grid-cols-2" x-show="journal" x-cloak>
                     <x-dropdown-field name="section_id" label="Seksi" placeholder="Pilih seksi" items="journal?.sections ?? []" x-model="sectionId" required />
                     <x-dropdown-field name="manuscript_type_id" label="Jenis naskah" placeholder="Pilih jenis naskah" items="journal?.types ?? []" x-model="typeId" required />
                 </div>

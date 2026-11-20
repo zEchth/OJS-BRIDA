@@ -14,7 +14,7 @@
             @if ($review ?? null)
                 <input type="hidden" name="review_id" value="{{ $review->id }}">
             @endif
-            <p class="text-left text-sm text-ink/80">Tenggat saat ini: <strong>{{ \App\Support\Wita::date($current) }}</strong></p>
+            <p class="text-left text-sm text-ink-soft">Tenggat saat ini: <strong>{{ \App\Support\Wita::date($current) }}</strong></p>
             <x-input size="compact" type="date" name="new_due_date" label="Tanggal baru" required :min="$min" :value="$mine ? old('new_due_date') : null" />
             <x-textarea size="compact" name="reason" label="Alasan" required rows="3" maxlength="1000" hint="Alasan hanya terlihat staf editorial, tidak dikirim ke penerima." :value="$mine ? old('reason') : null" />
         </x-form-modal>

@@ -39,9 +39,9 @@
                     'review'  => null,
                 ])
             @endif
-            <span class="font-semibold text-ink/70">Tenggat tahap</span>
+            <span class="font-semibold text-ink-soft">Tenggat tahap</span>
             <x-due-badge :at="$submission->due_at" />
-            <x-button type="button" variant="outline" size="sm" x-on:click="historyOpen = true"><x-icon name="history" class="h-3.5 w-3.5" /> Riwayat <span class="rounded-full bg-sand px-1.5 text-[0.625rem] font-bold text-ink/70">{{ $history->count() }}</span></x-button>
+            <x-button type="button" variant="outline" size="sm" x-on:click="historyOpen = true"><x-icon name="history" class="h-3.5 w-3.5" /> Riwayat <span class="rounded-full bg-sand px-1.5 text-3xs font-bold text-ink-soft">{{ $history->count() }}</span></x-button>
             @if ($canTerminate ?? false)
                 <span class="contents"
                       x-data="{ terminateOpen: {{ $errors->hasAny(['termination', 'termination_reason']) ? 'true' : 'false' }} }"
@@ -60,8 +60,10 @@
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
 
-    <x-panel class="sticky top-24 z-20 mb-6" x-data="{ stuck: false }" x-init="stuck = $el.getBoundingClientRect().top <= 97" x-on:scroll.window.passive="stuck = $el.getBoundingClientRect().top <= 97"
-             x-bind:class="stuck && 'shadow-[0_10px_24px_-8px_rgb(15_27_51/0.4)]!'">
+    <x-panel class="sticky top-24 z-20 mb-stack" x-data="{ stuck: false }"
+             x-init="stuck = $el.getBoundingClientRect().top <= 97; new ResizeObserver(() => document.documentElement.style.setProperty('--sticky-file-bar', $el.offsetHeight + 'px')).observe($el)"
+             x-on:scroll.window.passive="stuck = $el.getBoundingClientRect().top <= 97"
+             x-bind:class="stuck && 'shadow-sticky!'">
         @php $revisionFiles = isset($revisions) ? $revisions->flatMap(fn ($rev) => $rev->files->map(fn ($f) => [$rev, $f])) : collect(); @endphp
         @php
             $copyeditFiles = ($copyeditingPanel ?? null)['files'] ?? collect();
@@ -254,15 +256,15 @@
     @endif
 
     <div class="grid items-start gap-6">
-        <div class="space-y-6">
+        <div class="space-y-stack">
             <x-panel icon="file-text" title="Metadata">
-                <div class="space-y-3 p-4">
-                    <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line">
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Author (pengirim)</dt><dd class="sm:col-span-3">{{ $submission->author->name }}<span class="block text-xs text-muted">{{ $submission->author->email }}</span></dd></div>
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Seksi</dt><dd class="sm:col-span-3">{{ $submission->section->name }}</dd></div>
+                <div class="space-y-3 p-panel-dense">
+                    <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong">
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Author (pengirim)</dt><dd class="sm:col-span-3">{{ $submission->author->name }}<span class="block text-xs text-muted">{{ $submission->author->email }}</span></dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Seksi</dt><dd class="sm:col-span-3">{{ $submission->section->name }}</dd></div>
                         @if ($submission->sectionEditor)
                             <div class="{{ $row }}" x-data="{ reassignOpen: {{ $errors->has('section_editor_id') ? 'true' : 'false' }} }" x-on:keydown.escape.window="reassignOpen = false">
-                                <dt class="font-semibold text-ink/70">Section Editor</dt>
+                                <dt class="font-semibold text-ink-soft">Section Editor</dt>
                                 <dd class="flex flex-wrap items-center justify-between gap-2 sm:col-span-3">
                                     <span>{{ $submission->sectionEditor->name }}</span>
                                     @if (($sectionEditorCandidates ?? collect())->isNotEmpty())
@@ -277,17 +279,17 @@
                                 </dd>
                             </div>
                         @endif
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jenis naskah</dt><dd class="sm:col-span-3">{{ $submission->manuscriptType->name }}</dd></div>
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Dikirim</dt><dd class="sm:col-span-3">{{ \App\Support\Wita::format($submission->submitted_at) ?? '-' }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Jenis naskah</dt><dd class="sm:col-span-3">{{ $submission->manuscriptType->name }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Dikirim</dt><dd class="sm:col-span-3">{{ \App\Support\Wita::format($submission->submitted_at) ?? '-' }}</dd></div>
                     </dl>
-                    <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line">
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Judul</dt><dd class="font-semibold sm:col-span-3">{{ trim($submission->prefix.' '.$submission->display_title) }}</dd></div>
+                    <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong">
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Judul</dt><dd class="font-semibold sm:col-span-3">{{ trim($submission->prefix.' '.$submission->display_title) }}</dd></div>
                         @if ($submission->subtitle)
-                            <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
+                            <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
                         @endif
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->comments_for_editor ?: '-' }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->comments_for_editor ?: '-' }}</dd></div>
                     </dl>
                 </div>
             </x-panel>
@@ -339,10 +341,10 @@
                         <span class="absolute left-0 top-1.5 h-[0.6875rem] w-[0.6875rem] rounded-full {{ ($log->from_status || $log->to_status) ? 'bg-gold' : 'bg-info' }}" aria-hidden="true"></span>
                         <p class="text-sm font-bold text-ink">{{ $actions[$log->action] ?? $log->action }}</p>
                         @if ($log->from_status || $log->to_status)
-                            <p class="text-sm text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
+                            <p class="text-sm text-ink-soft">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
                         @endif
                         @if ($log->description)
-                            <p class="whitespace-pre-line text-sm text-ink/80">{{ $log->description }}</p>
+                            <p class="whitespace-pre-line text-sm text-ink-soft">{{ $log->description }}</p>
                         @endif
                         <p class="text-sm text-muted">{{ $log->user?->name ?? 'Sistem' }} · {{ \App\Support\Wita::format($log->created_at) }}</p>
                     </li>

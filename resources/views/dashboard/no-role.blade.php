@@ -10,7 +10,7 @@
             @if ($rolesUrl)
                 <x-button variant="gold" :href="$rolesUrl">Pilih peran</x-button>
             @else
-                <p class="text-xs text-ink/70">Halaman Pengaturan segera tersedia.</p>
+                <p class="text-xs text-ink-soft">Halaman Pengaturan segera tersedia.</p>
             @endif
         </x-slot:actions>
     </x-empty-state>

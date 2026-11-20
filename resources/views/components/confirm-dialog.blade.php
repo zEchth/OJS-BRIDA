@@ -26,7 +26,7 @@
             </span>
             <div class="min-w-0">
                 <h2 id="confirm-title" class="text-base font-bold tracking-tight text-ink" x-text="title"></h2>
-                <p id="confirm-message" class="mt-1.5 text-sm leading-relaxed text-ink/80" x-text="message"></p>
+                <p id="confirm-message" class="mt-1.5 text-sm leading-relaxed text-ink-soft" x-text="message"></p>
             </div>
         </div>
 

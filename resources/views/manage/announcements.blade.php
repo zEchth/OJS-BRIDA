@@ -17,7 +17,7 @@
         $initialForm     = $initialEditing
             ? ['title' => (string) old('title'), 'status' => old('status', 'draft'), 'is_pinned' => (bool) old('is_pinned'), 'published_at' => (string) old('published_at'), 'expires_at' => (string) old('expires_at'), 'has_cover' => $map[$initialEditing]['has_cover'] ?? false, 'cover_name' => $map[$initialEditing]['cover_name'] ?? '']
             : $blank;
-        $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
+        $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand hover:text-ink';
         $statuses = [
             'draft'     => ['Draf', 'neutral'],
             'scheduled' => ['Terjadwal', 'info'],
@@ -41,7 +41,7 @@
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="bg-sand text-[0.6875rem] font-bold uppercase tracking-wide text-ink/80">
+                <thead class="bg-sand eyebrow font-bold text-ink-soft">
                     <tr>
                         <th scope="col" class="px-5 py-3">Judul</th>
                         <th scope="col" class="px-5 py-3">Status</th>
@@ -62,8 +62,8 @@
                                 <p class="text-xs text-muted">/j/{{ $journal->slug }}/pengumuman/{{ $announcement->slug }}</p>
                             </td>
                             <td class="px-5 py-4"><x-badge :tone="$tone">{{ $label }}</x-badge></td>
-                            <td class="px-5 py-4 text-ink/80">{{ \App\Support\Wita::format($announcement->published_at) ?? '—' }}</td>
-                            <td class="px-5 py-4 text-ink/80">{{ \App\Support\Wita::format($announcement->expires_at) ?? '—' }}</td>
+                            <td class="px-5 py-4 text-ink-soft">{{ \App\Support\Wita::format($announcement->published_at) ?? '—' }}</td>
+                            <td class="px-5 py-4 text-ink-soft">{{ \App\Support\Wita::format($announcement->expires_at) ?? '—' }}</td>
                             <td class="px-5 py-4">
                                 <div class="flex justify-end gap-2">
                                     <button type="button" x-on:click="edit('{{ $announcement->id }}')" class="{{ $iconBtn }}" title="Ubah pengumuman" aria-label="Ubah pengumuman {{ $announcement->title }}"><x-icon name="pen-line" class="h-4 w-4" /></button>
@@ -109,7 +109,7 @@
 
         <div class="grid gap-5 sm:grid-cols-2">
             <x-select size="compact" name="status" label="Status" :options="['draft' => 'Draf (tidak tampil)', 'published' => 'Terbit']" x-model="form.status" required />
-            <div class="sm:pt-[27px]">
+            <div class="sm:pt-6.75">
                 <x-toggle name="is_pinned" value="1" x-model="form.is_pinned" label="Sematkan di paling atas" />
             </div>
             <x-input size="compact" name="published_at" type="datetime-local" label="Tanggal terbit (WITA)" x-model="form.published_at"

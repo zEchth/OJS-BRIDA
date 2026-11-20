@@ -8,7 +8,7 @@
 
     @if ($invitations->isEmpty())
         <x-panel>
-            <div class="p-5">
+            <div class="p-panel">
                 <x-empty-state title="Tidak ada undangan yang menunggu" icon="inbox">Undangan menelaah naskah dari Section Editor akan muncul di sini.</x-empty-state>
             </div>
         </x-panel>
@@ -22,13 +22,13 @@
                         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                             <x-submission-id :id="$submission->id" />
                             @if ($submission->section?->name)
-                                <span class="text-xs font-semibold text-ink/70">{{ $submission->section->name }}</span>
+                                <span class="text-xs font-semibold text-ink-soft">{{ $submission->section->name }}</span>
                             @endif
                             <span class="ml-auto flex items-center gap-1.5 text-sm text-muted"><x-icon name="clock" class="h-3.5 w-3.5" /> Jawab sebelum <x-due-badge :at="$review->response_due_at" /></span>
                         </div>
                         <h2 class="text-sm font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
                         <div>
-                            <p class="whitespace-pre-line text-sm text-ink/80" x-bind:class="! abstract && 'line-clamp-2'">{{ $submission->abstract ?: 'Abstrak belum tersedia.' }}</p>
+                            <p class="whitespace-pre-line text-sm text-ink-soft" x-bind:class="! abstract && 'line-clamp-2'">{{ $submission->abstract ?: 'Abstrak belum tersedia.' }}</p>
                             @if (mb_strlen((string) $submission->abstract) > 160)
                                 <button type="button" x-on:click="abstract = ! abstract" class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-ink hover:underline">
                                     <span x-text="abstract ? 'Sembunyikan abstrak' : 'Lihat abstrak lengkap'">Lihat abstrak lengkap</span>

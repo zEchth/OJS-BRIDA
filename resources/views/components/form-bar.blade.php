@@ -10,7 +10,7 @@
             Ada perubahan yang belum disimpan
         </span>
         @if ($note)
-            <span x-show="! dirty" class="text-xs text-ink/70">{{ $note }}</span>
+            <span x-show="! dirty" class="text-xs text-ink-soft">{{ $note }}</span>
         @endif
     </p>
 

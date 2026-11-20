@@ -13,7 +13,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold/50 bg-white px-4 py-3 shadow-card">
         <div>
             <h3 class="text-sm font-bold tracking-tight text-ink">Rekomendasi ke EIC</h3>
-            <p class="mt-0.5 text-[0.6875rem] text-muted">
+            <p class="mt-0.5 text-2xs text-muted">
                 {{ $completedCount === 0 ? 'Rekomendasi bisa dikirim setelah minimal satu review selesai.' : 'Rekomendasi bersifat masukan; keputusan akhir ada pada EIC.' }}
             </p>
         </div>

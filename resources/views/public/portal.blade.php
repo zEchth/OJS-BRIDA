@@ -38,7 +38,7 @@
                 {{ $searched ? 'Hasil Pencarian' : 'Halaman Pencarian' }}
             </h1>
 
-            <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink/70 sm:text-base">
+            <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft sm:text-base">
                 @if ($searched)
                     {{ $m['sub'] }}
                 @else
@@ -102,7 +102,7 @@
                             <h2 class="text-2xl font-bold tracking-tight text-ink">{{ $m['heading'] }}</h2>
 
                             <div class="w-full sm:w-56">
-                                <label for="sort" class="mb-1 block text-xs font-semibold text-ink/80">Urutkan berdasarkan</label>
+                                <label for="sort" class="mb-1 block text-xs font-semibold text-ink-soft">Urutkan berdasarkan</label>
                                 <select id="sort" name="sort" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
                                     <option value="relevan" @selected($sort === 'relevan')>Paling relevan</option>
                                     <option value="terbaru" @selected($sort === 'terbaru')>Terbaru</option>
@@ -112,7 +112,7 @@
 
                         <div class="mt-6 flex flex-col gap-4 rounded-xl bg-sand/70 p-5 sm:flex-row">
                             <div class="sm:w-72">
-                                <label for="jurnal" class="mb-1 block text-xs font-semibold text-ink/80">Jurnal</label>
+                                <label for="jurnal" class="mb-1 block text-xs font-semibold text-ink-soft">Jurnal</label>
                                 <select id="jurnal" name="jurnal" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
                                     <option value="">Semua jurnal</option>
                                     @foreach ($journalOptions as $option)
@@ -123,7 +123,7 @@
 
                             @if ($type === 'artikel')
                                 <div class="sm:w-48">
-                                    <label for="tahun" class="mb-1 block text-xs font-semibold text-ink/80">Tahun terbit</label>
+                                    <label for="tahun" class="mb-1 block text-xs font-semibold text-ink-soft">Tahun terbit</label>
                                     <select id="tahun" name="tahun" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
                                         <option value="">Semua tahun</option>
                                         @foreach ($yearOptions as $option)
@@ -142,7 +142,7 @@
                             <form method="GET" action="{{ route('portal') }}" class="w-full sm:w-56">
                                 <input type="hidden" name="type" value="jurnal">
                                 <input type="hidden" name="q" value="{{ $q }}">
-                                <label for="sort" class="mb-1 block text-xs font-semibold text-ink/80">Urutkan berdasarkan</label>
+                                <label for="sort" class="mb-1 block text-xs font-semibold text-ink-soft">Urutkan berdasarkan</label>
                                 <select id="sort" name="sort" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
                                     <option value="relevan" @selected($sort === 'relevan')>Paling relevan</option>
                                     <option value="terbaru" @selected($sort === 'terbaru')>Terbaru</option>
@@ -160,14 +160,14 @@
                                     <x-journal-cover :journal="$journal" size="lg" />
 
                                     <div class="min-w-0 flex-1">
-                                        <h3 class="text-lg font-bold leading-snug text-ink">{{ $journal->name }}</h3>
+                                        <h3 class="text-lg font-bold tracking-tight leading-snug text-ink">{{ $journal->name }}</h3>
 
                                         @if ($journal->publisher)
                                             <p class="mt-1 text-sm text-muted">{{ $journal->publisher }}</p>
                                         @endif
 
                                         @if ($journal->description)
-                                            <p class="mt-3 text-sm text-ink/80">{{ str($journal->description)->limit(200) }}</p>
+                                            <p class="mt-3 text-sm text-ink-soft">{{ str($journal->description)->limit(200) }}</p>
                                         @endif
 
                                         <div class="mt-4 flex flex-wrap items-center gap-3">

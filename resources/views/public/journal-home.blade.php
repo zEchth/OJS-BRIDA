@@ -64,7 +64,7 @@
         <div class="mt-8 grid gap-6 lg:grid-cols-3">
             <div class="min-w-0 space-y-6 lg:col-span-2" x-data="{ tab: 'tentang' }">
                 <section class="rounded-xl border border-line-strong bg-white p-5 sm:p-6">
-                    <div class="flex w-fit gap-1 rounded-full border border-line bg-cream p-1" role="tablist">
+                    <div class="flex w-fit gap-1 rounded-full border border-line-strong bg-cream p-1" role="tablist">
                         <button type="button" role="tab" :aria-selected="tab === 'tentang'" @click="tab = 'tentang'"
                                 :class="tab === 'tentang' ? 'bg-navy text-white' : 'text-muted hover:text-ink'"
                                 class="rounded-full px-4 py-1.5 text-sm font-semibold transition">Tentang Jurnal</button>
@@ -75,12 +75,12 @@
 
                     <div x-show="tab === 'tentang'" role="tabpanel" class="mt-6">
                         @if ($journal->description)
-                            <p class="text-sm leading-relaxed text-ink/90">{{ $journal->description }}</p>
+                            <p class="text-sm leading-relaxed text-ink">{{ $journal->description }}</p>
                         @endif
 
                         @if ($topics->isNotEmpty())
                             <h2 class="mt-5 text-sm font-bold text-ink">Fokus dan ruang lingkup</h2>
-                            <ul class="mt-3 space-y-2 text-sm text-ink/90">
+                            <ul class="mt-3 space-y-2 text-sm text-ink">
                                 @foreach ($topics as $topic)
                                     <li class="flex items-start gap-3">
                                         <span class="mt-1.5 size-2 shrink-0 rounded-full {{ $dots[$loop->index % 3] }}"></span>
@@ -102,10 +102,10 @@
                                         <a href="{{ route('journal.issue', [$journal, $latestIssue]) }}" class="text-info hover:underline">{{ $latestIssue->label() }}</a>
                                     </p>
                                     @if ($latestIssue->title)
-                                        <p class="mt-1 text-sm text-ink/80">{{ $latestIssue->title }}</p>
+                                        <p class="mt-1 text-sm text-ink-soft">{{ $latestIssue->title }}</p>
                                     @endif
                                     @if ($latestIssue->published_at)
-                                        <p class="mt-2 text-sm text-ink/80"><span class="font-bold text-navy">Published:</span> {{ \App\Support\Wita::date($latestIssue->published_at, 'Y-m-d') }}</p>
+                                        <p class="mt-2 text-sm text-ink-soft"><span class="font-bold text-navy">Published:</span> {{ \App\Support\Wita::date($latestIssue->published_at, 'Y-m-d') }}</p>
                                     @endif
                                 </div>
                                 <a href="{{ route('journal.issue', [$journal, $latestIssue]) }}" class="hidden sm:block">
@@ -135,8 +135,8 @@
 
                 @if ($journal->show_publication_flow)
                     <section class="rounded-xl border border-line-strong bg-white p-5 sm:p-6">
-                        <h2 class="text-xl font-bold text-ink">Diagram alur publikasi</h2>
-                        <p class="mt-1 text-sm text-ink/80">Visualisasi proses pengajuan, review, dan publikasi artikel di jurnal.</p>
+                        <h2 class="text-xl font-bold tracking-tight text-ink">Diagram alur publikasi</h2>
+                        <p class="mt-1 text-sm text-ink-soft">Visualisasi proses pengajuan, review, dan publikasi artikel di jurnal.</p>
 
                         <div class="mt-5">
                             <x-publication-flow :steps="$journal->publicationFlow()" />

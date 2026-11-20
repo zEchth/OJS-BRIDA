@@ -23,7 +23,7 @@
 
         <form method="POST" action="{{ route('logout') }}" class="mt-3 text-center">
             @csrf
-            <button type="submit" class="text-sm font-semibold text-ink/70 hover:text-ink">Tidak setuju, keluar</button>
+            <button type="submit" class="text-sm font-semibold text-ink-soft hover:text-ink">Tidak setuju, keluar</button>
         </form>
     </x-auth-card>
 </x-layouts.auth>

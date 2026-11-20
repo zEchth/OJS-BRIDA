@@ -26,7 +26,7 @@
                     <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold text-xl font-bold text-ink ring-4 ring-gold/15" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
                     <div class="min-w-0">
                         <p class="truncate text-base font-bold tracking-tight text-ink">{{ $user->name }}</p>
-                        <p class="mt-0.5 text-xs text-ink/70">
+                        <p class="mt-0.5 text-xs text-ink-soft">
                             Terakhir masuk: {{ \App\Support\Wita::format($user->last_login_at, 'd M Y H:i') ?? 'belum pernah' }}
                         </p>
                     </div>
@@ -57,9 +57,9 @@
             </x-form-modal>
 
             <x-panel title="Keamanan">
-                <form method="POST" action="{{ route('admin.users.reset-link', $user) }}" class="flex flex-wrap items-center justify-between gap-4 p-5">
+                <form method="POST" action="{{ route('admin.users.reset-link', $user) }}" class="flex flex-wrap items-center justify-between gap-4 p-panel">
                     @csrf
-                    <p class="min-w-48 flex-1 text-sm text-ink/80">Kirim email berisi tautan agar pengguna mengatur ulang passwordnya.</p>
+                    <p class="min-w-48 flex-1 text-sm text-ink-soft">Kirim email berisi tautan agar pengguna mengatur ulang passwordnya.</p>
                     <x-button type="submit" variant="outline" size="sm" class="shrink-0">
                         <x-icon name="mail" class="h-4 w-4" /> Kirim tautan
                     </x-button>
@@ -96,7 +96,7 @@
                     @foreach ($assignments as $assignment)
                         <tr>
                             <td class="px-5 py-4 font-semibold text-ink">{{ $assignment->role->name }}</td>
-                            <td class="px-5 py-4 text-ink/80">{{ $assignment->journal?->name ?? 'Seluruh sistem' }}</td>
+                            <td class="px-5 py-4 text-ink-soft">{{ $assignment->journal?->name ?? 'Seluruh sistem' }}</td>
                             <td class="px-5 py-4">
                                 @if ($assignment->status === 'active') <x-badge tone="ok">Aktif</x-badge>
                                 @elseif ($assignment->status === 'pending') <x-badge tone="warn">Menunggu persetujuan</x-badge>

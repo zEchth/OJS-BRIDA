@@ -5,7 +5,7 @@
 
 <section {{ $attributes->merge(['class' => 'overflow-hidden rounded-xl border border-line-strong bg-white shadow-card transition duration-300 '.($hover ? 'hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-0.5' : '')]) }}>
     @if ($title || $meta || isset($actions))
-        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-linear-to-b from-white to-cream/70 px-5 py-4">
+        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-linear-to-b from-white to-cream/70 px-panel py-4">
             <div class="flex min-w-0 flex-1 items-center gap-3">
                 <span class="h-6 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
 
@@ -32,7 +32,7 @@
     {{ $slot }}
 
     @isset($footer)
-        <footer class="border-t border-line bg-sand/60 px-5 py-3 text-sm text-ink/80">
+        <footer class="border-t border-line bg-sand/60 px-panel py-3 text-sm text-ink-soft">
             {{ $footer }}
         </footer>
     @endisset

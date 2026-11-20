@@ -59,20 +59,20 @@
                 @endphp
                 <li class="relative flex flex-col items-center px-1 text-center" @if ($state === 'current') aria-current="step" @endif>
                     @if ($i > 0)
-                        <span class="absolute left-0 right-1/2 top-[0.6875rem] mr-[12px] {{ $lineClass($link) }}" aria-hidden="true"></span>
+                        <span class="absolute left-0 right-1/2 top-2.75 mr-3 {{ $lineClass($link) }}" aria-hidden="true"></span>
                     @endif
                     @if ($linkNext)
-                        <span class="absolute left-1/2 right-0 top-[0.6875rem] ml-[0.75rem] {{ $lineClass($linkNext) }}" aria-hidden="true"></span>
+                        <span class="absolute left-1/2 right-0 top-2.75 ml-3 {{ $lineClass($linkNext) }}" aria-hidden="true"></span>
                     @endif
 
                     <span class="relative z-10 flex h-6 w-6 items-center justify-center rounded-full {{ $circle }}">
                         <x-icon :name="$state === 'done' ? 'check' : $stage['icon']" class="h-3 w-3" />
                     </span>
-                    <span class="mt-1 text-[0.6875rem] {{ $labelClass }}">{{ $stage['label'] }}</span>
+                    <span class="mt-1 text-2xs {{ $labelClass }}">{{ $stage['label'] }}</span>
                     @if ($stage['note'])
-                        <span class="text-[0.625rem] font-semibold text-gold-dark">{{ $stage['note'] }}</span>
+                        <span class="text-3xs font-semibold text-gold-dark">{{ $stage['note'] }}</span>
                     @elseif ($state === 'abandoned')
-                        <span class="text-[0.625rem] text-muted">dilewati</span>
+                        <span class="text-3xs text-muted">dilewati</span>
                     @endif
                 </li>
             @endforeach
@@ -81,7 +81,7 @@
                 @php $span = $furthest - $current + 1; @endphp
                 <li class="mt-1 list-none" style="grid-column: {{ $current + 1 }} / span {{ $span }}">
                     <div class="h-3 rounded-b-lg border-x-2 border-b-2 border-dotted border-navy/45" style="margin-inline: calc(50% / {{ $span }})"></div>
-                    <p class="mt-1 flex items-center justify-center gap-1.5 text-center text-[0.625rem] font-semibold text-navy/70">
+                    <p class="mt-1 flex items-center justify-center gap-1.5 text-center text-3xs font-semibold text-navy/70">
                         <x-icon name="refresh-cw" class="h-3 w-3 shrink-0" /> {{ $progress['rollbackLabel'] }}
                     </p>
                 </li>

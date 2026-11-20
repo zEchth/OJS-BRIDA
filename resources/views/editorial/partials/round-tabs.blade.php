@@ -29,13 +29,13 @@
                 <x-icon :name="$item['round']->isOpen() ? 'refresh-cw' : 'check-circle'" class="h-3 w-3" />
                 Ronde {{ $n }}
                 @if ($item['round']->isOpen())
-                    <span class="rounded-full bg-gold-soft px-1.5 py-0.5 text-[0.5625rem] font-bold uppercase tracking-wide text-gold-dark">Berjalan</span>
+                    <span class="rounded-full bg-gold-soft px-1.5 py-0.5 text-3xs font-bold uppercase tracking-wide text-gold-dark">Berjalan</span>
                 @endif
-                <span class="rounded-full bg-sand px-1.5 py-0.5 text-[0.625rem] font-bold text-ink/70" title="Review masuk dari reviewer yang diundang">{{ $done }}/{{ $item['reviews']->count() }}</span>
+                <span class="rounded-full bg-sand px-1.5 py-0.5 text-3xs font-bold text-ink-soft" title="Review masuk dari reviewer yang diundang">{{ $done }}/{{ $item['reviews']->count() }}</span>
             </button>
         @empty
             <button type="button" role="tab" aria-selected="true" class="flex items-center gap-2 rounded-t-lg border-b-2 border-gold bg-white px-3 py-2 text-xs font-semibold text-ink">
-                <x-icon name="refresh-cw" class="h-3 w-3" /> Ronde 1 <span class="rounded-full bg-sand px-1.5 py-0.5 text-[0.5625rem] font-bold uppercase tracking-wide text-ink/70">Belum dimulai</span>
+                <x-icon name="refresh-cw" class="h-3 w-3" /> Ronde 1 <span class="rounded-full bg-sand px-1.5 py-0.5 text-3xs font-bold uppercase tracking-wide text-ink-soft">Belum dimulai</span>
             </button>
         @endforelse
     </div>
@@ -44,7 +44,7 @@
         @php $round = $item['round']; $n = $round->round_number; @endphp
         <div role="tabpanel" id="ronde-panel-{{ $n }}" aria-labelledby="ronde-tab-{{ $n }}" x-show="tab === {{ $n }}" x-cloak class="space-y-6">
 
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line-strong bg-sand/60 px-4 py-3 text-sm text-ink/80">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-line-strong bg-sand/60 px-4 py-3 text-sm text-ink-soft">
                 <h3 class="text-sm font-bold text-ink">Ronde {{ $n }}{{ $item['round']->isOpen() ? ' (berjalan)' : '' }}</h3>
                 <span class="flex items-center gap-1"><x-icon name="calendar" class="h-3.5 w-3.5" /> Dimulai {{ \App\Support\Wita::format($round->started_at) ?? '-' }}</span>
                 @if ($round->closed_at)
@@ -79,7 +79,7 @@
 
             @if ($item['revisions']->isNotEmpty())
                 <x-panel icon="file-pen" title="Revisi naskah" subtitle="Berkas dan balasan author atas keputusan ronde ini. Terpisah dari diskusi di atas.">
-                    <div class="space-y-4 p-5">
+                    <div class="space-y-4 p-panel">
                         @foreach ($item['revisions'] as $sent)
                             @include('editorial.partials.round-revision')
                         @endforeach
@@ -88,7 +88,7 @@
             @endif
         </div>
     @empty
-        <div class="space-y-6">
+        <div class="space-y-stack">
             <x-panel icon="users" title="Reviewer" subtitle="Belum ada reviewer yang diundang.">
                 @php $item = null; @endphp
                 @include('editorial.partials.reviewer-invite')

@@ -7,8 +7,8 @@
     $failedUpload   = old('upload_kind', 'manuscript');
     $size = \App\Support\FileSize::format(...);
 @endphp
-<x-panel class="mb-4" icon="file-pen" title="Berkas revisi" subtitle="Unggah naskah revisi lebih dulu, lalu kirim revisi lewat kartu di bawah. Revisi yang sudah dikirim tidak dapat diubah.">
-    <div class="border-b border-line px-4 py-2 text-xs">
+<x-panel class="mb-stack" icon="file-pen" title="Berkas revisi" subtitle="Unggah naskah revisi lebih dulu, lalu kirim revisi lewat kartu di bawah. Revisi yang sudah dikirim tidak dapat diubah.">
+    <div class="border-b border-line px-panel-dense py-2 text-xs">
         <span class="font-semibold text-ink">Revisi ke-{{ $activeRevision->revision_number }}</span>
         @if ($activeRevision->due_date)
             <span class="ml-2 text-muted">Tenggat {{ $activeRevision->due_date->translatedFormat('j F Y') }}</span> <x-due-badge :at="$activeRevision->due_date" urgent-only />
@@ -25,11 +25,11 @@
                 <x-file-row :name="$manuscriptFile->file_name" :url="route('submissions.files.download', [$submission, $manuscriptFile])" :meta="'Naskah revisi · '.$size($manuscriptFile->file_size ?? 0)" badge="Terunggah" />
             </div>
         @endif
-        <form method="POST" action="{{ route('revision.files.store', [$submission, 'manuscript']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-4">
+        <form method="POST" action="{{ route('revision.files.store', [$submission, 'manuscript']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-panel-dense">
             @csrf
             <input type="hidden" name="upload_kind" value="manuscript">
             <div class="flex-1 basis-64"><x-file-upload submit :max-size="20 * 1024 * 1024" name="file" id="file-manuscript" :show-error="$failedUpload === 'manuscript'" :label="$manuscriptFile ? 'Ganti naskah revisi' : 'Naskah revisi (wajib)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
-        <p class="w-full text-[0.6875rem] text-muted">DOCX, DOC, ODT, RTF, atau PDF, maksimal 20 MB. Jangan mencantumkan identitas penulis di dalam berkas.</p>
+        <p class="w-full text-2xs text-muted">DOCX, DOC, ODT, RTF, atau PDF, maksimal 20 MB. Jangan mencantumkan identitas penulis di dalam berkas.</p>
         </form>
     </div>
 
@@ -40,11 +40,11 @@
                             :delete-action="route('revision.files.destroy', [$submission, $trackedFile])" />
             </div>
         @endif
-        <form method="POST" action="{{ route('revision.files.store', [$submission, 'tracked_changes']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-4">
+        <form method="POST" action="{{ route('revision.files.store', [$submission, 'tracked_changes']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-panel-dense">
             @csrf
             <input type="hidden" name="upload_kind" value="tracked_changes">
             <div class="flex-1 basis-64"><x-file-upload submit :max-size="20 * 1024 * 1024" name="file" id="file-tracked-changes" :show-error="$failedUpload === 'tracked_changes'" :label="$trackedFile ? 'Ganti naskah dengan tanda perubahan' : 'Naskah dengan tanda perubahan (opsional)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
-        <p class="w-full text-[0.6875rem] text-muted">Versi naskah revisi dengan Track Changes atau sorotan, agar editor dan reviewer mudah melihat yang berubah. Naskah revisi di atas tetap versi bersih.</p>
+        <p class="w-full text-2xs text-muted">Versi naskah revisi dengan Track Changes atau sorotan, agar editor dan reviewer mudah melihat yang berubah. Naskah revisi di atas tetap versi bersih.</p>
         </form>
     </div>
 
@@ -60,11 +60,11 @@
             </ul>
         @endif
         @if ($supplementary->count() < $max)
-            <form method="POST" action="{{ route('revision.files.store', [$submission, 'supplementary']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-4">
+            <form method="POST" action="{{ route('revision.files.store', [$submission, 'supplementary']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-panel-dense">
                 @csrf
                 <input type="hidden" name="upload_kind" value="supplementary">
                 <div class="flex-1 basis-64"><x-file-upload submit :max-size="50 * 1024 * 1024" name="file" id="file-supplementary" :show-error="$failedUpload === 'supplementary'" label="Berkas pendukung (opsional)" /></div>
-            <p class="w-full text-[0.6875rem] text-muted">Maksimal {{ $max }} berkas, 50 MB per berkas.</p>
+            <p class="w-full text-2xs text-muted">Maksimal {{ $max }} berkas, 50 MB per berkas.</p>
         </form>
         @endif
     </div>
@@ -74,7 +74,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold/50 bg-white px-4 py-3 shadow-card">
         <div>
             <h3 class="text-sm font-bold tracking-tight text-ink">Kirim revisi</h3>
-            <p class="mt-0.5 text-[0.6875rem] text-muted">
+            <p class="mt-0.5 text-2xs text-muted">
                 {{ $manuscriptFile ? 'Naskah revisi sudah terunggah. Jelaskan perubahan Anda lalu kirim.' : 'Unggah naskah revisi terlebih dahulu sebelum mengirim.' }}
                 @if ($supplementary->isNotEmpty()) {{ $supplementary->count() }} berkas pendukung terlampir. @endif
             </p>

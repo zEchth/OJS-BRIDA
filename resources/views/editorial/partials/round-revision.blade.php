@@ -17,9 +17,9 @@
     </header>
 
     <dl class="divide-y divide-info/15 text-sm">
-        <div class="grid gap-1 px-3 py-2 sm:grid-cols-4"><dt class="flex items-start gap-1.5 font-semibold text-ink/70"><x-icon name="user" class="mt-0.5 h-3 w-3 shrink-0" /> Balasan author</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $sent->author_response }}</dd></div>
+        <div class="grid gap-1 px-3 py-2 sm:grid-cols-4"><dt class="flex items-start gap-1.5 font-semibold text-ink-soft"><x-icon name="user" class="mt-0.5 h-3 w-3 shrink-0" /> Balasan author</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $sent->author_response }}</dd></div>
         <div class="grid gap-1 px-3 py-2 sm:grid-cols-4">
-            <dt class="flex items-start gap-1.5 font-semibold text-ink/70"><x-icon name="paperclip" class="mt-0.5 h-3 w-3 shrink-0" /> Berkas revisi</dt>
+            <dt class="flex items-start gap-1.5 font-semibold text-ink-soft"><x-icon name="paperclip" class="mt-0.5 h-3 w-3 shrink-0" /> Berkas revisi</dt>
             <dd class="sm:col-span-3">
                 <ul class="space-y-1">
                     @foreach ($sent->files as $file)
@@ -30,8 +30,8 @@
             </dd>
         </div>
         @if ($sent->status === 'checked')
-            <div class="grid gap-1 px-3 py-2 sm:grid-cols-4"><dt class="flex items-start gap-1.5 font-semibold text-ink/70"><x-icon name="clipboard-check" class="mt-0.5 h-3 w-3 shrink-0" /> Diperiksa</dt><dd class="sm:col-span-3">{{ \App\Support\Wita::format($sent->checked_at) }} oleh {{ $sent->checker?->name ?? '-' }}{{ $sent->needs_re_review ? ' · perlu review ulang' : ' · tanpa review ulang' }}</dd></div>
-            <div class="grid gap-1 px-3 py-2 sm:grid-cols-4"><dt class="flex items-start gap-1.5 font-semibold text-ink/70"><x-icon name="lock" class="mt-0.5 h-3 w-3 shrink-0" /> Catatan pemeriksaan</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $sent->check_notes ?: '-' }}</dd></div>
+            <div class="grid gap-1 px-3 py-2 sm:grid-cols-4"><dt class="flex items-start gap-1.5 font-semibold text-ink-soft"><x-icon name="clipboard-check" class="mt-0.5 h-3 w-3 shrink-0" /> Diperiksa</dt><dd class="sm:col-span-3">{{ \App\Support\Wita::format($sent->checked_at) }} oleh {{ $sent->checker?->name ?? '-' }}{{ $sent->needs_re_review ? ' · perlu review ulang' : ' · tanpa review ulang' }}</dd></div>
+            <div class="grid gap-1 px-3 py-2 sm:grid-cols-4"><dt class="flex items-start gap-1.5 font-semibold text-ink-soft"><x-icon name="lock" class="mt-0.5 h-3 w-3 shrink-0" /> Catatan pemeriksaan</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $sent->check_notes ?: '-' }}</dd></div>
         @endif
     </dl>
 </article>

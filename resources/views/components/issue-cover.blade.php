@@ -14,9 +14,9 @@
 
 @if ($coverUrl)
     <img src="{{ $coverUrl }}" alt="Sampul {{ $journal->name }} {{ $issue->label() }}" loading="lazy"
-         {{ $attributes->merge(['class' => 'shrink-0 bg-sand object-cover shadow-md '.$sizes[$size]]) }}>
+         {{ $attributes->merge(['class' => 'shrink-0 bg-sand object-cover shadow-cover '.$sizes[$size]]) }}>
 @else
-<div {{ $attributes->merge(['class' => 'flex shrink-0 items-end bg-linear-to-b p-3 shadow-md '.$gradient.' '.$sizes[$size]]) }}
+<div {{ $attributes->merge(['class' => 'flex shrink-0 items-end bg-linear-to-b p-3 shadow-cover '.$gradient.' '.$sizes[$size]]) }}
      role="img" aria-label="Sampul {{ $journal->name }} {{ $issue->label() }}">
     <span class="line-clamp-6 font-bold leading-tight text-white">{{ $journal->name }}</span>
 </div>

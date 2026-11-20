@@ -9,11 +9,23 @@
 @theme {
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
+    /* Skala font kecil di bawah text-xs (12px) dan di antara xs dan sm. Tanpa line-height sendiri:
+       tinggi baris mengikuti induk, sama seperti nilai arbitrer text-[...] yang digantikannya. */
+    --text-3xs: 0.625rem;     /* 10px: label kapital kecil, chip angka di tab */
+    --text-2xs: 0.6875rem;    /* 11px: badge, kepala tabel, label kartu ringkasan, petunjuk input kecil */
+    --text-compact: 0.8125rem; /* 13px: navigasi atas publik, isi kartu artikel, toolbar editor */
+
+    /* Jarak semantik (di atas skala Tailwind 4px). Dipakai sebagai p-panel, px-panel-dense, space-y-stack, mt-stack, dst. */
+    --spacing-panel: 1.25rem;       /* 20px: isi x-panel biasa (sama dengan px-5 header panel) */
+    --spacing-panel-dense: 1rem;    /* 16px: isi panel padat di halaman naskah (Copyediting, galley, revisi, Reviewer) */
+    --spacing-stack: 1.5rem;        /* 24px: jarak antarpanel/antarbagian yang bertumpuk di satu halaman */
+
     /* Warna dasar (tidak berubah) */
     --color-cream: #faf8f4;
     --color-sand: #f3f0ea;
     --color-line: #e6e1d8;
     --color-ink: #0f1b33;
+    --color-ink-soft: color-mix(in oklab, var(--color-ink) 80%, transparent); /* teks isi sekunder: deskripsi, isi komentar, sel tabel */
     --color-muted: #6b7280;
 
     --color-navy: #0f1d36;
@@ -46,6 +58,19 @@
     --shadow-card: 0 1px 2px rgb(15 27 51 / 0.04), 0 1px 3px rgb(15 27 51 / 0.05);
     --shadow-card-hover: 0 2px 4px rgb(15 27 51 / 0.04), 0 14px 28px -10px rgb(15 27 51 / 0.16);
     --shadow-pop: 0 12px 40px -12px rgb(15 27 51 / 0.28);
+    --shadow-header: 0 6px 16px -12px rgb(15 27 51 / 0.35);   /* header sticky publik dan dasbor saat halaman digulir */
+    --shadow-sticky: 0 10px 24px -8px rgb(15 27 51 / 0.4);    /* bilah berkas naskah saat menempel di atas */
+    --shadow-cover: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);          /* sampul jurnal, edisi, artikel */
+    --shadow-cover-hover: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);  /* sampul di kartu yang disorot */
+    --shadow-glow-gold: 0 0 8px rgb(199 129 26 / 0.7);        /* titik penanda aktif di sidebar */
+
+    /* Bayangan tombol: kilau tipis di tepi atas + bayangan berwarna; varian -hover lebih dalam */
+    --shadow-btn-navy: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(15 27 51 / 0.25);
+    --shadow-btn-navy-hover: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 6px 16px -6px rgb(15 27 51 / 0.5);
+    --shadow-btn-gold: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(169 106 16 / 0.35);
+    --shadow-btn-gold-hover: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 6px 16px -4px rgb(199 129 26 / 0.55);
+    --shadow-btn-danger: inset 0 1px 0 rgb(255 255 255 / 0.15), 0 1px 2px rgb(192 57 43 / 0.35);
+    --shadow-btn-danger-hover: inset 0 1px 0 rgb(255 255 255 / 0.15), 0 6px 16px -4px rgb(192 57 43 / 0.5);
 
     /* Gerak: dipakai hemat (kartu ringkasan saat halaman dibuka) */
     --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
@@ -99,6 +124,20 @@
         outline: 2px solid var(--color-gold);
         outline-offset: 2px;
     }
+}
+
+/* Posisi sticky tepat di bawah bilah berkas naskah (yang sendiri sticky di top-24).
+   Tinggi bilah berkas diukur langsung ke --sticky-file-bar oleh halaman naskah; jarak 8px di antara keduanya. */
+@utility top-below-file-bar {
+    top: calc(var(--spacing) * 24 + var(--sticky-file-bar, 0px) + var(--spacing) * 2);
+}
+
+/* Label kecil huruf kapital (kepala tabel, badge, label kartu ringkasan, label kolom baca-saja).
+   Hanya ukuran, kapital, dan jarak huruf; ketebalan dan warna ditulis di elemennya (mis. eyebrow font-bold text-muted). */
+@utility eyebrow {
+    font-size: var(--text-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide, 0.025em);
 }
 
 /* Hormati preferensi pengguna yang mengurangi gerak: matikan animasi dan transisi di seluruh aplikasi */

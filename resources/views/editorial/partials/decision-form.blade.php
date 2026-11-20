@@ -14,7 +14,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold/50 bg-white px-4 py-3 shadow-card">
         <div>
             <h3 class="text-sm font-bold tracking-tight text-ink">Putuskan naskah</h3>
-            <p class="mt-0.5 text-[0.6875rem] text-muted">Keputusan bersifat final. Surat dan komentar reviewer yang Anda teruskan akan dibaca author.</p>
+            <p class="mt-0.5 text-2xs text-muted">Keputusan bersifat final. Surat dan komentar reviewer yang Anda teruskan akan dibaca author.</p>
         </div>
         <x-button type="button" variant="gold" size="sm" x-on:click="open = true">Putuskan naskah</x-button>
     </div>
@@ -57,11 +57,11 @@
                             <p class="mb-3 text-xs text-muted">Pilih review yang komentarnya untuk author diteruskan. Author hanya melihat "Reviewer 1", "Reviewer 2", dan seterusnya, tanpa nama dan tanpa komentar rahasia.</p>
                             <ul class="space-y-3">
                                 @foreach ($decisionReviews as $review)
-                                    <li class="rounded-md border border-line p-3 text-sm">
+                                    <li class="rounded-md border border-line-strong p-3 text-sm">
                                         <x-checkbox name="forward_review_ids[]" :value="$review->id" :checked="in_array($review->id, array_map('intval', old('forward_review_ids', [])), true)">
                                             {{ $review->reviewer->name }} <span class="font-normal text-muted">· {{ $recLabels[$review->recommendation] ?? $review->recommendation }}</span>
                                         </x-checkbox>
-                                        <p class="mt-2 line-clamp-3 whitespace-pre-line text-xs text-ink/80">{{ $review->comments_to_author }}</p>
+                                        <p class="mt-2 line-clamp-3 whitespace-pre-line text-xs text-ink-soft">{{ $review->comments_to_author }}</p>
                                         @foreach ($review->currentFiles() as $attachment)
                                             <div class="mt-2 pl-8">
                                                 <x-checkbox name="forward_file_ids[]" :value="$attachment->id" :checked="in_array($attachment->id, array_map('intval', old('forward_file_ids', [])), true)" :label="'Lampiran: '.$attachment->file_name" />

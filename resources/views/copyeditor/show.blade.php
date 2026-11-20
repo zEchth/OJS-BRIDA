@@ -1,7 +1,7 @@
 {{-- copyeditor/show.blade.php -- Tugas copyediting satu naskah: unduh naskah final, unggah hasil sunting, kirim ke author, lalu perbaikan bila diminta. --}}
 @php
     $size   = \App\Support\FileSize::format(...);
-    $label  = 'text-[0.625rem] font-semibold uppercase tracking-wide text-muted';
+    $label  = 'eyebrow font-semibold text-muted';
     $correctionVersion = \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION;
     $firstFiles        = $files->where('version_number', '!=', $correctionVersion);
     $correctionFiles   = $files->where('version_number', $correctionVersion);
@@ -24,26 +24,26 @@
         <x-alert type="error" class="mb-3">{{ $errors->first('copyedit') }}</x-alert>
     @endif
 
-    <div class="space-y-3">
+    <div class="space-y-stack">
         <x-panel title="Naskah dan penugasan" icon="file-text">
-            <div class="space-y-2 px-3 py-2.5 text-sm">
+            <div class="space-y-2 p-panel-dense text-sm">
                 <dl class="grid gap-x-3 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-4">
-                    <div><dt class="{{ $label }}">Seksi</dt><dd class="truncate text-ink/80">{{ $submission->section->name }}</dd></div>
-                    <div><dt class="{{ $label }}">Jenis</dt><dd class="truncate text-ink/80">{{ $submission->manuscriptType->name }}</dd></div>
+                    <div><dt class="{{ $label }}">Seksi</dt><dd class="truncate text-ink-soft">{{ $submission->section->name }}</dd></div>
+                    <div><dt class="{{ $label }}">Jenis</dt><dd class="truncate text-ink-soft">{{ $submission->manuscriptType->name }}</dd></div>
                     <div><dt class="{{ $label }}">Tenggat</dt><dd><x-due-badge :at="$copyediting->isCompleted() ? null : $copyediting->due_date" /></dd></div>
-                    <div><dt class="{{ $label }}">Ditugaskan oleh</dt><dd class="truncate text-ink/80">{{ $copyediting->assigner->name }}</dd></div>
+                    <div><dt class="{{ $label }}">Ditugaskan oleh</dt><dd class="truncate text-ink-soft">{{ $copyediting->assigner->name }}</dd></div>
                 </dl>
                 @if ($copyediting->notes)
                     <div class="rounded-md bg-sand/70 px-2.5 py-1.5">
                         <p class="{{ $label }}">Catatan penugasan</p>
-                        <p class="whitespace-pre-line text-ink/80">{{ $copyediting->notes }}</p>
+                        <p class="whitespace-pre-line text-ink-soft">{{ $copyediting->notes }}</p>
                     </div>
                 @endif
                 @if ($manuscript)
                     <div class="overflow-hidden rounded-lg border border-line-strong bg-white"><x-file-card :name="$manuscript->file_name" :url="route('journal.copyediting.files.download', [$journal, $submission, $manuscript])"
                                  caption="Naskah final untuk disunting" :size="$size($manuscript->file_size ?? 0)" /></div>
                 @else
-                    <div class="rounded-md border border-line px-2.5 py-1.5">
+                    <div class="rounded-md border border-line-strong px-2.5 py-1.5">
                         <span class="{{ $label }}">Naskah final untuk disunting</span><br>
                         <span class="text-muted">Berkas naskah tidak ditemukan.</span>
                     </div>

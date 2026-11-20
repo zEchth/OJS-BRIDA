@@ -59,7 +59,7 @@
             @method('PUT')
 
             <x-panel title="Langkah alur" subtitle="Tampil sebagai diagram di beranda jurnal. Minimal 1 dan maksimal 8 langkah.">
-                <div class="space-y-3 p-5">
+                <div class="space-y-3 p-panel">
                     @if ($errors->has('steps') || $errors->has('steps.*'))
                         <ul class="space-y-1 text-xs font-medium text-bad">
                             @foreach (collect($errors->get('steps'))->merge(collect($errors->get('steps.*'))->flatten())->unique() as $message)
@@ -82,11 +82,11 @@
                                 </p>
 
                                 <div class="flex items-center gap-1">
-                                    <button type="button" @click="edit(i)" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink" title="Ubah langkah" aria-label="Ubah langkah">
+                                    <button type="button" @click="edit(i)" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand hover:text-ink" title="Ubah langkah" aria-label="Ubah langkah">
                                         <x-icon name="pen-line" class="h-4 w-4" />
                                     </button>
-                                    <button type="button" @click="move(i, -1)" :disabled="i === 0" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand disabled:opacity-40" title="Naikkan" aria-label="Naikkan langkah">↑</button>
-                                    <button type="button" @click="move(i, 1)" :disabled="i === steps.length - 1" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand disabled:opacity-40" title="Turunkan" aria-label="Turunkan langkah">↓</button>
+                                    <button type="button" @click="move(i, -1)" :disabled="i === 0" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand disabled:opacity-40" title="Naikkan" aria-label="Naikkan langkah">↑</button>
+                                    <button type="button" @click="move(i, 1)" :disabled="i === steps.length - 1" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand disabled:opacity-40" title="Turunkan" aria-label="Turunkan langkah">↓</button>
                                     <button type="button" @click="askRemove(i)" :disabled="steps.length <= 1" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-bad transition hover:bg-bad-soft disabled:opacity-40" title="Hapus langkah" aria-label="Hapus langkah">
                                         <x-icon name="trash" class="h-4 w-4" />
                                     </button>
@@ -95,25 +95,25 @@
                         </template>
                     </ol>
 
-                    <button type="button" @click="add()" :disabled="steps.length >= max" class="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-line-strong px-4 py-2.5 text-sm font-semibold text-ink/80 transition hover:border-gold hover:text-ink disabled:opacity-40">
+                    <button type="button" @click="add()" :disabled="steps.length >= max" class="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-line-strong px-4 py-2.5 text-sm font-semibold text-ink-soft transition hover:border-gold hover:text-ink disabled:opacity-40">
                         + Tambah langkah <span class="text-xs font-normal text-muted" x-text="'(' + steps.length + '/' + max + ')'"></span>
                     </button>
                 </div>
             </x-panel>
 
             <x-panel title="Pratinjau">
-                <div class="p-5">
+                <div class="p-panel">
                     <ol class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                         <template x-for="(step, i) in steps" :key="i">
                             <li class="rounded-xl bg-cream p-4">
                                 <div class="flex items-center gap-3">
                                     <span class="relative flex size-7 shrink-0 items-center justify-center rounded-full text-white shadow-sm" :class="colors[step.color]">
                                         <span x-html="icons[step.icon]"></span>
-                                        <span class="absolute -right-1.5 -top-1.5 flex size-3.5 items-center justify-center rounded-full bg-white text-[0.5625rem] font-bold text-ink ring-1 ring-line-strong" x-text="i + 1"></span>
+                                        <span class="absolute -right-1.5 -top-1.5 flex size-3.5 items-center justify-center rounded-full bg-white text-3xs font-bold text-ink ring-1 ring-line-strong" x-text="i + 1"></span>
                                     </span>
                                     <h3 class="text-base font-bold leading-tight text-ink" x-text="step.title || 'Judul langkah'"></h3>
                                 </div>
-                                <p class="mt-3 text-[0.8125rem] leading-relaxed text-ink/80" x-show="step.description" x-text="step.description"></p>
+                                <p class="mt-3 text-compact leading-relaxed text-ink-soft" x-show="step.description" x-text="step.description"></p>
                             </li>
                         </template>
                     </ol>
@@ -121,7 +121,7 @@
             </x-panel>
 
             <x-panel title="Tampilan">
-                <div class="flex flex-wrap items-center justify-between gap-4 p-5">
+                <div class="flex flex-wrap items-center justify-between gap-4 p-panel">
                     <x-toggle name="show_publication_flow" value="1" :checked="$showFlow" label="Tampilkan diagram di beranda jurnal" description="Matikan bila jurnal tidak membutuhkan bagian ini." />
                     <x-button type="submit" variant="gold">Simpan alur</x-button>
                 </div>
@@ -135,7 +135,7 @@
         </x-panel>
 
         <x-form-modal model="resetOpen" title="Kembalikan ke bawaan" :action="route('journal.manage.flow.reset', $journal)" submit="Kembalikan ke bawaan" variant="danger">
-            <p class="text-sm text-ink/80">Mengganti semua langkah dengan alur awal: Pengajuan, Review, Revisi, Publikasi. Langkah yang sudah Anda atur akan diganti.</p>
+            <p class="text-sm text-ink-soft">Mengganti semua langkah dengan alur awal: Pengajuan, Review, Revisi, Publikasi. Langkah yang sudah Anda atur akan diganti.</p>
         </x-form-modal>
 
         <div x-show="modalOpen" x-cloak class="fixed inset-0 m-0! z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="flow-modal-title">

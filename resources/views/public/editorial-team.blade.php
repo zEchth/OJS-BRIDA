@@ -4,7 +4,7 @@
     <div class="mx-auto max-w-6xl px-6 py-10">
         <nav class="mb-6 text-sm text-muted" aria-label="Breadcrumb">
             <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">Home</a>
-            / <span class="text-ink/70">Editorial Team</span>
+            / <span class="text-ink-soft">Editorial Team</span>
         </nav>
 
         <h1 class="text-2xl font-bold tracking-tight text-ink">Editorial Team</h1>
@@ -29,7 +29,7 @@
                             <div class="min-w-0">
                                 <h3 class="text-sm font-bold leading-snug text-ink">{{ $member->name }}</h3>
                                 @if ($member->affiliation)
-                                    <p class="mt-1 text-xs leading-relaxed text-ink/70">{{ $member->affiliation }}</p>
+                                    <p class="mt-1 text-xs leading-relaxed text-ink-soft">{{ $member->affiliation }}</p>
                                 @endif
                                 <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold">
                                     @if ($member->orcidUrl())

@@ -22,8 +22,9 @@ Karakter: resmi, tenang, ramah pembaca jurnal. Latar krem hangat, struktur navy,
 | `line` | `#e6e1d8` | Pemisah halus di dalam panel: garis bawah header, `divide-y` tabel, tab |
 | `line-strong` | `#cbc3b3` | **Tepi** panel, kartu, tombol outline, dropdown, bilah sticky (±1,75:1 di atas putih) |
 | `control` | `#a69e8d` | **Tepi kontrol form**: input, select, textarea, file, checkbox, radio (±2,65:1 di atas putih; keputusan pengguna, sedikit di bawah anjuran WCAG 1.4.11 sebesar 3:1) |
-| `ink` | `#0f1b33` | Teks utama |
-| `muted` | `#6b7280` | Teks sekunder, meta |
+| `ink` | `#0f1b33` | Teks utama dan **semua judul** (h1–h3), di dasbor maupun halaman publik |
+| `ink-soft` | `ink` 80% | Teks isi sekunder: deskripsi, isi komentar, sel tabel, kepala tabel |
+| `muted` | `#6b7280` | Meta dan keterangan: tanggal, ukuran berkas, petunjuk |
 | `navy` / `navy-soft` | `#0f1d36` / `#1b2b4d` | Sidebar, footer, tombol utama, tab aktif |
 | `gold` / `gold-dark` / `gold-soft` | `#c7811a` / `#96600e` / `#fbf1e0` | Tombol aksi dengan teks `ink`, bukan putih (putih di atas emas hanya 3,19:1), tautan, langkah aktif |
 | `brand` | `#e63b2e` | Hanya logo |
@@ -31,7 +32,9 @@ Karakter: resmi, tenang, ramah pembaca jurnal. Latar krem hangat, struktur navy,
 
 Aturan border: **tepi sebuah elemen memakai `line-strong` (atau `control` bila elemen itu kontrol form), pemisah di dalam elemen memakai `line`.** `line` murni hanya ±1,3:1 sehingga hampir hilang di atas panel putih dan krem; jangan dipakai sebagai tepi. Tepi kontrol form sengaja ±2,65:1 (lebih lembut dari anjuran WCAG 1.4.11 sebesar 3:1, atas permintaan pengguna); ring fokus emas dan label yang selalu terlihat menjaga keterbacaan. Placeholder memakai `placeholder:text-muted` (jangan `muted/60` atau lebih transparan, kontrasnya di bawah 3:1). Hover input: `hover:border-ink/60`.
 
-Aturan: **navy untuk struktur dan aksi netral, emas untuk aksi utama yang menggerakkan alur.** Satu layar hanya punya satu tombol emas yang dominan.
+Aturan: **navy untuk struktur dan aksi netral, emas untuk aksi utama yang menggerakkan alur.** Satu layar hanya punya satu tombol emas yang dominan. Judul tidak memakai navy; navy di teks hanya untuk tautan/tombol netral dan garis struktur (mis. `border-navy` di bawah judul widget sidebar).
+
+Nada teks hanya tiga: `ink`, `ink-soft`, `muted`. Jangan menulis `text-ink/90`, `/80`, atau `/70`. Opasitas `ink/40` sampai `ink/60` hanya untuk ikon dekoratif dan keadaan nonaktif, bukan teks yang harus dibaca.
 
 ### Tipografi
 
@@ -47,15 +50,57 @@ Satu keluarga: **Inter Variable** (dibundel lewat npm, tanpa Google Fonts).
 | Teks isi | `text-sm` atau `text-base`, `leading-relaxed` | Lebar baris maks. ±75 karakter |
 | Label form | `text-sm font-semibold` | |
 | Meta, keterangan | `text-xs text-muted` | |
-| Navigasi atas | `text-[13px] font-medium uppercase tracking-wide` | |
-| Badge | `text-[11px] font-bold uppercase tracking-wide` | |
+| Judul panel (`x-panel`) | `text-base font-bold tracking-tight` | |
+| Navigasi atas | `text-compact font-medium uppercase tracking-wide` | |
+| Badge, kepala tabel, label kartu ringkasan | `eyebrow font-bold` | |
+| Label kolom baca-saja (`dt`) | `eyebrow font-semibold text-muted` | |
 
-Kalimat: sentence case untuk isi dan tombol. Huruf kapital hanya untuk navigasi atas, badge, dan judul bagian beranda seperti di referensi.
+Semua judul `font-bold`. Judul berukuran `text-lg` ke atas selalu `tracking-tight`.
+
+Skala ukuran kecil (token di `@theme`, **jangan** menulis `text-[...]`):
+
+| Token | Ukuran | Dipakai untuk |
+|---|---|---|
+| `text-3xs` | 10px | Chip angka di tab, penanda kecil (Berjalan, Belum dimulai). Ukuran terkecil; tidak ada teks 9px |
+| `text-2xs` | 11px | Petunjuk input `size="sm"`, keterangan kartu ringkasan |
+| `text-xs` | 12px | Meta, keterangan, pesan error |
+| `text-compact` | 13px | Navigasi atas publik, isi kartu artikel, toolbar editor |
+| `text-sm` | 14px | Isi panel, tabel, label form, tombol |
+
+Utilitas `eyebrow` = `text-2xs` + huruf kapital + `tracking-wide`. Ketebalan dan warna ditulis terpisah di elemennya.
+
+Kalimat: sentence case untuk isi dan tombol. Huruf kapital hanya untuk navigasi atas, badge, label `eyebrow`, dan judul bagian beranda seperti di referensi.
 
 ### Bentuk dan jarak
 
-- Radius: `rounded-md` (6px) untuk tombol dan input, `rounded-xl` (12px) untuk kartu dan panel, `rounded-full` untuk badge dan pil.
-- Kartu: `border border-line bg-white`, bayangan hanya `shadow-sm` pada kartu login dan kolom cari.
+- Radius bertingkat dari luar ke dalam: `rounded-xl` (12px) panel, kartu ringkasan, kartu login → `rounded-lg` (8px) kartu di dalam panel (kartu komentar, grup berkas, alert) → `rounded-md` (6px) tombol, input, tombol ikon → `rounded` (4px) badge → `rounded-full` pil, chip angka, avatar.
+- Kartu dan panel: `border border-line-strong bg-white shadow-card`.
+- Tepi **setiap** kotak, termasuk kartu di dalam panel (kartu komentar, grup berkas `ul`, kotak info, kotak logo, pil tab), memakai `border-line-strong`. `border-line` hanya untuk pemisah di dalam kotak: `divide-y divide-line`, `border-b border-line` di bawah header, `border-t` di atas footer.
+
+### Jarak (token di `@theme`)
+
+Semua jarak memakai skala Tailwind (kelipatan 4px); **jangan** menulis `p-[..px]` atau `mt-[..]`. Untuk tingkat panel ada token semantik:
+
+| Token | Nilai | Dipakai untuk |
+|---|---|---|
+| `p-panel` / `px-panel` | 20px | Isi `x-panel` biasa; header dan footer `x-panel` memakai `px-panel` |
+| `p-panel-dense` / `px-panel-dense` | 16px | Isi panel padat di halaman naskah (Copyediting, Pemeriksaan galley, form revisi, Copy Editor, Reviewer) |
+| `space-y-stack` / `mt-stack` / `mb-stack` | 24px | Jarak antarpanel atau antarbagian yang bertumpuk di satu halaman |
+
+Pengecualian yang disengaja: tabel tepat di bawah form cari/filter memakai `mt-4` (satu kelompok, bukan tumpukan panel). Jarak di dalam panel (baris daftar `px-3 py-2`, kartu dalam `p-3`/`p-4`, `gap-2`/`gap-3` antar-elemen sebaris) tetap memakai skala biasa.
+
+### Bayangan (token di `@theme`, **jangan** menulis `shadow-[...]`)
+
+| Token | Dipakai untuk |
+|---|---|
+| `shadow-card` / `shadow-card-hover` | Panel dan kartu; versi hover untuk kartu yang bisa diklik |
+| `shadow-pop` | Dropdown, dialog, panel samping |
+| `shadow-header` | Header sticky publik dan dasbor saat digulir |
+| `shadow-sticky` | Bilah berkas naskah yang menempel di atas |
+| `shadow-cover` / `shadow-cover-hover` | Sampul jurnal, edisi, artikel |
+| `shadow-btn-navy`, `-gold`, `-danger` (+ `-hover`) | Hanya di `x-button` |
+| `shadow-glow-gold` | Titik penanda aktif di sidebar |
+| `shadow-xs` / `shadow-sm` | Kontrol form, tombol outline, kartu login, kolom cari, toggle |
 - Lebar konten publik: `max-w-7xl px-6`. Konten form/baca: `max-w-3xl` sampai `max-w-4xl`.
 - Jarak vertikal antarbagian: `py-12` sampai `py-16`.
 
@@ -68,7 +113,7 @@ Kalimat: sentence case untuk isi dan tombol. Huruf kapital hanya untuk navigasi 
 | `<x-logo>` | Logo. Membaca `public/images/logo.svg` atau `.png`; jika tidak ada, tampil placeholder. Teks "OJS BRIDA / Kota Makassar" selalu tampil. Prop: `tone` (dark/light), `size`, `mark-only` |
 | `<x-favicon />` | Ikon tab browser. Dipasang di `<head>` ketiga layout (public, auth, app). Membaca `public/favicon.ico`, `public/favicon.svg`, `public/apple-touch-icon.png` (180×180); berkas yang tidak ada dilewati |
 | `<x-icon name="...">` | Ikon garis (gaya Lucide). Tambah ikon baru di array `$icons` |
-| `<x-button>` | `variant`: `primary` (navy), `gold`, `outline`, `ghost`, `danger`. `size`: sm/md/lg/icon (36 px, 44 px di layar sentuh lewat `pointer-coarse:`). Dengan `href` jadi tautan. Tombol di bilah filter memakai `md` agar tingginya sama dengan input (46 px) |
+| `<x-button>` | `variant`: `primary` (navy), `gold`, `outline`, `ghost`, `soft`, `danger`. `size`: `sm` (bawaan, untuk semua tombol), `xs` (ringkas), `icon` (36 px, 44 px di layar sentuh lewat `pointer-coarse:`). Dengan `href` jadi tautan |
 | `<x-input>` | Label + input + hint + pesan error otomatis. `size="sm"` (juga di `x-select` dan `x-textarea`) untuk kolom ringkas di dalam panel padat |
 | `<x-textarea>` / `<x-select>` | Sama seperti `x-input` untuk area teks dan dropdown. `x-select` menerima `:options="[nilai => label]"`, `placeholder`, `value` |
 | `<x-settings-tabs active="...">` | Tab halaman Pengaturan: Profil, Kata sandi, Peran dan jurnal |
@@ -120,7 +165,7 @@ Layout dasbor + stepper horizontal 6 langkah: **Pilih Jurnal (0) → Persyaratan
 - Pencarian + filter di atas tabel dalam satu panel putih. Aksi massal di panel `sand`.
 - Menu yang halamannya belum dibangun tampil abu-abu bertanda "segera".
 - **Halaman daftar admin** (Jurnal, Pengguna): kartu ringkasan (opsional) → panel putih berisi kolom cari + tombol Filter (membuka panel filter, tombol berisi jumlah filter aktif) → bilah massal di panel `sand` ("Dipilih: N jurnal", menu Tindakan Massal, Ekspor CSV) → tabel → baris bawah "Menampilkan 1–10 dari N" + paginasi.
-- **Aksi baris** berupa tombol ikon persegi (`h-8 w-8`, border `line`) dengan `title` dan `aria-label`: ubah (`pen-line`), lihat publik (`external-link`). Jangan memakai dropdown di dalam tabel yang punya `overflow-x-auto`, karena menu akan terpotong.
+- **Aksi baris** berupa tombol ikon persegi (`h-8 w-8`, border `line-strong`) dengan `title` dan `aria-label`: ubah (`pen-line`), lihat publik (`external-link`). Jangan memakai dropdown di dalam tabel yang punya `overflow-x-auto`, karena menu akan terpotong.
 - **Aksi teks kecil** (`text-xs font-semibold`) untuk aksi per baris di panel staf/peran: Setujui (hijau), Tolak/Hapus (merah), Aktifkan/Nonaktifkan (emas). Aksi yang merusak wajib memakai `confirm()`.
 - Form panjang dipecah dalam beberapa `<x-panel>` bertajuk (Identitas, Konten, Kebijakan, Status), tombol simpan emas di kanan bawah halaman.
 
@@ -182,7 +227,7 @@ Tenggat: sisa waktu normal = teks biasa, ≤ 3 hari = badge `warn`, lewat tengga
 ## 6. Checklist sebelum menyerahkan halaman baru
 
 1. Memakai komponen yang ada, bukan kelas tombol/input baru?
-2. Warna hanya dari token? Satu tombol emas dominan?
+2. Warna, ukuran font kecil, nada teks, dan bayangan hanya dari token (tanpa `text-[...]`, `shadow-[...]`, `text-ink/80`)? Satu tombol emas dominan?
 3. Skala font sesuai tabel tipografi? Tidak ada judul yang lebih besar dari H1 halaman?
 4. Ada keadaan kosong, error, dan loading yang bermakna?
 5. Terlihat benar di lebar ±390px dan ±1440px?

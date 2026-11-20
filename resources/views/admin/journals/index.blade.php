@@ -270,7 +270,7 @@
                                                     @else <x-badge tone="neutral">Nonaktif</x-badge> @endif
                                                 </div>
                                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                                    <span class="text-xs text-ink/80">{{ $assignment->role->name }}</span>
+                                                    <span class="text-xs text-ink-soft">{{ $assignment->role->name }}</span>
                                                     @include('admin.partials.assignment-actions', ['assignment' => $assignment, 'reopenPanel' => $journal->id])
                                                 </div>
                                             </li>

@@ -17,12 +17,12 @@
     <div class="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <x-submission-id :id="$submission->id" />
         <x-status-badge :status="$submission->status->value" />
-        <x-button type="button" variant="outline" size="sm" class="ml-auto" x-on:click="historyOpen = true"><x-icon name="history" class="h-3.5 w-3.5" /> Riwayat <span class="rounded-full bg-sand px-1.5 text-[0.625rem] font-bold text-ink/70">{{ $history->count() }}</span></x-button>
+        <x-button type="button" variant="outline" size="sm" class="ml-auto" x-on:click="historyOpen = true"><x-icon name="history" class="h-3.5 w-3.5" /> Riwayat <span class="rounded-full bg-sand px-1.5 text-3xs font-bold text-ink-soft">{{ $history->count() }}</span></x-button>
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
 
-    <x-panel class="sticky top-24 z-20 mb-6" x-data="{ stuck: false }" x-init="stuck = $el.getBoundingClientRect().top <= 97" x-on:scroll.window.passive="stuck = $el.getBoundingClientRect().top <= 97"
-             x-bind:class="stuck && 'shadow-[0_10px_24px_-8px_rgb(15_27_51/0.4)]!'">
+    <x-panel class="sticky top-24 z-20 mb-stack" x-data="{ stuck: false }" x-init="stuck = $el.getBoundingClientRect().top <= 97" x-on:scroll.window.passive="stuck = $el.getBoundingClientRect().top <= 97"
+             x-bind:class="stuck && 'shadow-sticky!'">
         @php
             $copyeditFiles = $copyedit['files'] ?? collect();
             $galleyFiles   = $proof['files'] ?? collect();
@@ -97,8 +97,8 @@
             @if (isset($tabs['keputusan']))
                 <div x-show="tab === 'keputusan'" @if ($defaultTab !== 'keputusan') x-cloak @endif>
                     @if ($screeningRejection)
-                        <x-panel class="mb-4" title="Keputusan editor" subtitle="Naskah ditolak pada tahap screening (desk reject).">
-                            <p class="whitespace-pre-line p-5 text-sm text-ink">{{ $screeningRejection }}</p>
+                        <x-panel class="mb-stack" title="Keputusan editor" subtitle="Naskah ditolak pada tahap screening (desk reject).">
+                            <p class="whitespace-pre-line p-panel text-sm text-ink">{{ $screeningRejection }}</p>
                         </x-panel>
                     @endif
                     @include('author.partials.decision-letters')
@@ -133,7 +133,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line-strong bg-white px-4 py-3 shadow-card">
                 <div>
                     <h3 class="text-sm font-bold tracking-tight text-ink">Tarik naskah</h3>
-                    <p class="mt-0.5 text-[0.6875rem] text-muted">Naskah dapat ditarik selama belum diterima untuk penyuntingan. Setelah ditarik, naskah tidak diproses lagi.</p>
+                    <p class="mt-0.5 text-2xs text-muted">Naskah dapat ditarik selama belum diterima untuk penyuntingan. Setelah ditarik, naskah tidak diproses lagi.</p>
                 </div>
                 <x-button type="button" variant="outline" size="sm" x-on:click="open = true">Tarik naskah</x-button>
             </div>
@@ -174,31 +174,31 @@
             @method('DELETE')
             <div>
                 <h3 class="text-sm font-bold tracking-tight text-ink">Hapus draft</h3>
-                <p class="mt-0.5 max-w-xl text-[0.6875rem] text-muted">Draft dan semua berkas yang sudah diunggah dihapus permanen. Untuk pindah jurnal, hapus draft lalu mulai yang baru.</p>
+                <p class="mt-0.5 max-w-xl text-2xs text-muted">Draft dan semua berkas yang sudah diunggah dihapus permanen. Untuk pindah jurnal, hapus draft lalu mulai yang baru.</p>
             </div>
             <x-button type="submit" variant="danger" size="sm"><x-icon name="trash" class="h-3.5 w-3.5" /> Hapus draft</x-button>
         </form>
     @endcan
 
     <div class="grid items-start gap-6">
-        <div class="space-y-6">
+        <div class="space-y-stack">
             <x-panel title="Metadata">
-                <div class="space-y-3 p-4">
-                    <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line">
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jurnal</dt><dd class="sm:col-span-3">{{ $submission->journal->name }}</dd></div>
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Seksi</dt><dd class="sm:col-span-3">{{ $submission->section->name }}</dd></div>
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jenis naskah</dt><dd class="sm:col-span-3">{{ $submission->manuscriptType->name }}</dd></div>
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Dikirim</dt><dd class="sm:col-span-3">{{ \App\Support\Wita::format($submission->submitted_at) ?? 'Belum dikirim' }}</dd></div>
+                <div class="space-y-3 p-panel-dense">
+                    <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong">
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Jurnal</dt><dd class="sm:col-span-3">{{ $submission->journal->name }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Seksi</dt><dd class="sm:col-span-3">{{ $submission->section->name }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Jenis naskah</dt><dd class="sm:col-span-3">{{ $submission->manuscriptType->name }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Dikirim</dt><dd class="sm:col-span-3">{{ \App\Support\Wita::format($submission->submitted_at) ?? 'Belum dikirim' }}</dd></div>
                     </dl>
-                    <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line">
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Judul</dt><dd class="font-semibold sm:col-span-3">{{ trim($submission->prefix.' '.$submission->display_title) }}</dd></div>
+                    <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong">
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Judul</dt><dd class="font-semibold sm:col-span-3">{{ trim($submission->prefix.' '.$submission->display_title) }}</dd></div>
                         @if ($submission->subtitle)
-                            <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
+                            <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
                         @endif
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
-                        <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
+                        <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
                         @if ($submission->comments_for_editor)
-                            <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->comments_for_editor }}</dd></div>
+                            <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->comments_for_editor }}</dd></div>
                         @endif
                     </dl>
                 </div>
@@ -236,10 +236,10 @@
                         <span class="absolute left-0 top-1.5 h-[0.6875rem] w-[0.6875rem] rounded-full {{ ($log->from_status || $log->to_status) ? 'bg-gold' : 'bg-info' }}" aria-hidden="true"></span>
                         <p class="text-sm font-bold text-ink">{{ $historyLabels[$log->action] }}</p>
                         @if ($log->from_status || $log->to_status)
-                            <p class="text-sm text-ink/70">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
+                            <p class="text-sm text-ink-soft">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>
                         @endif
                         @if ($log->description && in_array($log->action, $ownActions, true))
-                            <p class="whitespace-pre-line text-sm text-ink/80">{{ $log->description }}</p>
+                            <p class="whitespace-pre-line text-sm text-ink-soft">{{ $log->description }}</p>
                         @endif
                         <p class="text-sm text-muted">{{ \App\Support\Wita::format($log->created_at) }}</p>
                     </li>

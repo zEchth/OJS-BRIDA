@@ -3,7 +3,7 @@
     <x-wizard-stepper :current="$current" :journal="$submission->journal" />
 
     <x-panel title="Langkah ini segera tersedia">
-        <div class="space-y-3 p-5 text-sm text-ink/80">
+        <div class="space-y-3 p-panel text-sm text-ink-soft">
             <p>Draft <span class="font-semibold">{{ $submission->display_id }}</span> sudah tersimpan. Langkah ini akan tersedia pada pembaruan berikutnya.</p>
         </div>
         <div class="flex justify-between border-t border-line px-5 py-4">

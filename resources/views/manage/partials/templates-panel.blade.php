@@ -1,6 +1,6 @@
 {{-- manage/partials/templates-panel.blade.php: panel Template manuskrip di tab Persyaratan & Template. Butuh $journal, $templates, $types, $languages. --}}
 @php
-    $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
+    $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand hover:text-ink';
 
     $blankTemplate = ['label' => '', 'type' => '', 'language' => '', 'source' => 'file', 'url' => '', 'active' => true, 'file' => null];
     $templateMap   = $templates->mapWithKeys(fn ($t) => [(string) $t->id => [
@@ -42,7 +42,7 @@
 
     <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
-            <thead class="bg-sand text-[0.6875rem] font-bold uppercase tracking-wide text-ink/80">
+            <thead class="bg-sand eyebrow font-bold text-ink-soft">
                 <tr>
                     <th scope="col" class="px-5 py-3">Label</th>
                     <th scope="col" class="px-5 py-3">Jenis naskah</th>
@@ -56,8 +56,8 @@
                 @forelse ($templates as $template)
                     <tr class="hover:bg-cream/60">
                         <td class="px-5 py-4 font-semibold text-ink">{{ $template->label }}</td>
-                        <td class="px-5 py-4 text-ink/80">{{ $template->manuscriptType?->name ?? 'Semua jenis' }}</td>
-                        <td class="px-5 py-4 text-ink/80">{{ $languages[$template->language] ?? '-' }}</td>
+                        <td class="px-5 py-4 text-ink-soft">{{ $template->manuscriptType?->name ?? 'Semua jenis' }}</td>
+                        <td class="px-5 py-4 text-ink-soft">{{ $languages[$template->language] ?? '-' }}</td>
                         <td class="px-5 py-4">
                             @if ($template->isLink())
                                 <a href="{{ $template->url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-medium text-ink underline decoration-gold underline-offset-2">

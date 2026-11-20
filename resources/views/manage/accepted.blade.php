@@ -42,11 +42,11 @@
                             <x-submission-id :id="$submission->id" />
                             <p class="mt-0.5 font-semibold text-ink">{{ $submission->display_title }}</p>
                             @if ($submission->section)
-                                <p class="text-xs text-ink/70">{{ $submission->section->name }}</p>
+                                <p class="text-xs text-ink-soft">{{ $submission->section->name }}</p>
                             @endif
                         </td>
                         <td class="px-5 py-4"><x-status-badge :status="$submission->status->value" /></td>
-                        <td class="px-5 py-4 text-ink/80">{{ $submission->issueArticle?->issue?->label() ?? 'Belum masuk edisi' }}</td>
+                        <td class="px-5 py-4 text-ink-soft">{{ $submission->issueArticle?->issue?->label() ?? 'Belum masuk edisi' }}</td>
                         <td class="px-5 py-4 text-right" x-data="{ terminateOpen: false }" x-on:keydown.escape.window="terminateOpen = false">
                             @can('terminate', $submission)
                                 <x-button type="button" variant="danger" size="sm" x-on:click="terminateOpen = true">Hentikan</x-button>

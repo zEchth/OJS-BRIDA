@@ -13,7 +13,7 @@
                         <span class="block font-semibold text-ink">{{ $review->reviewer->name }}</span>
                         <span class="block text-xs text-muted">{{ $review->reviewer->email }}</span>
                         @if ($review->status === 'declined' && $review->decline_reason)
-                            <span class="mt-1 block whitespace-pre-line text-sm text-ink/80">Alasan menolak: {{ $review->decline_reason }}</span>
+                            <span class="mt-1 block whitespace-pre-line text-sm text-ink-soft">Alasan menolak: {{ $review->decline_reason }}</span>
                         @endif
                     </span>
                 </span>

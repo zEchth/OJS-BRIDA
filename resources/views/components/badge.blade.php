@@ -5,7 +5,7 @@
 
 @php
     $tones = [
-        'neutral' => 'bg-sand text-ink/80 ring-line',
+        'neutral' => 'bg-sand text-ink-soft ring-line',
         'ok'      => 'bg-ok-soft text-ok ring-ok/20',
         'warn'    => 'bg-warn-soft text-warn ring-warn/25',
         'bad'     => 'bg-bad-soft text-bad ring-bad/20',
@@ -15,6 +15,6 @@
     ];
 @endphp
 
-<span {{ $attributes->merge(['class' => 'inline-flex items-center whitespace-nowrap rounded px-2.5 py-1 text-[0.6875rem] font-bold uppercase leading-none tracking-wide ring-1 ring-inset '.($tones[$tone] ?? $tones['neutral'])]) }}>
+<span {{ $attributes->merge(['class' => 'inline-flex items-center whitespace-nowrap rounded px-2.5 py-1 eyebrow font-bold leading-none ring-1 ring-inset '.($tones[$tone] ?? $tones['neutral'])]) }}>
     {{ $slot }}
 </span>

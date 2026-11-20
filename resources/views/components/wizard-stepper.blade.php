@@ -31,6 +31,6 @@
     </ol>
 
     @if ($journal)
-        <p class="mt-8 text-left text-sm text-ink/70">Jurnal: <span class="font-semibold text-ink">{{ $journal->name }}</span></p>
+        <p class="mt-8 text-left text-sm text-ink-soft">Jurnal: <span class="font-semibold text-ink">{{ $journal->name }}</span></p>
     @endif
 </nav>

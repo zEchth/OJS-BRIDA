@@ -13,7 +13,7 @@
 
 @foreach ($policies as $policy)
     <div class="rounded-lg border border-line-strong bg-sand/70 px-4 py-3">
-        <p class="text-xs font-semibold text-ink/70">{{ $policy['label'] }}</p>
+        <p class="text-xs font-semibold text-ink-soft">{{ $policy['label'] }}</p>
         <p class="mt-1 text-sm font-bold text-ink">{{ $policy['value'] }}</p>
         @if ($showDescription)
             <p class="mt-0.5 text-xs text-muted">{{ $policy['desc'] }}</p>

@@ -3,7 +3,7 @@
      Tambah dan ubah lewat panel samping; urutan per kelompok lewat tombol naik/turun. --}}
 <x-layouts.app title="Sidebar" heading="Atur Jurnal">
     @php
-        $iconBtn = 'inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink disabled:opacity-40';
+        $iconBtn = 'inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand hover:text-ink disabled:opacity-40';
         $hints   = [
             \App\Models\JournalLink::GROUP_INDEXING => 'Layanan yang mengindeks jurnal ini, mis. Google Scholar, Garuda, SINTA, Crossref, DOAJ.',
             \App\Models\JournalLink::GROUP_TOOLS    => 'Alat bantu untuk penulis, mis. Mendeley, Zotero, Turnitin, Grammarly.',
@@ -53,11 +53,11 @@
                     <ul class="divide-y divide-line">
                         @foreach ($items as $link)
                             <li class="flex flex-wrap items-center gap-3 px-5 py-3">
-                                <span class="flex h-12 w-28 shrink-0 items-center justify-center rounded-md border border-line bg-white p-1.5">
+                                <span class="flex h-12 w-28 shrink-0 items-center justify-center rounded-md border border-line-strong bg-white p-1.5">
                                     @if ($link->imageUrl())
                                         <img src="{{ $link->imageUrl() }}" alt="" class="max-h-full max-w-full object-contain">
                                     @else
-                                        <span class="text-[0.6875rem] font-semibold text-muted">Tanpa logo</span>
+                                        <span class="text-2xs font-semibold text-muted">Tanpa logo</span>
                                     @endif
                                 </span>
                                 <div class="min-w-0 flex-1">

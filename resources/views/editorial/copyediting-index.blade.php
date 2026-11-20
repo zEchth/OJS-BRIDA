@@ -46,11 +46,11 @@
                                 <span class="text-xs text-muted">{{ $submission->author->name }}</span>
                             </div>
                         </td>
-                        <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->author->name }}</td>
-                        <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->sectionEditor?->name ?? '-' }}</td>
+                        <td class="hidden md:table-cell px-5 py-4 text-ink-soft">{{ $submission->author->name }}</td>
+                        <td class="hidden md:table-cell px-5 py-4 text-ink-soft">{{ $submission->sectionEditor?->name ?? '-' }}</td>
                         <td class="hidden md:table-cell px-5 py-4">
                             @if ($submission->copyediting)
-                                <span class="text-ink/80">{{ $submission->copyediting->copyeditor->name }}</span>
+                                <span class="text-ink-soft">{{ $submission->copyediting->copyeditor->name }}</span>
                             @else
                                 <x-badge tone="warn">Belum ditugaskan</x-badge>
                             @endif

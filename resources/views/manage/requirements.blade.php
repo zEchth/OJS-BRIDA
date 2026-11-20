@@ -1,6 +1,6 @@
 <x-layouts.app title="Persyaratan & Template" heading="Atur Jurnal">
     @php
-        $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
+        $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
     @endphp
 
     <x-content-tabs :journal="$journal" active="requirements" />
@@ -12,7 +12,7 @@
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="bg-sand text-[0.6875rem] font-bold uppercase tracking-wide text-ink/80">
+                <thead class="bg-sand eyebrow font-bold text-ink-soft">
                     <tr>
                         <th scope="col" class="px-5 py-3">Urutan</th>
                         <th scope="col" class="px-5 py-3">Persyaratan</th>

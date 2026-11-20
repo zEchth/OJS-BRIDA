@@ -11,7 +11,7 @@
         $initialForm    = session()->hasOldInput() && old('_editing')
             ? ['title' => (string) old('title'), 'sort_order' => old('sort_order'), 'is_active' => (bool) old('is_active')]
             : ($initialEditing ? ($pagesMap[$initialEditing] ?? null) : null);
-        $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink';
+        $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand hover:text-ink';
     @endphp
 
     <x-content-tabs :journal="$journal" active="pages" />
@@ -32,7 +32,7 @@
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="bg-sand text-[0.6875rem] font-bold uppercase tracking-wide text-ink/80">
+                <thead class="bg-sand eyebrow font-bold text-ink-soft">
                     <tr>
                         <th scope="col" class="px-5 py-3">Halaman</th>
                         <th scope="col" class="px-5 py-3">Konten</th>
@@ -51,7 +51,7 @@
                             <td class="px-5 py-4">
                                 @if (filled($page->content)) <x-badge tone="ok">Terisi</x-badge> @else <x-badge tone="warn">Kosong</x-badge> @endif
                             </td>
-                            <td class="px-5 py-4 text-right text-ink/80">{{ $page->sort_order }}</td>
+                            <td class="px-5 py-4 text-right text-ink-soft">{{ $page->sort_order }}</td>
                             <td class="px-5 py-4">
                                 @if ($page->is_active) <x-badge tone="ok">Aktif</x-badge> @else <x-badge tone="neutral">Nonaktif</x-badge> @endif
                             </td>
@@ -111,7 +111,7 @@
 
         <x-input size="compact" name="title" label="Judul halaman" x-model="form.title" required />
 
-        <div class="rounded-md bg-sand px-4 py-3 text-xs text-ink/80">
+        <div class="rounded-md bg-sand px-4 py-3 text-xs text-ink-soft">
             Alamat halaman: <strong x-text="pages[editing]?.address"></strong>
             <span class="text-muted">(tidak dapat diubah)</span>
         </div>
@@ -126,7 +126,7 @@
         <div class="grid gap-5 sm:grid-cols-2">
             <x-input size="compact" name="sort_order" type="number" label="Urutan di Quick Menu" x-model="form.sort_order" />
 
-            <div class="sm:pt-[27px]">
+            <div class="sm:pt-6.75">
                 <x-toggle name="is_active" value="1" x-model="form.is_active" label="Halaman aktif" description="Tampil di situs publik. Konten tidak boleh kosong." />
                 @error('is_active')
                     <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p>

@@ -12,11 +12,12 @@
     $doiStatus = ['none' => 'Belum didaftarkan', 'pending' => 'Menunggu', 'registered' => 'Terdaftar', 'failed' => 'Gagal'];
 @endphp
 <div class="space-y-3">
-    <div class="sticky top-24 z-20 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl border border-line-strong bg-white px-3 py-2 text-sm shadow-card transition-shadow duration-200"
-         x-data="{ stuck: false }" x-init="stuck = $el.getBoundingClientRect().top <= 97" x-on:scroll.window.passive="stuck = $el.getBoundingClientRect().top <= 97"
-         x-bind:class="stuck && 'shadow-[0_10px_24px_-8px_rgb(15_27_51/0.4)]!'">
+    <div class="sticky top-below-file-bar z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl border border-line-strong bg-white px-3 py-2 text-sm shadow-card transition-shadow duration-200"
+         x-data="{ stuck: false, check() { this.stuck = this.$el.getBoundingClientRect().top <= parseFloat(getComputedStyle(this.$el).top) + 1 } }"
+         x-init="check()" x-on:scroll.window.passive="check()"
+         x-bind:class="stuck && 'shadow-sticky!'">
         @foreach ($readiness['checks'] as $check)
-            <span class="inline-flex items-center gap-1.5 {{ $check['ok'] ? 'text-ink' : 'text-ink/70' }}">
+            <span class="inline-flex items-center gap-1.5 {{ $check['ok'] ? 'text-ink' : 'text-ink-soft' }}">
                 <x-icon :name="$check['ok'] ? 'check-circle' : 'alert-triangle'" class="h-3.5 w-3.5 shrink-0 {{ $check['ok'] ? 'text-ok' : 'text-warn' }}" />
                 {{ $check['label'] }}
             </span>
@@ -42,7 +43,7 @@
                 <x-alert type="error">{{ $errors->first('production') ?: $errors->first('replace_id') }}</x-alert>
             @endif
 
-            <div class="rounded-lg border border-line p-4">
+            <div class="rounded-lg border border-line-strong p-4">
                 <h3 class="text-sm font-bold text-ink">Galley dan pemeriksaan author</h3>
                 @if ($galleys->isEmpty())
                     <p class="mt-1.5 px-0 py-0.5 text-sm text-muted">Belum ada galley. Unggah PDF artikel yang akan diterbitkan.</p>
@@ -88,8 +89,8 @@
                             @endif
                         </div>
                     @else
-                        <dl class="mt-2 grid divide-y divide-line overflow-hidden rounded-lg border border-line text-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                            <div class="px-3 py-2"><dt class="{{ $plabel }}">Dikirim</dt><dd class="text-ink/80">{{ \App\Support\Wita::format($proof->sent_at) }}</dd></div>
+                        <dl class="mt-2 grid divide-y divide-line overflow-hidden rounded-lg border border-line-strong text-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                            <div class="px-3 py-2"><dt class="{{ $plabel }}">Dikirim</dt><dd class="text-ink-soft">{{ \App\Support\Wita::format($proof->sent_at) }}</dd></div>
                             <div class="px-3 py-2">
                                 <dt class="{{ $plabel }}">Jawaban author</dt>
                                 <dd>
@@ -102,7 +103,7 @@
                                     @endif
                                 </dd>
                             </div>
-                            <div class="px-3 py-2"><dt class="{{ $plabel }}">Dijawab</dt><dd class="text-ink/80">{{ $proof->responded_at ? \App\Support\Wita::format($proof->responded_at) : '-' }}</dd></div>
+                            <div class="px-3 py-2"><dt class="{{ $plabel }}">Dijawab</dt><dd class="text-ink-soft">{{ $proof->responded_at ? \App\Support\Wita::format($proof->responded_at) : '-' }}</dd></div>
                         </dl>
                         @if ($proof->sent_notes)
                             <x-comment-card class="mt-2" :name="$proof->sender?->name ?? 'Editor'" role="Editor" :at="\App\Support\Wita::format($proof->sent_at)">{{ $proof->sent_notes }}</x-comment-card>
@@ -117,7 +118,7 @@
                 </div>
             </div>
 
-            <div class="rounded-lg border border-line p-4">
+            <div class="rounded-lg border border-line-strong p-4">
                 <h3 class="text-sm font-bold text-ink">Metadata artikel</h3>
                 @if ($canEditProduction)
                     <form method="POST" action="{{ route('journal.editorial.production.metadata.update', [$journal, $submission]) }}" id="metadata-form" class="mt-1.5 space-y-2">
@@ -142,7 +143,7 @@
                             @if ($showDoiStatus)
                                 <div>
                                     <p class="{{ $plabel }} mb-1">Status DOI</p>
-                                    <p class="text-sm text-ink/80">{{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}</p>
+                                    <p class="text-sm text-ink-soft">{{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}</p>
                                 </div>
                             @endif
                         </div>
@@ -159,10 +160,10 @@
                     </div>
                 @else
                     <dl class="mt-1.5 grid gap-x-3 gap-y-1.5 text-sm sm:grid-cols-2">
-                        <div><dt class="{{ $plabel }}">Kata kunci</dt><dd class="text-ink/80">{{ $meta?->keywords ?: '-' }}</dd></div>
-                        <div><dt class="{{ $plabel }}">Bahasa</dt><dd class="text-ink/80">{{ $languages[$meta?->language] ?? '-' }}</dd></div>
-                        <div><dt class="{{ $plabel }}">Lisensi</dt><dd class="text-ink/80">{{ $licenses[$meta?->license_url ?? $submission->license_url] ?? '-' }}</dd></div>
-                        <div><dt class="{{ $plabel }}">DOI</dt><dd class="text-ink/80">{{ $meta?->doi ?: '-' }}@if ($showDoiStatus) · {{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}@endif @if ($meta?->doi_deposited_at) · {{ \App\Support\Wita::format($meta->doi_deposited_at) }}@endif</dd></div>
+                        <div><dt class="{{ $plabel }}">Kata kunci</dt><dd class="text-ink-soft">{{ $meta?->keywords ?: '-' }}</dd></div>
+                        <div><dt class="{{ $plabel }}">Bahasa</dt><dd class="text-ink-soft">{{ $languages[$meta?->language] ?? '-' }}</dd></div>
+                        <div><dt class="{{ $plabel }}">Lisensi</dt><dd class="text-ink-soft">{{ $licenses[$meta?->license_url ?? $submission->license_url] ?? '-' }}</dd></div>
+                        <div><dt class="{{ $plabel }}">DOI</dt><dd class="text-ink-soft">{{ $meta?->doi ?: '-' }}@if ($showDoiStatus) · {{ $doiStatus[$meta?->doi_status ?? 'none'] ?? '-' }}@endif @if ($meta?->doi_deposited_at) · {{ \App\Support\Wita::format($meta->doi_deposited_at) }}@endif</dd></div>
                         @if ($meta?->doi_last_error && $meta->doi_status === 'failed')
                             <div class="sm:col-span-2"><dt class="{{ $plabel }}">Galat pendaftaran DOI</dt><dd class="text-bad">{{ $meta->doi_last_error }}</dd></div>
                         @endif

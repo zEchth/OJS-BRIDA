@@ -47,10 +47,10 @@
                 @foreach ($issues as $issue)
                     <tr>
                         <td class="whitespace-nowrap px-5 py-3 font-semibold text-ink"><a href="{{ route('journal.editorial.issues.show', [$journal, $issue]) }}" class="hover:underline">{{ $issue->label() }}</a></td>
-                        <td class="hidden md:table-cell max-w-xs truncate px-5 py-3 text-ink/80" title="{{ $issue->title }}">{{ $issue->title ?: '-' }}</td>
-                        <td class="px-5 py-3 tabular-nums text-ink/80">{{ $issue->articles_count }}</td>
+                        <td class="hidden md:table-cell max-w-xs truncate px-5 py-3 text-ink-soft" title="{{ $issue->title }}">{{ $issue->title ?: '-' }}</td>
+                        <td class="px-5 py-3 tabular-nums text-ink-soft">{{ $issue->articles_count }}</td>
                         <td class="px-5 py-3"><x-badge :tone="$issue->statusTone()">{{ $issue->statusLabel() }}</x-badge></td>
-                        <td class="hidden md:table-cell whitespace-nowrap px-5 py-3 text-ink/80">{{ $issue->published_at ? \App\Support\Wita::format($issue->published_at) : '-' }}</td>
+                        <td class="hidden md:table-cell whitespace-nowrap px-5 py-3 text-ink-soft">{{ $issue->published_at ? \App\Support\Wita::format($issue->published_at) : '-' }}</td>
                         <td class="px-5 py-3">
                             <div class="flex items-center justify-end gap-1.5">
                                 @can('update', $issue)

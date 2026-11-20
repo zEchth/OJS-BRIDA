@@ -4,7 +4,7 @@
     <div class="mx-auto max-w-6xl px-6 py-10">
         <nav class="mb-6 text-sm text-muted" aria-label="Breadcrumb">
             <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">Home</a>
-            / <span class="text-ink/70">Pengumuman</span>
+            / <span class="text-ink-soft">Pengumuman</span>
         </nav>
 
         <h1 class="text-2xl font-bold tracking-tight text-ink">Announcements</h1>
@@ -24,8 +24,8 @@
                                     @if ($announcement->is_pinned) <x-badge tone="gold">Tersemat</x-badge> @endif
                                     <time datetime="{{ $announcement->published_at->toIso8601String() }}">{{ \App\Support\Wita::date($announcement->published_at) }}</time>
                                 </div>
-                                <h2 class="mt-1 text-lg font-bold leading-snug text-ink group-hover:text-gold-dark">{{ $announcement->title }}</h2>
-                                <p class="mt-2 line-clamp-3 text-sm text-ink/80">{{ $announcement->excerpt() }}</p>
+                                <h2 class="mt-1 text-lg font-bold tracking-tight leading-snug text-ink group-hover:text-gold-dark">{{ $announcement->title }}</h2>
+                                <p class="mt-2 line-clamp-3 text-sm text-ink-soft">{{ $announcement->excerpt() }}</p>
                             </div>
                         </a>
                     </li>

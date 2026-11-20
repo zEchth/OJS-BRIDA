@@ -27,9 +27,9 @@
 
     <x-content-tabs :journal="$journal" active="settings" />
 
-    <div class="space-y-6" x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }" x-on:open-edit.window="editOpen = true">
+    <div class="space-y-stack" x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }" x-on:open-edit.window="editOpen = true">
         <x-panel title="Identitas jurnal">
-            <dl class="grid gap-5 p-5 sm:grid-cols-2">
+            <dl class="grid gap-5 p-panel sm:grid-cols-2">
                 {{-- Info yang hanya bisa diubah Admin Sistem --}}
                 <div class="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg border border-line-strong bg-sand/70 px-4 py-3 sm:col-span-2">
                     <div x-data="{
@@ -41,7 +41,7 @@
                                 });
                             }
                         }">
-                        <p class="text-xs font-semibold text-ink/70">Alamat jurnal</p>
+                        <p class="text-xs font-semibold text-ink-soft">Alamat jurnal</p>
                         <div class="mt-1 flex items-center gap-2">
                             <span class="text-sm font-bold text-ink">/j/{{ $journal->slug }}</span>
                             <button type="button" x-on:click="copy()"
@@ -62,7 +62,7 @@
                     </div>
 
                     <div>
-                        <p class="text-xs font-semibold text-ink/70">Status</p>
+                        <p class="text-xs font-semibold text-ink-soft">Status</p>
                         <div class="mt-1"><x-journal-status-badge :status="$journal->status" /></div>
                     </div>
                 </div>
@@ -96,7 +96,7 @@
         </x-panel>
 
         <x-panel title="Konten dan kontak">
-            <dl class="space-y-5 p-5">
+            <dl class="space-y-5 p-panel">
                 <x-detail-item label="Deskripsi jurnal"><span class="whitespace-pre-line">{{ $journal->description }}</span></x-detail-item>
                 <x-detail-item label="Fokus dan ruang lingkup"><span class="whitespace-pre-line">{{ $journal->focus_scope }}</span></x-detail-item>
                 <div class="grid gap-5 sm:grid-cols-2">
@@ -107,7 +107,7 @@
         </x-panel>
 
         <x-panel title="Kebijakan">
-            <div class="grid gap-5 p-5 sm:grid-cols-2">
+            <div class="grid gap-5 p-panel sm:grid-cols-2">
                 <x-journal-policy-info :show-description="false" />
                 <x-detail-item label="Penerimaan naskah">
                     <x-badge :tone="$journal->accepting_submissions ? 'ok' : 'bad'">{{ $journal->accepting_submissions ? 'Sedang menerima naskah' : 'Tidak menerima naskah' }}</x-badge>
@@ -131,7 +131,7 @@
             @endif
 
     <x-panel title="Identitas jurnal">
-        <div class="grid gap-5 p-5 sm:grid-cols-2">
+        <div class="grid gap-5 p-panel sm:grid-cols-2">
             <div class="sm:col-span-2">
                 <x-input size="compact" name="name" label="Nama jurnal" :value="$journal->name" required />
             </div>
@@ -144,7 +144,7 @@
     </x-panel>
 
     <x-panel title="Konten dan kontak">
-        <div class="space-y-5 p-5">
+        <div class="space-y-5 p-panel">
             <x-textarea size="compact" name="description" label="Deskripsi jurnal" rows="4" :value="$journal->description" />
             <x-textarea size="compact" name="focus_scope" label="Fokus dan ruang lingkup" rows="4" :value="$journal->focus_scope"
                         hint="Satu topik per baris. Ditampilkan pada halaman jurnal." />
@@ -156,7 +156,7 @@
     </x-panel>
 
     <x-panel title="Kebijakan">
-        <div class="grid gap-5 p-5 sm:grid-cols-2">
+        <div class="grid gap-5 p-panel sm:grid-cols-2">
             <x-journal-policy-info :show-description="false" />
 
             <x-journal-license-fields :journal="$journal" />

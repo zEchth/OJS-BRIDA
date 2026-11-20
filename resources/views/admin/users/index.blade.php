@@ -91,9 +91,9 @@
                                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
                                 <div class="min-w-0">
                                     <a href="{{ route('admin.users.show', $user) }}" class="font-semibold text-ink transition hover:text-gold-dark focus:outline-none focus-visible:underline">{{ $user->name }}</a>
-                                    <p class="truncate text-xs text-ink/70">{{ $user->email }}</p>
+                                    <p class="truncate text-xs text-ink-soft">{{ $user->email }}</p>
                                     @if ($user->affiliation)
-                                        <p class="truncate text-xs text-ink/70">{{ $user->affiliation }}</p>
+                                        <p class="truncate text-xs text-ink-soft">{{ $user->affiliation }}</p>
                                     @endif
                                 </div>
                             </div>
@@ -105,18 +105,18 @@
                                         {{ $a->role->name }}@if ($a->journal) · {{ $a->journal->abbreviation ?: str($a->journal->name)->limit(18) }}@endif
                                     </x-badge>
                                 @empty
-                                    <span class="text-xs text-ink/70">Belum ada peran</span>
+                                    <span class="text-xs text-ink-soft">Belum ada peran</span>
                                 @endforelse
 
                                 @if ($user->journalRoles->count() > 3)
-                                    <span class="text-xs font-semibold text-ink/70">+{{ $user->journalRoles->count() - 3 }}</span>
+                                    <span class="text-xs font-semibold text-ink-soft">+{{ $user->journalRoles->count() - 3 }}</span>
                                 @endif
                             </div>
                         </td>
                         <td class="px-5 py-4">
                             @if ($user->is_active) <x-badge tone="ok">Aktif</x-badge> @else <x-badge tone="bad">Nonaktif</x-badge> @endif
                         </td>
-                        <td class="whitespace-nowrap px-5 py-4 text-ink/80" title="{{ \App\Support\Wita::format($user->last_login_at, 'l, d F Y H:i') }}">{{ $user->last_login_at?->diffForHumans() ?? 'Belum pernah' }}</td>
+                        <td class="whitespace-nowrap px-5 py-4 text-ink-soft" title="{{ \App\Support\Wita::format($user->last_login_at, 'l, d F Y H:i') }}">{{ $user->last_login_at?->diffForHumans() ?? 'Belum pernah' }}</td>
                     </tr>
                 @endforeach
             </x-table>

@@ -5,7 +5,7 @@
         <nav class="mb-6 text-sm text-muted" aria-label="Breadcrumb">
             <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">Home</a>
             / <a href="{{ route('journal.archive', $journal) }}" class="hover:text-ink">Arsip</a>
-            / <span class="text-ink/70">{{ $issue->label() }}</span>
+            / <span class="text-ink-soft">{{ $issue->label() }}</span>
         </nav>
 
         <div class="grid gap-6 lg:grid-cols-3">
@@ -13,12 +13,12 @@
                 <div class="flex items-start gap-5">
                     <x-issue-cover :issue="$issue" :journal="$journal" size="md" />
                     <div>
-                        <h1 class="text-lg font-bold text-info">{{ $issue->label() }}</h1>
+                        <h1 class="text-lg font-bold tracking-tight text-ink">{{ $issue->label() }}</h1>
                         @if ($issue->title)
-                            <p class="mt-1 text-sm text-ink/80">{{ $issue->title }}</p>
+                            <p class="mt-1 text-sm text-ink-soft">{{ $issue->title }}</p>
                         @endif
                         @if ($issue->published_at)
-                            <p class="mt-2 text-sm text-ink/80"><span class="font-bold text-navy">Published:</span> {{ \App\Support\Wita::date($issue->published_at, 'Y-m-d') }}</p>
+                            <p class="mt-2 text-sm text-ink-soft"><span class="font-bold text-navy">Published:</span> {{ \App\Support\Wita::date($issue->published_at, 'Y-m-d') }}</p>
                         @endif
                     </div>
                 </div>

@@ -67,7 +67,7 @@
                                 <x-due-badge :at="$task->isCompleted() ? null : $task->due_date" />
                             </div>
                         </td>
-                        <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->author->name }}</td>
+                        <td class="hidden md:table-cell px-5 py-4 text-ink-soft">{{ $submission->author->name }}</td>
                         <td class="hidden md:table-cell px-5 py-4"><x-badge :tone="$statusTone[$task->status]">{{ $statusLabel[$task->status] }}</x-badge></td>
                         <td class="hidden md:table-cell whitespace-nowrap px-5 py-4"><x-due-badge :at="$task->isCompleted() ? null : $task->due_date" /></td>
                     </tr>

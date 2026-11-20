@@ -67,7 +67,7 @@
     @endif
 
     @if ($hint)
-        <p class="mt-0.5 text-[0.6875rem] text-muted">{{ $hint }}</p>
+        <p class="mt-0.5 text-2xs text-muted">{{ $hint }}</p>
     @endif
 
     @if ($href)

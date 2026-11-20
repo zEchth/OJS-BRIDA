@@ -3,10 +3,9 @@
     $galleyProof = $proof['proof'];
     $answered    = $galleyProof->response !== null;
     $approved    = $galleyProof->response === 'approved';
-    $label       = 'text-[0.625rem] font-semibold uppercase tracking-wide text-muted';
 @endphp
-<x-panel class="mb-4 {{ $proof['canAnswer'] ? 'border-gold/50' : '' }}" icon="file-text" title="Pemeriksaan galley" :meta="'Dikirim '.\App\Support\Wita::format($galleyProof->sent_at)">
-    <div class="space-y-3 border-b border-line px-4 py-4 text-sm">
+<x-panel class="mb-stack {{ $proof['canAnswer'] ? 'border-gold/50' : '' }}" icon="file-text" title="Pemeriksaan galley" :meta="'Dikirim '.\App\Support\Wita::format($galleyProof->sent_at)">
+    <div class="space-y-3 border-b border-line p-panel-dense text-sm">
         <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
             @foreach ($proof['files'] as $galley)
                 <li><x-file-card :name="$galley->file_name" :url="route('submissions.proof-files.download', [$submission, $galley])"
@@ -17,7 +16,7 @@
     </div>
 
     @if ($galleyProof->sent_notes || $errors->has('proof'))
-        <div class="space-y-3 border-b border-line p-4 text-sm">
+        <div class="space-y-3 border-b border-line p-panel-dense text-sm">
             @if ($galleyProof->sent_notes)
                 <x-comment-card :name="$galleyProof->sender?->name ?? 'Editor'" role="Editor" :at="\App\Support\Wita::format($galleyProof->sent_at)">{{ $galleyProof->sent_notes }}</x-comment-card>
             @endif
@@ -29,7 +28,7 @@
     @endif
 
     @if ($proof['canAnswer'])
-        <form method="POST" action="{{ route('submissions.proof.respond', $submission) }}" class="space-y-4 bg-sand/40 px-4 py-4"
+        <form method="POST" action="{{ route('submissions.proof.respond', $submission) }}" class="space-y-4 bg-sand/40 p-panel-dense"
               x-data="{ response: '{{ old('proof_response') }}' }">
             @csrf
             <fieldset>
@@ -47,7 +46,7 @@
             </div>
         </form>
     @elseif ($answered)
-        <div class="px-4 py-4 text-sm">
+        <div class="p-panel-dense text-sm">
             <x-comment-card :name="$submission->author->name" role="Author" :at="\App\Support\Wita::format($galleyProof->responded_at)"><span class="block font-semibold {{ $approved ? 'text-ok' : 'text-warn' }}">{{ $approved ? 'Menyetujui galley' : 'Meminta perbaikan' }}</span>@if ($galleyProof->response_notes){{ $galleyProof->response_notes }}@endif</x-comment-card>
             <p class="mt-3 text-muted">
                 @if ($approved)

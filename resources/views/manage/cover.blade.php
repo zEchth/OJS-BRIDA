@@ -1,9 +1,9 @@
 <x-layouts.app title="Sampul Jurnal" heading="Atur Jurnal">
     <x-content-tabs :journal="$journal" active="cover" />
 
-    <div class="space-y-6">
+    <div class="space-y-stack">
         <x-panel title="Sampul jurnal">
-            <div class="flex flex-col gap-6 p-5 sm:flex-row">
+            <div class="flex flex-col gap-6 p-panel sm:flex-row">
                 <x-journal-cover :journal="$journal" size="lg" />
 
                 <div class="min-w-0 flex-1 space-y-3">

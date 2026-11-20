@@ -2,7 +2,7 @@
 
 @php
     $title = $tone === 'light' ? 'text-white' : 'text-ink';
-    $sub   = $tone === 'light' ? 'text-white/80' : 'text-ink/80';
+    $sub   = $tone === 'light' ? 'text-white/80' : 'text-ink-soft';
     $mark  = $size === 'lg' ? 'h-14 w-14' : 'h-10 w-10';
 
     $logoFile = collect(['logo.svg', 'logo.png'])
@@ -22,7 +22,7 @@
     @unless ($markOnly)
         <span class="leading-tight">
             <span class="block text-lg font-extrabold tracking-tight {{ $title }}">OJS BRIDA</span>
-            <span class="block text-[0.6875rem] font-medium uppercase tracking-wide {{ $sub }}">Kota Makassar</span>
+            <span class="block eyebrow font-medium {{ $sub }}">Kota Makassar</span>
         </span>
     @endunless
 </span>

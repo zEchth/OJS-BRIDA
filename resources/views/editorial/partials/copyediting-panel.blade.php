@@ -6,7 +6,7 @@
     ['copyediting' => $copyediting, 'canAssign' => $canAssign, 'locked' => $locked, 'copyEditors' => $copyEditors, 'history' => $copyHistory, 'actions' => $copyActions, 'files' => $copyFiles, 'canClose' => $canClose, 'phase' => $copyPhase] = $copyeditingPanel;
     $statusLabel = ['assigned' => 'Ditugaskan', 'in_progress' => 'Dikerjakan', 'completed' => 'Selesai'];
     $statusTone  = ['assigned' => 'neutral', 'in_progress' => 'gold', 'completed' => 'ok'];
-    $label       = 'text-[0.6875rem] font-semibold uppercase tracking-wide text-muted';
+    $label       = 'eyebrow font-semibold text-muted';
     $fileSize    = \App\Support\FileSize::format(...);
     $dotTone     = ['copyedit_sent' => 'bg-ok', 'copyedit_author_responded' => 'bg-ok', 'copyedit_revision_sent' => 'bg-gold'];
     $tiles       = ['info' => 'bg-info-soft text-info', 'ok' => 'bg-ok-soft text-ok', 'gold' => 'bg-gold-soft text-gold-dark', 'warn' => 'bg-warn-soft text-warn'];
@@ -18,7 +18,7 @@
             <div class="min-w-0 flex-1">
                 <h2 class="text-lg font-bold tracking-tight text-ink">Copy Editor</h2>
             </div>
-            <x-button type="button" variant="outline" size="sm" class="shrink-0" x-on:click="historyOpen = true"><x-icon name="history" class="h-3.5 w-3.5" /> Riwayat <span class="rounded-full bg-sand px-1.5 text-[0.625rem] font-bold text-ink/70">{{ $copyHistory->count() }}</span></x-button>
+            <x-button type="button" variant="outline" size="sm" class="shrink-0" x-on:click="historyOpen = true"><x-icon name="history" class="h-3.5 w-3.5" /> Riwayat <span class="rounded-full bg-sand px-1.5 text-3xs font-bold text-ink-soft">{{ $copyHistory->count() }}</span></x-button>
             @if ($canAssign)
                 <x-button type="button" variant="gold" size="sm" class="shrink-0" x-on:click="assignOpen = true">{{ $copyediting ? 'Ganti Copy Editor' : 'Tugaskan Copy Editor' }}</x-button>
             @endif
@@ -26,7 +26,7 @@
 
         <div class="space-y-2.5 p-4">
             @if ($copyediting)
-                <div class="overflow-hidden rounded-lg border border-line">
+                <div class="overflow-hidden rounded-lg border border-line-strong">
                     <dl class="grid divide-y divide-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
                         <div class="flex items-start gap-2.5 px-3 py-2">
                             <div class="min-w-0"><dt class="{{ $label }}">Copy Editor</dt><dd class="truncate text-sm font-semibold text-ink" title="{{ $copyediting->copyeditor->email }}">{{ $copyediting->copyeditor->name }}</dd></div>
@@ -44,7 +44,7 @@
                     @if ($copyediting->notes)
                         <div class="border-t border-line px-3 py-2.5">
                             <p class="{{ $label }}">Catatan penugasan</p>
-                            <p class="mt-0.5 whitespace-pre-line text-sm text-ink/90">{{ $copyediting->notes }}</p>
+                            <p class="mt-0.5 whitespace-pre-line text-sm text-ink">{{ $copyediting->notes }}</p>
                         </div>
                     @endif
                     @if ($locked)
@@ -54,7 +54,7 @@
                     @endif
                 </div>
             @else
-                <p class="rounded-lg border border-line px-3 py-2.5 text-sm text-muted">Belum ada Copy Editor.@unless ($canAssign) Section Editor atau EIC akan menugaskannya.@endunless</p>
+                <p class="rounded-lg border border-line-strong px-3 py-2.5 text-sm text-muted">Belum ada Copy Editor.@unless ($canAssign) Section Editor atau EIC akan menugaskannya.@endunless</p>
             @endif
 
             @php
@@ -90,7 +90,7 @@
             @endif
 
             @if ($copyediting && $copyPhase !== \App\Models\Copyediting::PHASE_COMPLETED)
-                <div class="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-line px-3 py-2.5 text-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-line-strong px-3 py-2.5 text-sm">
                     <p class="text-muted">
                         @switch ($copyPhase)
                             @case (\App\Models\Copyediting::PHASE_DRAFTING) Copy Editor belum mengirim hasil sunting ke author. @break
@@ -135,7 +135,7 @@
                             <span class="absolute left-0 top-1.5 h-[0.6875rem] w-[0.6875rem] rounded-full {{ $dotTone[$log->action] ?? 'bg-info' }}" aria-hidden="true"></span>
                             <p class="text-sm font-bold text-ink">{{ $copyActions[$log->action] ?? $log->action }}</p>
                             @if ($log->description)
-                                <p class="whitespace-pre-line text-sm text-ink/80">{{ $log->description }}</p>
+                                <p class="whitespace-pre-line text-sm text-ink-soft">{{ $log->description }}</p>
                             @endif
                             <p class="text-sm text-muted">{{ $log->user?->name ?? 'Sistem' }} · {{ \App\Support\Wita::format($log->created_at) }}</p>
                         </li>

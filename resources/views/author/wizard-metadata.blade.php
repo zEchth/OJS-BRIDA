@@ -2,7 +2,7 @@
      Langkah 3: Masukkan Metadata. Panel Penulis di atas (dikelola lewat form tersendiri), lalu form metadata.
      Penulis ditempatkan lebih dulu agar mengubah daftar penulis tidak membuang isian metadata. --}}
 @php
-    $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink/70 transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
+    $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
 @endphp
 
 <x-layouts.app title="Kirim Naskah" heading="Kirim Naskah">
@@ -23,14 +23,14 @@
                 <li class="px-5 py-4" x-data="{ editing: {{ $errors->hasAny(['author_name', 'email', 'affiliation', 'country', 'orcid']) && old('editing_id') == $contributor->id ? 'true' : 'false' }} }" x-on:keydown.escape.window="editing = false">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="flex min-w-0 items-start gap-3">
-                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sand text-xs font-bold text-ink/80">{{ $loop->iteration }}</span>
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sand text-xs font-bold text-ink-soft">{{ $loop->iteration }}</span>
                             <div class="min-w-0 text-sm">
                                 <p class="font-semibold text-ink">
                                     {{ $contributor->author_name }}
                                     @if ($isSubmitter) <x-badge tone="neutral">Pengirim</x-badge> @endif
                                     @if ($contributor->is_corresponding) <x-badge tone="gold">Korespondensi</x-badge> @endif
                                 </p>
-                                <p class="text-ink/80">{{ $contributor->email }}</p>
+                                <p class="text-ink-soft">{{ $contributor->email }}</p>
                                 <p class="text-xs text-muted">
                                     {{ collect([$contributor->affiliation, $countries[$contributor->country] ?? null, $contributor->orcid ? 'ORCID '.$contributor->orcid : null])->filter()->implode(' · ') ?: 'Afiliasi belum diisi' }}
                                 </p>
@@ -108,7 +108,7 @@
         @method('PUT')
 
         <x-panel title="Judul dan abstrak" subtitle="Hanya judul yang wajib untuk menyimpan. Abstrak dan kata kunci wajib diisi sebelum naskah dikirim.">
-            <div class="space-y-5 p-5">
+            <div class="space-y-5 p-panel">
                 <div class="grid gap-4 md:grid-cols-4">
                     <x-input size="compact" name="prefix" label="Prefix" :value="$submission->prefix" maxlength="50" hint="Mis. The, A" />
                     <div class="md:col-span-3">
@@ -132,8 +132,8 @@
             </div>
         </x-panel>
 
-        <x-panel class="mt-6" title="Komentar untuk editor" subtitle="Opsional. Tidak ditampilkan kepada reviewer.">
-            <div class="p-5">
+        <x-panel class="mt-stack" title="Komentar untuk editor" subtitle="Opsional. Tidak ditampilkan kepada reviewer.">
+            <div class="p-panel">
                 <x-textarea size="compact" name="comments_for_editor" rows="4" :value="$submission->comments_for_editor" maxlength="5000" />
             </div>
         </x-panel>

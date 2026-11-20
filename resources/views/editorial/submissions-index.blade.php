@@ -58,9 +58,9 @@
                         <td class="max-w-sm px-5 py-4">
                             <a href="{{ route('journal.editorial.submissions.show', [$journal, $submission]) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $submission->display_title }}">{{ $submission->display_title }}</a>
                         <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden"><x-status-badge :status="$submission->status->value" /><x-due-badge :at="$submission->due_at" /><span class="text-xs text-muted">{{ $submission->author->name }} · {{ $submission->section->name }}</span></div></td>
-                        <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->author->name }}</td>
-                        <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->section->name }}</td>
-                        <td class="hidden md:table-cell px-5 py-4 text-ink/80">{{ $submission->sectionEditor?->name ?? '-' }}</td>
+                        <td class="hidden md:table-cell px-5 py-4 text-ink-soft">{{ $submission->author->name }}</td>
+                        <td class="hidden md:table-cell px-5 py-4 text-ink-soft">{{ $submission->section->name }}</td>
+                        <td class="hidden md:table-cell px-5 py-4 text-ink-soft">{{ $submission->sectionEditor?->name ?? '-' }}</td>
                         <td class="hidden md:table-cell px-5 py-4"><x-status-badge :status="$submission->status->value" /></td>
                         <td class="hidden md:table-cell whitespace-nowrap px-5 py-4"><x-due-badge :at="$submission->due_at" /></td>
                     </tr>

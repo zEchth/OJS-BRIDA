@@ -2,7 +2,7 @@
     <x-panel title="Peran dalam sistem">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="bg-sand text-[0.6875rem] font-bold uppercase tracking-wide text-ink/80">
+                <thead class="bg-sand eyebrow font-bold text-ink-soft">
                     <tr>
                         <th scope="col" class="px-5 py-3">Peran</th>
                         <th scope="col" class="px-5 py-3">Cakupan</th>
@@ -23,10 +23,10 @@
                             <td class="px-5 py-4">
                                 @if ($role->scope === 'system') <x-badge tone="navy">Global</x-badge> @else <x-badge tone="neutral">Per jurnal</x-badge> @endif
                             </td>
-                            <td class="max-w-md px-5 py-4 text-ink/80">{{ $descriptions[$role->slug] ?? '' }}</td>
+                            <td class="max-w-md px-5 py-4 text-ink-soft">{{ $descriptions[$role->slug] ?? '' }}</td>
                             <td class="px-5 py-4 text-right font-semibold">{{ (int) ($c->active ?? 0) }}</td>
                             <td class="px-5 py-4 text-right font-semibold {{ (int) ($c->pending ?? 0) > 0 ? 'text-warn' : '' }}">{{ (int) ($c->pending ?? 0) }}</td>
-                            <td class="px-5 py-4 text-right text-ink/80">{{ (int) ($c->inactive ?? 0) }}</td>
+                            <td class="px-5 py-4 text-right text-ink-soft">{{ (int) ($c->inactive ?? 0) }}</td>
                         </tr>
                     @endforeach
                 </tbody>

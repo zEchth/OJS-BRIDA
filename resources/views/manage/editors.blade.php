@@ -36,10 +36,10 @@
                         <td class="px-5 py-4">
                             <x-submission-id :id="$submission->id" />
                             <p class="mt-0.5 font-semibold text-ink">{{ $submission->display_title }}</p>
-                            <p class="text-xs text-ink/70">{{ $submission->section->name }}</p>
+                            <p class="text-xs text-ink-soft">{{ $submission->section->name }}</p>
                         </td>
                         <td class="px-5 py-4"><x-status-badge :status="$submission->status->value" /></td>
-                        <td class="px-5 py-4 text-ink/80">{{ $submission->sectionEditor->name }}</td>
+                        <td class="px-5 py-4 text-ink-soft">{{ $submission->sectionEditor->name }}</td>
                         <td class="px-5 py-4 text-right" x-data="{ reassignOpen: {{ old('submission_marker') == $submission->id && $errors->any() ? 'true' : 'false' }} }" x-on:keydown.escape.window="reassignOpen = false">
                             @can('reassignSectionEditor', $submission)
                                 @if (($candidates[$submission->id] ?? []) === [])
@@ -50,7 +50,7 @@
                                     <x-form-modal model="reassignOpen" title="Ganti Section Editor {{ $submission->display_id }}"
                                                   :action="route('journal.manage.editors.update', [$journal, $submission])" submit="Ganti Section Editor"
                                                   confirm="Ganti Section Editor naskah ini? Section Editor sekarang kehilangan akses.">
-                                        <p class="text-left text-sm text-ink/80">{{ $submission->display_title }}</p>
+                                        <p class="text-left text-sm text-ink-soft">{{ $submission->display_title }}</p>
                                         <p class="text-left text-xs text-muted">Saat ini: {{ $submission->sectionEditor->name }}</p>
                                         <input type="hidden" name="submission_marker" value="{{ $submission->id }}">
                                         <x-select size="compact" name="section_editor_id" label="Section Editor pengganti" required :options="$candidates[$submission->id]" placeholder="Pilih Section Editor" />

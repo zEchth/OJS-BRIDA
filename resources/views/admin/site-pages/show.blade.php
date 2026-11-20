@@ -10,9 +10,9 @@
         </div>
     </x-slot:actions>
 
-    <div class="space-y-6" x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }" x-on:open-edit.window="editOpen = true">
+    <div class="space-y-stack" x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }" x-on:open-edit.window="editOpen = true">
         <x-panel title="Isi halaman">
-            <dl class="grid gap-5 p-5 sm:grid-cols-2">
+            <dl class="grid gap-5 p-panel sm:grid-cols-2">
                 <x-detail-item label="Judul halaman" :value="$page->title" />
                 <x-detail-item label="Alamat halaman" :value="'/'.$page->slug" />
                 <x-detail-item label="Status">
@@ -27,7 +27,7 @@
         </x-panel>
 
         <x-panel title="Konten">
-            <div class="p-5">
+            <div class="p-panel">
                 @if (filled($html))
                     <div class="rich-content">{!! $html !!}</div>
                 @else
@@ -39,7 +39,7 @@
         <x-side-panel model="editOpen" title="Ubah halaman portal" :action="route('admin.site-pages.update', $page)" method="PUT" submit="Simpan halaman">
             <x-input size="compact" name="title" label="Judul halaman" :value="$page->title" required />
 
-            <div class="rounded-md bg-sand px-4 py-3 text-xs text-ink/80">
+            <div class="rounded-md bg-sand px-4 py-3 text-xs text-ink-soft">
                 Alamat halaman: <strong>/{{ $page->slug }}</strong> <span class="text-muted">(tidak dapat diubah)</span>
             </div>
 

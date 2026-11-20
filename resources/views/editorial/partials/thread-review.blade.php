@@ -1,13 +1,13 @@
 {{-- editorial/partials/thread-review.blade.php -- Satu review reviewer di ruang diskusi (reviewer -> editor). Param: $review --}}
 @php $tone = \App\Support\ReviewTimeline::TONES[$review->recommendation] ?? 'neutral'; @endphp
 <article x-data="{ open: false }" class="flex" aria-label="Review dari {{ $review->reviewer->name }}">
-    <div class="min-w-0 flex-1 overflow-hidden rounded-lg border border-line bg-white">
+    <div class="min-w-0 flex-1 overflow-hidden rounded-lg border border-line-strong bg-white">
         <header class="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-4 py-2.5 text-sm" x-bind:class="open && 'border-b border-line'">
             <span class="font-semibold text-ink">{{ $review->reviewer->name }}</span>
-            <span class="font-semibold text-ink/70">· Reviewer</span>
+            <span class="font-semibold text-ink-soft">· Reviewer</span>
             <span class="text-muted">menulis review</span>
             @if ($review->recommendation)
-                <span class="font-bold {{ ['ok' => 'text-ok', 'info' => 'text-info', 'warn' => 'text-warn', 'bad' => 'text-bad'][$tone] ?? 'text-ink/70' }}">{{ $review->recommendationLabel() }}</span>
+                <span class="font-bold {{ ['ok' => 'text-ok', 'info' => 'text-info', 'warn' => 'text-warn', 'bad' => 'text-bad'][$tone] ?? 'text-ink-soft' }}">{{ $review->recommendationLabel() }}</span>
             @endif
             <span class="ml-auto flex items-center gap-3">
                 <time class="text-xs text-muted" datetime="{{ $review->submitted_at->toIso8601String() }}">{{ \App\Support\Wita::format($review->submitted_at) }}</time>
@@ -20,18 +20,18 @@
 
         <div x-show="open" x-cloak class="space-y-2 p-3 text-sm">
             <section>
-                <h4 class="mb-0.5 flex items-center gap-1 text-[0.6875rem] font-bold uppercase tracking-wide text-ink/70"><x-icon name="user" class="h-3 w-3" /> Komentar untuk author</h4>
-                <p class="whitespace-pre-line text-ink/90">{{ $review->comments_to_author ?: '-' }}</p>
+                <h4 class="mb-0.5 flex items-center gap-1 eyebrow font-bold text-ink-soft"><x-icon name="user" class="h-3 w-3" /> Komentar untuk author</h4>
+                <p class="whitespace-pre-line text-ink">{{ $review->comments_to_author ?: '-' }}</p>
             </section>
 
             <section class="rounded-md border border-warn/25 p-2">
-                <h4 class="mb-0.5 flex items-center gap-1 text-[0.6875rem] font-bold uppercase tracking-wide text-warn"><x-icon name="lock" class="h-3 w-3" /> Rahasia: hanya untuk editor</h4>
-                <p class="whitespace-pre-line text-ink/90">{{ $review->comments_to_editor ?: '-' }}</p>
+                <h4 class="mb-0.5 flex items-center gap-1 eyebrow font-bold text-warn"><x-icon name="lock" class="h-3 w-3" /> Rahasia: hanya untuk editor</h4>
+                <p class="whitespace-pre-line text-ink">{{ $review->comments_to_editor ?: '-' }}</p>
             </section>
 
             @if ($review->currentFiles()->isNotEmpty())
                 <section class="border-t border-line pt-3">
-                    <h4 class="mb-0.5 flex items-center gap-1 text-[0.6875rem] font-bold uppercase tracking-wide text-ink/70"><x-icon name="paperclip" class="h-3 w-3" /> Lampiran</h4>
+                    <h4 class="mb-0.5 flex items-center gap-1 eyebrow font-bold text-ink-soft"><x-icon name="paperclip" class="h-3 w-3" /> Lampiran</h4>
                     <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong bg-white">
                         @foreach ($review->currentFiles() as $attachment)
                             <li><x-file-card :name="$attachment->file_name" :url="route($reviewFileRoute, [$journal, $submission, $review, $attachment])"

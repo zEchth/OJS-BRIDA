@@ -2,7 +2,7 @@
 
 @php
     $sizes = [
-        'sm' => 'h-28 w-20 text-[0.625rem]',
+        'sm' => 'h-28 w-20 text-3xs',
         'md' => 'h-40 w-28 text-xs',
         'lg' => 'h-52 w-40 text-sm',
         'xl' => 'h-96 w-72 text-base',
@@ -18,9 +18,9 @@
 
 @if ($coverUrl)
     <img src="{{ $coverUrl }}" alt="Sampul {{ $journal->name }}" loading="lazy"
-         {{ $attributes->merge(['class' => 'shrink-0 '.($size === 'banner' ? 'object-contain' : 'bg-sand object-cover').' shadow-md '.$sizes[$size]]) }}>
+         {{ $attributes->merge(['class' => 'shrink-0 '.($size === 'banner' ? 'object-contain' : 'bg-sand object-cover').' shadow-cover '.$sizes[$size]]) }}>
 @else
-    <div {{ $attributes->merge(['class' => 'flex shrink-0 items-end bg-linear-to-b p-3 shadow-md '.$gradient.' '.$sizes[$size]]) }}>
+    <div {{ $attributes->merge(['class' => 'flex shrink-0 items-end bg-linear-to-b p-3 shadow-cover '.$gradient.' '.$sizes[$size]]) }}>
         <span class="line-clamp-6 font-bold leading-tight text-white">{{ $journal->name }}</span>
     </div>
 @endif

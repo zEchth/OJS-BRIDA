@@ -1,5 +1,5 @@
 {{-- editorial/partials/review-versions.blade.php -- Riwayat versi sebuah review (terbaru di atas). Hanya untuk reviewer pemilik, Section Editor, dan EIC. --}}
-<details class="mt-1 text-xs text-ink/80">
+<details class="mt-1 text-xs text-ink-soft">
     <summary class="cursor-pointer font-semibold text-ink">Riwayat versi ({{ $revisions->count() }})</summary>
     <ol class="mt-2 space-y-3">
         @foreach ($revisions->sortByDesc('version_number') as $revision)

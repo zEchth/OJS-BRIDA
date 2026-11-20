@@ -28,7 +28,7 @@
     @endunless
 
     <x-panel title="Identitas jurnal">
-        <div class="grid gap-5 p-5 sm:grid-cols-2">
+        <div class="grid gap-5 p-panel sm:grid-cols-2">
             <div class="sm:col-span-2">
                 <x-input size="compact" name="name" label="Nama jurnal" :value="$journal->name" required />
             </div>
@@ -43,7 +43,7 @@
     </x-panel>
 
     <x-panel title="Konten dan kontak">
-        <div class="space-y-5 p-5">
+        <div class="space-y-5 p-panel">
             <x-textarea size="compact" name="description" label="Deskripsi jurnal" rows="4" :value="$journal->description" />
             <x-textarea size="compact" name="focus_scope" label="Fokus dan ruang lingkup" rows="4" :value="$journal->focus_scope"
                         hint="Satu topik per baris. Ditampilkan pada halaman jurnal." />
@@ -56,7 +56,7 @@
     </x-panel>
 
     <x-panel title="Kebijakan">
-        <div class="grid gap-5 p-5 sm:grid-cols-2">
+        <div class="grid gap-5 p-panel sm:grid-cols-2">
             <x-journal-policy-info :show-description="false" />
 
             <x-journal-license-fields :journal="$journal" />
@@ -74,7 +74,7 @@
     </x-panel>
 
     <x-panel title="Status dan tampilan">
-        <div class="space-y-5 p-5">
+        <div class="space-y-5 p-panel">
             <fieldset>
                 <legend class="text-sm font-semibold text-ink">Status jurnal</legend>
 
@@ -87,7 +87,7 @@
                                     <x-badge :tone="$opt['tone']">{{ $opt['label'] }}</x-badge>
                                     <svg class="h-5 w-5 text-gold opacity-0 transition duration-200 group-has-[:checked]:opacity-100" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
                                 </span>
-                                <span class="text-xs text-ink/70">{{ $opt['desc'] }}</span>
+                                <span class="text-xs text-ink-soft">{{ $opt['desc'] }}</span>
                             </span>
                         </label>
                     @endforeach

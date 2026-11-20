@@ -48,7 +48,7 @@
         @if ($title)
             <p class="font-semibold text-ink">{{ $title }}</p>
         @endif
-        <div class="leading-relaxed text-ink/80 {{ $title ? 'mt-0.5' : '' }}">{{ $slot }}</div>
+        <div class="leading-relaxed text-ink-soft {{ $title ? 'mt-0.5' : '' }}">{{ $slot }}</div>
     </div>
 
     @if ($canClose)

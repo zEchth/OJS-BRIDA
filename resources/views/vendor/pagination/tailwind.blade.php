@@ -23,7 +23,7 @@
             @endif
 
             {{-- Ponsel: penunjuk halaman ringkas --}}
-            <span class="{{ $item }} {{ $static }} text-ink/70 sm:hidden" aria-live="polite">Hal. {{ $paginator->currentPage() }} dari {{ $paginator->lastPage() }}</span>
+            <span class="{{ $item }} {{ $static }} text-ink-soft sm:hidden" aria-live="polite">Hal. {{ $paginator->currentPage() }} dari {{ $paginator->lastPage() }}</span>
 
             {{-- Nomor halaman --}}
             @foreach ($elements as $element)

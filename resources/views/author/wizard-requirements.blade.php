@@ -48,7 +48,7 @@
         </x-panel>
 
         @if ($licenseName)
-            <x-panel class="mt-6" title="Lisensi dan hak cipta"
+            <x-panel class="mt-stack" title="Lisensi dan hak cipta"
                      :subtitle="$heldByJournal
                          ? 'Bila diterbitkan, hak cipta artikel dipegang '.$journal->name.'. Dengan lisensi ini, pembaca boleh memakai artikel sesuai ketentuannya.'
                          : 'Hak cipta artikel tetap milik penulis. Dengan lisensi ini, penulis mengizinkan pembaca memakai artikel sesuai ketentuannya.'">
@@ -69,7 +69,7 @@
         @endif
 
         @if ($templates->isNotEmpty())
-            <x-panel class="mt-6" title="Template manuskrip" subtitle="Gunakan template berikut agar format naskah sesuai.">
+            <x-panel class="mt-stack" title="Template manuskrip" subtitle="Gunakan template berikut agar format naskah sesuai.">
                 <ul class="divide-y divide-line">
                     @foreach ($templates as $template)
                         <li class="flex items-center justify-between gap-4 px-5 py-3 text-sm">

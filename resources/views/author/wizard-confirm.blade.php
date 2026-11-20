@@ -32,30 +32,30 @@
         @enderror
     </x-panel>
 
-    <x-panel class="mt-6" title="Jurnal dan klasifikasi">
+    <x-panel class="mt-stack" title="Jurnal dan klasifikasi">
         <dl class="divide-y divide-line">
-            <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jurnal</dt><dd class="sm:col-span-3">{{ $journal->name }}</dd></div>
-            <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Seksi</dt><dd class="sm:col-span-3">{{ $submission->section->name }}</dd></div>
-            <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Jenis naskah</dt><dd class="sm:col-span-3">{{ $submission->manuscriptType->name }}</dd></div>
+            <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Jurnal</dt><dd class="sm:col-span-3">{{ $journal->name }}</dd></div>
+            <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Seksi</dt><dd class="sm:col-span-3">{{ $submission->section->name }}</dd></div>
+            <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Jenis naskah</dt><dd class="sm:col-span-3">{{ $submission->manuscriptType->name }}</dd></div>
         </dl>
     </x-panel>
 
-    <x-panel class="mt-6" title="Metadata">
+    <x-panel class="mt-stack" title="Metadata">
         <dl class="divide-y divide-line">
-            <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Judul</dt><dd class="sm:col-span-3 font-semibold">{{ trim($submission->prefix.' '.$submission->title) ?: '-' }}</dd></div>
+            <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Judul</dt><dd class="sm:col-span-3 font-semibold">{{ trim($submission->prefix.' '.$submission->title) ?: '-' }}</dd></div>
             @if ($submission->subtitle)
-                <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
+                <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
             @endif
-            <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
-            <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
+            <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
+            <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
             @if ($submission->comments_for_editor)
-                <div class="{{ $row }}"><dt class="font-semibold text-ink/70">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->comments_for_editor }}</dd></div>
+                <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Komentar untuk editor</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->comments_for_editor }}</dd></div>
             @endif
         </dl>
         <div class="border-t border-line px-5 py-3 text-right"><a href="{{ route('wizard.metadata', $submission) }}" class="text-xs font-semibold text-gold-dark hover:underline">Ubah metadata</a></div>
     </x-panel>
 
-    <x-panel class="mt-6" title="Penulis">
+    <x-panel class="mt-stack" title="Penulis">
         <ol class="divide-y divide-line">
             @foreach ($submission->contributors as $contributor)
                 <li class="px-5 py-3 text-sm">
@@ -67,21 +67,21 @@
         </ol>
     </x-panel>
 
-    <x-panel class="mt-6" title="Berkas">
+    <x-panel class="mt-stack" title="Berkas">
         <ul class="divide-y divide-line">
-            <li class="px-5 py-3 text-sm"><span class="font-semibold text-ink/70">Naskah utama:</span> {{ $manuscript?->file_name ?? '-' }}</li>
+            <li class="px-5 py-3 text-sm"><span class="font-semibold text-ink-soft">Naskah utama:</span> {{ $manuscript?->file_name ?? '-' }}</li>
             @forelse ($supplementary as $file)
-                <li class="px-5 py-3 text-sm"><span class="font-semibold text-ink/70">Pendukung:</span> {{ $file->file_name }}</li>
+                <li class="px-5 py-3 text-sm"><span class="font-semibold text-ink-soft">Pendukung:</span> {{ $file->file_name }}</li>
             @empty
                 <li class="px-5 py-3 text-sm text-muted">Tidak ada berkas pendukung.</li>
             @endforelse
         </ul>
     </x-panel>
 
-    <x-panel class="mt-6" title="Persyaratan yang disetujui">
+    <x-panel class="mt-stack" title="Persyaratan yang disetujui">
         @php $agreed = $submission->requirements_snapshot ?? []; @endphp
         @if ($submission->requirements_agreed_at && count($agreed) > 0)
-            <ul class="list-disc space-y-1 py-4 pl-10 pr-5 text-sm text-ink/90">
+            <ul class="list-disc space-y-1 py-4 pl-10 pr-5 text-sm text-ink">
                 @foreach ($agreed as $item) <li>{{ $item['content'] }}</li> @endforeach
             </ul>
             <p class="border-t border-line px-5 py-3 text-sm text-muted">Disetujui {{ \App\Support\Wita::format($submission->requirements_agreed_at) }}.</p>

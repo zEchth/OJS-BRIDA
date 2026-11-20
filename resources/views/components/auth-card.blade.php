@@ -14,7 +14,7 @@
     <h1 class="mt-5 text-center text-2xl font-bold tracking-tight text-ink">{{ $title }}</h1>
 
     @if ($subtitle)
-        <p class="mt-2 text-center text-sm text-ink/70">{{ $subtitle }}</p>
+        <p class="mt-2 text-center text-sm text-ink-soft">{{ $subtitle }}</p>
     @endif
 
     <div class="mt-8">

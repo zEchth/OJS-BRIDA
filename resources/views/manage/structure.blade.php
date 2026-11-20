@@ -42,7 +42,7 @@
                         <td class="max-w-sm px-5 py-4">
                             <button type="button" x-on:click="editOpen = true" class="text-left font-semibold text-ink transition hover:text-gold-dark focus:outline-none focus-visible:underline">{{ $section->name }}</button>
                             @if ($section->description)
-                                <p class="mt-0.5 text-xs text-ink/70">{{ str($section->description)->limit(90) }}</p>
+                                <p class="mt-0.5 text-xs text-ink-soft">{{ str($section->description)->limit(90) }}</p>
                             @endif
                         </td>
                         <td class="px-5 py-4">
@@ -91,7 +91,7 @@
                                                    nameOf(id) { return this.options.find(option => option.id === String(id))?.name ?? ('Pengguna #' + id) } }">
                                         <label for="section-editor-pick-{{ $section->id }}" class="{{ $label }}">Section Editor</label>
                                         <template x-if="options.length === 0">
-                                            <p class="text-sm text-ink/80">Belum ada Section Editor di jurnal ini. Tambahkan lewat menu <a href="{{ route('journal.manage.members.index', $journal) }}" class="font-semibold text-gold-dark underline-offset-2 hover:underline">Pengguna &amp; Peran</a>.</p>
+                                            <p class="text-sm text-ink-soft">Belum ada Section Editor di jurnal ini. Tambahkan lewat menu <a href="{{ route('journal.manage.members.index', $journal) }}" class="font-semibold text-gold-dark underline-offset-2 hover:underline">Pengguna &amp; Peran</a>.</p>
                                         </template>
                                         <div class="relative" x-show="options.length > 0">
                                             <select id="section-editor-pick-{{ $section->id }}" x-model="pick"
@@ -139,7 +139,7 @@
     </x-panel>
 
     {{-- Jenis naskah --}}
-    <x-panel class="mt-8" title="Jenis naskah" x-data="{ addOpen: {{ $errors->hasAny(['type_name', 'type_description']) ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false">
+    <x-panel class="mt-stack" title="Jenis naskah" x-data="{ addOpen: {{ $errors->hasAny(['type_name', 'type_description']) ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false">
         <x-slot:actions>
             <x-button type="button" variant="gold" x-on:click="addOpen = true">Tambah jenis</x-button>
         </x-slot:actions>
@@ -174,7 +174,7 @@
                         <td class="max-w-sm px-5 py-4">
                             <button type="button" x-on:click="editOpen = true" class="text-left font-semibold text-ink transition hover:text-gold-dark focus:outline-none focus-visible:underline">{{ $type->name }}</button>
                             @if ($type->description)
-                                <p class="mt-0.5 text-xs text-ink/70">{{ str($type->description)->limit(90) }}</p>
+                                <p class="mt-0.5 text-xs text-ink-soft">{{ str($type->description)->limit(90) }}</p>
                             @endif
                         </td>
                         <td class="px-5 py-4 text-right font-semibold tabular-nums">{{ $typeUsage->get($type->id, 0) }}</td>

@@ -43,7 +43,7 @@
                 @endif
                 <div class="min-w-0">
                     <p class="truncate text-base font-bold tracking-tight text-ink">{{ $user->name }}</p>
-                    <p class="truncate text-sm text-ink/70">{{ $user->email }}</p>
+                    <p class="truncate text-sm text-ink-soft">{{ $user->email }}</p>
                 </div>
             </div>
 
@@ -68,7 +68,7 @@
             </dl>
         </x-panel>
 
-        <x-panel title="Keamanan" class="mt-6">
+        <x-panel title="Keamanan" class="mt-stack">
             <x-slot:actions>
                 <x-button type="button" variant="gold" size="sm" x-on:click="passwordOpen = true">
                     <x-icon name="pen-line" class="h-4 w-4" /> Ubah password
@@ -158,7 +158,7 @@
 
             <aside class="h-fit rounded-lg border border-line-strong bg-sand/60 p-5" aria-label="Kekuatan dan syarat password">
                 <h3 class="text-sm font-bold text-ink">Kekuatan dan syarat</h3>
-                <p class="mt-1 text-xs text-ink/70">Kekuatan hanya saran; syarat wajibnya adalah panjang minimal.</p>
+                <p class="mt-1 text-xs text-ink-soft">Kekuatan hanya saran; syarat wajibnya adalah panjang minimal.</p>
 
                 {{-- Kekuatan password (saran, bukan syarat) --}}
                 <div class="mt-4" aria-live="polite">
@@ -167,7 +167,7 @@
                             <span class="h-1.5 flex-1 rounded-full bg-line transition-colors duration-300" :class="pw.length && i <= score ? barColor : 'bg-line'"></span>
                         </template>
                     </div>
-                    <p class="mt-1.5 text-xs text-ink/70">Kekuatan: <span class="font-semibold text-ink" x-text="pw.length ? label : '-'"></span></p>
+                    <p class="mt-1.5 text-xs text-ink-soft">Kekuatan: <span class="font-semibold text-ink" x-text="pw.length ? label : '-'"></span></p>
                 </div>
 
                 <ul class="mt-4 space-y-1.5 text-xs">

@@ -19,9 +19,9 @@
 
     <x-accreditation-alert :journal="$journal" class="mb-6" />
 
-    <div class="space-y-6" x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }" x-on:open-edit.window="editOpen = true">
+    <div class="space-y-stack" x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }" x-on:open-edit.window="editOpen = true">
         <x-panel title="Identitas jurnal">
-            <dl class="grid gap-5 p-5 sm:grid-cols-2">
+            <dl class="grid gap-5 p-panel sm:grid-cols-2">
                 <x-detail-item label="Nama jurnal" :value="$journal->name" class="sm:col-span-2" />
                 <x-detail-item label="Singkatan" :value="$journal->abbreviation" />
                 <x-detail-item label="Alamat jurnal (slug)" :value="'/j/'.$journal->slug" />
@@ -53,7 +53,7 @@
         </x-panel>
 
         <x-panel title="Konten dan kontak">
-            <dl class="space-y-5 p-5">
+            <dl class="space-y-5 p-panel">
                 <x-detail-item label="Deskripsi jurnal"><span class="whitespace-pre-line">{{ $journal->description }}</span></x-detail-item>
                 <x-detail-item label="Fokus dan ruang lingkup"><span class="whitespace-pre-line">{{ $journal->focus_scope }}</span></x-detail-item>
                 <div class="grid gap-5 sm:grid-cols-3">
@@ -65,7 +65,7 @@
         </x-panel>
 
         <x-panel title="Kebijakan">
-            <div class="grid gap-5 p-5 sm:grid-cols-2">
+            <div class="grid gap-5 p-panel sm:grid-cols-2">
                 <x-journal-policy-info :show-description="false" />
                 <x-detail-item label="Penerimaan naskah">
                     <x-badge :tone="$journal->accepting_submissions ? 'ok' : 'bad'">{{ $journal->accepting_submissions ? 'Sedang menerima naskah' : 'Tidak menerima naskah' }}</x-badge>
@@ -78,7 +78,7 @@
         </x-panel>
 
         <x-panel title="Status dan tampilan">
-            <dl class="grid gap-5 p-5 sm:grid-cols-2">
+            <dl class="grid gap-5 p-panel sm:grid-cols-2">
                 <x-detail-item label="Status jurnal"><x-journal-status-badge :status="$journal->status" /></x-detail-item>
                 <x-detail-item label="Jurnal Unggulan" :value="$journal->is_featured ? 'Ya, tampil di beranda' : 'Tidak'" />
             </dl>

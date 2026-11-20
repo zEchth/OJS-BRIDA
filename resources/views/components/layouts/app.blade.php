@@ -30,7 +30,7 @@
 
     {{-- Garis kemajuan tipis saat berpindah halaman atau mengirim form --}}
     <div class="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5" aria-hidden="true">
-        <div class="h-full bg-gold shadow-[0_0_8px_rgb(199_129_26/0.7)] transition-[width,opacity] ease-out"
+        <div class="h-full bg-gold shadow-glow-gold transition-[width,opacity] ease-out"
              :class="navigating ? 'w-[85%] opacity-100 duration-[8000ms]' : 'w-0 opacity-0 duration-200'"></div>
     </div>
 
@@ -65,7 +65,7 @@
                         <x-icon :name="$item['icon']" class="h-[1.125rem] w-[1.125rem] shrink-0 transition duration-200 {{ $item['active'] ? 'text-gold' : 'text-white/60 group-hover:text-white' }}" />
                         <span class="flex-1">{{ $item['label'] }}</span>
                         @if ($item['badge'])
-                            <span class="rounded-full bg-gold px-2 py-0.5 text-[0.6875rem] font-bold tabular-nums text-ink">
+                            <span class="rounded-full bg-gold px-2 py-0.5 text-2xs font-bold tabular-nums text-ink">
                                 {{ $item['badge'] > 99 ? '99+' : $item['badge'] }}
                             </span>
                         @endif
@@ -74,7 +74,7 @@
                     <span class="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-white/40" title="Segera tersedia" aria-disabled="true">
                         <x-icon :name="$item['icon']" class="h-[1.125rem] w-[1.125rem] shrink-0" />
                         <span class="flex-1">{{ $item['label'] }}</span>
-                        <span class="rounded-full border border-white/15 px-2 py-0.5 text-[0.6875rem] font-semibold">Segera</span>
+                        <span class="rounded-full border border-white/15 px-2 py-0.5 text-2xs font-semibold">Segera</span>
                     </span>
                 @endif
             @endforeach
@@ -92,7 +92,7 @@
                  class="absolute bottom-full left-3 right-3 mb-2 max-h-80 origin-bottom overflow-y-auto rounded-xl border border-line-strong bg-white p-2 text-ink shadow-pop">
 
                 @if ($myAssignments->count() > 1)
-                    <p class="px-3 pb-1 pt-2 text-[0.6875rem] font-bold uppercase tracking-wide text-muted">Ganti peran</p>
+                    <p class="px-3 pb-1 pt-2 eyebrow font-bold text-muted">Ganti peran</p>
 
                     @foreach ($myAssignments as $a)
                         @php
@@ -151,7 +151,7 @@
     {{-- Area konten --}}
     <div class="lg:pl-64">
         <header class="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-cream/85 px-4 py-3.5 backdrop-blur-md transition-shadow duration-300 sm:gap-4 sm:px-6 sm:py-4"
-                :class="scrolled && 'shadow-[0_6px_16px_-12px_rgb(15_27_51/0.35)]'">
+                :class="scrolled && 'shadow-header'">
             <button type="button" class="rounded-md p-2 text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 lg:hidden" @click="sidebar = true" aria-label="Buka menu">
                 <x-icon name="menu" />
             </button>

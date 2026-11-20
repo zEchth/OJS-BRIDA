@@ -53,10 +53,10 @@
                 <x-slot:head>
                     <tr>
                         <th scope="col" class="px-5 py-3">Tahap</th>
-                        <th scope="col" class="px-3 py-3 text-right">Durasi<br><span class="font-medium normal-case tracking-normal text-ink/70">hari</span></th>
-                        <th scope="col" class="px-3 py-3 text-right">Ingatkan sebelum<br><span class="font-medium normal-case tracking-normal text-ink/70">hari, 0 = tidak</span></th>
-                        <th scope="col" class="px-3 py-3 text-right">Ulangi bila terlambat<br><span class="font-medium normal-case tracking-normal text-ink/70">tiap hari, 0 = tidak</span></th>
-                        <th scope="col" class="px-3 py-3 text-right">Batas perpanjangan<br><span class="font-medium normal-case tracking-normal text-ink/70">hari, kosong = bebas</span></th>
+                        <th scope="col" class="px-3 py-3 text-right">Durasi<br><span class="font-medium normal-case tracking-normal text-ink-soft">hari</span></th>
+                        <th scope="col" class="px-3 py-3 text-right">Ingatkan sebelum<br><span class="font-medium normal-case tracking-normal text-ink-soft">hari, 0 = tidak</span></th>
+                        <th scope="col" class="px-3 py-3 text-right">Ulangi bila terlambat<br><span class="font-medium normal-case tracking-normal text-ink-soft">tiap hari, 0 = tidak</span></th>
+                        <th scope="col" class="px-3 py-3 text-right">Batas perpanjangan<br><span class="font-medium normal-case tracking-normal text-ink-soft">hari, kosong = bebas</span></th>
                         <th scope="col" class="px-5 py-3 text-center">Aktif</th>
                     </tr>
                 </x-slot:head>
@@ -81,7 +81,7 @@
                                 <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sand text-xs font-bold tabular-nums text-ink ring-1 ring-inset ring-line" aria-hidden="true">{{ $loop->iteration }}</span>
                                 <div class="min-w-0">
                                     <p class="font-semibold text-ink">{{ $stage->label() }}</p>
-                                    <p class="text-xs text-ink/70">{{ $actors[$stage->value] ?? '' }}</p>
+                                    <p class="text-xs text-ink-soft">{{ $actors[$stage->value] ?? '' }}</p>
                                 </div>
                             </div>
                         </td>

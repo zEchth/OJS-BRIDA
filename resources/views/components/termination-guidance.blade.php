@@ -1,6 +1,6 @@
 {{-- components/termination-guidance.blade.php
      Panduan di modal Hentikan naskah: kapan penghentian diperlukan dan akibatnya. Dipakai di detail naskah EIC dan halaman Naskah Diterima Admin Jurnal. --}}
-<div class="space-y-3 text-xs text-ink/80">
+<div class="space-y-3 text-xs text-ink-soft">
     <div>
         <p class="font-semibold text-ink">Kapan penghentian diperlukan</p>
         <ul class="mt-1 list-disc space-y-0.5 pl-4">

@@ -20,7 +20,7 @@
                 / <a href="{{ route('journal.archive', $journal) }}" class="hover:text-ink">Arsip</a>
                 / <a href="{{ route('journal.issue', [$journal, $issue]) }}" class="hover:text-ink">{{ $issue->label() }}</a>
             @endif
-            / <span class="text-ink/70">Artikel</span>
+            / <span class="text-ink-soft">Artikel</span>
         </nav>
 
         <div class="grid gap-8 lg:grid-cols-3">
@@ -34,14 +34,14 @@
 
                     <div class="mt-6 flex flex-col gap-6 sm:flex-row">
                         @if ($journal->coverUrl())
-                            <img src="{{ $journal->coverUrl() }}" alt="Sampul {{ $journal->name }}" class="hidden h-auto w-44 shrink-0 self-start object-contain shadow-md sm:block">
+                            <img src="{{ $journal->coverUrl() }}" alt="Sampul {{ $journal->name }}" class="hidden h-auto w-44 shrink-0 self-start object-contain shadow-cover sm:block">
                         @else
                             <x-journal-cover :journal="$journal" size="lg" class="hidden sm:flex" />
                         @endif
                         <div class="min-w-0 flex-1">
-                            <h1 class="text-2xl font-bold uppercase leading-snug tracking-tight text-navy">{{ $submission->title }}</h1>
+                            <h1 class="text-2xl font-bold uppercase leading-snug tracking-tight text-ink">{{ $submission->title }}</h1>
                             @if ($submission->subtitle)
-                                <p class="mt-1 text-base text-ink/80">{{ $submission->subtitle }}</p>
+                                <p class="mt-1 text-base text-ink-soft">{{ $submission->subtitle }}</p>
                             @endif
 
                             <p class="mt-4 text-sm font-semibold text-ink">
@@ -54,9 +54,9 @@
                                 @if ($doiUrl)
                                     <div class="break-all"><dt class="inline font-bold text-ink">DOI:</dt> <dd class="inline"><a href="{{ $doiUrl }}" rel="noopener" class="text-info hover:underline">{{ $meta->doi }}</a></dd></div>
                                 @endif
-                                <div><dt class="inline font-bold text-ink">Diterbitkan:</dt> <dd class="inline text-ink/90">{{ \App\Support\Wita::date($submission->published_at, 'Y-m-d') }}</dd></div>
+                                <div><dt class="inline font-bold text-ink">Diterbitkan:</dt> <dd class="inline text-ink">{{ \App\Support\Wita::date($submission->published_at, 'Y-m-d') }}</dd></div>
                                 @if ($pageRange)
-                                    <div><dt class="inline font-bold text-ink">Halaman:</dt> <dd class="inline text-ink/90">{{ $pageRange }}</dd></div>
+                                    <div><dt class="inline font-bold text-ink">Halaman:</dt> <dd class="inline text-ink">{{ $pageRange }}</dd></div>
                                 @endif
                             </dl>
 
@@ -107,25 +107,25 @@
                         <div class="rounded-b-xl border border-t-0 border-l-8 border-line-strong border-l-navy bg-white p-6 sm:p-8">
                             @if ($submission->abstract)
                                 <div x-show="tab === 'abstrak'" role="tabpanel">
-                                    <h2 class="text-xl font-bold text-navy">Abstrak</h2>
-                                    <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink/90">{{ $submission->abstract }}</p>
+                                    <h2 class="text-xl font-bold tracking-tight text-ink">Abstrak</h2>
+                                    <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink">{{ $submission->abstract }}</p>
                                 </div>
                             @endif
                             @if (filled($meta?->references_text))
                                 <div x-show="tab === 'referensi'" @if ($submission->abstract) x-cloak @endif role="tabpanel">
-                                    <h2 class="text-xl font-bold text-navy">Daftar pustaka</h2>
-                                    <div class="mt-3 whitespace-pre-line text-sm leading-loose text-ink/90">{{ $meta->references_text }}</div>
+                                    <h2 class="text-xl font-bold tracking-tight text-ink">Daftar pustaka</h2>
+                                    <div class="mt-3 whitespace-pre-line text-sm leading-loose text-ink">{{ $meta->references_text }}</div>
                                 </div>
                             @endif
                             @if ($biographies->isNotEmpty())
                                 <div x-show="tab === 'biografi'" x-cloak role="tabpanel">
-                                    <h2 class="text-xl font-bold text-navy">Biografi penulis</h2>
+                                    <h2 class="text-xl font-bold tracking-tight text-ink">Biografi penulis</h2>
                                     <ul class="mt-3 space-y-4 text-sm">
                                         @foreach ($submission->contributors as $author)
                                             <li>
-                                                <p><span class="font-bold text-ink">{{ $author->author_name }}</span>@if ($author->affiliation)<span class="text-ink/80">, {{ $author->affiliation }}</span>@endif</p>
+                                                <p><span class="font-bold text-ink">{{ $author->author_name }}</span>@if ($author->affiliation)<span class="text-ink-soft">, {{ $author->affiliation }}</span>@endif</p>
                                                 @if (isset($countries[$author->country]))
-                                                    <p class="mt-0.5 text-ink/80">Asal penulis: {{ $countries[$author->country] }}</p>
+                                                    <p class="mt-0.5 text-ink-soft">Asal penulis: {{ $countries[$author->country] }}</p>
                                                 @endif
                                                 @if ($author->orcid)
                                                     <p class="mt-0.5"><a href="https://orcid.org/{{ $author->orcid }}" rel="noopener" class="text-info hover:underline">ORCID {{ $author->orcid }}</a></p>
@@ -137,9 +137,9 @@
                             @endif
                             @if ($licenseName)
                                 <div x-show="tab === 'lisensi'" x-cloak role="tabpanel">
-                                    <h2 class="text-xl font-bold text-navy">Lisensi</h2>
+                                    <h2 class="text-xl font-bold tracking-tight text-ink">Lisensi</h2>
                                     @if ($copyrightNotice)
-                                        <p class="mt-3 text-sm text-ink/90">{{ $copyrightNotice }}</p>
+                                        <p class="mt-3 text-sm text-ink">{{ $copyrightNotice }}</p>
                                     @endif
                                     <p class="mt-3 text-sm">Artikel ini diterbitkan di bawah lisensi <a href="{{ $meta->license_url }}" rel="noopener license" class="font-semibold text-info hover:underline">{{ $licenseName }}</a>.</p>
                                 </div>
@@ -150,8 +150,8 @@
 
                 <section id="kutip" class="rounded-xl border border-l-8 border-line-strong border-l-navy bg-white p-6 sm:p-8"
                          x-data="{ copied: false, copy() { navigator.clipboard?.writeText(this.$refs.apa.innerText).then(() => { this.copied = true; setTimeout(() => this.copied = false, 2000); }); } }">
-                    <h2 class="text-xl font-bold text-navy">Cara mengutip</h2>
-                    <p x-ref="apa" class="mt-3 break-words text-sm leading-relaxed text-ink/90">{{ $apa }}</p>
+                    <h2 class="text-xl font-bold tracking-tight text-ink">Cara mengutip</h2>
+                    <p x-ref="apa" class="mt-3 break-words text-sm leading-relaxed text-ink">{{ $apa }}</p>
                     <div class="mt-4 flex flex-wrap items-center gap-2">
                         <x-button type="button" variant="outline" size="sm" @click="copy()">
                             <span x-show="! copied">Salin APA</span><span x-show="copied" x-cloak>Tersalin</span>
@@ -163,8 +163,8 @@
 
                 @if ($similar->isNotEmpty())
                     <section>
-                        <h2 class="text-xl font-bold text-navy">Artikel terkait</h2>
-                        <ul class="mt-4 list-disc space-y-3 pl-5 text-sm leading-relaxed text-ink/90 marker:text-navy">
+                        <h2 class="text-xl font-bold tracking-tight text-ink">Artikel terkait</h2>
+                        <ul class="mt-4 list-disc space-y-3 pl-5 text-sm leading-relaxed text-ink marker:text-navy">
                             @foreach ($similar as $related)
                                 <li>
                                     {{ $related->contributors->pluck('author_name')->filter()->implode(', ') }},
@@ -182,7 +182,7 @@
             <div class="space-y-4">
                 @if ($keywords->isNotEmpty())
                     <section class="rounded-xl border border-line-strong bg-white p-5">
-                        <h2 class="border-b-2 border-navy pb-2 text-lg font-bold text-navy">Kata kunci</h2>
+                        <h2 class="border-b-2 border-navy pb-2 text-lg font-bold tracking-tight text-ink">Kata kunci</h2>
                         <div class="mt-3 flex flex-wrap gap-2">
                             @foreach ($keywords as $keyword)
                                 <a href="{{ route('portal', ['type' => 'artikel', 'q' => $keyword, 'jurnal' => $journal->slug]) }}"
