@@ -27,7 +27,7 @@
 @endphp
 
 <x-layouts.public title="Pencarian">
-    <div class="mx-auto max-w-5xl px-6">
+    <div class="mx-auto max-w-5xl px-page">
         <nav class="py-5 text-sm text-muted">
             <a href="{{ route('home') }}" class="hover:text-ink">Beranda</a>
             / {{ $searched ? 'Hasil Pencarian' : 'Pencarian' }}

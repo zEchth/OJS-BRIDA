@@ -126,6 +126,20 @@
     }
 }
 
+/* Jarak kiri-kanan isi halaman publik (beranda, halaman jurnal, banner jurnal, pencarian, halaman portal).
+   Navbar dan footer tetap px-6 sehingga isi sedikit menjorok dari logo. 24px di ponsel, 40px di sm, 64px di lg. */
+@utility px-page {
+    padding-inline: calc(var(--spacing) * 6);
+
+    @variant sm {
+        padding-inline: calc(var(--spacing) * 10);
+    }
+
+    @variant lg {
+        padding-inline: calc(var(--spacing) * 16);
+    }
+}
+
 /* Posisi sticky tepat di bawah bilah berkas naskah (yang sendiri sticky di top-24).
    Tinggi bilah berkas diukur langsung ke --sticky-file-bar oleh halaman naskah; jarak 8px di antara keduanya. */
 @utility top-below-file-bar {

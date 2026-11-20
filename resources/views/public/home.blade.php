@@ -11,7 +11,7 @@
 <x-layouts.public title="Beranda">
     {{-- Pembuka --}}
     <section class="border-b border-line-strong">
-        <div class="mx-auto grid max-w-7xl gap-10 px-6 pb-14 pt-14 lg:grid-cols-3 lg:items-end lg:gap-16">
+        <div class="mx-auto grid max-w-7xl gap-10 px-page pb-14 pt-14 lg:grid-cols-3 lg:items-end lg:gap-16">
             <div class="lg:col-span-2">
                 <p class="eyebrow font-semibold text-gold-dark {{ $enter }}">BRIDA Kota Makassar</p>
                 <h1 class="mt-3 max-w-3xl text-4xl font-bold tracking-tight text-ink sm:text-5xl {{ $enter }}" style="animation-delay: 80ms">
@@ -51,7 +51,7 @@
     </section>
 
     {{-- Direktori jurnal --}}
-    <section class="mx-auto max-w-7xl px-6 pt-16 sm:pt-20">
+    <section class="mx-auto max-w-7xl px-page pt-16 sm:pt-20">
         <div class="flex flex-wrap items-baseline justify-between gap-3" data-reveal>
             <h2 class="text-2xl font-bold tracking-tight text-ink">Jurnal</h2>
             <a href="{{ route('portal', ['type' => 'jurnal']) }}" class="group text-sm font-semibold text-gold-dark hover:underline">Cari jurnal <span class="{{ $arrow }}">→</span></a>
@@ -107,7 +107,7 @@
     </section>
 
     {{-- Artikel terbaru per jurnal --}}
-    <section class="mx-auto max-w-7xl px-6 pb-36 pt-20 sm:pb-44 sm:pt-24">
+    <section class="mx-auto max-w-7xl px-page pb-36 pt-20 sm:pb-44 sm:pt-24">
         <div class="flex flex-wrap items-baseline justify-between gap-3" data-reveal>
             <h2 class="text-2xl font-bold tracking-tight text-ink">Artikel terbaru</h2>
             <a href="{{ route('portal', ['type' => 'artikel', 'sort' => 'terbaru']) }}" class="group text-sm font-semibold text-gold-dark hover:underline">Semua artikel <span class="{{ $arrow }}">→</span></a>

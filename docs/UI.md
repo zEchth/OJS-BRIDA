@@ -101,7 +101,8 @@ Pengecualian yang disengaja: tabel tepat di bawah form cari/filter memakai `mt-4
 | `shadow-btn-navy`, `-gold`, `-danger` (+ `-hover`) | Hanya di `x-button` |
 | `shadow-glow-gold` | Titik penanda aktif di sidebar |
 | `shadow-xs` / `shadow-sm` | Kontrol form, tombol outline, kartu login, kolom cari, toggle |
-- Lebar konten publik: `max-w-7xl px-6` (sejajar header dan footer) untuk beranda, semua halaman jurnal, dan banner jurnal; `max-w-5xl` untuk pencarian `/cari`; `max-w-3xl` sampai `max-w-4xl` untuk halaman baca tanpa sidebar (detail pengumuman, halaman portal) dan form. Halaman dalam memakai `py-10`.
+- Jarak kiri-kanan isi halaman publik: utilitas `px-page` (24px di ponsel, 40px di `sm`, 64px di `lg`), dipakai di semua kontainer isi termasuk banner jurnal; navbar dan footer tetap `px-6` sehingga isi sedikit menjorok dari logo.
+- Lebar konten publik: `max-w-7xl` (kotak luarnya sama dengan header dan footer) untuk beranda, semua halaman jurnal, dan banner jurnal; `max-w-5xl` untuk pencarian `/cari`; `max-w-3xl` sampai `max-w-4xl` untuk halaman baca tanpa sidebar (detail pengumuman, halaman portal) dan form. Halaman dalam memakai `py-10`.
 - Kotak di halaman publik: `rounded-xl border border-line-strong bg-white` dengan `p-panel` (20px di ponsel), naik ke `sm:p-6` untuk kotak isi atau `sm:p-8` untuk kotak baca. Tidak ada kotak bersudut tajam.
 - Judul daftar di dalam kotak (mis. "Artikel" di halaman edisi dan Rilisan terbaru): `h2 text-base font-bold tracking-tight`, bukan label berlatar.
 - Aksi di halaman publik memakai `x-button` (galley PDF = `primary` atau `outline`, Kutip = `outline`, ukuran `xs` di kartu artikel). Merah (`bad`) tidak dipakai untuk unduh.

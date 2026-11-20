@@ -12,7 +12,7 @@
 <x-layouts.public :title="$journal->name" :journal="$journal">
     <x-journal-banner :journal="$journal" />
 
-    <div class="mx-auto max-w-7xl px-6 py-10">
+    <div class="mx-auto max-w-7xl px-page py-10">
         <section class="grid gap-6 rounded-xl bg-navy p-panel text-white sm:p-8 lg:grid-cols-3 animate-fade-up motion-reduce:animate-none">
             <div class="min-w-0 lg:col-span-2">
                 <span class="inline-block rounded-full bg-gold px-3 py-1 text-xs font-semibold text-ink">{{ $journal->abbreviation ?: $journal->name }}</span>

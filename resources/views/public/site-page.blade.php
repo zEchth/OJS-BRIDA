@@ -1,5 +1,5 @@
 <x-layouts.public :title="$title">
-    <div class="mx-auto max-w-4xl px-6 py-10">
+    <div class="mx-auto max-w-4xl px-page py-10">
         <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{{ $title }}</h1>
         <div class="mt-2 h-1 w-14 rounded-full bg-gold" aria-hidden="true"></div>
         @if ($since)
