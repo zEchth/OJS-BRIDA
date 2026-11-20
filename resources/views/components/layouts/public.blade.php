@@ -140,11 +140,25 @@
                 <p class="mt-6 text-sm font-medium">BRIDA KOTA MAKASSAR</p>
             </div>
             <div>
+                @php
+                    $contact   = \App\Models\SiteContact::current();
+                    $linkClass = 'underline-offset-4 transition hover:text-white hover:underline focus:outline-none focus-visible:text-white focus-visible:underline';
+                @endphp
                 <h4 class="text-xs font-bold uppercase tracking-wide">Kontak</h4>
-                <p class="mt-4 max-w-md text-sm leading-relaxed text-white/80">
-                    Jl. Ahmad Yani No 2 Kecamatan Ujung Pandang, Kota Makassar, Sulawesi Selatan.<br>
-                    <a href="mailto:balitbangdamks@gmail.com" class="underline-offset-4 transition hover:text-white hover:underline focus:outline-none focus-visible:text-white focus-visible:underline">balitbangdamks@gmail.com</a>
-                </p>
+                <address class="mt-4 max-w-md space-y-2 text-sm not-italic leading-relaxed text-white/80">
+                    @if (filled($contact->address))
+                        <p class="whitespace-pre-line">{{ $contact->address }}</p>
+                    @endif
+                    @if (filled($contact->email))
+                        <p><a href="mailto:{{ $contact->email }}" class="{{ $linkClass }}">{{ $contact->email }}</a></p>
+                    @endif
+                    @if ($contact->phoneHref())
+                        <p><a href="tel:{{ $contact->phoneHref() }}" class="{{ $linkClass }}">{{ $contact->phone }}</a></p>
+                    @endif
+                    @if (filled($contact->service_hours))
+                        <p>{{ $contact->service_hours }}</p>
+                    @endif
+                </address>
             </div>
         </div>
 

@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.20  (tautan sidebar jurnal)
+-- Versi   : 3.21  (kontak portal)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,8 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.21 Tabel baru site_contacts (kontak portal di footer halaman publik: alamat, email, telepon dan jam layanan
+--       opsional; satu baris dibuat oleh migration dengan isi footer sebelumnya, diubah Admin Sistem di Halaman Portal).
 -- v3.20 Tabel baru journal_links (logo bertautan sidebar publik jurnal: kelompok indexing "Diindeks oleh" dan tools).
 -- v3.19 site_pages: tambah effective_at (tanggal berlaku Kebijakan Privasi) dan baris slug kebijakan-privasi (draf,
 --       nonaktif). users: tambah privacy_accepted_at (waktu persetujuan Kebijakan Privasi). Tidak ada tabel baru.
@@ -411,6 +413,18 @@ CREATE TABLE `site_pages` (
   `updated_at` TIMESTAMP NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `spages_slug_unique` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Kontak portal di footer semua halaman publik. Tepat satu baris (dibuat migration, tanpa rute tambah/hapus).
+CREATE TABLE `site_contacts` (
+  `id`            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `address`       VARCHAR(500)    NOT NULL,
+  `email`         VARCHAR(150)    NOT NULL,
+  `phone`         VARCHAR(50)     NULL COMMENT 'Opsional; tampil sebagai tautan tel:',
+  `service_hours` VARCHAR(150)    NULL COMMENT 'Opsional, teks bebas mis. Senin-Jumat 08.00-16.00 WITA',
+  `created_at`    TIMESTAMP       NULL,
+  `updated_at`    TIMESTAMP       NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE `journal_links` (

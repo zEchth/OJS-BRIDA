@@ -45,4 +45,25 @@
             </table>
         </div>
     </x-panel>
+
+    {{-- Kontak portal: tampil di footer semua halaman publik (portal dan jurnal) --}}
+    <x-panel class="mt-stack" title="Kontak portal" subtitle="Tampil di footer semua halaman publik. Telepon dan jam layanan disembunyikan bila kosong.">
+        <form method="POST" action="{{ route('admin.site-contact.update') }}" class="grid gap-5 p-panel sm:grid-cols-2">
+            @csrf
+            @method('PUT')
+
+            <div class="sm:col-span-2">
+                <x-textarea name="address" label="Alamat" rows="2" maxlength="500" required :value="$contact->address" />
+            </div>
+            <x-input name="email" type="email" label="Email" maxlength="150" required :value="$contact->email" />
+            <x-input name="phone" type="tel" label="Telepon" maxlength="50" placeholder="(0411) 123456" :value="$contact->phone" hint="Opsional." />
+            <div class="sm:col-span-2">
+                <x-input name="service_hours" label="Jam layanan" maxlength="150" placeholder="Senin–Jumat, 08.00–16.00 WITA" :value="$contact->service_hours" hint="Opsional." />
+            </div>
+
+            <div class="flex justify-end border-t border-line pt-4 sm:col-span-2">
+                <x-button type="submit" variant="gold">Simpan kontak</x-button>
+            </div>
+        </form>
+    </x-panel>
 </x-layouts.app>

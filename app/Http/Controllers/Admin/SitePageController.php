@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\JournalTemplate;
+use App\Models\SiteContact;
 use App\Models\SitePage;
 use App\Models\User;
 use App\Support\RichText;
@@ -16,7 +17,10 @@ class SitePageController extends Controller
 {
     public function index(): View
     {
-        return view('admin.site-pages.index', ['pages' => SitePage::orderBy('sort_order')->orderBy('id')->get()]);
+        return view('admin.site-pages.index', [
+            'pages'   => SitePage::orderBy('sort_order')->orderBy('id')->get(),
+            'contact' => SiteContact::current(),
+        ]);
     }
 
     public function show(SitePage $sitePage): View

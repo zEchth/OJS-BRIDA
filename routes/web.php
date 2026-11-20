@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AssignmentController;
 use App\Http\Controllers\Admin\JournalController as AdminJournalController;
 use App\Http\Controllers\Admin\RoleController as AdminRoleController;
+use App\Http\Controllers\Admin\SiteContactController as AdminSiteContactController;
 use App\Http\Controllers\Admin\SitePageController as AdminSitePageController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ArticleController;
@@ -223,6 +224,7 @@ Route::prefix('admin')
         Route::get('site-pages', [AdminSitePageController::class, 'index'])->name('site-pages.index');
         Route::get('site-pages/{sitePage}', [AdminSitePageController::class, 'show'])->name('site-pages.show');
         Route::put('site-pages/{sitePage}', [AdminSitePageController::class, 'update'])->name('site-pages.update');
+        Route::put('site-contact', [AdminSiteContactController::class, 'update'])->name('site-contact.update');
 
         // Ringkasan peran
         Route::get('roles', [AdminRoleController::class, 'index'])->name('roles.index');
