@@ -12,7 +12,7 @@
 @endphp
 
 <aside class="space-y-4">
-    <section class="rounded-xl border border-line-strong bg-white p-5">
+    <section class="rounded-xl border border-line-strong bg-white p-panel" data-reveal style="--reveal-delay: 0ms">
         <h2 class="border-b-2 border-navy pb-2 text-lg font-bold tracking-tight text-ink">Acreditation</h2>
         @if ($accreditation)
             <p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
@@ -32,9 +32,9 @@
         @endif
     </section>
 
-    <x-journal-link-group :links="$links->get(\App\Models\JournalLink::GROUP_INDEXING)" :title="\App\Models\JournalLink::groups()[\App\Models\JournalLink::GROUP_INDEXING]" />
+    <x-journal-link-group delay="90" :links="$links->get(\App\Models\JournalLink::GROUP_INDEXING)" :title="\App\Models\JournalLink::groups()[\App\Models\JournalLink::GROUP_INDEXING]" />
 
-    <section class="rounded-xl border border-line-strong bg-white p-5">
+    <section class="rounded-xl border border-line-strong bg-white p-panel" data-reveal style="--reveal-delay: 90ms">
         <h2 class="border-b-2 border-navy pb-2 text-lg font-bold tracking-tight text-ink">Quick Menu</h2>
         @if ($menu->isEmpty())
             <p class="mt-3 text-sm text-muted">Belum ada halaman.</p>
@@ -54,7 +54,7 @@
     </section>
 
     @if ($templates->isNotEmpty())
-        <section class="rounded-xl border border-line-strong bg-white p-5">
+        <section class="rounded-xl border border-line-strong bg-white p-panel" data-reveal style="--reveal-delay: 180ms">
             <h2 class="border-b-2 border-navy pb-2 text-lg font-bold tracking-tight text-ink">Template Manuskrip</h2>
             <ul class="mt-3 space-y-2">
                 @foreach ($templates as $template)
@@ -70,5 +70,5 @@
         </section>
     @endif
 
-    <x-journal-link-group :links="$links->get(\App\Models\JournalLink::GROUP_TOOLS)" :title="\App\Models\JournalLink::groups()[\App\Models\JournalLink::GROUP_TOOLS]" />
+    <x-journal-link-group delay="270" :links="$links->get(\App\Models\JournalLink::GROUP_TOOLS)" :title="\App\Models\JournalLink::groups()[\App\Models\JournalLink::GROUP_TOOLS]" />
 </aside>

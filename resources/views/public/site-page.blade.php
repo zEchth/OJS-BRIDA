@@ -1,6 +1,6 @@
 <x-layouts.public :title="$title">
-    <div class="mx-auto max-w-4xl px-6 py-12">
-        <h1 class="text-3xl font-bold tracking-tight text-ink">{{ $title }}</h1>
+    <div class="mx-auto max-w-4xl px-6 py-10">
+        <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{{ $title }}</h1>
         <div class="mt-2 h-1 w-14 rounded-full bg-gold" aria-hidden="true"></div>
         @if ($since)
             <p class="mt-3 text-sm text-muted">Berlaku sejak {{ \App\Support\Wita::date($since, 'j F Y') }}</p>
@@ -14,13 +14,13 @@
         @endif
 
         @if ($journals !== null)
-            <section class="mt-12" aria-labelledby="daftar-akreditasi">
+            <section class="mt-12" aria-labelledby="daftar-akreditasi" data-reveal>
                 <h2 id="daftar-akreditasi" class="text-lg font-bold tracking-tight text-ink">Jurnal Terakreditasi</h2>
 
                 @if ($journals->isEmpty())
                     <p class="mt-4 rounded-lg border border-dashed border-line-strong px-4 py-10 text-center text-sm text-muted">Belum ada jurnal dengan peringkat akreditasi.</p>
                 @else
-                    <div class="mt-4 overflow-x-auto border border-line-strong bg-white">
+                    <div class="mt-4 overflow-x-auto rounded-xl border border-line-strong bg-white">
                         <table class="w-full text-left text-sm">
                             <thead class="bg-sand eyebrow font-bold text-ink-soft">
                                 <tr>

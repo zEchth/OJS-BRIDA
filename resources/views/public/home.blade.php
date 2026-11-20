@@ -35,7 +35,7 @@
                     @foreach ([['journals', 'Jurnal aktif', 'book-open'], ['articles', 'Artikel terbit', 'file-text'], ['issues', 'Edisi terbit', 'layers']] as $index => [$key, $label, $icon])
                         <div class="group flex flex-col gap-3 px-4 py-5 transition-colors duration-300 hover:bg-gold-soft/40 sm:px-panel lg:flex-row lg:items-center lg:gap-4 {{ $enter }}"
                              style="animation-delay: {{ 380 + $index * 90 }}ms">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gold-soft text-gold-dark ring-1 ring-inset ring-gold/25 transition duration-300 motion-safe:group-hover:scale-110" aria-hidden="true">
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sand text-ink ring-1 ring-inset ring-line-strong transition duration-300 motion-safe:group-hover:scale-110" aria-hidden="true">
                                 <x-icon :name="$icon" class="h-5 w-5" />
                             </span>
                             <div class="min-w-0">
@@ -62,43 +62,43 @@
                 Jurnal akan tampil di sini setelah diaktifkan oleh admin.
             </x-empty-state>
         @else
-            <ul class="mt-5 divide-y divide-line border-y border-line-strong">
+            {{-- Dua kolom di layar md ke atas supaya baris jurnal tidak menyisakan ruang kosong di kanan; satu kolom di ponsel --}}
+            <ul class="mt-5 grid border-t border-line-strong md:grid-cols-2 md:gap-x-12">
                 @foreach ($journals as $index => $journal)
                     @php $latestIssue = $latestIssues[$journal->id] ?? null; @endphp
-                    <li class="group flex gap-5 py-5" data-reveal style="--reveal-delay: {{ min($index, 5) * 70 }}ms">
+                    <li class="group flex gap-5 border-b border-line py-5" data-reveal style="--reveal-delay: {{ min($index, 5) * 70 }}ms">
                         <a href="{{ route('journal.home', ['journal' => $journal]) }}" class="shrink-0" tabindex="-1" aria-hidden="true">
                             <x-journal-cover :journal="$journal" size="sm" class="transition duration-300 motion-safe:group-hover:-translate-y-1 group-hover:shadow-cover-hover" />
                         </a>
 
-                        <div class="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:gap-8">
-                            <div class="min-w-0 flex-1">
-                                @if ($journal->is_featured)
-                                    <p class="eyebrow mb-1 font-semibold text-gold-dark">Unggulan</p>
-                                @endif
-                                <h3 class="text-lg font-bold leading-snug tracking-tight text-ink">
-                                    <a href="{{ route('journal.home', ['journal' => $journal]) }}" class="underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 group-hover:text-gold-dark hover:decoration-gold">{{ $journal->name }}</a>
-                                </h3>
-                                @if ($journal->description)
-                                    <p class="mt-1.5 line-clamp-2 max-w-3xl text-sm leading-relaxed text-ink-soft">{{ $journal->description }}</p>
-                                @endif
-                                <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-                                    @if ($journal->eissn)
-                                        <span>e-ISSN {{ $journal->eissn }}</span>
+                        <div class="min-w-0 flex-1">
+                            @if ($journal->is_featured || $journal->accreditation)
+                                <div class="mb-1.5 flex flex-wrap items-center gap-2">
+                                    @if ($journal->is_featured)
+                                        <span class="eyebrow font-semibold text-gold-dark">Unggulan</span>
                                     @endif
-                                    @if ($journal->issn)
-                                        <span>p-ISSN {{ $journal->issn }}</span>
+                                    @if ($journal->accreditation)
+                                        <x-badge tone="warn">{{ $journal->accreditation }}</x-badge>
                                     @endif
-                                    @if ($latestIssue)
-                                        <a href="{{ route('journal.issue', ['journal' => $journal, 'issue' => $latestIssue->id]) }}" class="font-medium text-info hover:underline">Terbitan terbaru: {{ $latestIssue->label() }}</a>
-                                    @endif
-                                </p>
-                            </div>
-
-                            @if ($journal->accreditation)
-                                <div class="shrink-0">
-                                    <x-badge tone="warn">{{ $journal->accreditation }}</x-badge>
                                 </div>
                             @endif
+                            <h3 class="text-lg font-bold leading-snug tracking-tight text-ink">
+                                <a href="{{ route('journal.home', ['journal' => $journal]) }}" class="underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 group-hover:text-gold-dark hover:decoration-gold">{{ $journal->name }}</a>
+                            </h3>
+                            @if ($journal->description)
+                                <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-soft">{{ $journal->description }}</p>
+                            @endif
+                            <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                                @if ($journal->eissn)
+                                    <span>e-ISSN {{ $journal->eissn }}</span>
+                                @endif
+                                @if ($journal->issn)
+                                    <span>p-ISSN {{ $journal->issn }}</span>
+                                @endif
+                                @if ($latestIssue)
+                                    <a href="{{ route('journal.issue', ['journal' => $journal, 'issue' => $latestIssue->id]) }}" class="font-medium text-info hover:underline">Terbitan terbaru: {{ $latestIssue->label() }}</a>
+                                @endif
+                            </p>
                         </div>
                     </li>
                 @endforeach

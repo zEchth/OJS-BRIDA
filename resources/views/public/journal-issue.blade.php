@@ -1,7 +1,7 @@
 <x-layouts.public :title="$issue->label().' · '.$journal->name" :journal="$journal">
     <x-journal-banner :journal="$journal" />
 
-    <div class="mx-auto max-w-6xl px-6 py-10">
+    <div class="mx-auto max-w-7xl px-6 py-10">
         <nav class="mb-6 text-sm text-muted" aria-label="Breadcrumb">
             <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">Home</a>
             / <a href="{{ route('journal.archive', $journal) }}" class="hover:text-ink">Arsip</a>
@@ -9,11 +9,11 @@
         </nav>
 
         <div class="grid gap-6 lg:grid-cols-3">
-            <section class="min-w-0 rounded-xl border border-line-strong bg-white p-5 sm:p-6 lg:col-span-2">
+            <section class="min-w-0 rounded-xl border border-line-strong bg-white p-panel sm:p-6 lg:col-span-2 animate-fade-up motion-reduce:animate-none">
                 <div class="flex items-start gap-5">
                     <x-issue-cover :issue="$issue" :journal="$journal" size="md" />
                     <div>
-                        <h1 class="text-lg font-bold tracking-tight text-ink">{{ $issue->label() }}</h1>
+                        <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{{ $issue->label() }}</h1>
                         @if ($issue->title)
                             <p class="mt-1 text-sm text-ink-soft">{{ $issue->title }}</p>
                         @endif
@@ -23,7 +23,7 @@
                     </div>
                 </div>
 
-                <span class="mt-5 inline-block rounded-lg bg-navy px-3 py-1.5 text-xs font-semibold text-white">Artikel</span>
+                <h2 class="mt-6 text-base font-bold tracking-tight text-ink">Artikel</h2>
 
                 <div class="mt-3 space-y-3">
                     @forelse ($articles as $item)

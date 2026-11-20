@@ -7,8 +7,8 @@
 @endphp
 
 @if ($inJournal)
-    <article class="rounded-xl border border-line-strong bg-cream/60 p-4">
-        <h3 class="text-sm font-bold uppercase leading-snug text-ink">
+    <article class="rounded-xl border border-line-strong bg-cream/60 p-4" data-reveal>
+        <h3 class="text-base font-bold leading-snug tracking-tight text-ink">
             <a href="{{ route('journal.article', [$submission->journal, $submission->id]) }}" class="hover:underline">{{ $submission->title }}</a>
         </h3>
 
@@ -21,21 +21,21 @@
         @endif
 
         @foreach ($submission->publicGalleys as $galley)
-            <a href="{{ route('journal.article.download', [$submission->journal, $submission->id, $galley->id]) }}"
-               class="mr-2 mt-3 inline-block rounded-md bg-bad px-4 py-1.5 text-xs font-bold text-white transition hover:opacity-90">{{ $galley->label ?: 'PDF' }}</a>
+            <x-button size="xs" class="mr-2 mt-3" :href="route('journal.article.download', [$submission->journal, $submission->id, $galley->id])">
+                <x-icon name="download" class="h-3.5 w-3.5" /> {{ $galley->label ?: 'PDF' }}
+            </x-button>
         @endforeach
-        <a href="{{ route('journal.article', [$submission->journal, $submission->id]) }}#kutip"
-           class="mt-3 inline-block rounded-md border border-line-strong bg-white px-4 py-1.5 text-xs font-bold text-navy transition hover:border-gold">Kutip</a>
+        <x-button variant="outline" size="xs" class="mt-3" :href="route('journal.article', [$submission->journal, $submission->id]).'#kutip'">Kutip</x-button>
 
         @if ($pages)
             <p class="mt-3 text-right text-xs text-muted">{{ $pages }}</p>
         @endif
     </article>
 @else
-    <article class="rounded-lg border border-line-strong bg-white px-4 py-3.5 sm:px-5">
+    <article class="rounded-lg border border-line-strong bg-white px-4 py-3.5 sm:px-5" data-reveal>
         <div class="flex flex-wrap items-center justify-between gap-2">
             @if ($showJournal)
-                <a href="{{ route('journal.home', ['journal' => $submission->journal->slug]) }}" class="text-xs font-semibold text-gold hover:text-gold-dark">
+                <a href="{{ route('journal.home', ['journal' => $submission->journal->slug]) }}" class="text-xs font-semibold text-gold-dark hover:underline">
                     {{ $submission->journal->name }}
                 </a>
             @else
@@ -67,13 +67,13 @@
         <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
             <p class="text-xs text-muted">{{ $submission->metadata?->doi ? 'DOI: '.$submission->metadata->doi : 'DOI belum tersedia' }}</p>
 
-            <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <div class="flex flex-wrap gap-2">
                 @foreach ($submission->publicGalleys as $galley)
-                    <a href="{{ route('journal.article.download', [$submission->journal, $submission->id, $galley->id]) }}"
-                       class="rounded-md border border-line-strong bg-white px-4 py-2 text-navy transition hover:border-gold">Unduh {{ $galley->label ?: 'PDF' }}</a>
+                    <x-button variant="outline" size="xs" :href="route('journal.article.download', [$submission->journal, $submission->id, $galley->id])">
+                        <x-icon name="download" class="h-3.5 w-3.5" /> Unduh {{ $galley->label ?: 'PDF' }}
+                    </x-button>
                 @endforeach
-                <a href="{{ route('journal.article', [$submission->journal, $submission->id]) }}#kutip"
-                   class="rounded-md border border-line-strong bg-white px-4 py-2 text-navy transition hover:border-gold">Kutip</a>
+                <x-button variant="outline" size="xs" :href="route('journal.article', [$submission->journal, $submission->id]).'#kutip'">Kutip</x-button>
             </div>
         </div>
     </article>

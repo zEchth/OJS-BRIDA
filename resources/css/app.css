@@ -203,7 +203,8 @@
     animation: slide-in 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
     animation-delay: calc(var(--i, 0) * 80ms);
 }
-.reveal-ready [data-reveal]:not(.is-revealed) .slide-in {
+.reveal-ready [data-reveal]:not(.is-revealed) .slide-in,
+.reveal-ready [data-reveal]:not(.is-revealed) .flow-step {
     animation: none;
 }
 

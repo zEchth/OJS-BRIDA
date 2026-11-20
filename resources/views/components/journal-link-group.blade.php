@@ -1,10 +1,10 @@
 {{-- components/journal-link-group.blade.php
      Satu kelompok logo bertautan di sidebar publik jurnal. Tidak tampil bila kosong.
-     Props : links (koleksi JournalLink aktif, atau null), title. --}}
-@props(['links' => null, 'title'])
+     Props : links (koleksi JournalLink aktif, atau null), title, delay (ms jeda muncul saat digulir). --}}
+@props(['links' => null, 'title', 'delay' => 0])
 
 @if ($links && $links->isNotEmpty())
-    <section class="rounded-xl border border-line-strong bg-white p-5">
+    <section class="rounded-xl border border-line-strong bg-white p-panel" data-reveal style="--reveal-delay: {{ (int) $delay }}ms">
         <h2 class="border-b-2 border-navy pb-2 text-lg font-bold tracking-tight text-ink">{{ $title }}</h2>
         <ul class="mt-3 grid grid-cols-2 gap-2">
             @foreach ($links as $link)

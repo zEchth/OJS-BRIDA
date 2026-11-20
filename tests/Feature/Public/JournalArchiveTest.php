@@ -143,7 +143,7 @@ it('menampilkan hanya artikel edisi terbaru di tab Rilisan Terbaru beranda jurna
         ->assertSee('Current Issue:')
         ->assertSee('Artikel Edisi Baru')
         ->assertDontSee('Artikel Edisi Lama')
-        ->assertSee('Lihat Semua Rilisan');
+        ->assertSee('Lihat semua rilisan');
 });
 
 function articleWithGalley(Issue $issue, bool $public = true, string $title = 'Artikel Berkas'): array

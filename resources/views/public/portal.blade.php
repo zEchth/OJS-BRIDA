@@ -33,8 +33,8 @@
             / {{ $searched ? 'Hasil Pencarian' : 'Pencarian' }}
         </nav>
 
-        <section class="mx-auto max-w-3xl py-4 text-center">
-            <h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        <section class="mx-auto max-w-3xl py-4 text-center animate-fade-up motion-reduce:animate-none">
+            <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
                 {{ $searched ? 'Hasil Pencarian' : 'Halaman Pencarian' }}
             </h1>
 
@@ -79,7 +79,7 @@
                 @if ($type === 'penulis' && $authors->isNotEmpty())
                     <div class="mb-8 space-y-3">
                         @foreach ($authors as $author)
-                            <div class="flex items-center gap-4 rounded-xl border border-line-strong bg-white px-5 py-4">
+                            <div class="flex items-center gap-4 rounded-xl border border-line-strong bg-white px-5 py-4" data-reveal style="--reveal-delay: {{ min($loop->index, 4) * 70 }}ms">
                                 <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-sand text-sm font-bold text-ink">
                                     {{ str($author->name)->explode(' ')->filter()->take(2)->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))->implode('') }}
                                 </span>
@@ -99,7 +99,7 @@
                         <input type="hidden" name="q" value="{{ $q }}">
 
                         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                            <h2 class="text-2xl font-bold tracking-tight text-ink">{{ $m['heading'] }}</h2>
+                            <h2 class="text-xl font-bold tracking-tight text-ink">{{ $m['heading'] }}</h2>
 
                             <div class="w-full sm:w-56">
                                 <label for="sort" class="mb-1 block text-xs font-semibold text-ink-soft">Urutkan berdasarkan</label>
@@ -136,7 +136,7 @@
                     </form>
                 @else
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                        <h2 class="text-2xl font-bold tracking-tight text-ink">{{ $m['heading'] }}</h2>
+                        <h2 class="text-xl font-bold tracking-tight text-ink">{{ $m['heading'] }}</h2>
 
                         @if ($type === 'jurnal' && $journals && $journals->count())
                             <form method="GET" action="{{ route('portal') }}" class="w-full sm:w-56">
@@ -156,7 +156,7 @@
                     @if ($type === 'jurnal' && $journals && $journals->count())
                         <div class="space-y-4">
                             @foreach ($journals as $journal)
-                                <article class="flex flex-col gap-5 rounded-xl border border-line-strong bg-white p-6 sm:flex-row">
+                                <article class="flex flex-col gap-5 rounded-xl border border-line-strong bg-white p-panel sm:flex-row sm:p-6" data-reveal style="--reveal-delay: {{ min($loop->index, 4) * 70 }}ms">
                                     <x-journal-cover :journal="$journal" size="lg" />
 
                                     <div class="min-w-0 flex-1">
@@ -208,7 +208,7 @@
                         <x-empty-state :title="$m['empty']">
                             Kami belum menemukan {{ $m['noun'] }} untuk “{{ $q }}”. Coba ubah kata kunci Anda agar pencarian lebih luas.
                             <div class="mt-5">
-                                <a href="{{ route('home') }}" class="text-sm font-semibold text-gold hover:text-gold-dark">Jelajahi Arsip →</a>
+                                <a href="{{ route('home') }}" class="text-sm font-semibold text-gold-dark hover:underline">Jelajahi Arsip →</a>
                             </div>
                             <p class="mt-5 text-xs text-muted">Ubah kata kunci pada kolom pencarian di atas, lalu pilih Cari.</p>
                         </x-empty-state>
