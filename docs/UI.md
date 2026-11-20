@@ -43,9 +43,9 @@ Satu keluarga: **Inter Variable** (dibundel lewat npm, tanpa Google Fonts).
 | Peran | Kelas | Catatan |
 |---|---|---|
 | Judul halaman publik (H1) | `text-3xl sm:text-4xl font-bold tracking-tight` | Referensi memakai ukuran besar; disepakati dikecilkan |
-| Judul hero beranda | `text-4xl sm:text-5xl font-normal tracking-tight` | Satu-satunya yang boleh besar dan tipis |
+| Judul pembuka beranda | `text-4xl sm:text-5xl font-bold tracking-tight` | Rata kiri, satu-satunya judul sebesar ini |
 | Judul bagian (H2) | `text-2xl font-bold tracking-tight` | |
-| Judul bagian beranda | `text-xl font-bold uppercase tracking-wide` | "JURNAL UNGGULAN", "SEMUA JURNAL" (sesuai referensi) |
+| Judul bagian beranda | `text-2xl font-bold tracking-tight` | Rata kiri, tautan "… →" di kanan |
 | Judul kartu | `text-lg font-bold` | Judul jurnal/artikel |
 | Teks isi | `text-sm` atau `text-base`, `leading-relaxed` | Lebar baris maks. ±75 karakter |
 | Label form | `text-sm font-semibold` | |
@@ -143,7 +143,7 @@ Aturan komponen: jangan menulis ulang kelas tombol/input di view. Pakai komponen
 - Footer navy: logo terang + "BRIDA KOTA MAKASSAR" + hak cipta, kolom Kontak, garis pemisah.
 
 ### Beranda `/`
-Hero tengah (judul tipis besar, satu kalimat, tombol navy "Cari Jurnal, Artikel, atau Penulis") → pita `sand` **Jurnal Unggulan** (3 kartu horizontal: sampul, judul, e-ISSN, badge SINTA) → **Semua Jurnal** (grid 2 kolom; kartu berisi sampul, judul, cuplikan deskripsi, dua pil navy: Lihat Jurnal, Terbitan Terbaru) → **Artikel Terbaru** (daftar kartu lebar + tautan Jelajahi Arsip).
+Didesain ulang 21 November 2026 atas permintaan pengguna (meninggalkan referensi lama: hero tengah, pita Jurnal Unggulan, kartu Semua Jurnal dengan dua pil navy). Arah: portal penerbit ilmiah, rata kiri, satu latar krem, antarbagian dipisah garis `line-strong`. **Pembuka**: label `eyebrow` emas "BRIDA Kota Makassar", judul "Sistem Informasi Publikasi Ilmiah Daerah", satu kalimat, kolom cari yang langsung mengirim ke `/cari?type=artikel`, dan angka nyata (jurnal aktif, artikel terbit, edisi terbit; `PublicCatalog::stats`) di kolom kanan. **Jurnal**: satu daftar baris (sampul kecil, penanda Unggulan, nama, deskripsi dua baris, ISSN, tautan terbitan terbaru, badge SINTA di kanan); unggulan lebih dulu, tanpa bagian terpisah dan satu tautan per jurnal. **Artikel terbaru**: satu jurnal per tampilan (`PublicCatalog::latestArticlesByJournal`, 3 artikel per jurnal, jurnal tanpa artikel dilewati, terbitan terbaru lebih dulu). Carousel diapit garis atas dan bawah `line-strong` seperti daftar Jurnal; baris judulnya tanpa garis: nama jurnal, tautan "Lihat arsip edisi →" (ke arsip edisi jurnal itu), penanda `1 / N`, dan tombol ikon outline kiri/kanan yang berputar antarjurnal (juga tombol panah keyboard). Isi: tiga kartu sejajar (`md:grid-cols-3`) berisi edisi (`eyebrow`), judul, penulis, cuplikan abstrak tiga baris, dan tanggal terbit. Tanpa JavaScript hanya jurnal pertama yang tampil.
 
 ### Pencarian `/cari`
 Breadcrumb → judul tengah → kolom cari (ikon kaca pembesar, tombol Cari navy) → tiga tab (Jurnal / Artikel / Penulis; aktif = navy) → hasil. Hasil jurnal: kartu sampul + info + tombol "Lihat Jurnal". Jika kosong: `<x-empty-state>`. Filter artikel (Jurnal, Tahun terbit) di panel `sand`. Urutan: dropdown "Urutkan berdasarkan".
@@ -218,7 +218,7 @@ Tenggat: sisa waktu normal = teks biasa, ≤ 3 hari = badge `warn`, lewat tengga
 - Responsif sampai lebar ponsel. Menu publik jadi hamburger di bawah `lg`. Sidebar dasbor jadi laci.
 - Fokus keyboard terlihat (`focus-visible:ring-gold/50` sudah ada di tombol/input).
 - Kontras teks memenuhi WCAG AA. Jangan menaruh teks `muted` di atas `sand` untuk informasi penting.
-- Gerak hanya untuk menjawab aksi pengguna (buka menu, konfirmasi). Tanpa animasi masuk dekoratif.
+- Gerak hanya untuk menjawab aksi pengguna (buka menu, konfirmasi). Tanpa animasi masuk dekoratif, **kecuali beranda portal** (permintaan pengguna, 21 November 2026): pembuka memudar naik saat dibuka (`animate-fade-up` bertahap), angka portal dihitung naik (`x-data="countUp(n)"`), bagian lain muncul saat digulir (atribut `data-reveal`, opsional `--reveal-delay`), dan kartu carousel artikel masuk dari arah tombol yang ditekan (`.slide-in`, `--slide-dir`, `--i`). Semuanya mati bila pengguna memilih "kurangi gerak", dan tanpa JavaScript semua isi tetap terlihat. `data-reveal` dipasang di pembungkus, bukan di elemen yang punya transisi hover sendiri.
 - Teks yang dimasukkan pengguna selalu di-escape (`{{ }}`), jangan `{!! !!}` kecuali konten HTML yang sudah disanitasi.
 - Semua form memakai `@csrf` dan menampilkan error per kolom lewat `<x-input>`.
 

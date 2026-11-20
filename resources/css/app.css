@@ -179,6 +179,34 @@
 .rich-content .ta-right { text-align: right; }
 .rich-content .ta-justify { text-align: justify; }
 
+/* Animasi muncul saat digulir (beranda). Hanya aktif di bawah html.reveal-ready yang dipasang app.js. */
+.reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-ready [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+}
+
+/* Kartu dan judul carousel beranda: masuk dari arah tombol yang ditekan (--slide-dir 1 = kanan, -1 = kiri).
+   Animasi diputar ulang setiap kali grup ditampilkan karena x-show membuka display:none. Menunggu sampai carousel terlihat. */
+@keyframes slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(var(--slide-dir, 1) * 1.75rem));
+    }
+}
+.slide-in {
+    animation: slide-in 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms);
+}
+.reveal-ready [data-reveal]:not(.is-revealed) .slide-in {
+    animation: none;
+}
+
 /* Animasi masuk langkah alur publikasi; dimatikan bagi pengguna yang meminta gerak berkurang */
 @media (prefers-reduced-motion: no-preference) {
     .flow-step {

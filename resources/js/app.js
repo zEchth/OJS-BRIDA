@@ -367,4 +367,52 @@ Alpine.data('richEditor', (config) => {
     };
 });
 
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Angka yang dihitung naik sekali (mis. angka portal di beranda). Pemakaian: x-data="countUp(42)" x-text="shown".
+ * Dilewati bila pengguna memilih "kurangi gerak"; angka akhir selalu sudah tertulis di HTML untuk tampilan tanpa JavaScript.
+ */
+Alpine.data('countUp', (to, duration = 900, delay = 0) => ({
+    shown: new Intl.NumberFormat('id-ID').format(to),
+
+    init() {
+        if (to <= 0 || prefersReducedMotion()) return;
+        const fmt = new Intl.NumberFormat('id-ID');
+        this.shown = '0';
+        setTimeout(() => {
+            const start = performance.now();
+            const tick = (now) => {
+                const p = Math.min((now - start) / duration, 1);
+                this.shown = fmt.format(Math.round(to * (1 - Math.pow(1 - p, 3))));
+                if (p < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        }, delay);
+    },
+}));
+
+/**
+ * Animasi muncul saat digulir: elemen ber-[data-reveal] memudar naik ketika masuk layar (sekali saja).
+ * Kelas reveal-ready di <html> hanya dipasang bila JavaScript jalan dan gerak tidak dikurangi,
+ * jadi tanpa itu semua isi langsung terlihat. Jeda bertahap lewat style="--reveal-delay: 120ms".
+ * Pasang di pembungkus, bukan di elemen yang punya transisi hover sendiri (aturan transition-nya akan tertimpa).
+ */
+const revealTargets = document.querySelectorAll('[data-reveal]');
+
+if (revealTargets.length && 'IntersectionObserver' in window && ! prefersReducedMotion()) {
+    document.documentElement.classList.add('reveal-ready');
+
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-revealed');
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+
+    revealTargets.forEach((target) => revealObserver.observe(target));
+}
+
 Alpine.start();

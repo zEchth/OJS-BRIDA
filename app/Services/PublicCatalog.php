@@ -10,6 +10,7 @@ use App\Models\Submission;
 use App\Models\SubmissionAuthor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 
 /**
  * Satu-satunya pintu query untuk halaman publik. Aturan tampil: naskah `published`, edisinya `published`,
@@ -85,6 +86,38 @@ class PublicCatalog
         return $this->articles($journal)->orderByDesc('published_at')->orderByDesc('id')->limit($limit)->get();
     }
 
+    /**
+     * Artikel terbit terbaru per jurnal. Jurnal tanpa artikel terbit dilewati; jurnal yang terbitan terakhirnya paling baru tampil lebih dulu.
+     *
+     * @param  Collection<int, Journal>  $journals
+     * @return SupportCollection<int, array{journal: Journal, articles: Collection<int, Submission>}>
+     */
+    public function latestArticlesByJournal(Collection $journals, int $perJournal = 3): SupportCollection
+    {
+        return $journals->toBase()
+            ->map(fn (Journal $journal) => ['journal' => $journal, 'articles' => $this->latestArticles($journal, $perJournal)])
+            ->filter(fn (array $group) => $group['articles']->isNotEmpty())
+            ->sortByDesc(fn (array $group) => $group['articles']->first()->published_at?->getTimestamp() ?? 0)
+            ->values();
+    }
+
+    /**
+     * Angka ringkas portal: jurnal aktif, artikel yang tampil publik, dan edisi terbit di jurnal aktif.
+     *
+     * @return array{journals: int, articles: int, issues: int}
+     */
+    public function stats(): array
+    {
+        return [
+            'journals' => Journal::query()->active()->count(),
+            'articles' => $this->articles()->count(),
+            'issues'   => Issue::query()
+                ->where('status', Issue::STATUS_PUBLISHED)
+                ->whereHas('journal', fn (Builder $query) => $query->active())
+                ->count(),
+        ];
+    }
+
     /** Edisi terbit sebuah jurnal, terbaru lebih dulu. */
     public function issues(Journal $journal): Builder
     {
@@ -110,7 +143,7 @@ class PublicCatalog
     }
 
     /** Artikel sebuah edisi sesuai urutan dan halaman yang disusun editor. */
-    public function issueArticles(Issue $issue): \Illuminate\Support\Collection
+    public function issueArticles(Issue $issue): SupportCollection
     {
         return IssueArticle::query()
             ->where('issue_id', $issue->id)
@@ -122,7 +155,7 @@ class PublicCatalog
     }
 
     /** Jumlah artikel terbit per edisi, dipakai daftar arsip. */
-    public function articleCounts(Collection|\Illuminate\Support\Collection $issues): array
+    public function articleCounts(Collection|SupportCollection $issues): array
     {
         return IssueArticle::query()
             ->whereIn('issue_id', $issues->pluck('id'))
@@ -174,9 +207,9 @@ class PublicCatalog
     /**
      * Penulis yang namanya cocok, dengan jumlah artikel terbit mereka (nama sama dihitung satu orang).
      *
-     * @return \Illuminate\Support\Collection<int, object{name: string, affiliation: ?string, total: int}>
+     * @return SupportCollection<int, object{name: string, affiliation: ?string, total: int}>
      */
-    public function matchingAuthors(string $term, ?Journal $journal = null, int $limit = 5): \Illuminate\Support\Collection
+    public function matchingAuthors(string $term, ?Journal $journal = null, int $limit = 5): SupportCollection
     {
         $like = '%'.addcslashes($term, '%_\\').'%';
 

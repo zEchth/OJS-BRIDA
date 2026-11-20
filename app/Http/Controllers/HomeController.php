@@ -8,19 +8,21 @@ use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(PublicCatalog $catalog): View
     {
-        $featured = Journal::active()
+        $journals = Journal::active()
             ->with('currentAccreditation')
-            ->where('is_featured', true)
+            ->orderByDesc('is_featured')
             ->orderBy('name')
-            ->limit(3)
             ->get();
 
-        $journals = Journal::active()->with('currentAccreditation')->orderBy('name')->get();
+        $latestIssues = $journals->mapWithKeys(fn (Journal $journal) => [$journal->id => $catalog->latestIssue($journal)]);
 
-        $articles = app(PublicCatalog::class)->latestArticles(null, 5);
-
-        return view('public.home', compact('featured', 'journals', 'articles'));
+        return view('public.home', [
+            'journals'      => $journals,
+            'latestIssues'  => $latestIssues,
+            'articleGroups' => $catalog->latestArticlesByJournal($journals),
+            'stats'         => $catalog->stats(),
+        ]);
     }
 }
