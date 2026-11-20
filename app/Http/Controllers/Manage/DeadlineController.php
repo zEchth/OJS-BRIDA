@@ -28,11 +28,11 @@ class DeadlineController extends Controller
 
     public function update(Request $request, Journal $journal): RedirectResponse
     {
-        $rules = [];
+        $rules      = [];
         $attributes = [];
 
         foreach (DeadlineStage::cases() as $stage) {
-            $key = "deadlines.{$stage->value}";
+            $key   = "deadlines.{$stage->value}";
             $label = $stage->label();
 
             $rules["{$key}.duration_days"]               = ['required', 'integer', 'min:1', 'max:365'];
@@ -53,7 +53,7 @@ class DeadlineController extends Controller
         );
 
         foreach (DeadlineStage::cases() as $stage) {
-            $input = $data['deadlines'][$stage->value];
+            $input     = $data['deadlines'][$stage->value];
             $extension = $input['max_extension_days'] ?? null;
 
             $values = [

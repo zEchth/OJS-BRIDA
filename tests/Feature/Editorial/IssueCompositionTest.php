@@ -46,12 +46,12 @@ function composeUrl(object $test, string $name, mixed ...$extra): string
 
 it('menyamakan scope siap dijadwalkan dengan kesiapan di tab Produksi', function () {
     $cases = [
-        'siap'             => readyArticle($this),
-        'tanpa galley'     => readyArticle($this, [], galley: false),
-        'tanpa metadata'   => readyArticle($this, [], metadata: false),
-        'tanpa bahasa'     => tap(readyArticle($this), fn ($s) => $s->metadata->update(['language' => null])),
-        'lisensi kosong'   => tap(readyArticle($this), fn ($s) => $s->metadata->update(['license_url' => ''])),
-        'belum production' => readyArticle($this, ['status' => SubmissionStatus::InCopyediting]),
+        'siap'                           => readyArticle($this),
+        'tanpa galley'                   => readyArticle($this, [], galley: false),
+        'tanpa metadata'                 => readyArticle($this, [], metadata: false),
+        'tanpa bahasa'                   => tap(readyArticle($this), fn ($s) => $s->metadata->update(['language' => null])),
+        'lisensi kosong'                 => tap(readyArticle($this), fn ($s) => $s->metadata->update(['license_url' => ''])),
+        'belum production'               => readyArticle($this, ['status' => SubmissionStatus::InCopyediting]),
         'galley belum dikirim ke author' => readyArticle($this, proof: 'none'),
         'author belum menjawab'          => readyArticle($this, proof: 'pending'),
         'perbaikan belum dikerjakan'     => readyArticle($this, proof: 'changes'),

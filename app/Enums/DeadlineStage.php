@@ -37,10 +37,10 @@ enum DeadlineStage: string
         return match ($this) {
             self::Screening, self::EditorAssignment => 3,
             self::ReviewerResponse, self::EditorEvaluation,
-            self::EicDecision, self::RevisionCheck  => 7,
-            self::Review                            => 21,
-            self::Revision                          => 30,
-            self::Copyediting, self::Production     => 14,
+            self::EicDecision, self::RevisionCheck => 7,
+            self::Review                           => 21,
+            self::Revision                         => 30,
+            self::Copyediting, self::Production    => 14,
         };
     }
 }

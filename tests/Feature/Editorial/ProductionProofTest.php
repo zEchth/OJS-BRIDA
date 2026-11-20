@@ -89,7 +89,7 @@ it('hanya EIC dan Section Editor yang bertugas yang boleh mengirim galley', func
 })->with(['eic', 'author', 'other-se', 'copy-editor', 'eic-other-journ']);
 
 it('mengunci galley selagi author memeriksa dan setelah disetujui', function (string $state) {
-    $galley = proofGalley($this);
+    $galley  = proofGalley($this);
     $factory = ProductionProof::factory();
     ($state === 'approved' ? $factory->approved() : $factory)->create(['submission_id' => $this->submission->id]);
 
