@@ -1,4 +1,4 @@
-{{-- admin/users/show.blade.php -- Detail pengguna (hanya baca) dan pengelolaan peran. Data akun diubah lewat tombol Edit (modal). --}}
+{{-- admin/users/show.blade.php -- Detail pengguna: kartu ringkasan (Edit lewat modal, kirim tautan reset password dengan konfirmasi) di atas tabel Peran. --}}
 @php $isActive = session()->hasOldInput() ? (bool) old('is_active') : (bool) $user->is_active; @endphp
 <x-layouts.app :title="$user->name" heading="Detail Pengguna">
     <x-slot:actions>
@@ -10,37 +10,45 @@
         </div>
     </x-slot:actions>
 
-    <div class="grid items-start gap-6 xl:grid-cols-5">
-        {{-- Data pengguna --}}
-        <div class="space-y-6 xl:col-span-2"
-             x-data="{ editOpen: {{ $errors->hasAny(['name', 'email', 'affiliation', 'is_active']) ? 'true' : 'false' }} }"
+    {{-- Susunan atas-bawah: ringkasan pengguna selebar halaman, lalu tabel Peran selebar halaman --}}
+    <div class="space-y-stack">
+        {{-- Ringkasan pengguna --}}
+        <div x-data="{ editOpen: {{ $errors->hasAny(['name', 'email', 'affiliation', 'is_active']) ? 'true' : 'false' }} }"
              x-on:keydown.escape.window="editOpen = false">
-            <x-panel title="Data pengguna">
-                <x-slot:actions>
-                    <x-button type="button" variant="gold" size="sm" x-on:click="editOpen = true">
-                        <x-icon name="pen-line" class="h-4 w-4" /> Edit
-                    </x-button>
-                </x-slot:actions>
-
-                <div class="flex items-center gap-4 border-b border-line-soft bg-linear-to-r from-gold-soft/70 to-transparent px-5 py-5">
+            <section class="overflow-hidden rounded-xl border border-line-strong bg-white shadow-card" aria-label="Data pengguna">
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-4 bg-linear-to-r from-gold-soft/70 to-transparent p-panel">
                     <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gold text-xl font-bold text-ink ring-4 ring-gold/15" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
-                    <div class="min-w-0">
-                        <p class="truncate text-base font-bold tracking-tight text-ink">{{ $user->name }}</p>
-                        <p class="mt-0.5 text-xs text-ink-soft">
+
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <h2 class="truncate text-lg font-bold tracking-tight text-ink">{{ $user->name }}</h2>
+                            @if ($user->is_active) <x-badge tone="ok">Aktif</x-badge> @else <x-badge tone="bad">Nonaktif</x-badge> @endif
+                        </div>
+                        <p class="mt-1 flex flex-wrap gap-x-2 text-sm text-ink-soft">
+                            <a href="mailto:{{ $user->email }}" class="text-info hover:underline">{{ $user->email }}</a>
+                            <span aria-hidden="true">·</span>
+                            <span>{{ $user->affiliation ?: 'Afiliasi belum diisi' }}</span>
+                        </p>
+                        <p class="mt-1 text-xs text-muted">
                             Terakhir masuk: {{ \App\Support\Wita::format($user->last_login_at, 'd M Y H:i') ?? 'belum pernah' }}
                         </p>
                     </div>
-                </div>
 
-                <dl class="space-y-5 p-5">
-                    <x-detail-item label="Nama lengkap" :value="$user->name" />
-                    <x-detail-item label="Email" :value="$user->email" />
-                    <x-detail-item label="Afiliasi / instansi" :value="$user->affiliation" />
-                    <x-detail-item label="Status akun">
-                        @if ($user->is_active) <x-badge tone="ok">Aktif</x-badge> @else <x-badge tone="bad">Nonaktif</x-badge> @endif
-                    </x-detail-item>
-                </dl>
-            </x-panel>
+                    <div class="flex shrink-0 flex-wrap gap-2">
+                        <form method="POST" action="{{ route('admin.users.reset-link', $user) }}"
+                              data-confirm="Kirim email ke {{ $user->email }} berisi tautan untuk mengatur ulang password?"
+                              data-confirm-title="Kirim tautan reset password" data-confirm-ok="Ya, kirim" data-confirm-tone="gold">
+                            @csrf
+                            <x-button type="submit" variant="outline" size="sm">
+                                <x-icon name="mail" class="h-4 w-4" /> Kirim tautan reset password
+                            </x-button>
+                        </form>
+                        <x-button type="button" variant="gold" size="sm" x-on:click="editOpen = true">
+                            <x-icon name="pen-line" class="h-4 w-4" /> Edit
+                        </x-button>
+                    </div>
+                </div>
+            </section>
 
             <x-form-modal model="editOpen" title="Ubah data pengguna" method="PUT" :action="route('admin.users.update', $user)" submit="Simpan perubahan">
                 <x-input name="name" label="Nama lengkap" :value="$user->name" required />
@@ -55,20 +63,10 @@
                     @enderror
                 </div>
             </x-form-modal>
-
-            <x-panel title="Keamanan">
-                <form method="POST" action="{{ route('admin.users.reset-link', $user) }}" class="flex flex-wrap items-center justify-between gap-4 p-panel">
-                    @csrf
-                    <p class="min-w-48 flex-1 text-sm text-ink-soft">Kirim email berisi tautan agar pengguna mengatur ulang passwordnya.</p>
-                    <x-button type="submit" variant="outline" size="sm" class="shrink-0">
-                        <x-icon name="mail" class="h-4 w-4" /> Kirim tautan
-                    </x-button>
-                </form>
-            </x-panel>
         </div>
 
         {{-- Peran --}}
-        <div class="xl:col-span-3" x-data="{ addRoleOpen: {{ $errors->hasAny(['role', 'journal_id']) ? 'true' : 'false' }} }">
+        <div x-data="{ addRoleOpen: {{ $errors->hasAny(['role', 'journal_id']) ? 'true' : 'false' }} }">
         <x-panel title="Peran">
             <x-slot:actions>
                 <x-button type="button" variant="gold" size="sm" x-on:click="addRoleOpen = true">
