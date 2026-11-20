@@ -1,4 +1,5 @@
-{{-- Props: assignment, reopenPanel (opsional: id jurnal yang panel stafnya dibuka lagi sesudah aksi) --}}
+{{-- Props: assignment, reopenPanel (opsional: id jurnal yang panel stafnya dibuka lagi sesudah aksi),
+     lockReason (opsional: alasan peran ini tidak boleh dinonaktifkan/dihapus, mis. peran Admin Sistem sendiri; tombol tampil nonaktif tanpa form) --}}
 @php $a = $assignment; @endphp
 
 <div class="flex flex-wrap items-center justify-end gap-2 text-xs font-semibold">
@@ -13,6 +14,18 @@
             @isset($reopenPanel)<input type="hidden" name="staff_panel" value="{{ $reopenPanel }}">@endisset
             <button type="submit" class="text-bad hover:underline">Tolak</button>
         </form>
+    @elseif ($lockReason ?? null)
+        {{-- Pembungkus membawa title karena tombol nonaktif tidak menerima hover --}}
+        <span class="inline-flex" title="{{ $lockReason }}">
+            <x-button variant="outline" size="icon" disabled aria-label="Nonaktifkan peran (tidak tersedia: {{ $lockReason }})">
+                <x-icon name="ban" class="h-4 w-4 text-muted" />
+            </x-button>
+        </span>
+        <span class="inline-flex" title="{{ $lockReason }}">
+            <x-button variant="outline" size="icon" disabled aria-label="Hapus peran (tidak tersedia: {{ $lockReason }})">
+                <x-icon name="trash" class="h-4 w-4 text-muted" />
+            </x-button>
+        </span>
     @else
         @php $isActive = $a->status === 'active'; @endphp
         <form method="POST" action="{{ route('admin.assignments.toggle', $a) }}"

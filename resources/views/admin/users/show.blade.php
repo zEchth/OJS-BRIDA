@@ -55,9 +55,19 @@
                 <x-input name="email" type="email" label="Email" :value="$user->email" required />
                 <x-input name="affiliation" label="Afiliasi / instansi" :value="$user->affiliation" />
                 <div>
-                    <x-toggle name="is_active" value="1" :checked="$isActive"
-                              label="Akun aktif"
-                              description="Akun nonaktif tidak bisa masuk. Data dan riwayatnya tetap tersimpan." />
+                    @if ($accountLock)
+                        {{-- Sakelar terkunci tidak ikut terkirim, jadi nilai aktif dikirim lewat input tersembunyi --}}
+                        <input type="hidden" name="is_active" value="1">
+                        <x-toggle value="1" :checked="true" disabled aria-describedby="akun-terkunci"
+                                  label="Akun aktif" />
+                        <p id="akun-terkunci" class="mt-1.5 flex items-start gap-1.5 text-xs text-muted">
+                            <x-icon name="lock" class="mt-px h-3.5 w-3.5 shrink-0" /> {{ $accountLock }}
+                        </p>
+                    @else
+                        <x-toggle name="is_active" value="1" :checked="$isActive"
+                                  label="Akun aktif"
+                                  description="Akun nonaktif tidak bisa masuk. Data dan riwayatnya tetap tersimpan." />
+                    @endif
                     @error('is_active')
                         <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p>
                     @enderror
@@ -93,14 +103,19 @@
 
                     @foreach ($assignments as $assignment)
                         <tr>
-                            <td class="px-5 py-4 font-semibold text-ink">{{ $assignment->role->name }}</td>
+                            <td class="px-5 py-4">
+                                <span class="font-semibold text-ink">{{ $assignment->role->name }}</span>
+                                @if ($roleLocks[$assignment->id] ?? null)
+                                    <span class="mt-0.5 flex items-center gap-1 text-xs text-muted"><x-icon name="lock" class="h-3 w-3 shrink-0" /> {{ $roleLocks[$assignment->id] }}</span>
+                                @endif
+                            </td>
                             <td class="px-5 py-4 text-ink-soft">{{ $assignment->journal?->name ?? 'Seluruh sistem' }}</td>
                             <td class="px-5 py-4">
                                 @if ($assignment->status === 'active') <x-badge tone="ok">Aktif</x-badge>
                                 @elseif ($assignment->status === 'pending') <x-badge tone="warn">Menunggu persetujuan</x-badge>
                                 @else <x-badge tone="neutral">Nonaktif</x-badge> @endif
                             </td>
-                            <td class="px-5 py-4">@include('admin.partials.assignment-actions', ['assignment' => $assignment])</td>
+                            <td class="px-5 py-4">@include('admin.partials.assignment-actions', ['assignment' => $assignment, 'lockReason' => $roleLocks[$assignment->id] ?? null])</td>
                         </tr>
                     @endforeach
                 </x-table>

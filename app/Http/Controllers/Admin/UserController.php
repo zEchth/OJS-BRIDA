@@ -98,11 +98,16 @@ class UserController extends Controller
             ->with('status', "Pengguna dibuat. Tautan untuk membuat password telah dikirim ke {$user->email}.");
     }
 
-    public function show(User $user): View
+    public function show(Request $request, User $user, RoleAssignmentService $roleService): View
     {
+        $assignments = $user->journalRoles()->with(['role', 'journal'])->orderBy('role_id')->get();
+
         return view('admin.users.show', [
-            'user'           => $user,
-            'assignments'    => $user->journalRoles()->with(['role', 'journal'])->orderBy('role_id')->get(),
+            'user'        => $user,
+            'assignments' => $assignments,
+            // Alasan kontrol dikunci (mis. akun atau peran Admin Sistem sendiri); null = boleh. Guard tetap berlaku saat simpan.
+            'accountLock'    => $user->is_active ? $roleService->accountDeactivationBlocker($user, $request->user()) : null,
+            'roleLocks'      => $assignments->mapWithKeys(fn ($assignment) => [$assignment->id => $roleService->systemAdminRoleBlocker($assignment, $request->user())]),
             'roleOptions'    => Role::orderBy('id')->pluck('name', 'slug')->all(),
             'journalOptions' => Journal::orderBy('name')->pluck('name', 'id')->all(),
         ]);

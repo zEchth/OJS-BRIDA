@@ -186,38 +186,75 @@ class RoleAssignmentService
         });
     }
 
+    /**
+     * Alasan akun ini tidak boleh dinonaktifkan oleh $by, atau null bila boleh. Untuk menonaktifkan kontrol di tampilan;
+     * penyimpanan tetap diperiksa ulang oleh guard di dalam transaksi berkunci.
+     */
+    public function accountDeactivationBlocker(User $user, User $by): ?string
+    {
+        return $this->accountBlocker($user, $by, fn () => $this->activeSystemAdmins(lock: false));
+    }
+
+    /** Alasan penugasan ini tidak boleh dinonaktifkan atau dihapus oleh $by, atau null bila boleh (lihat accountDeactivationBlocker). */
+    public function systemAdminRoleBlocker(UserJournalRole $assignment, User $by): ?string
+    {
+        $assignment->loadMissing('role');
+
+        return $this->roleBlocker($assignment, $by, fn () => $this->activeSystemAdmins(lock: false));
+    }
+
     private function guardAccountDeactivation(User $user, User $by): void
     {
-        if ($user->id === $by->id) {
-            throw new DomainException('Anda tidak dapat menonaktifkan akun Anda sendiri.');
-        }
-
-        $activeAdmins = $this->lockActiveSystemAdmins();
-
-        if ($activeAdmins->contains('user_id', $user->id) && $activeAdmins->pluck('user_id')->unique()->count() <= 1) {
-            throw new DomainException('Harus tersisa minimal satu Admin Sistem aktif.');
+        if ($reason = $this->accountBlocker($user, $by, fn () => $this->activeSystemAdmins(lock: true))) {
+            throw new DomainException($reason);
         }
     }
 
     private function guardSystemAdmin(UserJournalRole $assignment, User $by): void
     {
-        if ($assignment->role->slug !== RoleSlug::SystemAdmin->value) {
-            return;
+        if ($reason = $this->roleBlocker($assignment, $by, fn () => $this->activeSystemAdmins(lock: true))) {
+            throw new DomainException($reason);
+        }
+    }
+
+    /** @param  callable(): Collection<int, object{id: int, user_id: int}>  $activeAdmins */
+    private function accountBlocker(User $user, User $by, callable $activeAdmins): ?string
+    {
+        if ($user->id === $by->id) {
+            return 'Anda tidak dapat menonaktifkan akun Anda sendiri.';
         }
 
-        $activeAdmins = $this->lockActiveSystemAdmins();
+        $admins = $activeAdmins();
 
-        if (! $activeAdmins->contains('id', $assignment->id)) {
-            return;
+        if ($admins->contains('user_id', $user->id) && $admins->pluck('user_id')->unique()->count() <= 1) {
+            return 'Harus tersisa minimal satu Admin Sistem aktif.';
+        }
+
+        return null;
+    }
+
+    /** @param  callable(): Collection<int, object{id: int, user_id: int}>  $activeAdmins */
+    private function roleBlocker(UserJournalRole $assignment, User $by, callable $activeAdmins): ?string
+    {
+        if ($assignment->role->slug !== RoleSlug::SystemAdmin->value) {
+            return null;
+        }
+
+        $admins = $activeAdmins();
+
+        if (! $admins->contains('id', $assignment->id)) {
+            return null;
         }
 
         if ($assignment->user_id === $by->id) {
-            throw new DomainException('Anda tidak dapat mencabut peran Admin Sistem milik Anda sendiri.');
+            return 'Anda tidak dapat mencabut peran Admin Sistem milik Anda sendiri.';
         }
 
-        if ($activeAdmins->pluck('user_id')->unique()->count() <= 1) {
-            throw new DomainException('Harus tersisa minimal satu Admin Sistem aktif.');
+        if ($admins->pluck('user_id')->unique()->count() <= 1) {
+            return 'Harus tersisa minimal satu Admin Sistem aktif.';
         }
+
+        return null;
     }
 
     /**
@@ -226,9 +263,11 @@ class RoleAssignmentService
      * method ini menunggu sampai transaksi selesai, sehingga hitungannya selalu terbaru.
      * Target penugasan sengaja tidak dikunci terpisah agar urutan kunci sama dan tidak deadlock.
      *
+     * Tampilan memanggilnya tanpa kunci (lock: false) hanya untuk menonaktifkan tombol.
+     *
      * @return Collection<int, object{id: int, user_id: int}>
      */
-    private function lockActiveSystemAdmins(): Collection
+    private function activeSystemAdmins(bool $lock): Collection
     {
         return DB::table('user_journal_roles as ujr')
             ->join('roles as r', 'r.id', '=', 'ujr.role_id')
@@ -237,7 +276,7 @@ class RoleAssignmentService
             ->where('ujr.status', 'active')
             ->where('u.is_active', true)
             ->orderBy('ujr.id')
-            ->lockForUpdate()
+            ->when($lock, fn ($query) => $query->lockForUpdate())
             ->get(['ujr.id', 'ujr.user_id']);
     }
 
