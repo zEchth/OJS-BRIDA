@@ -223,7 +223,7 @@ it('menampilkan bagian Copyediting di detail naskah EIC dan SE menggantikan pros
         $this->actingAs($user)->get($url)
             ->assertOk()
             ->assertSee('Tugaskan Copy Editor')
-            ->assertSee('Utas Copyediting')
+            ->assertSee('Riwayat copyediting')
             ->assertSee('Riwayat review')
             ->assertSee($this->copyEditor->email);
     }

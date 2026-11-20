@@ -203,6 +203,6 @@ it('menampilkan jawaban yang sudah diberikan kepada author tanpa formulir lagi',
     $this->copyediting->update(['author_response' => 'approved', 'author_responded_at' => now()]);
 
     $this->actingAs($this->author)->get(route('submissions.show', $this->submission))
-        ->assertSee('Anda menyetujui hasil sunting')
+        ->assertSee('Menyetujui hasil sunting')
         ->assertDontSee('Kirim jawaban');
 });

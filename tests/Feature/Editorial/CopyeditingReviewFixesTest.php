@@ -122,7 +122,7 @@ it('menjadikan berkas perbaikan terlihat dan dapat diunduh author setelah dikiri
     expect($correction->fresh()->visible_to_author)->toBeTrue();
 
     $this->actingAs($this->author)->get(route('submissions.show', $this->submission))
-        ->assertSee('perbaikan.docx')->assertSee('Perbaikan dari Copy Editor');
+        ->assertSee('perbaikan.docx')->assertSee('Copyediting · Perbaikan');
     $this->actingAs($this->author)->get(route('submissions.copyedit-files.download', [$this->submission, $correction]))->assertOk();
     $this->assertDatabaseHas('user_notifications', ['user_id' => $this->author->id, 'type' => 'copyedit_revision_sent']);
 });
