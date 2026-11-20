@@ -15,17 +15,17 @@
                     <input type="checkbox" name="remember" value="1" class="h-4 w-4 rounded border-control accent-gold">
                     Remember me
                 </label>
-                <a href="{{ Route::has('password.request') ? route('password.request') : '#' }}" class="font-medium text-gold hover:text-gold-dark">
+                <a href="{{ Route::has('password.request') ? route('password.request') : '#' }}" class="font-medium text-gold-dark hover:underline">
                     Lupa Password?
                 </a>
             </div>
 
-            <x-button type="submit" class="w-full">Masuk</x-button>
+            <x-button type="submit" size="lg" class="w-full">Masuk</x-button>
         </form>
 
         <p class="mt-6 text-center text-sm text-ink-soft">
             Belum Mempunyai Akun?
-            <a href="{{ route('register') }}" class="font-semibold text-gold hover:text-gold-dark">Buat akun</a>
+            <a href="{{ route('register') }}" class="font-semibold text-gold-dark hover:underline">Buat akun</a>
         </p>
     </x-auth-card>
 </x-layouts.auth>

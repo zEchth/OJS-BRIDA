@@ -18,7 +18,7 @@
             @error('privacy')
                 <p class="text-xs font-medium text-bad">{{ $message }}</p>
             @enderror
-            <x-button type="submit" class="w-full">Setuju dan lanjutkan</x-button>
+            <x-button type="submit" size="lg" class="w-full">Setuju dan lanjutkan</x-button>
         </form>
 
         <form method="POST" action="{{ route('logout') }}" class="mt-3 text-center">

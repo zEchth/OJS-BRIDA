@@ -118,7 +118,7 @@ Pengecualian yang disengaja: tabel tepat di bawah form cari/filter memakai `mt-4
 | `<x-logo>` | Logo. Membaca `public/images/logo.svg` atau `.png`; jika tidak ada, tampil placeholder. Teks "OJS BRIDA / Kota Makassar" selalu tampil. Prop: `tone` (dark/light), `size`, `mark-only` |
 | `<x-favicon />` | Ikon tab browser. Dipasang di `<head>` ketiga layout (public, auth, app). Membaca `public/favicon.ico`, `public/favicon.svg`, `public/apple-touch-icon.png` (180×180); berkas yang tidak ada dilewati |
 | `<x-icon name="...">` | Ikon garis (gaya Lucide). Tambah ikon baru di array `$icons` |
-| `<x-button>` | `variant`: `primary` (navy), `gold`, `outline`, `ghost`, `soft`, `danger`. `size`: `sm` (bawaan, untuk semua tombol), `xs` (ringkas), `icon` (36 px, 44 px di layar sentuh lewat `pointer-coarse:`). Dengan `href` jadi tautan |
+| `<x-button>` | `variant`: `primary` (navy), `gold`, `outline`, `ghost`, `soft`, `danger`. `size`: `sm` (bawaan, untuk semua tombol), `xs` (ringkas), `lg` (±46px, setinggi input; tombol kirim halaman masuk, daftar, lupa dan reset kata sandi), `icon` (36 px, 44 px di layar sentuh lewat `pointer-coarse:`). Dengan `href` jadi tautan |
 | `<x-input>` | Label + input + hint + pesan error otomatis. `size="sm"` (juga di `x-select` dan `x-textarea`) untuk kolom ringkas di dalam panel padat |
 | `<x-textarea>` / `<x-select>` | Sama seperti `x-input` untuk area teks dan dropdown. `x-select` menerima `:options="[nilai => label]"`, `placeholder`, `value` |
 | `<x-settings-tabs active="...">` | Tab halaman Pengaturan: Profil, Kata sandi, Peran dan jurnal |
@@ -157,7 +157,7 @@ Breadcrumb → judul tengah → kolom cari (ikon kaca pembesar, tombol Cari navy
 Baris atas: nama jurnal (emas, kecil) kiri, "Diterbitkan 14 Sep 2026" kanan. Judul `text-lg font-bold`. Penerbit. Tautan edisi (biru). Cuplikan abstrak. Baris bawah: DOI kiri, tombol **Unduh PDF** dan **Kutip** (outline) kanan.
 
 ### Auth (login/register)
-Tanpa header/footer. Latar krem, kartu putih `max-w-md` di tengah. Tombol **X berada di dalam kartu, pojok kanan atas**, mengarah ke `/`. Logo ikon, judul "Masuk ke OJS BRIDA", form, tombol navy penuh, tautan emas "Buat akun". Pakai `<x-auth-card>`, jangan membuat kartu sendiri.
+Tanpa header/footer. Latar krem, kartu putih `max-w-md` di tengah (register memakai `<x-auth-card wide>` = `max-w-3xl` dengan formulir dua kolom di layar `sm` ke atas supaya tidak perlu digulir: Nama | Email, Afiliasi selebar kartu, Password | Konfirmasi). Tombol kirim `size="lg"` selebar kartu. Tombol **X berada di dalam kartu, pojok kanan atas**, mengarah ke `/`. Logo ikon, judul "Masuk ke OJS BRIDA", form, tombol navy penuh, tautan emas "Buat akun". Pakai `<x-auth-card>`, jangan membuat kartu sendiri.
 
 ### Wizard Kirim Naskah (Author, Fase 4)
 Layout dasbor + stepper horizontal 6 langkah: **Pilih Jurnal (0) → Persyaratan (1) → Upload Submission (2) → Masukkan Metadata (3) → Konfirmasi (4) → Selanjutnya (5)**. Langkah selesai = lingkaran centang + garis emas, aktif = lingkaran emas bernomor, belum = abu. Nama jurnal terpilih di bawah stepper. Isi dalam panel putih. Footer aksi: **Back** (outline) kiri, **Save and Continue** (emas) kanan; tombol dinonaktifkan sampai syarat terpenuhi (checklist persyaratan wajib dicentang). Langkah terakhir: ringkasan dengan badge "Siap dikirim", lalu "Finish Submission". Layar sukses menampilkan Submission ID (BR-xxxx), bagian "Apa yang terjadi selanjutnya?", tombol "Ke Naskah Saya".
@@ -171,7 +171,7 @@ Layout dasbor + stepper horizontal 6 langkah: **Pilih Jurnal (0) → Persyaratan
 - Menu yang halamannya belum dibangun tampil abu-abu bertanda "segera".
 - **Halaman daftar admin** (Jurnal, Pengguna): kartu ringkasan (opsional) → panel putih berisi kolom cari + tombol Filter (membuka panel filter, tombol berisi jumlah filter aktif) → bilah massal di panel `sand` ("Dipilih: N jurnal", menu Tindakan Massal, Ekspor CSV) → tabel → baris bawah "Menampilkan 1–10 dari N" + paginasi.
 - **Aksi baris** berupa tombol ikon persegi (`h-8 w-8`, border `line-strong`) dengan `title` dan `aria-label`: ubah (`pen-line`), lihat publik (`external-link`). Jangan memakai dropdown di dalam tabel yang punya `overflow-x-auto`, karena menu akan terpotong.
-- **Aksi teks kecil** (`text-xs font-semibold`) untuk aksi per baris di panel staf/peran: Setujui (hijau), Tolak/Hapus (merah), Aktifkan/Nonaktifkan (emas). Aksi yang merusak wajib memakai `confirm()`.
+- **Aksi hapus dan nonaktif selalu berupa tombol ikon**: `<x-button variant="outline" size="icon">` dengan `title` dan `aria-label`. Hapus = ikon `trash` merah (`text-bad`), Nonaktifkan = ikon `ban` (`text-warn`), Aktifkan = ikon `check-circle` (`text-ok`). Hapus dan Nonaktifkan **wajib** memakai `data-confirm` pada form (Nonaktifkan dengan `data-confirm-tone="gold"`); Aktifkan tidak perlu konfirmasi. Aksi teks kecil (`x-text-action`, `text-xs font-semibold`) hanya untuk Setujui (hijau) dan Tolak (merah) permintaan peran; Tolak tetap memakai `data-confirm`.
 - Form panjang dipecah dalam beberapa `<x-panel>` bertajuk (Identitas, Konten, Kebijakan, Status), tombol simpan emas di kanan bawah halaman.
 
 ### Rancangan dasbor per peran (disusun asisten, mengikuti pola di atas)

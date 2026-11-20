@@ -62,7 +62,9 @@
                         @unless ($isSubmitter)
                             <form method="POST" action="{{ route('wizard.contributors.destroy', [$submission, $contributor]) }}" data-confirm="Hapus penulis ini?">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="text-bad hover:underline">Hapus</button>
+                                <x-button type="submit" variant="outline" size="icon" :spin="false" title="Hapus penulis" aria-label="Hapus penulis {{ $contributor->author_name }}">
+                                    <x-icon name="trash" class="h-4 w-4 text-bad" />
+                                </x-button>
                             </form>
                         @endunless
                     </div>

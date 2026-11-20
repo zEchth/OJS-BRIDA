@@ -1,7 +1,7 @@
 {{-- Props: assignment, reopenPanel (opsional: id jurnal yang panel stafnya dibuka lagi sesudah aksi) --}}
 @php $a = $assignment; @endphp
 
-<div class="flex flex-wrap items-center justify-end gap-3 text-xs font-semibold">
+<div class="flex flex-wrap items-center justify-end gap-2 text-xs font-semibold">
     @if ($a->status === 'pending')
         <form method="POST" action="{{ route('admin.assignments.approve', $a) }}">
             @csrf
@@ -14,17 +14,23 @@
             <button type="submit" class="text-bad hover:underline">Tolak</button>
         </form>
     @else
-        <form method="POST" action="{{ route('admin.assignments.toggle', $a) }}">
+        @php $isActive = $a->status === 'active'; @endphp
+        <form method="POST" action="{{ route('admin.assignments.toggle', $a) }}"
+              @if ($isActive) data-confirm="Nonaktifkan peran ini? Pengguna tidak bisa memakai peran ini sampai diaktifkan lagi." data-confirm-tone="gold" @endif>
             @csrf
             @isset($reopenPanel)<input type="hidden" name="staff_panel" value="{{ $reopenPanel }}">@endisset
             @method('PATCH')
-            <button type="submit" class="text-gold hover:text-gold-dark">{{ $a->status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+            <x-button type="submit" variant="outline" size="icon" :spin="false" :title="$isActive ? 'Nonaktifkan peran' : 'Aktifkan peran'" :aria-label="$isActive ? 'Nonaktifkan peran' : 'Aktifkan peran'">
+                <x-icon :name="$isActive ? 'ban' : 'check-circle'" class="h-4 w-4 {{ $isActive ? 'text-warn' : 'text-ok' }}" />
+            </x-button>
         </form>
         <form method="POST" action="{{ route('admin.assignments.destroy', $a) }}" data-confirm="Hapus peran ini?">
             @csrf
             @isset($reopenPanel)<input type="hidden" name="staff_panel" value="{{ $reopenPanel }}">@endisset
             @method('DELETE')
-            <button type="submit" class="text-bad hover:underline">Hapus</button>
+            <x-button type="submit" variant="outline" size="icon" :spin="false" title="Hapus peran" aria-label="Hapus peran">
+                <x-icon name="trash" class="h-4 w-4 text-bad" />
+            </x-button>
         </form>
     @endif
 </div>

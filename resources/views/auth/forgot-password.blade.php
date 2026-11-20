@@ -9,11 +9,11 @@
 
             <x-input name="email" type="email" label="Email Address" placeholder="nama@instansi.go.id" required autofocus autocomplete="email" />
 
-            <x-button type="submit" class="w-full">Kirim tautan</x-button>
+            <x-button type="submit" size="lg" class="w-full">Kirim tautan</x-button>
         </form>
 
         <p class="mt-6 text-center text-sm">
-            <a href="{{ route('login') }}" class="font-semibold text-gold hover:text-gold-dark">&larr; Kembali ke halaman masuk</a>
+            <a href="{{ route('login') }}" class="font-semibold text-gold-dark hover:underline">&larr; Kembali ke halaman masuk</a>
         </p>
     </x-auth-card>
 </x-layouts.auth>

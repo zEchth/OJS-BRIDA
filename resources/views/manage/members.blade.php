@@ -102,16 +102,22 @@
                                             <x-text-action tone="bad">Tolak</x-text-action>
                                         </form>
                                     @else
-                                        <form method="POST" action="{{ route('journal.manage.members.toggle', [$journal, $member]) }}">
+                                        @php $isActive = $member->status === 'active'; @endphp
+                                        <form method="POST" action="{{ route('journal.manage.members.toggle', [$journal, $member]) }}"
+                                              @if ($isActive) data-confirm="Nonaktifkan peran ini? Pengguna tidak bisa memakai peran ini sampai diaktifkan lagi." data-confirm-tone="gold" @endif>
                                             @csrf
                                             @method('PATCH')
-                                            <x-text-action tone="gold">{{ $member->status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}</x-text-action>
+                                            <x-button type="submit" variant="outline" size="icon" :spin="false" :title="$isActive ? 'Nonaktifkan peran' : 'Aktifkan peran'" :aria-label="$isActive ? 'Nonaktifkan peran' : 'Aktifkan peran'">
+                                                <x-icon :name="$isActive ? 'ban' : 'check-circle'" class="h-4 w-4 {{ $isActive ? 'text-warn' : 'text-ok' }}" />
+                                            </x-button>
                                         </form>
                                         <form method="POST" action="{{ route('journal.manage.members.destroy', [$journal, $member]) }}"
                                               data-confirm="Hapus peran ini?">
                                             @csrf
                                             @method('DELETE')
-                                            <x-text-action tone="bad">Hapus</x-text-action>
+                                            <x-button type="submit" variant="outline" size="icon" :spin="false" title="Hapus peran" aria-label="Hapus peran">
+                                                <x-icon name="trash" class="h-4 w-4 text-bad" />
+                                            </x-button>
                                         </form>
                                     @endif
                                 </div>

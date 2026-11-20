@@ -176,7 +176,9 @@
                 <h3 class="text-sm font-bold tracking-tight text-ink">Hapus draft</h3>
                 <p class="mt-0.5 max-w-xl text-2xs text-muted">Draft dan semua berkas yang sudah diunggah dihapus permanen. Untuk pindah jurnal, hapus draft lalu mulai yang baru.</p>
             </div>
-            <x-button type="submit" variant="danger" size="sm"><x-icon name="trash" class="h-3.5 w-3.5" /> Hapus draft</x-button>
+            <x-button type="submit" variant="outline" size="icon" :spin="false" title="Hapus draft" aria-label="Hapus draft">
+                <x-icon name="trash" class="h-4 w-4 text-bad" />
+            </x-button>
         </form>
     @endcan
 
