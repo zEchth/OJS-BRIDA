@@ -48,10 +48,7 @@
                 <h3 class="text-sm font-bold text-ink">Ronde {{ $n }}{{ $item['round']->isOpen() ? ' (berjalan)' : '' }}</h3>
                 <span class="flex items-center gap-1"><x-icon name="calendar" class="h-3.5 w-3.5" /> Dimulai {{ \App\Support\Wita::format($round->started_at) ?? '-' }}</span>
                 @if ($round->closed_at)
-                    <span class="flex items-center gap-1"><x-icon name="check" class="h-3.5 w-3.5" /> Ditutup {{ \App\Support\Wita::format($round->closed_at) }}</span>
-                @endif
-                @if ($item['trigger'])
-                    <span class="flex items-center gap-1 text-info"><x-icon name="file-pen" class="h-3.5 w-3.5" /> Dimulai karena revisi ke-{{ $item['trigger']->revision_number }}</span>
+                    <span class="ml-auto flex items-center gap-1"><x-icon name="check" class="h-3.5 w-3.5" /> Ditutup {{ \App\Support\Wita::format($round->closed_at) }}</span>
                 @endif
             </div>
 
