@@ -46,10 +46,11 @@ class AppServiceProvider extends ServiceProvider
         });
 
         ResetPassword::toMailUsing(function (object $notifiable, string $token) {
-            $url = url(route('password.reset', [
+            // Tautan berisi token rahasia: selalu pakai APP_URL, bukan host dari permintaan "lupa password"
+            $url = rtrim((string) config('app.url'), '/').route('password.reset', [
                 'token' => $token,
                 'email' => $notifiable->getEmailForPasswordReset(),
-            ], false));
+            ], false);
 
             $minutes = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
 

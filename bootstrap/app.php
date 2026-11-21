@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Sesi yang dibuka dengan password lama otomatis keluar setelah password direset atau diganti
         $middleware->authenticateSessions();
 
+        // Hanya terima header Host milik APP_URL (dan subdomainnya); tidak aktif di environment local dan saat tes
+        $middleware->trustHosts();
+
         $middleware->alias([
             'role'    => EnsureRole::class,
             'journal' => SetCurrentJournal::class,

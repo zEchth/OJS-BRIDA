@@ -6,7 +6,6 @@ use App\Mail\EmailChangedNoticeMail;
 use App\Models\Journal;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\URL;
 
 beforeEach(function () {
     Mail::fake();
@@ -26,9 +25,7 @@ function requestEmailChange(object $test, string $email = 'baru@contoh.id')
 
 function confirmationUrlFor(User $user, ?string $email = null, int $minutes = 60): string
 {
-    return URL::temporarySignedRoute('settings.email.confirm', now()->addMinutes($minutes), [
-        'hash' => EmailChangeConfirmationMail::hashFor($email ?? $user->pending_email),
-    ]);
+    return EmailChangeConfirmationMail::urlFor($email ?? $user->pending_email, $minutes);
 }
 
 it('menyimpan email baru sebagai tertunda dan mengirim link ke alamat baru tanpa mengganti email login', function () {
@@ -43,6 +40,21 @@ it('menyimpan email baru sebagai tertunda dan mengirim link ke alamat baru tanpa
     Mail::assertQueued(EmailChangeConfirmationMail::class, fn (EmailChangeConfirmationMail $mail) => $mail->hasTo('baru@contoh.id')
         && str_contains($mail->confirmUrl, '/settings/email/confirm/'.EmailChangeConfirmationMail::hashFor('baru@contoh.id')));
     Mail::assertNotQueued(EmailChangedNoticeMail::class);
+});
+
+it('membangun link konfirmasi dari APP_URL, bukan dari host permintaan', function () {
+    config(['app.url' => 'https://ojs.contoh.test']);
+
+    $this->actingAs($this->user)->put('http://penyerang.invalid'.route('settings.profile.update', absolute: false), [
+        'name'           => $this->user->name,
+        'email'          => 'baru@contoh.id',
+        'email_password' => 'password',
+    ])->assertSessionHasNoErrors();
+
+    $url = Mail::queued(EmailChangeConfirmationMail::class)->first()->confirmUrl;
+
+    expect($url)->toStartWith('https://ojs.contoh.test/settings/email/confirm/')
+        ->not->toContain('penyerang.invalid');
 });
 
 it('mengganti email, menandai terverifikasi, dan memberi tahu alamat lama saat link dibuka', function () {

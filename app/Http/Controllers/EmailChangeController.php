@@ -21,7 +21,7 @@ class EmailChangeController extends Controller
         $user    = $request->user();
         $pending = $user->pending_email;
 
-        if (! $request->hasValidSignature() || ! $pending || ! hash_equals(EmailChangeConfirmationMail::hashFor($pending), $hash)) {
+        if (! $request->hasValidRelativeSignature() || ! $pending || ! hash_equals(EmailChangeConfirmationMail::hashFor($pending), $hash)) {
             return redirect()->route('settings.profile')->withErrors([
                 'email_change' => 'Link konfirmasi tidak berlaku atau sudah kedaluwarsa. Kirim ulang link dari halaman Profil.',
             ]);

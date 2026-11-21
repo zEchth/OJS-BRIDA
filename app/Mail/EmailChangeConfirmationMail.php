@@ -29,13 +29,20 @@ class EmailChangeConfirmationMail extends Mailable implements ShouldQueue
 
     public static function for(User $user): self
     {
-        $url = URL::temporarySignedRoute(
+        return new self($user->name, (string) $user->pending_email, self::urlFor((string) $user->pending_email));
+    }
+
+    /** Link bertanda tangan relatif yang digabung APP_URL, sehingga host-nya tidak mengikuti header Host permintaan. */
+    public static function urlFor(string $email, int $minutes = self::EXPIRES_IN_MINUTES): string
+    {
+        $path = URL::temporarySignedRoute(
             'settings.email.confirm',
-            now()->addMinutes(self::EXPIRES_IN_MINUTES),
-            ['hash' => self::hashFor((string) $user->pending_email)],
+            now()->addMinutes($minutes),
+            ['hash' => self::hashFor($email)],
+            absolute: false,
         );
 
-        return new self($user->name, (string) $user->pending_email, $url);
+        return rtrim((string) config('app.url'), '/').$path;
     }
 
     public static function hashFor(string $email): string
