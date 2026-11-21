@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Sesi yang dibuka dengan password lama otomatis keluar setelah password direset atau diganti
+        $middleware->authenticateSessions();
+
         $middleware->alias([
             'role'    => EnsureRole::class,
             'journal' => SetCurrentJournal::class,

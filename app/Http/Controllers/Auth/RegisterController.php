@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\SitePage;
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,11 +38,14 @@ class RegisterController extends Controller
 
         $user = User::create($data + ['privacy_accepted_at' => $privacyPolicy !== null ? now() : null]); // password di-hash otomatis oleh cast "hashed"
 
+        // Mengirim tautan verifikasi email (listener bawaan SendEmailVerificationNotification)
+        event(new Registered($user));
+
         Auth::login($user);
         $request->session()->regenerate();
 
         return redirect()
-            ->route('dashboard')
-            ->with('status', 'Akun berhasil dibuat. Pilih jurnal dan peran Anda di menu Pengaturan.');
+            ->route('verification.notice')
+            ->with('status', 'Akun berhasil dibuat. Buka email Anda dan klik tautan verifikasi untuk mulai memakai OJS BRIDA.');
     }
 }

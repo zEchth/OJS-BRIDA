@@ -159,6 +159,8 @@ Baris atas: nama jurnal (emas, kecil) kiri, "Diterbitkan 14 Sep 2026" kanan. Jud
 ### Auth (login/register)
 Tanpa header/footer. Latar krem, kartu putih `max-w-md` di tengah (register memakai `<x-auth-card wide>` = `max-w-3xl` dengan formulir dua kolom di layar `sm` ke atas supaya tidak perlu digulir: Nama | Email, Afiliasi selebar kartu, Password | Konfirmasi). Tombol kirim `size="lg"` selebar kartu. Tombol **X berada di dalam kartu, pojok kanan atas**, mengarah ke `/`. Logo ikon, judul "Masuk ke OJS BRIDA", form, tombol navy penuh, tautan emas "Buat akun". Pakai `<x-auth-card>`, jangan membuat kartu sendiri.
 
+**Verifikasi email** (`auth/verify-email`, rute `verification.notice`): setelah mendaftar, pengguna diarahkan ke kartu "Verifikasi email Anda" dengan alamat email tujuan, tombol penuh "Kirim ulang tautan verifikasi", dan tautan teks "Keluar". Semua area login (middleware `verified`) mengarahkan akun yang belum terverifikasi ke halaman ini.
+
 ### Wizard Kirim Naskah (Author, Fase 4)
 Layout dasbor + stepper horizontal 6 langkah: **Pilih Jurnal (0) → Persyaratan (1) → Upload Submission (2) → Masukkan Metadata (3) → Konfirmasi (4) → Selanjutnya (5)**. Langkah selesai = lingkaran centang + garis emas, aktif = lingkaran emas bernomor, belum = abu. Nama jurnal terpilih di bawah stepper. Isi dalam panel putih. Footer aksi: **Back** (outline) kiri, **Save and Continue** (emas) kanan; tombol dinonaktifkan sampai syarat terpenuhi (checklist persyaratan wajib dicentang). Langkah terakhir: ringkasan dengan badge "Siap dikirim", lalu "Finish Submission". Layar sukses menampilkan Submission ID (BR-xxxx), bagian "Apa yang terjadi selanjutnya?", tombol "Ke Naskah Saya".
 

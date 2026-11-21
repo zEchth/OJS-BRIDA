@@ -46,7 +46,8 @@ it('menyimpan email baru sebagai tertunda dan mengirim link ke alamat baru tanpa
 });
 
 it('mengganti email, menandai terverifikasi, dan memberi tahu alamat lama saat link dibuka', function () {
-    $this->user->update(['email_verified_at' => null]);
+    // Akun belum terverifikasi tidak bisa membuka Pengaturan, jadi mulai dari verifikasi lama untuk alamat lama
+    $this->user->update(['email_verified_at' => now()->subYear()]);
     requestEmailChange($this);
     $url = Mail::queued(EmailChangeConfirmationMail::class)->first()->confirmUrl;
 
@@ -57,7 +58,7 @@ it('mengganti email, menandai terverifikasi, dan memberi tahu alamat lama saat l
     $user = $this->user->fresh();
     expect($user->email)->toBe('baru@contoh.id')
         ->and($user->pending_email)->toBeNull()
-        ->and($user->email_verified_at)->not->toBeNull();
+        ->and($user->email_verified_at->isAfter(now()->subMinute()))->toBeTrue();
 
     Mail::assertQueued(EmailChangedNoticeMail::class, fn (EmailChangedNoticeMail $mail) => $mail->hasTo('lama@contoh.id') && $mail->newEmail === 'baru@contoh.id');
 });

@@ -116,6 +116,9 @@ class SettingsController extends Controller
         // Cast "hashed" pada model User meng-hash password otomatis
         $request->user()->update(['password' => $request->input('password')]);
 
+        // Sesi ini tetap masuk dengan ID baru; sesi di perangkat lain dikeluarkan oleh middleware auth.session
+        $request->session()->regenerate();
+
         return redirect()->route('settings.profile')->with('status', 'Password berhasil diperbarui.');
     }
 }

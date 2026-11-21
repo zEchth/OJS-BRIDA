@@ -66,11 +66,14 @@ describe('registrasi', function () {
     it('mencatat waktu persetujuan saat mendaftar', function () {
         Carbon::setTestNow('2026-11-18 10:00:00');
 
-        $this->post(route('register.store'), registrationPayload(['privacy' => '1']))->assertRedirect(route('dashboard'));
+        $this->post(route('register.store'), registrationPayload(['privacy' => '1']))->assertRedirect(route('verification.notice'));
 
         $registered = User::where('email', 'baru@example.test')->first();
 
         expect($registered->privacy_accepted_at->toDateTimeString())->toBe('2026-11-18 10:00:00');
+
+        // Setelah email diverifikasi, persetujuan saat mendaftar sudah cukup untuk membuka dasbor
+        $registered->markEmailAsVerified();
 
         $this->actingAs($registered)->get(route('dashboard'))->assertOk();
 

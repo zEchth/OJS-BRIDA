@@ -73,6 +73,13 @@ class MemberController extends Controller
             ]);
         }
 
+        // Email yang belum diverifikasi belum terbukti milik orang yang dimaksud (bisa didaftarkan pihak lain)
+        if (! $user->hasVerifiedEmail()) {
+            return back()->withInput()->withErrors([
+                'email' => 'Akun dengan email tersebut belum memverifikasi emailnya. Minta pengguna mengeklik tautan verifikasi di email pendaftaran terlebih dahulu.',
+            ]);
+        }
+
         return $this->attempt(
             fn () => $this->service->assign(
                 $user,
