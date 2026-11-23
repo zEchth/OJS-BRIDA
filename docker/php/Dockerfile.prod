@@ -1,0 +1,42 @@
+# syntax=docker/dockerfile:1
+# Image produksi OJS BRIDA. Target "app" (php-fpm: web, queue, scheduler) dan "web" (Caddy: HTTPS + berkas statis).
+
+# 1. Dependensi PHP tanpa paket dev
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-interaction --prefer-dist --no-progress \
+    --no-scripts --no-autoloader --ignore-platform-reqs
+
+# 2. Aset frontend (Tailwind memindai view di vendor, jadi vendor ikut disalin)
+FROM node:22-alpine AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY . .
+COPY --from=vendor /app/vendor ./vendor
+RUN npm run build
+
+# 3. Aplikasi (php-fpm)
+FROM php:8.4-fpm-alpine AS app
+ADD --chmod=0755 https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
+RUN install-php-extensions pdo_mysql bcmath intl gd zip opcache pcntl redis exif
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY docker/php/php.prod.ini /usr/local/etc/php/conf.d/zz-app.ini
+COPY docker/php/www.prod.conf /usr/local/etc/php-fpm.d/zz-www.conf
+
+WORKDIR /var/www/html
+COPY --chown=www-data:www-data . .
+COPY --from=vendor --chown=www-data:www-data /app/vendor ./vendor
+COPY --from=assets --chown=www-data:www-data /app/public/build ./public/build
+RUN composer dump-autoload --no-dev --optimize --no-interaction \
+ && php artisan package:discover --ansi \
+ && rm /usr/bin/composer \
+ && chown -R www-data:www-data bootstrap/cache storage
+
+USER www-data
+
+# 4. Web server: Caddy (sertifikat Let's Encrypt otomatis) + isi public/
+FROM caddy:2-alpine AS web
+COPY docker/caddy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=app /var/www/html/public /var/www/html/public

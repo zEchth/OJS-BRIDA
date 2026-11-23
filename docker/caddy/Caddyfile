@@ -1,0 +1,32 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$APP_DOMAIN} {
+	root * /var/www/html/public
+	encode zstd gzip
+
+	request_body {
+		max_size 55MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	@build path /build/*
+	header @build Cache-Control "public, max-age=31536000, immutable"
+
+	php_fastcgi app:9000 {
+		read_timeout 130s
+	}
+
+	file_server {
+		hide .*
+	}
+}

@@ -1,0 +1,70 @@
+# Produksi: 1 server (EC2) + RDS MySQL + S3 + SES. Jalankan dengan:
+#   docker compose -f docker-compose.prod.yml up -d
+name: ojs
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+x-php: &php
+  image: ojs-app:latest
+  env_file: .env
+  restart: unless-stopped
+  logging: *logging
+  depends_on:
+    redis: { condition: service_healthy }
+
+services:
+  app:
+    <<: *php
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile.prod
+      target: app
+    command: sh -c "php artisan optimize && exec php-fpm"
+
+  queue:
+    <<: *php
+    command: sh -c "php artisan optimize && exec php artisan queue:work --tries=3 --timeout=90 --max-time=3600"
+    stop_grace_period: 100s
+
+  scheduler:
+    <<: *php
+    command: sh -c "php artisan optimize && exec php artisan schedule:work"
+
+  web:
+    image: ojs-web:latest
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile.prod
+      target: web
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN wajib diisi di .env}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL wajib diisi di .env}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    logging: *logging
+    depends_on: [app]
+
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD wajib diisi di .env}
+    command: >
+      sh -c 'exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes
+      --maxmemory 192mb --maxmemory-policy noeviction'
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      retries: 20
+    volumes: [redis_data:/data]
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  caddy_data:
+  caddy_config:
+  redis_data:

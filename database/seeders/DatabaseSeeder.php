@@ -14,8 +14,20 @@ use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
+    /**
+     * Data demo dan akun uji berpassword "password". Ditolak di produksi (temuan audit NV01):
+     * di sana peran dibuat dengan RoleSeeder dan Admin Sistem pertama dibuat manual.
+     *
+     * @throws \RuntimeException
+     */
     public function run(): void
     {
+        if (app()->isProduction()) {
+            throw new \RuntimeException(
+                'DatabaseSeeder membuat akun uji berpassword "password". Di produksi jalankan: php artisan db:seed --class=RoleSeeder --force'
+            );
+        }
+
         $this->call(RoleSeeder::class);
         $roles = Role::pluck('id', 'slug');
 
