@@ -101,23 +101,6 @@ class PublicCatalog
             ->values();
     }
 
-    /**
-     * Angka ringkas portal: jurnal aktif, artikel yang tampil publik, dan edisi terbit di jurnal aktif.
-     *
-     * @return array{journals: int, articles: int, issues: int}
-     */
-    public function stats(): array
-    {
-        return [
-            'journals' => Journal::query()->active()->count(),
-            'articles' => $this->articles()->count(),
-            'issues'   => Issue::query()
-                ->where('status', Issue::STATUS_PUBLISHED)
-                ->whereHas('journal', fn (Builder $query) => $query->active())
-                ->count(),
-        ];
-    }
-
     /** Edisi terbit sebuah jurnal, terbaru lebih dulu. */
     public function issues(Journal $journal): Builder
     {

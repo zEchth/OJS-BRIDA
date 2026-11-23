@@ -22,7 +22,6 @@ class HomeController extends Controller
             'journals'      => $journals,
             'latestIssues'  => $latestIssues,
             'articleGroups' => $catalog->latestArticlesByJournal($journals),
-            'stats'         => $catalog->stats(),
         ]);
     }
 }

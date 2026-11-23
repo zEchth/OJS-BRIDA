@@ -1,52 +1,30 @@
 {{-- public/home.blade.php
-     Beranda portal: pembuka rata kiri dengan kolom cari dan angka portal, direktori jurnal (unggulan lebih dulu),
+     Beranda portal: pembuka rata tengah dengan kolom cari, direktori jurnal (unggulan lebih dulu),
      lalu artikel terbaru per jurnal (tiga kartu, tombol kiri/kanan untuk berpindah jurnal). Satu latar krem; antarbagian dipisah garis.
-     Gerak: pembuka memudar naik saat dibuka, angka dihitung naik, bagian lain muncul saat digulir (data-reveal, app.js),
+     Gerak: pembuka memudar naik saat dibuka, bagian lain muncul saat digulir (data-reveal, app.js),
      kartu carousel masuk dari arah tombol yang ditekan (.slide-in). Semua mati bila pengguna memilih "kurangi gerak".
-     Butuh: $journals, $latestIssues ([journal_id => ?Issue]), $articleGroups (PublicCatalog::latestArticlesByJournal), $stats. --}}
+     Butuh: $journals, $latestIssues ([journal_id => ?Issue]), $articleGroups (PublicCatalog::latestArticlesByJournal). --}}
 @php
     $enter = 'animate-fade-up motion-reduce:animate-none';
     $arrow = 'inline-block transition-transform duration-200 group-hover:translate-x-1';
 @endphp
 <x-layouts.public title="Beranda">
     {{-- Pembuka --}}
-    <section class="border-b border-line-strong">
-        <div class="mx-auto grid max-w-7xl gap-10 px-page pb-14 pt-14 lg:grid-cols-3 lg:items-end lg:gap-16">
-            <div class="lg:col-span-2">
-                <p class="eyebrow font-semibold text-gold-dark {{ $enter }}">BRIDA Kota Makassar</p>
-                <h1 class="mt-3 max-w-3xl text-4xl font-bold tracking-tight text-ink sm:text-5xl {{ $enter }}" style="animation-delay: 80ms">
-                    Sistem Informasi Publikasi Ilmiah Daerah
-                </h1>
-                <p class="mt-4 max-w-2xl text-base leading-relaxed text-ink-soft {{ $enter }}" style="animation-delay: 160ms">
-                    Jurnal ilmiah yang dikelola Badan Riset dan Inovasi Daerah Kota Makassar. Cari artikel menurut judul, kata kunci, atau nama penulis.
-                </p>
+    <section>
+        <div class="mx-auto max-w-7xl px-page pb-14 pt-14 text-center">
+            <p class="eyebrow font-semibold text-gold-dark {{ $enter }}">BRIDA Kota Makassar</p>
+            <h1 class="mx-auto mt-3 max-w-3xl text-4xl font-bold tracking-tight text-ink sm:text-5xl {{ $enter }}" style="animation-delay: 80ms">
+                Sistem Informasi Publikasi Ilmiah Daerah
+            </h1>
+            <p class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-ink-soft {{ $enter }}" style="animation-delay: 160ms">
+                Jurnal ilmiah yang dikelola Badan Riset dan Inovasi Daerah Kota Makassar. Cari artikel menurut judul, kata kunci, atau nama penulis.
+            </p>
 
-                <form method="GET" action="{{ route('portal') }}" role="search" class="mt-8 flex max-w-2xl flex-col gap-2 sm:flex-row {{ $enter }}" style="animation-delay: 240ms">
-                    <input type="hidden" name="type" value="artikel">
-                    <x-search-field class="flex-1" placeholder="Judul, kata kunci, atau penulis" />
-                    <x-button type="submit" :spin="false" class="sm:px-6">Cari</x-button>
-                </form>
-            </div>
-
-            {{-- Angka portal: satu kartu beraksen emas, ikon per angka; tiga kolom di layar kecil, bertumpuk di kanan pembuka di layar lebar --}}
-            <div class="relative overflow-hidden rounded-xl border border-line-strong bg-white shadow-card {{ $enter }}" style="animation-delay: 300ms">
-                <span class="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-gold via-gold-light to-gold" aria-hidden="true"></span>
-                <dl class="grid grid-cols-3 divide-x divide-line lg:grid-cols-1 lg:divide-x-0 lg:divide-y">
-                    @foreach ([['journals', 'Jurnal aktif', 'book-open'], ['articles', 'Artikel terbit', 'file-text'], ['issues', 'Edisi terbit', 'layers']] as $index => [$key, $label, $icon])
-                        <div class="group flex flex-col gap-3 px-4 py-5 transition-colors duration-300 hover:bg-gold-soft/40 sm:px-panel lg:flex-row lg:items-center lg:gap-4 {{ $enter }}"
-                             style="animation-delay: {{ 380 + $index * 90 }}ms">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sand text-ink ring-1 ring-inset ring-line-strong transition duration-300 motion-safe:group-hover:scale-110" aria-hidden="true">
-                                <x-icon :name="$icon" class="h-5 w-5" />
-                            </span>
-                            <div class="min-w-0">
-                                <dt class="eyebrow font-semibold text-muted">{{ $label }}</dt>
-                                <dd class="mt-0.5 text-3xl font-bold leading-none tabular-nums tracking-tight text-ink"
-                                    x-data="countUp({{ (int) $stats[$key] }}, 1000, {{ 440 + $index * 90 }})" x-text="shown">{{ number_format($stats[$key], 0, ',', '.') }}</dd>
-                            </div>
-                        </div>
-                    @endforeach
-                </dl>
-            </div>
+            <form method="GET" action="{{ route('portal') }}" role="search" class="mx-auto mt-8 flex max-w-2xl flex-col gap-2 text-left sm:flex-row {{ $enter }}" style="animation-delay: 240ms">
+                <input type="hidden" name="type" value="artikel">
+                <x-search-field class="flex-1" placeholder="Judul, kata kunci, atau penulis" />
+                <x-button type="submit" :spin="false" class="sm:px-6">Cari</x-button>
+            </form>
         </div>
     </section>
 

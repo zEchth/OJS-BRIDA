@@ -47,17 +47,6 @@ it('mengelompokkan artikel terbaru per jurnal, paling banyak tiga per jurnal', f
         ->and($groups->pluck('journal.id'))->not->toContain($empty->id);
 });
 
-it('menampilkan jumlah jurnal aktif, artikel terbit, dan edisi terbit', function () {
-    $journal = Journal::factory()->create(['status' => 'active']);
-    Journal::factory()->create(['status' => 'archived']);
-    $issue = Issue::factory()->published()->create(['journal_id' => $journal->id]);
-    Issue::factory()->create(['journal_id' => $journal->id]);
-    homeArticle($issue, 'Artikel Satu');
-    homeArticle($issue, 'Artikel Dua');
-
-    expect($this->get('/')->viewData('stats'))->toBe(['journals' => 1, 'articles' => 2, 'issues' => 1]);
-});
-
 it('menampilkan jurnal unggulan lebih dulu di direktori jurnal', function () {
     Journal::factory()->create(['status' => 'active', 'name' => 'A Jurnal Biasa']);
     $featured = Journal::factory()->create(['status' => 'active', 'name' => 'Z Jurnal Unggulan', 'is_featured' => true]);
