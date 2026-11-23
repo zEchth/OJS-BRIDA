@@ -158,7 +158,6 @@
 
             <aside class="h-fit rounded-lg border border-line-strong bg-sand/60 p-5" aria-label="Kekuatan dan syarat password">
                 <h3 class="text-sm font-bold text-ink">Kekuatan dan syarat</h3>
-                <p class="mt-1 text-xs text-ink-soft">Kekuatan hanya saran; syarat wajibnya adalah panjang minimal.</p>
 
                 {{-- Kekuatan password (saran, bukan syarat) --}}
                 <div class="mt-4" aria-live="polite">
