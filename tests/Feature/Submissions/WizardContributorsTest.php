@@ -75,12 +75,14 @@ describe('menambah co-author', function () {
             ->and($second->contributor_role)->toBe('author');
     });
 
-    it('menautkan ke akun yang emailnya cocok, tanpa membedakan huruf besar kecil', function () {
+    it('tidak menautkan co-author ke akun yang emailnya cocok, tetapi menandainya sebagai kemungkinan co-author (temuan audit F05)', function () {
         $account = User::factory()->create(['email' => 'dewi@example.test']);
 
         addCoauthor($this, $this->draft, coauthor(['email' => 'Dewi@Example.TEST']));
 
-        expect(SubmissionAuthor::where('author_name', 'Citra Dewi')->sole()->user_id)->toBe($account->id);
+        expect(SubmissionAuthor::where('author_name', 'Citra Dewi')->sole()->user_id)->toBeNull()
+            ->and($this->draft->fresh()->isWrittenBy($account))->toBeFalse()
+            ->and($this->draft->fresh()->listsAsCoauthor($account))->toBeTrue();
     });
 
     it('menolak email ganda dalam satu naskah, termasuk email pengirim', function () {
@@ -129,7 +131,7 @@ describe('menambah co-author', function () {
 });
 
 describe('mengubah penulis', function () {
-    it('mengubah data dan menautkan ulang akun menurut email baru', function () {
+    it('mengubah data tanpa menautkan akun menurut email baru', function () {
         openAuthors($this, $this->draft);
         addCoauthor($this, $this->draft, coauthor());
         $contributor = SubmissionAuthor::where('email', 'citra@example.test')->sole();
@@ -140,7 +142,8 @@ describe('mengubah penulis', function () {
             ->assertSessionHasNoErrors();
 
         expect($contributor->fresh()->author_name)->toBe('Citra Baru')
-            ->and($contributor->fresh()->user_id)->toBe($account->id);
+            ->and($contributor->fresh()->user_id)->toBeNull()
+            ->and($this->draft->fresh()->listsAsCoauthor($account))->toBeTrue();
     });
 
     it('menjaga baris pengirim tetap tertaut ke akun pengirim walau emailnya diubah', function () {

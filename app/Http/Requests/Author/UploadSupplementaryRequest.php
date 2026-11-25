@@ -4,6 +4,7 @@ namespace App\Http\Requests\Author;
 
 use App\Models\Submission;
 use App\Models\SubmissionFile;
+use App\Rules\WithinAuthorStorageQuota;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -35,6 +36,7 @@ class UploadSupplementaryRequest extends FormRequest
                 'file',
                 'mimes:'.implode(',', SubmissionFile::SUPPLEMENTARY_EXTENSIONS),
                 'max:'.SubmissionFile::SUPPLEMENTARY_MAX_KB,
+                new WithinAuthorStorageQuota($this->user()),
             ],
         ];
     }

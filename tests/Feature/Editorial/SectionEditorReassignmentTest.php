@@ -11,6 +11,9 @@ use App\Models\Submission;
 use App\Models\SubmissionAuthor;
 use App\Models\SubmissionLog;
 use App\Models\User;
+use App\Services\ReviewBlockedException;
+use App\Services\ReviewSubmitter;
+use App\Services\SectionEditorReassigner;
 use Illuminate\Support\Facades\Mail;
 
 beforeEach(function () {
@@ -194,5 +197,39 @@ describe('tampilan EIC', function () {
     it('menampilkan Section Editor dan tombol Ganti di detail naskah EIC', function () {
         $this->actingAs($this->eic)->get(route('journal.editorial.submissions.show', [$this->journal, $this->submission]))
             ->assertOk()->assertSee($this->oldSe->name)->assertSee('Ganti Section Editor');
+    });
+});
+
+describe('reviewer naskah tidak boleh menjadi Section Editornya (temuan audit F03)', function () {
+    it('menolak reviewer aktif naskah sebagai Section Editor baru, lewat EIC maupun Admin Jurnal', function (string $status) {
+        grantRole($this->newSe, RoleSlug::Reviewer, $this->journal);
+        $round = ReviewRound::factory()->create(['submission_id' => $this->submission->id]);
+        Review::factory()->create(['review_round_id' => $round->id, 'reviewer_id' => $this->newSe->id, 'status' => $status]);
+
+        expect(app(SectionEditorReassigner::class)->candidates($this->submission)->pluck('id'))->not->toContain($this->newSe->id);
+
+        reassignAsEic($this)->assertSessionHasErrors('section_editor_id');
+        reassignAsAdmin($this)->assertSessionHasErrors('section_editor_id');
+
+        expect($this->submission->fresh()->section_editor_id)->toBe($this->oldSe->id);
+    })->with([Review::STATUS_INVITED, Review::STATUS_ACCEPTED, Review::STATUS_COMPLETED]);
+
+    it('membolehkan bila undangan reviewnya ditolak atau dibatalkan', function (string $status) {
+        grantRole($this->newSe, RoleSlug::Reviewer, $this->journal);
+        $round = ReviewRound::factory()->create(['submission_id' => $this->submission->id]);
+        Review::factory()->create(['review_round_id' => $round->id, 'reviewer_id' => $this->newSe->id, 'status' => $status]);
+
+        reassignAsEic($this)->assertSessionHasNoErrors();
+
+        expect($this->submission->fresh()->section_editor_id)->toBe($this->newSe->id);
+    })->with([Review::STATUS_DECLINED, Review::STATUS_CANCELLED]);
+
+    it('menolak Section Editor naskah mengirim review sebagai reviewer', function () {
+        grantRole($this->oldSe, RoleSlug::Reviewer, $this->journal);
+        $round  = ReviewRound::factory()->create(['submission_id' => $this->submission->id]);
+        $review = Review::factory()->accepted()->create(['review_round_id' => $round->id, 'reviewer_id' => $this->oldSe->id]);
+
+        expect(fn () => app(ReviewSubmitter::class)->submit($review, $this->oldSe, ['recommendation' => 'accept']))
+            ->toThrow(ReviewBlockedException::class, 'Anda Section Editor naskah ini, sehingga tidak dapat sekaligus mengirim review.');
     });
 });

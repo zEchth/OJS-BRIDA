@@ -4,7 +4,11 @@ namespace App\Providers;
 
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Mail\Markdown;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -17,6 +21,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Teks dari pengguna (nama, judul naskah) yang disisipkan ke email Markdown tampil sebagai teks biasa:
+        // karakter \ [ ] < > di-escape sebelum CommonMark, sehingga tidak menjadi tautan atau gambar (temuan audit F08)
+        Markdown::withSecuredEncoding();
+
+        // Membuat draft dan mengunggah berkas naskah: per akun (atau IP), untuk membatasi penimbunan berkas (temuan audit F06)
+        RateLimiter::for('author-uploads', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
+
         // Tautan verifikasi: tanda tangan relatif + APP_URL, bukan host dari permintaan pendaftaran
         VerifyEmail::createUrlUsing(function (object $notifiable): string {
             $path = URL::temporarySignedRoute(

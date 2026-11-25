@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Author;
 
 use App\Models\SubmissionFile;
+use App\Rules\WithinAuthorStorageQuota;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -29,6 +30,7 @@ class UploadRevisionFileRequest extends FormRequest
                 'file',
                 'mimes:'.implode(',', $manuscript ? SubmissionFile::MANUSCRIPT_EXTENSIONS : SubmissionFile::SUPPLEMENTARY_EXTENSIONS),
                 'max:'.($manuscript ? SubmissionFile::MANUSCRIPT_MAX_KB : SubmissionFile::SUPPLEMENTARY_MAX_KB),
+                new WithinAuthorStorageQuota($this->user()),
             ],
         ];
     }

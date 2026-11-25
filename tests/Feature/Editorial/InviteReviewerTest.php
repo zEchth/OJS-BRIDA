@@ -176,13 +176,25 @@ describe('daftar reviewer dan pencarian', function () {
 
         $this->actingAs($this->editor)->getJson($url.'?q=bud')
             ->assertOk()
-            ->assertExactJson([['id' => $match->id, 'name' => 'Prof. Budi Santoso', 'email' => 'budi@kampus.test']]);
+            ->assertExactJson([['id' => $match->id, 'name' => 'Prof. Budi Santoso', 'email' => 'budi@kampus.test', 'coauthor' => false]]);
 
         $this->actingAs($this->editor)->getJson($url)
             ->assertOk()
             ->assertJsonCount(2)
             ->assertJsonFragment(['id' => $this->reviewer->id])
             ->assertJsonMissing(['name' => 'Budi Jurnal Asing']);
+    });
+
+    it('tetap menawarkan reviewer yang emailnya dicantumkan author sebagai co-author, dengan tanda peringatan (temuan audit F05)', function () {
+        $listed = userWithRole(RoleSlug::Reviewer, $this->journal, 'active', User::factory()->create(['name' => 'Reviewer Dicantumkan', 'email' => 'dicantumkan@kampus.test']));
+        $this->submission->contributors()->create(['author_name' => 'Klaim Author', 'email' => 'DICANTUMKAN@kampus.test', 'user_id' => null, 'author_order' => 2, 'is_corresponding' => false]);
+
+        $this->actingAs($this->editor)
+            ->getJson(route('journal.editorial.assigned.reviewers.candidates', [$this->journal, $this->submission]).'?q=dicantumkan')
+            ->assertOk()
+            ->assertExactJson([['id' => $listed->id, 'name' => 'Reviewer Dicantumkan', 'email' => 'dicantumkan@kampus.test', 'coauthor' => true]]);
+
+        invite($this, $listed->id)->assertSessionHasNoErrors();
     });
 
     it('menolak saran reviewer bagi Section Editor yang tidak ditugaskan', function () {

@@ -129,6 +129,11 @@ class ReviewSubmitter
             throw new ReviewBlockedException('Review ini bukan milik Anda.');
         }
 
+        // Section Editor naskah tidak boleh sekaligus menjadi reviewernya (temuan audit F03)
+        if ($submission->section_editor_id === $reviewer->id) {
+            throw new ReviewBlockedException('Anda Section Editor naskah ini, sehingga tidak dapat sekaligus mengirim review.');
+        }
+
         return [$submission, $locked];
     }
 

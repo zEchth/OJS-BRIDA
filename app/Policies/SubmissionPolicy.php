@@ -94,10 +94,20 @@ class SubmissionPolicy
         return $this->viewAsSectionEditor($user, $submission);
     }
 
-    /** Mengunduh lampiran review sebagai EIC: hak melihat naskah di sisi editorial; pemeriksaan berkas ada di controller. */
+    /**
+     * Melihat isi review di sisi editorial (identitas reviewer, komentar rahasia untuk editor, lampiran, rekomendasi,
+     * riwayat dengan pelaku): EIC yang bukan penulis naskah. EIC yang penulis tetap bisa membuka naskahnya di sisi
+     * editorial, tetapi tanpa data review agar double-blind terjaga (temuan audit F04).
+     */
+    public function viewReviewsAsEditor(User $user, Submission $submission): bool
+    {
+        return $this->viewAsEditor($user, $submission) && ! $submission->isWrittenBy($user);
+    }
+
+    /** Mengunduh lampiran review sebagai EIC: hak melihat isi review; pemeriksaan berkas ada di controller. */
     public function downloadReviewFileAsEditor(User $user, Submission $submission): bool
     {
-        return $this->viewAsEditor($user, $submission);
+        return $this->viewReviewsAsEditor($user, $submission);
     }
 
     /** Mengunduh lampiran review sebagai Section Editor: hak melihat naskah; pemeriksaan berkas ada di controller. */

@@ -125,7 +125,7 @@ class SubmissionNotifier
             $this->notify($holder, $submission, 'deadline_extended', "Tenggat {$stage->label()} diperpanjang", "{$subject}. Tenggat baru {$date}.");
         }
 
-        $editor = $submission->sectionEditor;
+        $editor = $submission->activeSectionEditor();
 
         if ($editor !== null && $editor->id !== $actor->id && $editor->id !== $holder?->id) {
             $this->notify(
@@ -429,7 +429,7 @@ class SubmissionNotifier
     {
         $message = "{$submission->display_id}: {$submission->display_title} dihentikan oleh editor. Alasan: {$reason}";
 
-        $recipients = collect([$submission->author, $submission->sectionEditor]);
+        $recipients = collect([$submission->author, $submission->activeSectionEditor()]);
 
         if ($copyediting !== null && $copyediting->status === Copyediting::STATUS_CANCELLED) {
             $recipients->push($copyediting->copyeditor);
@@ -442,8 +442,10 @@ class SubmissionNotifier
 
     private function notifyEditor(Submission $submission, string $type, string $title, string $message): void
     {
-        if ($submission->sectionEditor !== null) {
-            $this->notify($submission->sectionEditor, $submission, $type, $title, $message);
+        $editor = $submission->activeSectionEditor();
+
+        if ($editor !== null) {
+            $this->notify($editor, $submission, $type, $title, $message);
 
             return;
         }

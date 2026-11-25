@@ -228,3 +228,40 @@ describe('penanda Siap dievaluasi', function () {
         expect($this->submission->fresh()->isReadyForEvaluation())->toBeFalse();
     });
 });
+
+describe('EIC yang juga penulis naskah (temuan audit F04)', function () {
+    it('membuka naskahnya di sisi editorial tanpa identitas reviewer, komentar rahasia, atau lampiran review', function (string $link) {
+        $authorEic = userWithRole(RoleSlug::Eic, $this->journal);
+        $link === 'pengirim'
+            ? $this->submission->update(['author_id' => $authorEic->id])
+            : $this->submission->contributors()->create(['author_name' => $authorEic->name, 'email' => $authorEic->email, 'user_id' => $authorEic->id, 'author_order' => 2, 'is_corresponding' => false]);
+
+        $review = sentReview($this, null, 'anotasi-rahasia.pdf');
+        $review->update(['comments_to_editor' => 'KOMENTAR-RAHASIA-EDITOR']);
+        $file = SubmissionFile::where('review_id', $review->id)->sole();
+
+        $this->actingAs($authorEic)->get(eicShowUrl($this))
+            ->assertOk()
+            ->assertSee('Anda adalah penulis naskah ini')
+            ->assertDontSee($this->reviewer->name)
+            ->assertDontSee($this->reviewer->email)
+            ->assertDontSee('KOMENTAR-RAHASIA-EDITOR')
+            ->assertDontSee('anotasi-rahasia.pdf');
+
+        $this->actingAs($authorEic)->get(route('journal.editorial.submissions.reviews.files.download', [$this->journal, $this->submission, $review, $file]))
+            ->assertForbidden();
+
+        // EIC lain tetap melihat semuanya
+        $this->actingAs($this->eic)->get(eicShowUrl($this))->assertSee($this->reviewer->name)->assertSee('KOMENTAR-RAHASIA-EDITOR');
+    })->with(['pengirim', 'co-author tertaut']);
+
+    it('tidak menampilkan naskahnya sendiri di antrean Menunggu Keputusan', function () {
+        $authorEic = userWithRole(RoleSlug::Eic, $this->journal);
+        $this->submission->update(['author_id' => $authorEic->id, 'status' => SubmissionStatus::AwaitingDecision, 'title' => 'Naskah Milik EIC Sendiri']);
+
+        $this->actingAs($authorEic)->get(route('journal.editorial.decisions', $this->journal))
+            ->assertOk()->assertDontSee('Naskah Milik EIC Sendiri');
+        $this->actingAs($this->eic)->get(route('journal.editorial.decisions', $this->journal))
+            ->assertOk()->assertSee('Naskah Milik EIC Sendiri');
+    });
+});

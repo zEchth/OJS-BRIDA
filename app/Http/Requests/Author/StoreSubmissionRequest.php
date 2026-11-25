@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests\Author;
 
+use App\Enums\SubmissionStatus;
 use App\Models\Journal;
+use App\Models\Submission;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
@@ -35,6 +38,24 @@ class StoreSubmissionRequest extends FormRequest
             'section_id'         => ['required', $this->ownedActive('sections', $journalId)],
             'manuscript_type_id' => ['required', $this->ownedActive('manuscript_types', $journalId)],
         ];
+    }
+
+    /**
+     * Author hanya boleh punya sejumlah draft terbuka sekaligus (config drafts.max_open_per_user), agar satu akun
+     * tidak menimbun draft dan berkas di penyimpanan bersama (temuan audit F06).
+     *
+     * @return array<callable>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $limit = (int) config('drafts.max_open_per_user');
+            $open  = Submission::where('author_id', $this->user()->id)->where('status', SubmissionStatus::Draft->value)->count();
+
+            if ($open >= $limit) {
+                $validator->errors()->add('journal_id', "Anda sudah punya {$limit} draft yang belum dikirim. Selesaikan atau hapus salah satunya sebelum membuat draft baru.");
+            }
+        }];
     }
 
     /**

@@ -143,7 +143,7 @@ Route::middleware(['auth', 'active', 'verified', 'privacy', 'context'])->group(f
     // Wizard Kirim Naskah (Author). Kelayakan jurnal diperiksa di request, kepemilikan naskah lewat Policy.
     Route::prefix('submissions')->name('wizard.')->group(function () {
         Route::get('/new', [SubmissionWizardController::class, 'create'])->name('create');
-        Route::post('/', [SubmissionWizardController::class, 'store'])->name('store');
+        Route::post('/', [SubmissionWizardController::class, 'store'])->middleware('throttle:author-uploads')->name('store');
         Route::get('/{submission}/start', [SubmissionWizardController::class, 'edit'])->name('edit');
         Route::put('/{submission}/start', [SubmissionWizardController::class, 'update'])->name('update');
         Route::get('/{submission}/requirements', [SubmissionWizardController::class, 'requirements'])->name('requirements');
@@ -163,8 +163,8 @@ Route::middleware(['auth', 'active', 'verified', 'privacy', 'context'])->group(f
         Route::post('/{submission}/contributors/{contributor}/corresponding', [ContributorController::class, 'markCorresponding'])->scopeBindings()->name('contributors.corresponding');
 
         // Berkas naskah: {file} di-scope ke relasi files() milik {submission}
-        Route::post('/{submission}/files/manuscript', [SubmissionFileController::class, 'storeManuscript'])->name('files.manuscript');
-        Route::post('/{submission}/files/supplementary', [SubmissionFileController::class, 'storeSupplementary'])->name('files.supplementary');
+        Route::post('/{submission}/files/manuscript', [SubmissionFileController::class, 'storeManuscript'])->middleware('throttle:author-uploads')->name('files.manuscript');
+        Route::post('/{submission}/files/supplementary', [SubmissionFileController::class, 'storeSupplementary'])->middleware('throttle:author-uploads')->name('files.supplementary');
         Route::delete('/{submission}/files/{file}', [SubmissionFileController::class, 'destroy'])->scopeBindings()->name('files.destroy');
     });
 
@@ -173,7 +173,7 @@ Route::middleware(['auth', 'active', 'verified', 'privacy', 'context'])->group(f
     Route::get('/submissions/{submission}', [MySubmissionController::class, 'show'])->name('submissions.show');
     Route::delete('/submissions/{submission}', [MySubmissionController::class, 'destroy'])->name('submissions.destroy');
     Route::post('/submissions/{submission}/withdraw', [MySubmissionController::class, 'withdraw'])->name('submissions.withdraw');
-    Route::post('/submissions/{submission}/revision/files/{kind}', [RevisionController::class, 'storeFile'])->whereIn('kind', ['manuscript', 'supplementary', 'tracked_changes'])->name('revision.files.store');
+    Route::post('/submissions/{submission}/revision/files/{kind}', [RevisionController::class, 'storeFile'])->whereIn('kind', ['manuscript', 'supplementary', 'tracked_changes'])->middleware('throttle:author-uploads')->name('revision.files.store');
     Route::delete('/submissions/{submission}/revision/files/{file}', [RevisionController::class, 'destroyFile'])->scopeBindings()->name('revision.files.destroy');
     Route::post('/submissions/{submission}/revision/submit', [RevisionController::class, 'submit'])->name('revision.submit');
     Route::get('/submissions/{submission}/decision-files/{file}', [MySubmissionController::class, 'downloadDecisionFile'])->withoutScopedBindings()->name('submissions.decision-files.download');

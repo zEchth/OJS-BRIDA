@@ -24,7 +24,7 @@
             <ul x-show="! failed && results.length > 0" class="divide-y divide-line rounded-lg border border-line-strong bg-white transition-opacity" :class="loading && 'opacity-60'">
                 <template x-for="reviewer in results" :key="reviewer.id">
                     <li class="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                        <span class="min-w-0"><span class="block truncate font-semibold text-ink" x-text="reviewer.name"></span><span class="block truncate text-xs text-muted" x-text="reviewer.email"></span></span>
+                        <span class="min-w-0"><span class="block truncate font-semibold text-ink" x-text="reviewer.name"></span><span class="block truncate text-xs text-muted" x-text="reviewer.email"></span><span x-show="reviewer.coauthor" class="mt-0.5 block text-xs font-semibold text-warn">Tercantum sebagai co-author naskah ini</span></span>
                         <template x-if="stateOf(reviewer.id) === 'taken'">
                             <x-badge tone="neutral">Sudah diundang</x-badge>
                         </template>
@@ -49,7 +49,7 @@
             <ul class="mt-4 divide-y divide-line rounded-lg border border-line-strong bg-white">
                 @foreach ($reviewerHits as $hit)
                     <li class="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                        <span><span class="font-semibold text-ink">{{ $hit->name }}</span><span class="block text-xs text-muted">{{ $hit->email }}</span></span>
+                        <span><span class="font-semibold text-ink">{{ $hit->name }}</span><span class="block text-xs text-muted">{{ $hit->email }}</span>@if ($submission->listsAsCoauthor($hit))<span class="mt-0.5 block text-xs font-semibold text-warn">Tercantum sebagai co-author naskah ini</span>@endif</span>
                         @if (in_array($hit->id, $takenIds, true))
                             <x-badge tone="neutral">Sudah diundang</x-badge>
                         @else

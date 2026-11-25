@@ -322,18 +322,18 @@ class DeadlineReminderSender
             ->whereHas('journal', fn ($journal) => $journal->where('status', Journal::STATUS_ACTIVE));
     }
 
-    /** Section Editor naskah; bila kosong, EIC aktif jurnalnya agar naskah tidak macet. */
+    /** Section Editor naskah yang masih berwenang; bila kosong atau perannya dicabut, EIC aktif jurnalnya agar naskah tidak macet. */
     private function editorsOf(Submission $submission): Collection
     {
-        return $submission->sectionEditor !== null
-            ? collect([$submission->sectionEditor])
-            : $this->eicsOf($submission);
+        $editor = $submission->activeSectionEditor();
+
+        return $editor !== null ? collect([$editor]) : $this->eicsOf($submission);
     }
 
     /** Bila pemegangnya Section Editor, EIC yang mengawasi; bila pemegangnya sudah EIC, tidak ada lagi. */
     private function managersOfEditors(Submission $submission): Collection
     {
-        return $submission->sectionEditor !== null ? $this->eicsOf($submission) : collect();
+        return $submission->activeSectionEditor() !== null ? $this->eicsOf($submission) : collect();
     }
 
     /** EIC aktif jurnal naskah, kecuali EIC yang penulis naskah itu. */

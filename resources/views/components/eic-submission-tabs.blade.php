@@ -8,7 +8,7 @@
 @if (auth()->user()?->hasRole(\App\Enums\RoleSlug::Eic, $journal))
     @php
         $stats  = $stats ?? \App\Support\EicScreeningStats::for(auth()->user(), $journal);
-        $counts = \App\Support\EicQueueCounts::for($journal);
+        $counts = \App\Support\EicQueueCounts::for($journal, auth()->user());
     @endphp
 
     <x-stat-grid :stats="$stats" />

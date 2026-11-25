@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Review;
 use App\Models\Submission;
 use App\Models\SubmissionLog;
 use App\Models\User;
@@ -20,14 +21,22 @@ class SectionEditorReassigner
 
     /**
      * Section Editor aktif di seksi naskah yang boleh menggantikan: bukan yang sekarang, bukan penulis
-     * atau co-author naskah.
+     * atau co-author naskah, dan bukan reviewer naskah ini (undangan yang tidak ditolak atau dibatalkan,
+     * di ronde mana pun). Reviewer dan Section Editor satu naskah selalu orang berbeda, seperti aturan
+     * undangan reviewer (temuan audit F03).
      *
      * @return Collection<int, User>
      */
     public function candidates(Submission $submission): Collection
     {
+        $reviewerIds = $submission->reviews()
+            ->whereNotIn('reviews.status', [Review::STATUS_CANCELLED, Review::STATUS_DECLINED])
+            ->pluck('reviews.reviewer_id');
+
         return $submission->section->assignableEditors()->get()
-            ->reject(fn (User $editor) => $editor->id === $submission->section_editor_id || $submission->isWrittenBy($editor))
+            ->reject(fn (User $editor) => $editor->id === $submission->section_editor_id
+                || $submission->isWrittenBy($editor)
+                || $reviewerIds->contains($editor->id))
             ->values();
     }
 
@@ -47,7 +56,7 @@ class SectionEditorReassigner
 
             if ($new === null) {
                 throw new SectionEditorReassignmentBlockedException(
-                    'Section Editor yang dipilih tidak dapat menggantikan: harus aktif di seksi naskah ini, bukan editor saat ini, dan bukan penulis naskah.',
+                    'Section Editor yang dipilih tidak dapat menggantikan: harus aktif di seksi naskah ini, bukan editor saat ini, bukan penulis naskah, dan bukan reviewer naskah ini.',
                     'section_editor_id'
                 );
             }

@@ -90,6 +90,11 @@ class ReviewResponder
             throw new ReviewBlockedException('Undangan ini bukan milik Anda.');
         }
 
+        // Section Editor naskah tidak boleh sekaligus menjadi reviewernya (temuan audit F03)
+        if ($submission->section_editor_id === $reviewer->id) {
+            throw new ReviewBlockedException('Anda Section Editor naskah ini, sehingga tidak dapat sekaligus menjadi reviewernya.');
+        }
+
         if ($locked->status !== Review::STATUS_INVITED) {
             throw new ReviewBlockedException('Undangan ini sudah dijawab atau dibatalkan.');
         }

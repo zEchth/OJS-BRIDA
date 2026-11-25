@@ -117,8 +117,12 @@
         <x-alert type="error" class="mb-6">{{ $errors->first('screening') }}</x-alert>
     @endif
 
+    @if (! $conflict && $submission->listsAsCoauthor(auth()->user()))
+        <x-alert type="warning" class="mb-6">Email Anda tercantum sebagai co-author naskah ini menurut data yang diisi author. Bila Anda memang ikut menulisnya, jangan memproses naskah ini dan minta EIC lain menanganinya.</x-alert>
+    @endif
+
     @if ($conflict)
-        <x-alert type="warning" class="mb-6">Anda adalah penulis naskah ini sehingga tidak dapat memutuskannya. EIC lain harus memprosesnya.</x-alert>
+        <x-alert type="warning" class="mb-6">Anda adalah penulis naskah ini sehingga tidak dapat memutuskannya dan tidak dapat melihat data review (identitas reviewer, komentar, rekomendasi). EIC lain harus memprosesnya.</x-alert>
     @elseif ($canScreen)
         <div class="mb-6"
              x-data="{ forwardOpen: {{ $errors->hasAny(['section_editor_id', 'internal_notes']) ? 'true' : 'false' }}, rejectOpen: {{ $errors->hasAny(['comments_to_author', 'reject_notes']) ? 'true' : 'false' }} }"
@@ -156,7 +160,7 @@
                               class="flex min-h-0 flex-col">
                             @csrf
                             <div class="space-y-4 overflow-y-auto px-5 py-4">
-                                <x-select size="compact" name="section_editor_id" label="Section Editor" required :options="$candidates->pluck('name', 'id')->all()" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
+                                <x-select size="compact" name="section_editor_id" label="Section Editor" required :options="$candidates->mapWithKeys(fn ($editor) => [$editor->id => $submission->staffCandidateLabel($editor)])->all()" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
                                 <x-textarea size="compact" name="internal_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="3" maxlength="2000" :value="old('internal_notes')" />
                             </div>
                             <footer class="flex justify-end gap-2 border-t border-line bg-sand/60 px-5 py-3">
@@ -273,7 +277,7 @@
                                                       :action="route('journal.editorial.submissions.section-editor', [$journal, $submission])" submit="Ganti Section Editor"
                                                       confirm="Ganti Section Editor naskah ini? Section Editor sekarang kehilangan akses.">
                                             <p class="text-left text-xs text-muted">Saat ini: {{ $submission->sectionEditor->name }}. Review yang berjalan ditangani Section Editor baru.</p>
-                                            <x-select size="compact" name="section_editor_id" label="Section Editor pengganti" required :options="$sectionEditorCandidates->pluck('name', 'id')->all()" placeholder="Pilih Section Editor" />
+                                            <x-select size="compact" name="section_editor_id" label="Section Editor pengganti" required :options="$sectionEditorCandidates->mapWithKeys(fn ($editor) => [$editor->id => $submission->staffCandidateLabel($editor)])->all()" placeholder="Pilih Section Editor" />
                                         </x-form-modal>
                                     @endif
                                 </dd>

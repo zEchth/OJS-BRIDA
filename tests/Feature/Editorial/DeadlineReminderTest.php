@@ -11,6 +11,8 @@ use App\Models\ReviewRound;
 use App\Models\Submission;
 use App\Models\SubmissionRevision;
 use App\Models\User;
+use App\Services\RoleAssignmentService;
+use App\Services\SubmissionNotifier;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -342,5 +344,39 @@ describe('pengaturan pengingat oleh Admin Jurnal', function () {
                 ->put(route('journal.manage.deadlines.update', $this->journal), deadlinePayload())
                 ->assertForbidden();
         }
+    });
+});
+
+describe('Section Editor yang perannya dicabut (temuan audit F07)', function () {
+    it('tidak lagi menerima pengingat; EIC aktif yang menerimanya', function (string $revocation) {
+        $reviewer   = userWithRole(RoleSlug::Reviewer, $this->journal);
+        $submission = reminderSubmission($this, SubmissionStatus::InReview);
+        acceptedReview($submission, $reviewer, now()->subDay());
+
+        $assignment = $this->se->journalRoles()->where('journal_id', $this->journal->id)->firstOrFail();
+        $admin      = userWithRole(RoleSlug::SystemAdmin);
+        $revocation === 'nonaktif'
+            ? app(RoleAssignmentService::class)->setActive($assignment, false, $admin)
+            : app(RoleAssignmentService::class)->remove($assignment, $admin);
+
+        runReminders();
+
+        expect($submission->fresh()->section_editor_id)->toBe($this->se->id)
+            ->and(reminderCount($this->se))->toBe(0)
+            ->and(reminderCount($this->eic))->toBe(1)
+            ->and(reminderCount($reviewer))->toBe(1);
+        Mail::assertNotQueued(NotificationMail::class, fn (NotificationMail $mail) => $mail->hasTo($this->se->email));
+    })->with(['nonaktif', 'dihapus']);
+
+    it('notifikasi editor (mis. review diterima) jatuh ke EIC aktif, bukan ke Section Editor yang dicabut', function () {
+        $reviewer   = userWithRole(RoleSlug::Reviewer, $this->journal);
+        $submission = reminderSubmission($this, SubmissionStatus::InReview);
+        $assignment = $this->se->journalRoles()->where('journal_id', $this->journal->id)->firstOrFail();
+        app(RoleAssignmentService::class)->setActive($assignment, false, userWithRole(RoleSlug::SystemAdmin));
+
+        app(SubmissionNotifier::class)->reviewAccepted($submission->fresh(), $reviewer);
+
+        expect(DB::table('user_notifications')->where('user_id', $this->se->id)->where('type', 'review_accepted')->count())->toBe(0)
+            ->and(DB::table('user_notifications')->where('user_id', $this->eic->id)->where('type', 'review_accepted')->count())->toBe(1);
     });
 });

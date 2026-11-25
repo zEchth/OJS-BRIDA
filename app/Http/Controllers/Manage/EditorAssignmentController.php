@@ -6,6 +6,7 @@ use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Journal;
 use App\Models\Submission;
+use App\Models\User;
 use App\Services\SectionEditorReassigner;
 use App\Services\SectionEditorReassignmentBlockedException;
 use Illuminate\Http\RedirectResponse;
@@ -35,7 +36,7 @@ class EditorAssignmentController extends Controller
         $submissions = $query->orderByDesc('updated_at')->paginate(15)->withQueryString();
 
         $candidates = $submissions->getCollection()->mapWithKeys(
-            fn (Submission $submission) => [$submission->id => $reassigner->candidates($submission)->pluck('name', 'id')->all()]
+            fn (Submission $submission) => [$submission->id => $reassigner->candidates($submission)->mapWithKeys(fn (User $editor) => [$editor->id => $submission->staffCandidateLabel($editor)])->all()]
         );
 
         return view('manage.editors', [

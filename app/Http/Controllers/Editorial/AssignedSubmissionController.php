@@ -140,7 +140,7 @@ class AssignedSubmissionController extends Controller
 
         return response()->json(
             $this->searchReviewers($invitations, $submission, trim((string) $request->query('q')))
-                ->map(fn (User $reviewer) => ['id' => $reviewer->id, 'name' => $reviewer->name, 'email' => $reviewer->email])
+                ->map(fn (User $reviewer) => ['id' => $reviewer->id, 'name' => $reviewer->name, 'email' => $reviewer->email, 'coauthor' => $submission->listsAsCoauthor($reviewer)])
                 ->values()
         );
     }

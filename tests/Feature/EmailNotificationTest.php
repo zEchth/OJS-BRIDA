@@ -141,4 +141,21 @@ describe('isi email', function () {
 
         expect($html)->toContain('Halo, Budi!')->toContain('Naskah Anda diterima')->toContain('Buka detail naskah.');
     });
+
+    it('menampilkan sintaks Markdown dari nama atau judul sebagai teks, bukan tautan atau gambar (temuan audit F08)', function () {
+        $user = User::factory()->create(['name' => '[Verifikasi akun](https://attacker.invalid/login)']);
+
+        $notification = UserNotification::create([
+            'user_id' => $user->id, 'type' => 'decision_made',
+            'title'   => 'Naskah [unduh](https://attacker.invalid/t)',
+            'message' => 'Studi ![p](https://attacker.invalid/p.png) dan [unduh naskah](https://attacker.invalid/naskah) <b>tebal</b>',
+        ]);
+
+        $html = (new NotificationMail($notification))->render();
+
+        expect($html)->not->toContain('href="https://attacker.invalid')
+            ->not->toContain('src="https://attacker.invalid')
+            ->not->toContain('<b>tebal</b>')
+            ->toContain('unduh naskah');
+    });
 });

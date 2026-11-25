@@ -252,3 +252,29 @@ it('mengaktifkan menu Kirim Naskah di sidebar Author', function () {
         ->get(route('submissions.index'))
         ->assertSee(route('wizard.create'), false);
 });
+
+describe('batas draft terbuka (temuan audit F06)', function () {
+    it('menolak draft baru bila author sudah punya draft terbuka sebanyak batasnya, tetapi naskah terkirim tidak dihitung', function () {
+        config(['drafts.max_open_per_user' => 2]);
+        Submission::factory()->count(2)->create(['journal_id' => $this->journal->id, 'author_id' => $this->author->id]);
+        Submission::factory()->submitted()->create(['journal_id' => $this->journal->id, 'author_id' => $this->author->id]);
+
+        $this->actingAs($this->author)
+            ->post(route('wizard.store'), startPayload($this->journal, $this->section, $this->type))
+            ->assertSessionHasErrors(['journal_id' => 'Anda sudah punya 2 draft yang belum dikirim. Selesaikan atau hapus salah satunya sebelum membuat draft baru.']);
+
+        expect(Submission::where('author_id', $this->author->id)->count())->toBe(3);
+    });
+
+    it('membatasi laju pembuatan draft per akun', function () {
+        config(['drafts.max_open_per_user' => 100]);
+
+        foreach (range(1, 20) as $attempt) {
+            $this->actingAs($this->author)->post(route('wizard.store'), startPayload($this->journal, $this->section, $this->type));
+        }
+
+        $this->actingAs($this->author)
+            ->post(route('wizard.store'), startPayload($this->journal, $this->section, $this->type))
+            ->assertTooManyRequests();
+    });
+});

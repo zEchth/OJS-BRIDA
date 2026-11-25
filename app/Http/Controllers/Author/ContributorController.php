@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Author\ContributorRequest;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
-use App\Models\User;
 use App\Support\ListOrder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +16,9 @@ use Illuminate\Support\Facades\Gate;
 /**
  * Daftar penulis naskah. Co-author hanya tercatat: tanpa email undangan dan tanpa akses ke naskah.
  * Pengirim adalah baris dengan user_id = author_id; baris itu tidak pernah dihapus.
+ * Co-author tidak pernah ditautkan ke akun lewat email yang diketik author: klaim sepihak itu tidak boleh
+ * mengecualikan EIC, Section Editor, atau reviewer dari naskah (temuan audit F05). Email yang cocok dengan
+ * akun staf hanya menjadi tanda peringatan bagi editor (Submission::listsAsCoauthor).
  */
 class ContributorController extends Controller
 {
@@ -25,7 +27,7 @@ class ContributorController extends Controller
         $data = $request->validated();
 
         $submission->contributors()->create($data + [
-            'user_id'          => $this->linkedUserId($submission, $data['email']),
+            'user_id'          => null,
             'contributor_role' => 'author',
             'author_order'     => (int) $submission->contributors()->max('author_order') + 1,
             'is_corresponding' => false,
@@ -38,9 +40,9 @@ class ContributorController extends Controller
     {
         $data = $request->validated();
 
-        // Baris pengirim tetap tertaut ke akun pengirim; baris lain ditautkan ulang menurut email
+        // Baris pengirim tetap tertaut ke akun pengirim; baris co-author tidak pernah ditautkan ke akun
         if ($contributor->user_id !== $submission->author_id) {
-            $data['user_id'] = $this->linkedUserId($submission, $data['email']);
+            $data['user_id'] = null;
         }
 
         $contributor->update($data);
@@ -93,17 +95,6 @@ class ContributorController extends Controller
         });
 
         return $this->back($submission, 'Penulis korespondensi diperbarui.');
-    }
-
-    /**
-     * Akun yang emailnya cocok, atau null. Akun pengirim tidak pernah ditautkan ke co-author
-     * supaya baris pengirim tetap unik.
-     */
-    private function linkedUserId(Submission $submission, string $email): ?int
-    {
-        $userId = User::where('email', $email)->value('id');
-
-        return $userId === $submission->author_id ? null : $userId;
     }
 
     private function back(Submission $submission, ?string $status = null): RedirectResponse

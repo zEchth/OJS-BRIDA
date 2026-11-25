@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Author;
 
 use App\Models\SubmissionFile;
+use App\Rules\WithinAuthorStorageQuota;
 use Illuminate\Foundation\Http\FormRequest;
 
 /** Langkah 2 wizard: berkas naskah utama (mengganti yang lama bila sudah ada). */
@@ -30,6 +31,7 @@ class UploadManuscriptRequest extends FormRequest
                 'file',
                 'mimes:'.implode(',', SubmissionFile::MANUSCRIPT_EXTENSIONS),
                 'max:'.SubmissionFile::MANUSCRIPT_MAX_KB,
+                new WithinAuthorStorageQuota($this->user()),
             ],
         ];
     }

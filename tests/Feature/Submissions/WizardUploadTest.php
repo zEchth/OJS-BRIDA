@@ -236,3 +236,23 @@ describe('otorisasi', function () {
         Storage::disk('s3')->assertExists($file->storage_path);
     });
 });
+
+describe('kuota penyimpanan author (temuan audit F06)', function () {
+    it('menolak unggahan yang membuat total berkas author melampaui kuota', function () {
+        config(['drafts.author_quota_mb' => 5]);
+        SubmissionFile::factory()->create(['submission_id' => $this->draft->id, 'uploaded_by' => $this->author->id, 'file_size' => 4 * 1024 * 1024]);
+
+        uploadSupplementary($this, $this->draft, UploadedFile::fake()->create('data.pdf', 2048, 'application/pdf'))
+            ->assertSessionHasErrors('file');
+
+        uploadSupplementary($this, $this->draft, UploadedFile::fake()->create('kecil.pdf', 500, 'application/pdf'))
+            ->assertSessionHasNoErrors();
+    });
+
+    it('menerapkan kuota yang sama pada unggahan naskah utama', function () {
+        config(['drafts.author_quota_mb' => 1]);
+
+        uploadManuscript($this, $this->draft, UploadedFile::fake()->create('naskah.pdf', 2048, 'application/pdf'))
+            ->assertSessionHasErrors('file');
+    });
+});

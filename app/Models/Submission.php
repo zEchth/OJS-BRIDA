@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
 use App\Support\Wita;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,6 +19,9 @@ class Submission extends Model
     use HasFactory;
 
     protected $guarded = [];
+
+    /** @var list<string>|null Cache coauthorEmails() selama satu permintaan. */
+    private ?array $coauthorEmails = null;
 
     /**
      * @return array<string, mixed>
@@ -72,9 +76,14 @@ class Submission extends Model
      */
     public function scopeInCopyeditingFor(Builder $query, User $eic): Builder
     {
-        return $query->where('status', SubmissionStatus::InCopyediting->value)
-            ->where('author_id', '!=', $eic->id)
-            ->whereDoesntHave('contributors', fn (Builder $contributors) => $contributors->where('user_id', $eic->id));
+        return $query->where('status', SubmissionStatus::InCopyediting->value)->notWrittenBy($eic);
+    }
+
+    /** Naskah yang bukan ditulis $user (bukan pengirim dan bukan co-author tertaut); padanan query Submission::isWrittenBy. */
+    public function scopeNotWrittenBy(Builder $query, User $user): Builder
+    {
+        return $query->where('author_id', '!=', $user->id)
+            ->whereDoesntHave('contributors', fn (Builder $contributors) => $contributors->where('user_id', $user->id));
     }
 
     /** Naskah masih berjalan (bukan draft dan belum berstatus akhir). */
@@ -201,6 +210,52 @@ class Submission extends Model
     }
 
     /** Apakah pengguna ini penulis naskah: pengirim atau co-author dengan akun tertaut (konflik kepentingan). */
+    /**
+     * Email co-author naskah (huruf kecil), tanpa baris pengirim. Dipakai sebagai tanda peringatan konflik
+     * kepentingan yang belum terverifikasi; co-author tidak ditautkan ke akun (temuan audit F05).
+     *
+     * @return list<string>
+     */
+    public function coauthorEmails(): array
+    {
+        return $this->coauthorEmails ??= $this->contributors()
+            ->where(fn (Builder $query) => $query->whereNull('user_id')->orWhere('user_id', '!=', $this->author_id))
+            ->pluck('email')
+            ->map(fn (?string $email) => mb_strtolower(trim((string) $email)))
+            ->filter()
+            ->values()
+            ->all();
+    }
+
+    /** Email akun $user tercantum sebagai co-author naskah ini (klaim author, belum terverifikasi). */
+    public function listsAsCoauthor(User $user): bool
+    {
+        return filled($user->email) && in_array(mb_strtolower((string) $user->email), $this->coauthorEmails(), true);
+    }
+
+    /** Label calon staf naskah (Section Editor, reviewer): nama, ditambah peringatan bila emailnya tercantum sebagai co-author. */
+    public function staffCandidateLabel(User $user): string
+    {
+        return $this->listsAsCoauthor($user) ? $user->name.' · tercantum sebagai co-author' : $user->name;
+    }
+
+    /**
+     * Section Editor yang masih berwenang atas naskah ini: akun aktif, peran Section Editor di jurnal naskah masih
+     * aktif, dan bukan penulis naskah. Null bila tidak ada atau perannya sudah dicabut, sehingga notifikasi dan
+     * pengingat jatuh ke EIC aktif (aturan yang sama dengan SubmissionPolicy::viewAsSectionEditor; temuan audit F07).
+     */
+    public function activeSectionEditor(): ?User
+    {
+        $editor = $this->sectionEditor;
+
+        return $editor !== null
+            && $editor->is_active
+            && $editor->hasRole(RoleSlug::SectionEditor, $this->journal)
+            && ! $this->isWrittenBy($editor)
+                ? $editor
+                : null;
+    }
+
     public function isWrittenBy(User $user): bool
     {
         return $this->author_id === $user->id
