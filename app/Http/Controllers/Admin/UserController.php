@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Services\RoleAssignmentService;
 use DomainException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,26 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
+    /**
+     * Saran pengguna untuk kolom email Tambah staf: akun aktif dan sudah terverifikasi (syarat diberi peran),
+     * dicari lewat nama atau email, paling banyak 10. Kata kunci kosong mengembalikan pengguna pertama menurut nama.
+     */
+    public function suggest(Request $request): JsonResponse
+    {
+        $search = trim((string) $request->query('q'));
+        $like   = '%'.addcslashes($search, '%_\\').'%';
+
+        return response()->json(
+            User::query()
+                ->where('is_active', true)
+                ->whereNotNull('email_verified_at')
+                ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query->where('name', 'like', $like)->orWhere('email', 'like', $like)))
+                ->orderBy('name')
+                ->limit(10)
+                ->get(['name', 'email'])
+        );
+    }
+
     public function index(Request $request): View
     {
         $query = User::query()->with(['journalRoles.role', 'journalRoles.journal']);

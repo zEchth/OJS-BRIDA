@@ -1,7 +1,7 @@
 <x-layouts.public :title="$announcement->title.' · '.$journal->name" :journal="$journal">
     <x-journal-banner :journal="$journal" />
 
-    <div class="mx-auto max-w-3xl px-page py-10">
+    <div class="mx-auto max-w-6xl px-page py-10">
         <nav class="mb-6 text-sm text-muted" aria-label="Breadcrumb">
             <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">Home</a>
             / <a href="{{ route('journal.announcements.index', $journal) }}" class="hover:text-ink">Pengumuman</a>

@@ -1,35 +1,48 @@
 {{-- public/home.blade.php
-     Beranda portal: pembuka rata tengah dengan kolom cari, direktori jurnal (unggulan lebih dulu),
-     lalu artikel terbaru per jurnal (tiga kartu, tombol kiri/kanan untuk berpindah jurnal). Satu latar krem; antarbagian dipisah garis.
+     Beranda portal: pembuka rata tengah setinggi satu layar (min-h-hero), siluet latar opsional dari public/images/hero-siluet.svg|png, dengan kolom cari dan tautan "Lihat jurnal" ke #jurnal, direktori jurnal (unggulan lebih dulu),
+     lalu artikel terbaru per jurnal (tiga kartu, tombol kiri/kanan untuk berpindah jurnal). Pembuka berlatar merah tua (maroon) bergradien dengan teks putih dan siluet gelap 25%; bagian lain berlatar krem, antarbagian dipisah garis.
      Gerak: pembuka memudar naik saat dibuka, bagian lain muncul saat digulir (data-reveal, app.js),
      kartu carousel masuk dari arah tombol yang ditekan (.slide-in). Semua mati bila pengguna memilih "kurangi gerak".
      Butuh: $journals, $latestIssues ([journal_id => ?Issue]), $articleGroups (PublicCatalog::latestArticlesByJournal). --}}
 @php
     $enter = 'animate-fade-up motion-reduce:animate-none';
+    // Siluet latar pembuka (opsional): taruh public/images/hero-siluet.svg atau .png, tampil menempel di dasar pembuka
+    $heroSilhouette = collect(['hero-siluet.svg', 'hero-siluet.png'])->first(fn ($file) => file_exists(public_path('images/'.$file)));
     $arrow = 'inline-block transition-transform duration-200 group-hover:translate-x-1';
 @endphp
 <x-layouts.public title="Beranda">
     {{-- Pembuka --}}
-    <section>
-        <div class="mx-auto max-w-page px-page pb-14 pt-14 text-center">
-            <p class="eyebrow font-semibold text-gold-dark {{ $enter }}">BRIDA Kota Makassar</p>
-            <h1 class="mx-auto mt-3 max-w-3xl text-4xl font-bold tracking-tight text-ink sm:text-5xl {{ $enter }}" style="animation-delay: 80ms">
+    <section class="relative isolate flex min-h-hero flex-col overflow-hidden bg-linear-to-b from-maroon to-maroon-dark text-white">
+        @if ($heroSilhouette)
+            <img src="{{ asset('images/'.$heroSilhouette) }}" alt="" aria-hidden="true"
+                 class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 mx-auto h-auto max-h-[70%] w-full max-w-page object-contain object-bottom opacity-25 brightness-0">
+        @endif
+        <div class="mx-auto flex w-full max-w-page flex-1 flex-col justify-center px-page pb-28 pt-10 text-center">
+            <p class="text-sm font-semibold uppercase tracking-widest text-gold-light {{ $enter }}">BRIDA Kota Makassar</p>
+            <h1 class="mx-auto mt-4 max-w-5xl text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl {{ $enter }}" style="animation-delay: 80ms">
                 Sistem Informasi Publikasi Ilmiah Daerah
             </h1>
-            <p class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-ink-soft {{ $enter }}" style="animation-delay: 160ms">
+            <p class="mx-auto mt-5 max-w-4xl text-base leading-relaxed text-white/85 sm:text-lg {{ $enter }}" style="animation-delay: 160ms">
                 Jurnal ilmiah yang dikelola Badan Riset dan Inovasi Daerah Kota Makassar. Cari artikel menurut judul, kata kunci, atau nama penulis.
             </p>
 
-            <form method="GET" action="{{ route('portal') }}" role="search" class="mx-auto mt-8 flex max-w-2xl flex-col gap-2 text-left sm:flex-row {{ $enter }}" style="animation-delay: 240ms">
+            <form method="GET" action="{{ route('portal') }}" role="search" class="mx-auto mt-8 flex w-full max-w-4xl flex-col gap-2 text-left sm:flex-row {{ $enter }}" style="animation-delay: 240ms">
                 <input type="hidden" name="type" value="artikel">
-                <x-search-field class="flex-1" placeholder="Judul, kata kunci, atau penulis" />
-                <x-button type="submit" :spin="false" class="sm:px-6">Cari</x-button>
+                <x-search-field class="flex-1 border-white/40" placeholder="Judul, kata kunci, atau penulis" />
+                <x-button type="submit" variant="gold" :spin="false" class="sm:px-6">Cari</x-button>
             </form>
+        </div>
+
+        <div class="flex justify-center pb-6 {{ $enter }}" style="animation-delay: 320ms">
+            <a href="#jurnal" class="group inline-flex flex-col items-center gap-1 rounded-md px-3 py-1.5 text-sm font-semibold text-white/80 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light/70">
+                Lihat jurnal
+                <x-icon name="chevron-down" class="h-5 w-5 text-gold-light motion-safe:animate-bounce" />
+            </a>
         </div>
     </section>
 
     {{-- Direktori jurnal --}}
-    <section class="mx-auto max-w-page px-page pt-16 sm:pt-20">
+    <section id="jurnal" class="mx-auto max-w-page scroll-mt-16 px-page pt-16 sm:pt-20">
         <div class="flex flex-wrap items-baseline justify-between gap-3" data-reveal>
             <h2 class="text-2xl font-bold tracking-tight text-ink">Jurnal</h2>
             <a href="{{ route('portal', ['type' => 'jurnal']) }}" class="group text-sm font-semibold text-gold-dark hover:underline">Cari jurnal <span class="{{ $arrow }}">→</span></a>

@@ -80,6 +80,8 @@
     --color-gold-soft: #fbf1e0;
 
     --color-brand: #e63b2e;
+    --color-maroon: #7b2224;       /* latar pembuka beranda (merah tua BRIDA, kontras tinggi dengan teks putih) */
+    --color-maroon-dark: #5e1719;  /* tepi bawah gradien pembuka */
 
     --color-ok: #2a7048;
     --color-ok-soft: #e7f3ec;
@@ -179,6 +181,12 @@
     @variant lg {
         padding-inline: calc(var(--spacing) * 16);
     }
+}
+
+/* Tinggi pembuka beranda: satu layar penuh dikurangi tinggi header publik (±16 langkah spacing).
+   svh agar bilah alamat browser ponsel tidak menutup bagian bawah. */
+@utility min-h-hero {
+    min-height: calc(100svh - var(--spacing) * 16);
 }
 
 /* Posisi sticky tepat di bawah bilah berkas naskah (yang sendiri sticky di top-24).

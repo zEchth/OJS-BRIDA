@@ -27,18 +27,18 @@
 @endphp
 
 <x-layouts.public title="Pencarian">
-    <div class="mx-auto max-w-5xl px-page">
+    <div class="mx-auto max-w-6xl px-page">
         <nav class="py-5 text-sm text-muted">
             <a href="{{ route('home') }}" class="hover:text-ink">Beranda</a>
             / {{ $searched ? 'Hasil Pencarian' : 'Pencarian' }}
         </nav>
 
-        <section class="mx-auto max-w-3xl py-4 text-center animate-fade-up motion-reduce:animate-none">
+        <section class="mx-auto max-w-4xl py-4 text-center animate-fade-up motion-reduce:animate-none">
             <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
                 {{ $searched ? 'Hasil Pencarian' : 'Halaman Pencarian' }}
             </h1>
 
-            <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft sm:text-base">
+            <p class="mx-auto mt-3 max-w-3xl text-sm leading-relaxed text-ink-soft sm:text-base">
                 @if ($searched)
                     {{ $m['sub'] }}
                 @else
@@ -47,7 +47,7 @@
                 @endif
             </p>
 
-            <form method="GET" action="{{ route('portal') }}" class="mx-auto mt-8 max-w-2xl">
+            <form method="GET" action="{{ route('portal') }}" class="mx-auto mt-8 max-w-4xl">
                 <input type="hidden" name="type" value="{{ $type }}">
                 <div class="flex items-center gap-2 rounded-lg border border-line-strong bg-white p-1.5 shadow-sm">
                     <x-icon name="search" class="ml-3 h-5 w-5 shrink-0 text-muted" />

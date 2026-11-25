@@ -226,6 +226,7 @@ Route::prefix('admin')
         Route::post('journals/{journal}/staff', [AssignmentController::class, 'storeForJournal'])->name('journals.staff.store');
 
         // Pengguna
+        Route::get('users/suggest', [AdminUserController::class, 'suggest'])->name('users.suggest');
         Route::resource('users', AdminUserController::class)->except(['create', 'edit', 'destroy']);
         Route::post('users/{user}/reset-link', [AdminUserController::class, 'sendResetLink'])->name('users.reset-link');
         Route::post('users/{user}/assignments', [AssignmentController::class, 'storeForUser'])->name('users.assignments.store');

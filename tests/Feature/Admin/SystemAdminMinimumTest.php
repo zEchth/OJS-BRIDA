@@ -180,6 +180,29 @@ describe('staf di daftar jurnal', function () {
         expect($user->fresh()->journalRoles()->where('journal_id', $journal->id)->exists())->toBeTrue();
     });
 
+    it('mengarahkan form tambah staf ke alamat jurnal berbasis slug, bukan ID', function () {
+        [$admin] = systemAdmin();
+        $journal = Journal::factory()->create(['slug' => 'jurnal-uji-staf']);
+
+        $this->actingAs($admin)->get(route('admin.journals.index'))
+            ->assertOk()
+            ->assertSee('journals\\\\\\/jurnal-uji-staf\\\\\\/staff', false)
+            ->assertDontSee('__ID__');
+    });
+
+    it('menyarankan pengguna aktif dan terverifikasi untuk kolom email tambah staf', function () {
+        [$admin] = systemAdmin();
+        $match   = User::factory()->create(['name' => 'Siti Calon Staf', 'email' => 'siti@instansi.test']);
+        User::factory()->unverified()->create(['name' => 'Siti Belum Verifikasi']);
+        User::factory()->create(['name' => 'Siti Nonaktif', 'is_active' => false]);
+
+        $this->actingAs($admin)->getJson(route('admin.users.suggest', ['q' => 'siti']))
+            ->assertOk()
+            ->assertExactJson([['name' => 'Siti Calon Staf', 'email' => 'siti@instansi.test']]);
+
+        $this->actingAs($match)->getJson(route('admin.users.suggest', ['q' => 'siti']))->assertForbidden();
+    });
+
     it('tetap membuka panel staf yang sama bila isian tambah staf tidak valid', function () {
         [$admin] = systemAdmin();
         $journal = Journal::factory()->create();

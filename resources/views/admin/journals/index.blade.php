@@ -87,7 +87,7 @@
             @endif
         @else
             {{-- Tabel --}}
-            <div x-data="{ staffPanel: {{ session('staff_panel', old('staff_panel')) ? (int) session('staff_panel', old('staff_panel')) : 'null' }}, addStaff: {{ $errors->hasAny(['email', 'role']) ? 'true' : 'false' }}, names: @js($journals->pluck('name', 'id')), storeUrl: @js(route('admin.journals.staff.store', ['journal' => '__ID__'])) }"
+            <div x-data="{ staffPanel: {{ session('staff_panel', old('staff_panel')) ? (int) session('staff_panel', old('staff_panel')) : 'null' }}, addStaff: {{ $errors->hasAny(['email', 'role']) ? 'true' : 'false' }}, names: @js($journals->pluck('name', 'id')), storeUrls: @js($journals->mapWithKeys(fn ($journal) => [$journal->id => route('admin.journals.staff.store', $journal)])) }"
                  x-on:keydown.escape.window="staffPanel = null">
             <x-panel>
                 <x-table>
@@ -226,11 +226,31 @@
                             </x-button>
                         </div>
 
-                        <form method="POST" x-show="addStaff" x-cloak x-bind:action="storeUrl.replace('__ID__', staffPanel)"
+                        <form method="POST" x-show="addStaff" x-cloak x-bind:action="storeUrls[staffPanel]"
                               class="space-y-4 rounded-lg border border-line-strong bg-sand/60 p-4">
                             @csrf
                             <input type="hidden" name="staff_panel" x-bind:value="staffPanel">
-                            <x-input size="compact" name="email" type="email" label="Email pengguna" placeholder="nama@instansi.go.id" hint="Pengguna harus sudah punya akun." />
+                            {{-- Daftar pengguna muncul saat kolom difokuskan dan tersaring sambil mengetik; memilih nama mengisi email --}}
+                            <div x-data="userSuggest({ url: @js(route('admin.users.suggest')) })"
+                                 x-on:focusin="if ($event.target.name === 'email') show($event.target.value)"
+                                 x-on:input="if ($event.target.name === 'email') show($event.target.value)"
+                                 x-on:click.outside="open = false" x-on:keydown.escape.stop="open = false">
+                                <x-input size="compact" name="email" type="email" label="Email pengguna" placeholder="Ketik nama atau email" autocomplete="off" hint="Pilih dari daftar atau ketik email. Pengguna harus sudah punya akun terverifikasi." />
+                                <div x-show="open && results !== null" x-cloak class="mt-1.5 max-h-64 overflow-y-auto rounded-lg border border-line-strong bg-white transition-opacity" :class="loading && 'opacity-60'">
+                                    <p x-show="failed" class="px-3 py-2 text-sm text-bad">Daftar pengguna gagal dimuat. Ketik email lengkap.</p>
+                                    <p x-show="! failed && results?.length === 0" class="px-3 py-2 text-sm text-muted">Tidak ada pengguna yang cocok.</p>
+                                    <ul x-show="! failed && results?.length > 0" class="divide-y divide-line">
+                                        <template x-for="user in results ?? []" :key="user.email">
+                                            <li>
+                                                <button type="button" x-on:click="pick(user)" class="block w-full px-3 py-2 text-left text-sm transition hover:bg-sand focus:bg-sand focus:outline-none">
+                                                    <span class="block truncate font-semibold text-ink" x-text="user.name"></span>
+                                                    <span class="block truncate text-xs text-muted" x-text="user.email"></span>
+                                                </button>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </div>
+                            </div>
                             <x-select size="compact" name="role" label="Peran" placeholder="Pilih peran" :options="$roleOptions" />
                             <div class="flex justify-end gap-2">
                                 <x-button type="button" variant="outline" size="sm" x-on:click="addStaff = false">Batal</x-button>
@@ -259,18 +279,18 @@
                                 @else
                                     <ul class="divide-y divide-line rounded-lg border border-line-strong">
                                         @foreach ($assignments as $assignment)
-                                            <li class="space-y-2 px-4 py-3 text-sm">
-                                                <div class="flex items-start justify-between gap-3">
-                                                    <div class="min-w-0">
-                                                        <a href="{{ route('admin.users.show', $assignment->user) }}" class="block truncate font-semibold text-ink hover:text-gold-dark">{{ $assignment->user->name }}</a>
-                                                        <span class="block truncate text-xs text-muted">{{ $assignment->user->email }}</span>
-                                                    </div>
+                                            {{-- Satu baris per staf: nama (peran · email di bawahnya), status, lalu tombol aksi --}}
+                                            <li class="flex items-center gap-3 px-4 py-3 text-sm">
+                                                <div class="min-w-0 flex-1">
+                                                    <a href="{{ route('admin.users.show', $assignment->user) }}" class="block truncate font-semibold text-ink hover:text-gold-dark">{{ $assignment->user->name }}</a>
+                                                    <span class="block truncate text-xs text-muted"><span class="font-semibold text-ink-soft">{{ $assignment->role->name }}</span> · {{ $assignment->user->email }}</span>
+                                                </div>
+                                                <span class="shrink-0">
                                                     @if ($assignment->status === 'active') <x-badge tone="ok">Aktif</x-badge>
                                                     @elseif ($assignment->status === 'pending') <x-badge tone="warn">Menunggu</x-badge>
                                                     @else <x-badge tone="neutral">Nonaktif</x-badge> @endif
-                                                </div>
-                                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                                    <span class="text-xs text-ink-soft">{{ $assignment->role->name }}</span>
+                                                </span>
+                                                <div class="shrink-0">
                                                     @include('admin.partials.assignment-actions', ['assignment' => $assignment, 'reopenPanel' => $journal->id])
                                                 </div>
                                             </li>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax meet" fill="#0f1d36">
+  <!-- Siluet pembuka beranda (digambar sendiri, bebas dipakai): kaki langit kota pesisir dengan masjid berkubah,
+       menara pandang, garis pantai, dan kapal pinisi di laut. Ganti berkas ini dengan siluet resmi bila tersedia. -->
+
+  <!-- Lapisan gedung belakang (lebih tipis) -->
+  <g opacity="0.5">
+    <rect x="40" y="170" width="70" height="140"/>
+    <rect x="250" y="130" width="60" height="180"/>
+    <rect x="470" y="165" width="80" height="145"/>
+    <rect x="760" y="120" width="55" height="190"/>
+    <rect x="930" y="150" width="70" height="160"/>
+    <rect x="1050" y="205" width="90" height="105"/>
+    <rect x="1170" y="225" width="70" height="85"/>
+    <rect x="1290" y="190" width="60" height="120"/>
+    <rect x="1370" y="215" width="70" height="95"/>
+  </g>
+
+  <!-- Gedung depan kiri -->
+  <rect x="0" y="230" width="60" height="80"/>
+  <rect x="70" y="195" width="45" height="115"/>
+  <path d="M125 310V160h55v-20h20v20h10v150z"/>
+  <rect x="220" y="210" width="40" height="100"/>
+  <path d="M270 310V100l30-20 30 20v210z"/>
+  <rect x="340" y="185" width="50" height="125"/>
+
+  <!-- Masjid berkubah dengan dua menara -->
+  <rect x="405" y="130" width="14" height="180"/>
+  <path d="M403 130l9-30 9 30z"/>
+  <path d="M430 310V230h20c0-55 40-85 70-95 30 10 70 40 70 95h20v80z"/>
+  <rect x="517" y="108" width="6" height="28"/>
+  <circle cx="520" cy="104" r="6"/>
+  <rect x="621" y="130" width="14" height="180"/>
+  <path d="M619 130l9-30 9 30z"/>
+
+  <!-- Gedung tengah -->
+  <rect x="650" y="205" width="55" height="105"/>
+  <path d="M715 310V75h50v235z"/>
+  <rect x="736" y="40" width="8" height="35"/>
+  <rect x="775" y="170" width="45" height="140"/>
+  <path d="M830 310V140l35-25 35 25v170z"/>
+  <rect x="910" y="215" width="50" height="95"/>
+
+  <!-- Menara pandang -->
+  <rect x="975" y="110" width="16" height="200"/>
+  <path d="M960 115h46l-8-22h-30z"/>
+  <rect x="980" y="75" width="6" height="18"/>
+  <rect x="1005" y="240" width="40" height="70"/>
+
+  <!-- Garis pantai -->
+  <rect x="0" y="306" width="1440" height="8"/>
+
+  <!-- Laut -->
+  <path opacity="0.45" d="M0 322c30-7 60-7 90 0s60 7 90 0 60-7 90 0 60 7 90 0 60-7 90 0 60 7 90 0 60-7 90 0 60 7 90 0 60-7 90 0 60 7 90 0 60-7 90 0 60 7 90 0 60-7 90 0 60 7 90 0 60-7 90 0 60 7 90 0V360H0z"/>
+  <path opacity="0.7" d="M0 342c30-6 60-6 90 0s60 6 90 0 60-6 90 0 60 6 90 0 60-6 90 0 60 6 90 0 60-6 90 0 60 6 90 0 60-6 90 0 60 6 90 0 60-6 90 0 60 6 90 0 60-6 90 0 60 6 90 0 60-6 90 0 60 6 90 0V360H0z"/>
+
+  <!-- Kapal pinisi: lambung melengkung dengan buritan tinggi, dua tiang, layar utama bergaf, dan tiga layar segitiga di haluan -->
+  <g transform="translate(1110 132)">
+    <!-- Cucur (bowsprit) -->
+    <path d="M30 176L-48 160l1-5 79 16z"/>
+    <!-- Lambung -->
+    <path d="M-6 166c14 6 30 10 46 10h170c14 0 26-6 36-16l8 4c-8 18-22 36-40 46H44C22 210 6 190-6 166z"/>
+    <!-- Tiang -->
+    <rect x="96" y="4" width="5" height="174"/>
+    <rect x="168" y="16" width="5" height="162"/>
+    <!-- Layar utama bergaf -->
+    <path d="M104 28l50 20 4 116h-54z"/>
+    <path d="M176 38l52 22 4 104h-56z"/>
+    <!-- Layar puncak -->
+    <path d="M104 24V8l34 30z"/>
+    <path d="M176 34V20l30 26z"/>
+    <!-- Tiga layar segitiga di haluan -->
+    <path d="M92 10L88 150l-30 4z"/>
+    <path d="M84 30L80 152l-46 4z"/>
+    <path d="M76 52L72 154l-62 4z"/>
+  </g>
+</svg>

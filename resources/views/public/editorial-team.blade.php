@@ -11,7 +11,7 @@
 
         @if (filled($intro))
             {{-- $intro sudah dibersihkan oleh RichText, aman ditampilkan --}}
-            <div class="rich-content mt-4 max-w-3xl animate-fade-up motion-reduce:animate-none" style="animation-delay: 100ms">{!! $intro !!}</div>
+            <div class="rich-content mt-4 max-w-5xl animate-fade-up motion-reduce:animate-none" style="animation-delay: 100ms">{!! $intro !!}</div>
         @endif
 
         @forelse ($roles as $role)

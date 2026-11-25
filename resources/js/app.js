@@ -175,21 +175,16 @@ document.addEventListener('submit', (event) => {
 });
 
 /**
- * Saran reviewer di kolom cari undangan reviewer: daftar kandidat muncul saat kolom difokuskan dan
- * diperbarui sambil mengetik (jeda 250 ms), tanpa menekan Cari. Tombol Cari tetap bekerja sebagai cadangan.
- * config: url (endpoint JSON kandidat), taken (ID yang sudah diundang di ronde ini), reinvite (ID yang bisa diundang ulang).
+ * Pemuat daftar saran dari endpoint JSON (?q=kata kunci) untuk kolom yang menampilkan daftar sambil mengetik.
+ * Permintaan ditunda 250 ms setelah ketikan terakhir; jawaban permintaan lama diabaikan bila sudah ada yang lebih baru.
+ * results bernilai null sampai pertama kali dimuat.
  */
-Alpine.data('reviewerPicker', (config) => ({
+const suggestionLoader = (url) => ({
     results: null,
     loading: false,
     failed: false,
     timer: null,
     requestId: 0,
-
-    stateOf(id) {
-        if (config.taken.includes(id)) return 'taken';
-        return config.reinvite.includes(id) ? 'reinvite' : 'new';
-    },
 
     queue(query) {
         clearTimeout(this.timer);
@@ -202,7 +197,7 @@ Alpine.data('reviewerPicker', (config) => ({
         this.failed = false;
 
         try {
-            const response = await fetch(config.url + '?q=' + encodeURIComponent(query.trim()), { headers: { Accept: 'application/json' } });
+            const response = await fetch(url + '?q=' + encodeURIComponent(query.trim()), { headers: { Accept: 'application/json' } });
             if (! response.ok) throw new Error(response.statusText);
             const data = await response.json();
             if (id === this.requestId) this.results = data;
@@ -214,6 +209,42 @@ Alpine.data('reviewerPicker', (config) => ({
         } finally {
             if (id === this.requestId) this.loading = false;
         }
+    },
+});
+
+/**
+ * Saran reviewer di kolom cari undangan reviewer: daftar kandidat muncul saat kolom difokuskan dan
+ * diperbarui sambil mengetik, tanpa menekan Cari. Tombol Cari tetap bekerja sebagai cadangan.
+ * config: url (endpoint JSON kandidat), taken (ID yang sudah diundang di ronde ini), reinvite (ID yang bisa diundang ulang).
+ */
+Alpine.data('reviewerPicker', (config) => ({
+    ...suggestionLoader(config.url),
+
+    stateOf(id) {
+        if (config.taken.includes(id)) return 'taken';
+        return config.reinvite.includes(id) ? 'reinvite' : 'new';
+    },
+}));
+
+/**
+ * Daftar pengguna di bawah kolom email (form Tambah staf Admin Sistem): muncul saat kolom difokuskan,
+ * tersaring sambil mengetik nama atau email, dan memilih satu nama mengisi kolom email.
+ * config: url (endpoint JSON pengguna).
+ */
+Alpine.data('userSuggest', (config) => ({
+    ...suggestionLoader(config.url),
+    open: false,
+
+    show(query) {
+        this.open = true;
+        this.queue(query);
+    },
+
+    pick(user) {
+        const input = this.$root.querySelector('input[name=email]');
+        input.value = user.email;
+        this.open = false;
+        clearTimeout(this.timer);
     },
 }));
 
