@@ -37,6 +37,7 @@ function manageRequest(string $case, Journal $urlJournal, Journal $owner): array
         'ubah persyaratan (form)' => ['get', 'requirements.edit', requirement($owner), []],
         'ubah persyaratan'        => ['put', 'requirements.update', requirement($owner), ['content' => 'Diubah']],
         'pindah persyaratan'      => ['post', 'requirements.move', requirement($owner), ['direction' => 'up']],
+        'pindah halaman'          => ['post', 'pages.move', journalPage($owner), ['direction' => 'up']],
         'hapus persyaratan'       => ['delete', 'requirements.destroy', requirement($owner), []],
         'ubah template (form)'    => ['get', 'templates.edit', JournalTemplate::factory()->for($owner)->create(), []],
         'ubah template'           => ['put', 'templates.update', JournalTemplate::factory()->for($owner)->create(), ['label' => 'Diubah']],

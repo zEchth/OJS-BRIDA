@@ -160,3 +160,32 @@ it('mengonversi Markdown lama menjadi HTML bersih lewat migrasi', function () {
 
     expect($this->page->fresh()->content)->toContain('<h2>Judul</h2>')->toContain('<strong>tebal</strong>')->not->toContain('<script');
 });
+
+describe('urutan Quick Menu', function () {
+    it('memindah halaman ke posisi tujuan lewat daftar seret dan menyusun ulang urutan 1..n', function () {
+        $second = JournalPage::create(['journal_id' => $this->journal->id, 'slug' => 'scope', 'title' => 'Scope', 'sort_order' => 5, 'is_active' => false]);
+        $third  = JournalPage::create(['journal_id' => $this->journal->id, 'slug' => 'contact', 'title' => 'Contact', 'sort_order' => 9, 'is_active' => false]);
+
+        $this->actingAs($this->admin)
+            ->postJson(route('journal.manage.pages.move', [$this->journal, $third]), ['position' => 1])
+            ->assertNoContent();
+
+        expect(JournalPage::where('journal_id', $this->journal->id)->orderBy('sort_order')->pluck('slug')->all())->toBe(['contact', 'about', 'scope'])
+            ->and(JournalPage::where('journal_id', $this->journal->id)->orderBy('sort_order')->pluck('sort_order')->all())->toBe([1, 2, 3]);
+    });
+
+    it('menampilkan pegangan seret, tanpa kolom isian urutan di form ubah', function () {
+        $this->actingAs($this->admin)->get(route('journal.manage.pages.index', $this->journal))
+            ->assertOk()
+            ->assertSee('data-reorder-handle', false)
+            ->assertDontSee('name="sort_order"', false);
+    });
+
+    it('tetap menyimpan halaman tanpa mengirim urutan', function () {
+        $this->actingAs($this->admin)
+            ->put(route('journal.manage.pages.update', [$this->journal, $this->page]), ['title' => 'Tentang'])
+            ->assertSessionHasNoErrors();
+
+        expect($this->page->fresh()->title)->toBe('Tentang')->and($this->page->fresh()->sort_order)->toBe(1);
+    });
+});

@@ -183,6 +183,17 @@
     }
 }
 
+/* Select bawaan browser dengan panah sendiri yang berjarak dari tepi kanan (sama dengan <x-select>), sehingga panah
+   tidak menempel ke border. Pakai bersama pl-* (bukan px-*) agar ruang kanan untuk panah tidak tertimpa. */
+@utility select-chevron {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right calc(var(--spacing) * 2.5) center;
+    background-size: calc(var(--spacing) * 4.5);
+    padding-right: calc(var(--spacing) * 9);
+}
+
 /* Daftar seret-urutkan (reorderList di app.js, <x-reorder-handle>): baris lain bergeser halus memberi tempat,
    baris yang diangkat melayang di atas tanpa transisi agar tetap menempel di penunjuk. */
 [data-reorder-item] {

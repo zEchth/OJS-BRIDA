@@ -389,6 +389,7 @@ Route::prefix('j/{journal:slug}')
                 Route::post('pages/image', [PageController::class, 'image'])->name('pages.image');
                 Route::post('pages/defaults', [PageController::class, 'defaults'])->name('pages.defaults');
                 Route::put('pages/{page}', [PageController::class, 'update'])->name('pages.update');
+                Route::post('pages/{page}/move', [PageController::class, 'move'])->name('pages.move');
                 Route::delete('pages/{page}', [PageController::class, 'destroy'])->name('pages.destroy');
 
                 // Tim editorial

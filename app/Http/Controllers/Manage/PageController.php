@@ -7,10 +7,13 @@ use App\Models\Journal;
 use App\Models\JournalPage;
 use App\Models\JournalTemplate;
 use App\Services\JournalProvisioner;
+use App\Support\ListOrder;
 use App\Support\RichText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -84,7 +87,7 @@ class PageController extends Controller
             [
                 'title'      => ['required', 'string', 'max:150'],
                 'content'    => ['nullable', 'string', 'max:50000'],
-                'sort_order' => ['required', 'integer', 'min:0', 'max:999'],
+                'sort_order' => ['sometimes', 'integer', 'min:0', 'max:999'],
                 'is_active'  => ['boolean'],
             ],
             [],
@@ -104,6 +107,22 @@ class PageController extends Controller
         return redirect()
             ->route('journal.manage.pages.index', $journal)
             ->with('status', 'Halaman disimpan.');
+    }
+
+    /** Mengubah urutan halaman di Quick Menu (seret-urutkan atau satu langkah); urutan disusun ulang 1..n. */
+    public function move(Request $request, Journal $journal, JournalPage $page): RedirectResponse|Response
+    {
+        $destination = ListOrder::target($request->validate(ListOrder::rules()));
+
+        DB::transaction(function () use ($journal, $page, $destination): void {
+            $ids = JournalPage::where('journal_id', $journal->id)->orderBy('sort_order')->orderBy('id')->lockForUpdate()->pluck('id')->all();
+
+            foreach (ListOrder::move($ids, $page->id, $destination) ?? [] as $position => $id) {
+                JournalPage::whereKey($id)->update(['sort_order' => $position + 1]);
+            }
+        });
+
+        return ListOrder::respond($request, back());
     }
 
     /** Unggah gambar untuk disisipkan di editor teks kaya. */

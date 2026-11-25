@@ -103,7 +103,7 @@
 
                             <div class="w-full sm:w-56">
                                 <label for="sort" class="mb-1 block text-xs font-semibold text-ink-soft">Urutkan berdasarkan</label>
-                                <select id="sort" name="sort" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
+                                <select id="sort" name="sort" onchange="this.form.submit()" class="select-chevron w-full rounded-md border border-control bg-white py-2.5 pl-3 text-sm focus:border-gold focus:outline-none">
                                     <option value="relevan" @selected($sort === 'relevan')>Paling relevan</option>
                                     <option value="terbaru" @selected($sort === 'terbaru')>Terbaru</option>
                                 </select>
@@ -113,7 +113,7 @@
                         <div class="mt-6 flex flex-col gap-4 rounded-xl bg-sand/70 p-5 sm:flex-row">
                             <div class="sm:w-72">
                                 <label for="jurnal" class="mb-1 block text-xs font-semibold text-ink-soft">Jurnal</label>
-                                <select id="jurnal" name="jurnal" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
+                                <select id="jurnal" name="jurnal" onchange="this.form.submit()" class="select-chevron w-full rounded-md border border-control bg-white py-2.5 pl-3 text-sm focus:border-gold focus:outline-none">
                                     <option value="">Semua jurnal</option>
                                     @foreach ($journalOptions as $option)
                                         <option value="{{ $option->slug }}" @selected($journalFilter?->id === $option->id)>{{ $option->name }}</option>
@@ -124,7 +124,7 @@
                             @if ($type === 'artikel')
                                 <div class="sm:w-48">
                                     <label for="tahun" class="mb-1 block text-xs font-semibold text-ink-soft">Tahun terbit</label>
-                                    <select id="tahun" name="tahun" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
+                                    <select id="tahun" name="tahun" onchange="this.form.submit()" class="select-chevron w-full rounded-md border border-control bg-white py-2.5 pl-3 text-sm focus:border-gold focus:outline-none">
                                         <option value="">Semua tahun</option>
                                         @foreach ($yearOptions as $option)
                                             <option value="{{ $option }}" @selected($year === $option)>{{ $option }}</option>
@@ -143,7 +143,7 @@
                                 <input type="hidden" name="type" value="jurnal">
                                 <input type="hidden" name="q" value="{{ $q }}">
                                 <label for="sort" class="mb-1 block text-xs font-semibold text-ink-soft">Urutkan berdasarkan</label>
-                                <select id="sort" name="sort" onchange="this.form.submit()" class="w-full rounded-md border border-control bg-white px-3 py-2.5 text-sm focus:border-gold focus:outline-none">
+                                <select id="sort" name="sort" onchange="this.form.submit()" class="select-chevron w-full rounded-md border border-control bg-white py-2.5 pl-3 text-sm focus:border-gold focus:outline-none">
                                     <option value="relevan" @selected($sort === 'relevan')>Paling relevan</option>
                                     <option value="terbaru" @selected($sort === 'terbaru')>Terbaru</option>
                                 </select>

@@ -159,13 +159,13 @@
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div>
                             <label for="flow-icon" class="mb-1 block text-xs font-semibold text-ink">Ikon</label>
-                            <select id="flow-icon" x-model="draft.icon" class="w-full rounded-md border border-control bg-white px-3 py-2 text-sm focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
+                            <select id="flow-icon" x-model="draft.icon" class="select-chevron w-full rounded-md border border-control bg-white py-2 pl-3 text-sm focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
                                 <template x-for="(label, key) in iconLabels" :key="key"><option :value="key" x-text="label" :selected="key === draft.icon"></option></template>
                             </select>
                         </div>
                         <div>
                             <label for="flow-color" class="mb-1 block text-xs font-semibold text-ink">Warna</label>
-                            <select id="flow-color" x-model="draft.color" class="w-full rounded-md border border-control bg-white px-3 py-2 text-sm focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
+                            <select id="flow-color" x-model="draft.color" class="select-chevron w-full rounded-md border border-control bg-white py-2 pl-3 text-sm focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
                                 <template x-for="(label, key) in colorLabels" :key="key"><option :value="key" x-text="label" :selected="key === draft.color"></option></template>
                             </select>
                         </div>

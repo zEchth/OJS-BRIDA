@@ -20,7 +20,7 @@
 
     <div>
         <label for="{{ $prefix }}-country" class="mb-1.5 block text-sm font-semibold text-ink">Negara</label>
-        <select id="{{ $prefix }}-country" name="country" class="{{ $input }} {{ $err('country') ? 'border-bad' : 'border-control' }}">
+        <select id="{{ $prefix }}-country" name="country" class="{{ str_replace('px-3', 'pl-3', $input) }} select-chevron {{ $err('country') ? 'border-bad' : 'border-control' }}">
             <option value="">Pilih negara</option>
             @foreach ($countries as $code => $name)
                 <option value="{{ $code }}" @selected($value('country') === $code)>{{ $name }}</option>
