@@ -138,6 +138,7 @@ Route::middleware(['auth', 'active', 'verified', 'privacy', 'context'])->group(f
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/read', [NotificationController::class, 'markAllRead'])->name('notifications.read');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read-one');
+    Route::get('/notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
 
     // Wizard Kirim Naskah (Author). Kelayakan jurnal diperiksa di request, kepemilikan naskah lewat Policy.
     Route::prefix('submissions')->name('wizard.')->group(function () {
@@ -504,6 +505,7 @@ Route::prefix('j/{journal:slug}')
                     Route::get('/', [AssignedSubmissionController::class, 'index'])->name('index');
                     Route::get('{submission}', [AssignedSubmissionController::class, 'show'])->name('show');
                     Route::get('{submission}/files/{file}', [AssignedSubmissionController::class, 'downloadFile'])->name('files.download');
+                    Route::get('{submission}/reviewers/candidates', [AssignedSubmissionController::class, 'reviewerCandidates'])->name('reviewers.candidates');
                     Route::post('{submission}/reviewers', [AssignedSubmissionController::class, 'invite'])->name('reviewers.invite');
                     Route::get('{submission}/reviews/{review}/files/{file}', [AssignedSubmissionController::class, 'downloadReviewFile'])->name('reviews.files.download');
                     Route::post('{submission}/reviews/{review}/cancel', [AssignedSubmissionController::class, 'cancelReview'])->name('reviews.cancel');

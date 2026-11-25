@@ -45,7 +45,7 @@
                x-on:keydown.comma.prevent="add()"
                x-on:keydown.backspace="if (! text && tags.length) { remove(tags.length - 1) }"
                x-on:blur="add()"
-               class="min-w-[8rem] flex-1 border-0 bg-transparent px-0.5 py-0.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0">
+               class="min-w-32 flex-1 border-0 bg-transparent px-0.5 py-0.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0">
     </div>
 
     @if ($hint && ! $hasError)

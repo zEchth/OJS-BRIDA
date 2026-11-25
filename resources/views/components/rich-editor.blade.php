@@ -67,7 +67,7 @@
             <button type="button" class="{{ $btn }}" @click="run(c => c.redo())" title="Ulangi" aria-label="Ulangi">↷</button>
         </div>
 
-        <div x-ref="surface" class="max-h-[32rem] overflow-y-auto"></div>
+        <div x-ref="surface" class="max-h-128 overflow-y-auto"></div>
     </div>
 
     <p x-show="error" x-cloak x-text="error" class="mt-1.5 text-xs font-medium text-bad" role="alert"></p>

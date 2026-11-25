@@ -68,10 +68,8 @@
                 @endswitch
             </div>
 
-            @if ($correcting)
-                <div class="border-b border-line p-3">
-                    <x-comment-card :name="$submission->author->name" role="Author" :at="\App\Support\Wita::format($copyediting->author_responded_at)"><span class="block font-semibold text-warn">Meminta perbaikan</span>@if ($copyediting->author_response_notes){{ $copyediting->author_response_notes }}@endif</x-comment-card>
-                </div>
+            @if ($firstSent)
+                <x-copyedit-author-check :copyediting="$copyediting" :author-name="$submission->author->name" class="border-b border-line p-3" />
             @endif
 
             {{-- Hasil sunting awal (draf, atau terkunci setelah dikirim ke author) dan berkas perbaikan --}}
@@ -112,21 +110,21 @@
                 @if ($correcting)
                     <form method="POST" action="{{ route('journal.copyediting.send-revision', [$journal, $submission]) }}" class="space-y-1.5 bg-sand/40 px-3 py-2" data-confirm="Kirim perbaikan ke Section Editor? Perbaikan hanya dapat dikirim satu kali.">
                         @csrf
-                        <x-button type="submit" variant="gold" size="sm" :disabled="$correctionFiles->isEmpty()">Kirim perbaikan ke Section Editor</x-button>
-                        @if ($correctionFiles->isEmpty())<p class="text-xs text-muted">Unggah minimal satu berkas perbaikan terlebih dahulu.</p>@endif
+                        <div class="flex flex-wrap items-center justify-end gap-2">
+                            @if ($correctionFiles->isEmpty())<p class="text-xs text-muted">Unggah minimal satu berkas perbaikan terlebih dahulu.</p>@endif
+                            <x-button type="submit" variant="gold" size="sm" :disabled="$correctionFiles->isEmpty()">Kirim perbaikan ke Section Editor</x-button>
+                        </div>
                     </form>
                 @else
                     <form method="POST" action="{{ route('journal.copyediting.send', [$journal, $submission]) }}" class="space-y-1.5 bg-sand/40 px-3 py-2" data-confirm="Kirim hasil sunting ke author? Berkas tidak dapat diubah setelah dikirim.">
                         @csrf
                         <x-textarea size="sm" name="copyeditor_notes" label="Catatan untuk author (opsional)" rows="2" maxlength="5000" :value="old('copyeditor_notes')" hint="Jelaskan perubahan besar agar author mudah memeriksanya." />
-                        <x-button type="submit" variant="gold" size="sm" :disabled="$files->isEmpty()">Kirim ke author</x-button>
-                        @if ($files->isEmpty())<p class="text-xs text-muted">Unggah minimal satu berkas hasil sunting terlebih dahulu.</p>@endif
+                        <div class="flex flex-wrap items-center justify-end gap-2">
+                            @if ($files->isEmpty())<p class="text-xs text-muted">Unggah minimal satu berkas hasil sunting terlebih dahulu.</p>@endif
+                            <x-button type="submit" variant="gold" size="sm" :disabled="$files->isEmpty()">Kirim ke author</x-button>
+                        </div>
                     </form>
                 @endif
-            @elseif ($copyediting->copyeditor_notes)
-                <div class="px-3 py-2 text-sm">
-                    <x-comment-card :name="$copyediting->copyeditor?->name ?? 'Copy Editor'" role="Copy Editor" :at="$copyediting->sent_to_author_at ? \App\Support\Wita::format($copyediting->sent_to_author_at) : null">{{ $copyediting->copyeditor_notes }}</x-comment-card>
-                </div>
             @endif
         </x-panel>
     </div>

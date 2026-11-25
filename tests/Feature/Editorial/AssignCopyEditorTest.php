@@ -267,10 +267,7 @@ it('menautkan daftar Copyediting ke halaman detail naskah', function () {
 it('menautkan notifikasi penugasan ke area Copy Editor', function () {
     $this->actingAs($this->eic)->post(assignUrl($this), ['copyeditor_id' => $this->copyEditor->id]);
 
-    $this->actingAs($this->copyEditor)
-        ->get(route('notifications.index'))
-        ->assertOk()
-        ->assertSee(route('journal.copyediting.index', $this->journal), false);
+    expect(notificationDestinations($this->copyEditor))->toContain(route('journal.copyediting.show', [$this->journal, $this->submission]));
 });
 
 it('menampilkan menu Copyediting di sidebar EIC dan Section Editor', function () {

@@ -9,16 +9,60 @@
 @theme {
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
+    /* Skala ukuran aplikasi: semua nilai bawaan Tailwind yang memakai rem ditulis ulang ×0,9
+       (mis. text-sm 14px → 12,6px, p-4 16px → 14,4px). Root tetap 16px; breakpoint tidak ikut diubah.
+       Nilai rem baru di CSS atau kelas arbitrer harus ikut skala ini (pakai kelipatan spacing bila bisa). */
+    --spacing: 0.225rem;            /* 3,6px per langkah */
+
+    --text-xs: 0.675rem;            /* 10,8px */
+    --text-sm: 0.7875rem;           /* 12,6px */
+    --text-base: 0.9rem;            /* 14,4px */
+    --text-lg: 1.0125rem;           /* 16,2px */
+    --text-xl: 1.125rem;            /* 18px */
+    --text-2xl: 1.35rem;            /* 21,6px */
+    --text-3xl: 1.6875rem;          /* 27px */
+    --text-4xl: 2.025rem;           /* 32,4px */
+    --text-5xl: 2.7rem;             /* 43,2px */
+    --text-6xl: 3.375rem;
+    --text-7xl: 4.05rem;
+    --text-8xl: 5.4rem;
+    --text-9xl: 7.2rem;
+
+    --container-3xs: 14.4rem;
+    --container-2xs: 16.2rem;
+    --container-xs: 18rem;
+    --container-sm: 21.6rem;
+    --container-md: 25.2rem;
+    --container-lg: 28.8rem;
+    --container-xl: 32.4rem;
+    --container-2xl: 37.8rem;
+    --container-3xl: 43.2rem;
+    --container-4xl: 50.4rem;
+    --container-5xl: 57.6rem;
+    --container-6xl: 64.8rem;
+    --container-7xl: 72rem;
+    --container-page: 80rem;        /* 1280px: lebar isi halaman publik (header, footer, kontainer isi); sengaja tidak ikut ×0,9 */
+
+    --radius: 0.225rem;
+    --radius-xs: 0.1125rem;
+    --radius-sm: 0.225rem;
+    --radius-md: 0.3375rem;
+    --radius-lg: 0.45rem;
+    --radius-xl: 0.675rem;
+    --radius-2xl: 0.9rem;
+    --radius-3xl: 1.35rem;
+    --radius-4xl: 1.8rem;
+
     /* Skala font kecil di bawah text-xs (12px) dan di antara xs dan sm. Tanpa line-height sendiri:
        tinggi baris mengikuti induk, sama seperti nilai arbitrer text-[...] yang digantikannya. */
-    --text-3xs: 0.625rem;     /* 10px: label kapital kecil, chip angka di tab */
-    --text-2xs: 0.6875rem;    /* 11px: badge, kepala tabel, label kartu ringkasan, petunjuk input kecil */
-    --text-compact: 0.8125rem; /* 13px: navigasi atas publik, isi kartu artikel, toolbar editor */
+    --text-3xs: 0.5625rem;     /* 9px: label kapital kecil, chip angka di tab */
+    --text-2xs: 0.61875rem;    /* 9,9px: badge, kepala tabel, label kartu ringkasan, petunjuk input kecil */
+    --text-compact: 0.73125rem; /* 11,7px: navigasi atas publik, isi kartu artikel, toolbar editor */
 
     /* Jarak semantik (di atas skala Tailwind 4px). Dipakai sebagai p-panel, px-panel-dense, space-y-stack, mt-stack, dst. */
-    --spacing-panel: 1.25rem;       /* 20px: isi x-panel biasa (sama dengan px-5 header panel) */
-    --spacing-panel-dense: 1rem;    /* 16px: isi panel padat di halaman naskah (Copyediting, galley, revisi, Reviewer) */
-    --spacing-stack: 1.5rem;        /* 24px: jarak antarpanel/antarbagian yang bertumpuk di satu halaman */
+    --spacing-panel: 1.125rem;      /* 18px: isi x-panel biasa (sama dengan px-5 header panel) */
+    --spacing-panel-dense: 0.9rem;  /* 14,4px: isi panel padat di halaman naskah (Copyediting, galley, revisi, Reviewer) */
+    --spacing-stack: 1.35rem;       /* 21,6px: jarak antarpanel/antarbagian yang bertumpuk di satu halaman */
 
     /* Warna dasar (tidak berubah) */
     --color-cream: #faf8f4;
@@ -92,11 +136,8 @@
         font-family: var(--font-sans);
     }
 
-    html.ui-compact {
-        font-size: 90%;
-    }
-
     body {
+        font-size: var(--text-base);
         background-color: var(--color-cream);
         color: var(--color-ink);
         -webkit-font-smoothing: antialiased;
@@ -127,7 +168,7 @@
 }
 
 /* Jarak kiri-kanan isi halaman publik (beranda, halaman jurnal, banner jurnal, pencarian, halaman portal).
-   Navbar dan footer tetap px-6 sehingga isi sedikit menjorok dari logo. 24px di ponsel, 40px di sm, 64px di lg. */
+   Navbar dan footer tetap px-6 sehingga isi sedikit menjorok dari logo. 21,6px di ponsel, 36px di sm, 57,6px di lg. */
 @utility px-page {
     padding-inline: calc(var(--spacing) * 6);
 
@@ -169,25 +210,25 @@
 
 /* Tipografi konten teks kaya (halaman publik dan area ketik editor) */
 .rich-content {
-    font-size: 0.875rem;
+    font-size: 0.7875rem;
     line-height: 1.7;
     color: color-mix(in srgb, var(--color-ink) 90%, transparent);
     overflow-wrap: anywhere;
 }
-.rich-content > * + * { margin-top: 1rem; }
-.rich-content h2 { margin-top: 1.75rem; font-size: 1.25rem; font-weight: 700; line-height: 1.3; color: var(--color-ink); }
-.rich-content h3 { margin-top: 1.5rem; font-size: 1.1rem; font-weight: 700; color: var(--color-ink); }
-.rich-content h4 { margin-top: 1.25rem; font-size: 1rem; font-weight: 700; color: var(--color-ink); }
-.rich-content ul { list-style: disc; padding-left: 1.5rem; }
-.rich-content ol { list-style: decimal; padding-left: 1.5rem; }
-.rich-content li + li { margin-top: 0.25rem; }
+.rich-content > * + * { margin-top: 0.9rem; }
+.rich-content h2 { margin-top: 1.575rem; font-size: 1.125rem; font-weight: 700; line-height: 1.3; color: var(--color-ink); }
+.rich-content h3 { margin-top: 1.35rem; font-size: 0.99rem; font-weight: 700; color: var(--color-ink); }
+.rich-content h4 { margin-top: 1.125rem; font-size: 0.9rem; font-weight: 700; color: var(--color-ink); }
+.rich-content ul { list-style: disc; padding-left: 1.35rem; }
+.rich-content ol { list-style: decimal; padding-left: 1.35rem; }
+.rich-content li + li { margin-top: 0.225rem; }
 .rich-content li > p { margin: 0; }
 .rich-content a { font-weight: 500; color: var(--color-gold-dark); text-decoration: underline; text-underline-offset: 3px; }
-.rich-content blockquote { border-left: 4px solid var(--color-gold); padding-left: 1rem; color: color-mix(in srgb, var(--color-ink) 70%, transparent); }
-.rich-content hr { border: 0; border-top: 1px solid var(--color-line-strong); margin: 1.5rem 0; }
+.rich-content blockquote { border-left: 4px solid var(--color-gold); padding-left: 0.9rem; color: color-mix(in srgb, var(--color-ink) 70%, transparent); }
+.rich-content hr { border: 0; border-top: 1px solid var(--color-line-strong); margin: 1.35rem 0; }
 .rich-content img { max-width: 100%; height: auto; border-radius: 0; }
 .rich-content table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
-.rich-content th, .rich-content td { border: 1px solid var(--color-line-strong); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+.rich-content th, .rich-content td { border: 1px solid var(--color-line-strong); padding: 0.45rem 0.675rem; text-align: left; vertical-align: top; }
 .rich-content th { background: var(--color-sand); font-weight: 700; }
 .rich-content .ta-center { text-align: center; }
 .rich-content .ta-right { text-align: right; }
@@ -210,7 +251,7 @@
 @keyframes slide-in {
     from {
         opacity: 0;
-        transform: translateX(calc(var(--slide-dir, 1) * 1.75rem));
+        transform: translateX(calc(var(--slide-dir, 1) * 1.575rem));
     }
 }
 .slide-in {

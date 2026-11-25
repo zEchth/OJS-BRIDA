@@ -35,3 +35,13 @@ it('memakai header yang sama di halaman publik jurnal', function () {
 
     $this->actingAs(User::factory()->create())->get(route('journal.home', $journal))->assertSee('Menu profil')->assertSee('Keluar');
 });
+
+it('menyediakan laci menu seluler berisi menu jurnal dan tautan kembali ke beranda portal', function () {
+    $journal = Journal::factory()->create(['name' => 'Jurnal Laci Seluler']);
+
+    $this->get(route('journal.home', $journal))
+        ->assertOk()
+        ->assertSee('aria-label="Buka menu"', false)
+        ->assertSee('id="menu-seluler"', false)
+        ->assertSeeInOrder(['id="menu-seluler"', 'Jurnal Laci Seluler', 'Editorial Team', 'Ke beranda portal', 'Masuk'], false);
+});

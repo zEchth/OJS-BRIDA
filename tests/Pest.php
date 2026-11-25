@@ -8,6 +8,7 @@ use App\Models\Section;
 use App\Models\SubmissionFile;
 use App\Models\User;
 use App\Models\UserJournalRole;
+use App\Models\UserNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -89,4 +90,17 @@ function attachReviewFile(Review $review): SubmissionFile
         'visible_to_reviewer' => false,
         'file_name'           => 'anotasi.pdf',
     ]);
+}
+
+/**
+ * Tujuan setiap notifikasi milik pengguna, diperoleh dengan membuka notifikasi lewat halaman Notifikasi
+ * (rute notifications.open menandai dibaca lalu mengarahkan ke tujuannya).
+ *
+ * @return list<string|null>
+ */
+function notificationDestinations(User $user): array
+{
+    return UserNotification::where('user_id', $user->id)->get()
+        ->map(fn (UserNotification $notification) => test()->actingAs($user)->get(route('notifications.open', $notification))->headers->get('Location'))
+        ->all();
 }

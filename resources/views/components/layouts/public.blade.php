@@ -11,24 +11,27 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body class="flex min-h-screen flex-col bg-cream font-sans text-ink">
+<body class="flex min-h-screen flex-col bg-cream font-sans text-ink"
+      x-data="{ menu: false }"
+      x-bind:class="menu && 'overflow-hidden lg:overflow-auto'"
+      @keydown.escape.window="menu = false">
     @php
         $nav = [
-            ['label' => 'Beranda',    'href' => route('home'), 'active' => request()->routeIs('home')],
-            ['label' => 'Tentang',    'href' => route('site.tentang'),   'active' => request()->routeIs('site.tentang')],
-            ['label' => 'Legalitas',  'href' => route('site.legalitas'), 'active' => request()->routeIs('site.legalitas')],
-            ['label' => 'Akreditasi', 'href' => route('site.akreditasi'), 'active' => request()->routeIs('site.akreditasi')],
-            ['label' => 'Kontak',     'href' => '#footer-kontak', 'active' => false],
+            ['label' => 'Beranda',    'icon' => 'home',         'href' => route('home'), 'active' => request()->routeIs('home')],
+            ['label' => 'Tentang',    'icon' => 'info',         'href' => route('site.tentang'),   'active' => request()->routeIs('site.tentang')],
+            ['label' => 'Legalitas',  'icon' => 'scale',        'href' => route('site.legalitas'), 'active' => request()->routeIs('site.legalitas')],
+            ['label' => 'Akreditasi', 'icon' => 'check-circle', 'href' => route('site.akreditasi'), 'active' => request()->routeIs('site.akreditasi')],
+            ['label' => 'Kontak',     'icon' => 'mail',         'href' => '#footer-kontak', 'active' => false],
         ];
 
         // Halaman publik jurnal memakai menu khusus jurnal; tujuan selain Home dan Issue belum dibuat
         if ($journal) {
             $nav = [
-                ['label' => 'Home',            'href' => route('journal.home', $journal),    'active' => request()->routeIs('journal.home')],
-                ['label' => 'Editorial Team',  'href' => route('journal.team', $journal),    'active' => request()->routeIs('journal.team')],
-                ['label' => 'Issue',           'href' => route('journal.archive', $journal), 'active' => request()->routeIs('journal.archive', 'journal.issue')],
-                ['label' => 'Announcements',   'href' => route('journal.announcements.index', $journal), 'active' => request()->routeIs('journal.announcements.*')],
-                ['label' => 'About',           'href' => route('journal.page', [$journal, 'about']), 'active' => request()->routeIs('journal.page') && request()->route('slug') === 'about'],
+                ['label' => 'Home',            'icon' => 'home',      'href' => route('journal.home', $journal),    'active' => request()->routeIs('journal.home')],
+                ['label' => 'Editorial Team',  'icon' => 'users',     'href' => route('journal.team', $journal),    'active' => request()->routeIs('journal.team')],
+                ['label' => 'Issue',           'icon' => 'book-open', 'href' => route('journal.archive', $journal), 'active' => request()->routeIs('journal.archive', 'journal.issue')],
+                ['label' => 'Announcements',   'icon' => 'bell',      'href' => route('journal.announcements.index', $journal), 'active' => request()->routeIs('journal.announcements.*')],
+                ['label' => 'About',           'icon' => 'info',      'href' => route('journal.page', [$journal, 'about']), 'active' => request()->routeIs('journal.page') && request()->route('slug') === 'about'],
             ];
         }
     @endphp
@@ -37,17 +40,21 @@
         Lewati ke konten
     </a>
 
-    <header class="sticky top-0 z-50 border-b border-line bg-cream/90 backdrop-blur-md transition-shadow duration-300"
-            x-data="{ open: false, scrolled: false }"
+    <header class="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur-md transition-shadow duration-300"
+            x-data="{ scrolled: false }"
             @scroll.window.passive="scrolled = window.scrollY > 4"
-            @keydown.escape.window="open = false"
             :class="scrolled && 'shadow-header'">
-        <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-3">
-            <a href="{{ route('home') }}" aria-label="OJS BRIDA, ke beranda" class="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 focus-visible:ring-offset-2">
+        <div class="mx-auto flex max-w-page items-center gap-3 px-4 py-3 sm:gap-6 sm:px-6">
+            <button type="button" class="-ml-1 rounded-md p-2 text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 lg:hidden"
+                    @click="menu = true" :aria-expanded="menu" aria-controls="menu-seluler" aria-label="Buka menu">
+                <x-icon name="menu" />
+            </button>
+
+            <a href="{{ route('home') }}" aria-label="OJS BRIDA, ke beranda" class="min-w-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 focus-visible:ring-offset-2">
                 <x-logo />
             </a>
 
-            <nav class="hidden items-center gap-8 lg:flex" aria-label="Menu utama">
+            <nav class="hidden flex-1 items-center justify-center gap-8 lg:flex" aria-label="Menu utama">
                 @foreach ($nav as $item)
                     <a href="{{ $item['href'] }}"
                        @if ($item['active']) aria-current="page" @endif
@@ -57,21 +64,21 @@
                 @endforeach
             </nav>
 
-            <div class="flex items-center gap-3">
+            <div class="ml-auto flex shrink-0 items-center gap-3">
                 @guest
-                    <x-button variant="ghost" size="sm" :href="route('register')">Daftar</x-button>
+                    <span class="hidden sm:contents"><x-button variant="ghost" size="sm" :href="route('register')">Daftar</x-button></span>
                     <x-button variant="gold" size="sm" :href="route('login')">Masuk</x-button>
                 @else
                     <div class="relative" x-data="{ profileOpen: false }" @keydown.escape.window="profileOpen = false" @click.outside="profileOpen = false">
                         <button type="button" @click="profileOpen = !profileOpen" aria-haspopup="true" :aria-expanded="profileOpen" aria-label="Menu profil {{ auth()->user()->name }}"
-                                class="inline-flex max-w-48 items-center gap-2 rounded-md px-2.5 py-1.5 text-sm font-semibold text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
+                                class="inline-flex max-w-48 items-center gap-2 rounded-md p-1 text-sm font-semibold text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 sm:px-2.5 sm:py-1.5">
                             @if (auth()->user()->photoUrl())
                                 <img src="{{ auth()->user()->photoUrl() }}" alt="" class="h-7 w-7 shrink-0 rounded-full object-cover">
                             @else
                                 <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold text-xs font-bold text-ink">{{ auth()->user()->initial() }}</span>
                             @endif
-                            <span class="truncate">{{ auth()->user()->name }}</span>
-                            <x-icon name="chevron-down" class="h-4 w-4 shrink-0 text-muted transition-transform" x-bind:class="profileOpen && 'rotate-180'" />
+                            <span class="hidden truncate sm:inline">{{ auth()->user()->name }}</span>
+                            <x-icon name="chevron-down" class="hidden h-4 w-4 shrink-0 text-muted transition-transform sm:block" x-bind:class="profileOpen && 'rotate-180'" />
                         </button>
 
                         <div x-show="profileOpen" x-cloak
@@ -98,34 +105,86 @@
                         </div>
                     </div>
                 @endguest
-
-                <button type="button" class="rounded-md p-2 text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 lg:hidden"
-                        @click="open = !open" :aria-expanded="open" aria-controls="menu-seluler" aria-label="Menu">
-                    <span x-show="! open"><x-icon name="menu" /></span>
-                    <span x-show="open" x-cloak>
-                        <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                    </span>
-                </button>
             </div>
         </div>
+    </header>
 
-        <nav id="menu-seluler" x-show="open" x-cloak
-             x-transition:enter="transition duration-200 ease-out"
-             x-transition:enter-start="-translate-y-1 opacity-0"
-             x-transition:enter-end="translate-y-0 opacity-100"
-             x-transition:leave="transition duration-150 ease-in"
-             x-transition:leave-start="translate-y-0 opacity-100"
-             x-transition:leave-end="-translate-y-1 opacity-0"
-             class="border-t border-line px-4 py-3 lg:hidden" aria-label="Menu seluler">
+    {{-- Menu seluler: laci navy dari kiri, sama dengan sidebar dashboard. Diletakkan di luar header karena
+         backdrop-blur header menjadi acuan posisi elemen fixed di dalamnya. --}}
+    <div x-show="menu" x-cloak
+         x-transition:enter="transition-opacity duration-300 ease-out"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition-opacity duration-200 ease-in"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm lg:hidden" @click="menu = false" aria-hidden="true"></div>
+
+    <aside id="menu-seluler" x-cloak
+           class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-linear-to-b from-navy to-[#0b1730] text-white transition-transform duration-300 ease-out lg:hidden"
+           :class="menu ? 'translate-x-0 shadow-pop' : '-translate-x-full'"
+           x-bind:inert="! menu" inert>
+        <div class="flex items-center justify-between gap-3 border-b border-white/10 py-5 pl-6 pr-3">
+            <a href="{{ route('home') }}" aria-label="OJS BRIDA, ke beranda" class="min-w-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-navy">
+                <x-logo tone="light" />
+            </a>
+            <button type="button" class="shrink-0 rounded-md p-2 text-white/75 transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+                    @click="menu = false" aria-label="Tutup menu">
+                <x-icon name="x" />
+            </button>
+        </div>
+
+        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 [scrollbar-color:rgb(255_255_255/0.2)_transparent] [scrollbar-width:thin]" aria-label="Menu seluler">
+            @if ($journal)
+                <p class="truncate px-3 pb-2 eyebrow font-bold text-gold-soft/90">{{ $journal->name }}</p>
+            @endif
             @foreach ($nav as $item)
-                <a href="{{ $item['href'] }}" @click="open = false"
+                <a href="{{ $item['href'] }}" @click="menu = false"
                    @if ($item['active']) aria-current="page" @endif
-                   class="block rounded-md px-3 py-2.5 text-compact font-medium uppercase tracking-wide transition {{ $item['active'] ? 'bg-gold-soft text-ink' : 'text-ink-soft hover:bg-sand hover:text-ink' }}">
-                    {{ $item['label'] }}
+                   class="group relative flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 {{ $item['active'] ? 'bg-white text-navy shadow-sm' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                    @if ($item['active'])
+                        <span class="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-gold" aria-hidden="true"></span>
+                    @endif
+                    <x-icon :name="$item['icon']" class="h-4.5 w-4.5 shrink-0 transition duration-200 {{ $item['active'] ? 'text-gold' : 'text-white/60 group-hover:text-white' }}" />
+                    <span class="flex-1">{{ $item['label'] }}</span>
                 </a>
             @endforeach
+            @if ($journal)
+                <div class="mx-3 my-3 border-t border-white/10"></div>
+                <a href="{{ route('home') }}" class="group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-white/75 transition duration-200 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60">
+                    <x-icon name="arrow-left" class="h-4.5 w-4.5 shrink-0 text-white/60 group-hover:text-white" />
+                    <span class="flex-1">Ke beranda portal</span>
+                </a>
+            @endif
         </nav>
-    </header>
+
+        <div class="border-t border-white/10 p-3">
+            @guest
+                <div class="grid grid-cols-2 gap-2">
+                    <a href="{{ route('register') }}" class="flex items-center justify-center rounded-md border border-white/25 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60">Daftar</a>
+                    <x-button variant="gold" :href="route('login')" class="w-full justify-center">Masuk</x-button>
+                </div>
+            @else
+                <div class="flex min-w-0 items-center gap-3 p-2">
+                    @if (auth()->user()->photoUrl())
+                        <img src="{{ auth()->user()->photoUrl() }}" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-gold/40 ring-offset-2 ring-offset-navy">
+                    @else
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-ink ring-2 ring-gold/40 ring-offset-2 ring-offset-navy">{{ auth()->user()->initial() }}</span>
+                    @endif
+                    <span class="min-w-0 flex-1 truncate text-sm font-semibold">{{ auth()->user()->name }}</span>
+                </div>
+                <a href="{{ route('dashboard') }}" class="group flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60">
+                    <x-icon name="layers" class="h-4.5 w-4.5 shrink-0 text-white/60 group-hover:text-white" /> Dashboard
+                </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60">
+                        <x-icon name="log-out" class="h-4.5 w-4.5 shrink-0" /> Keluar
+                    </button>
+                </form>
+            @endguest
+        </div>
+    </aside>
 
     <main id="konten" tabindex="-1" class="flex-1 focus:outline-none">
         {{ $slot }}
@@ -134,7 +193,7 @@
     <footer id="footer-kontak" class="bg-navy text-white">
         <div class="h-px bg-linear-to-r from-transparent via-gold/60 to-transparent" aria-hidden="true"></div>
 
-        <div class="mx-auto grid max-w-7xl gap-10 px-6 py-12 md:grid-cols-2">
+        <div class="mx-auto grid max-w-page gap-10 px-4 py-12 sm:px-6 md:grid-cols-2">
             <div>
                 <x-logo tone="light" />
                 <p class="mt-6 text-sm font-medium">BRIDA KOTA MAKASSAR</p>
@@ -163,7 +222,7 @@
         </div>
 
         <div class="border-t border-white/10">
-            <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-4">
+            <div class="mx-auto flex max-w-page flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
                 <p class="text-sm text-white/80">© {{ now()->year }}. Seluruh hak cipta dilindungi.@if (\App\Models\SitePage::activePrivacyPolicy()) · <a href="{{ route('site.privacy') }}" class="underline-offset-4 transition hover:text-white hover:underline focus:outline-none focus-visible:text-white focus-visible:underline">Kebijakan Privasi</a>@endif</p>
                 <button type="button"
                         x-data

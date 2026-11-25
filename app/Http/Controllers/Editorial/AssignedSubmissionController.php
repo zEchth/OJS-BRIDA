@@ -11,6 +11,7 @@ use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
 use App\Models\SubmissionRevision;
+use App\Models\User;
 use App\Services\CopyeditingAssigner;
 use App\Services\RecommendationSender;
 use App\Services\ReviewBlockedException;
@@ -22,8 +23,10 @@ use App\Support\Countries;
 use App\Support\ProductionPanel;
 use App\Support\ReviewTimeline;
 use App\Support\SectionEditorStats;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -109,27 +112,52 @@ class AssignedSubmissionController extends Controller
             'completedCount'   => $reviews->filter(fn (Review $review) => $review->status === Review::STATUS_COMPLETED && $review->round->isOpen())->count(),
             'activeCount'      => $reviews->filter(fn (Review $review) => in_array($review->status, [Review::STATUS_INVITED, Review::STATUS_ACCEPTED], true) && $review->round->isOpen())->count(),
             'reviewerQuery'    => $search,
-            'reviewerHits'     => $canManage && $search !== ''
-                ? $invitations->candidates($submission)
-                    ->where(fn ($query) => $query->where('users.name', 'like', '%'.addcslashes($search, '%_\\').'%')
-                        ->orWhere('users.email', 'like', '%'.addcslashes($search, '%_\\').'%'))
-                    ->limit(10)->get(['users.id', 'users.name', 'users.email'])
-                : collect(),
-            'journal'       => $journal,
-            'submission'    => $submission,
-            'files'         => $submission->files()->whereIn('file_stage', self::FILE_STAGES)->orderBy('file_type')->orderBy('id')->get(),
-            'history'       => $submission->logs()->with('user:id,name')->get(),
-            'manuscript'    => SubmissionFile::TYPE_MANUSCRIPT,
-            'countries'     => Countries::all(),
-            'actions'       => SubmissionLog::EDITORIAL_LABELS,
-            'canScreen'     => false,
-            'conflict'      => false,
-            'candidates'    => collect(),
-            'heading'       => 'Naskah',
-            'backUrl'       => route('journal.editorial.assigned.index', $journal),
-            'backLabel'     => 'Naskah',
-            'downloadRoute' => 'journal.editorial.assigned.files.download',
+            'reviewerHits'     => $canManage && $search !== '' ? $this->searchReviewers($invitations, $submission, $search) : collect(),
+            'journal'          => $journal,
+            'submission'       => $submission,
+            'files'            => $submission->files()->whereIn('file_stage', self::FILE_STAGES)->orderBy('file_type')->orderBy('id')->get(),
+            'history'          => $submission->logs()->with('user:id,name')->get(),
+            'manuscript'       => SubmissionFile::TYPE_MANUSCRIPT,
+            'countries'        => Countries::all(),
+            'actions'          => SubmissionLog::EDITORIAL_LABELS,
+            'canScreen'        => false,
+            'conflict'         => false,
+            'candidates'       => collect(),
+            'heading'          => 'Naskah',
+            'backUrl'          => route('journal.editorial.assigned.index', $journal),
+            'backLabel'        => 'Naskah',
+            'downloadRoute'    => 'journal.editorial.assigned.files.download',
         ]);
+    }
+
+    /**
+     * Saran reviewer untuk kolom cari (diketik langsung tanpa menekan Cari). Kata kunci kosong
+     * mengembalikan kandidat pertama menurut nama.
+     */
+    public function reviewerCandidates(Request $request, Journal $journal, Submission $submission, ReviewInvitationManager $invitations): JsonResponse
+    {
+        Gate::authorize('manageReviews', $submission);
+
+        return response()->json(
+            $this->searchReviewers($invitations, $submission, trim((string) $request->query('q')))
+                ->map(fn (User $reviewer) => ['id' => $reviewer->id, 'name' => $reviewer->name, 'email' => $reviewer->email])
+                ->values()
+        );
+    }
+
+    /**
+     * Kandidat reviewer yang namanya atau emailnya memuat kata kunci, paling banyak 10.
+     *
+     * @return Collection<int, User>
+     */
+    private function searchReviewers(ReviewInvitationManager $invitations, Submission $submission, string $search): Collection
+    {
+        $like = '%'.addcslashes($search, '%_\\').'%';
+
+        return $invitations->candidates($submission)
+            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query->where('users.name', 'like', $like)->orWhere('users.email', 'like', $like)))
+            ->limit(10)
+            ->get(['users.id', 'users.name', 'users.email']);
     }
 
     /** Mengundang reviewer; undangan pertama membuat ronde 1. */

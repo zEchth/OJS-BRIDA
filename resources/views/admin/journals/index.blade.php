@@ -132,14 +132,14 @@
                             </td>
                             <td class="px-5 py-4">
                                 @if ($eic)
-                                    <span class="block max-w-[14rem] truncate" title="{{ $eic }}">{{ $eic }}</span>
+                                    <span class="block max-w-56 truncate" title="{{ $eic }}">{{ $eic }}</span>
                                 @else
                                     <x-badge tone="neutral">Belum ditugaskan</x-badge>
                                 @endif
                             </td>
                             <td class="px-5 py-4">
                                 @if ($manager)
-                                    <span class="block max-w-[14rem] truncate" title="{{ $manager }}">{{ $manager }}</span>
+                                    <span class="block max-w-56 truncate" title="{{ $manager }}">{{ $manager }}</span>
                                 @else
                                     <x-badge tone="warn">Belum ditetapkan</x-badge>
                                 @endif

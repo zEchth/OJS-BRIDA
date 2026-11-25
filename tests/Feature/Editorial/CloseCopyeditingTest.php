@@ -195,11 +195,11 @@ it('menautkan notifikasi penutupan dan perbaikan ke halaman yang tepat', functio
     taskWith($this, 'approvedByAuthor');
     $this->actingAs($this->sectionEd)->post(closeUrl($this));
 
-    $this->actingAs($this->author)->get(route('notifications.index'))->assertSee(route('submissions.show', $this->submission), false);
-    $this->actingAs($this->copyEditor)->get(route('notifications.index'))->assertSee(route('journal.copyediting.show', [$this->journal, $this->submission]), false);
+    expect(notificationDestinations($this->author))->toContain(route('submissions.show', $this->submission));
+    expect(notificationDestinations($this->copyEditor))->toContain(route('journal.copyediting.show', [$this->journal, $this->submission]));
 
     UserNotification::create(['user_id' => $this->sectionEd->id, 'submission_id' => $this->submission->id, 'type' => 'copyedit_revision_sent', 'title' => 'Perbaikan hasil sunting masuk', 'message' => 'x']);
-    $this->actingAs($this->sectionEd)->get(route('notifications.index'))->assertSee(route('journal.editorial.assigned.show', [$this->journal, $this->submission]), false);
+    expect(notificationDestinations($this->sectionEd))->toContain(route('journal.editorial.assigned.show', [$this->journal, $this->submission]));
 });
 
 // ---- Perbaikan oleh Copy Editor -------------------------------------------------------------
@@ -298,4 +298,28 @@ it('menampilkan permintaan author dan form perbaikan kepada Copy Editor', functi
         ->assertSee('Author meminta perbaikan')
         ->assertSee('Mohon periksa kembali istilah teknis di bagian metode.')
         ->assertSee('Kirim perbaikan ke Section Editor');
+});
+
+it('menampilkan Pemeriksaan author dengan catatan Copy Editor dan jawaban author di ketiga halaman copyediting', function () {
+    taskWith($this, 'approvedByAuthor');
+
+    $pages = [
+        [$this->sectionEd, route('journal.editorial.assigned.show', [$this->journal, $this->submission])],
+        [$this->copyEditor, route('journal.copyediting.show', [$this->journal, $this->submission])],
+        [$this->author, route('submissions.show', $this->submission)],
+    ];
+
+    foreach ($pages as [$user, $url]) {
+        $this->actingAs($user)->get($url)
+            ->assertOk()
+            ->assertSeeInOrder(['Pemeriksaan author', 'Dikirim ke author', 'Jawaban author', 'Disetujui', 'Dijawab', 'Perubahan utama pada tata bahasa abstrak.', 'Menyetujui hasil sunting']);
+    }
+});
+
+it('tidak menampilkan Pemeriksaan author sebelum hasil sunting dikirim ke author', function () {
+    taskWith($this, 'inProgress');
+
+    $this->actingAs($this->sectionEd)->get(route('journal.editorial.assigned.show', [$this->journal, $this->submission]))
+        ->assertOk()
+        ->assertDontSee('Pemeriksaan author');
 });

@@ -20,7 +20,7 @@
     @endif
 
     <div class="overflow-x-auto pb-1">
-        <ol class="grid min-w-[32rem]" style="grid-template-columns: repeat({{ $count }}, minmax(0, 1fr))">
+        <ol class="grid min-w-128" style="grid-template-columns: repeat({{ $count }}, minmax(0, 1fr))">
             @foreach ($stages as $i => $stage)
                 @php
                     $state = $stage['state'];

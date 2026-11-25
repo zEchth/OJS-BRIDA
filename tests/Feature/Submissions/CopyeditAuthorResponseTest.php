@@ -183,10 +183,8 @@ it('tidak menyajikan hasil sunting naskah lain lewat URL naskah sendiri', functi
 it('menautkan notifikasi ke Copy Editor dan Section Editor ke halaman masing-masing', function () {
     $this->actingAs($this->author)->post(respondUrl($this), ['author_response' => 'approved']);
 
-    $this->actingAs($this->copyEditor)->get(route('notifications.index'))
-        ->assertSee(route('journal.copyediting.show', [$this->journal, $this->submission]), false);
-    $this->actingAs($this->sectionEd)->get(route('notifications.index'))
-        ->assertSee(route('journal.editorial.assigned.show', [$this->journal, $this->submission]), false);
+    expect(notificationDestinations($this->copyEditor))->toContain(route('journal.copyediting.show', [$this->journal, $this->submission]))
+        ->and(notificationDestinations($this->sectionEd))->toContain(route('journal.editorial.assigned.show', [$this->journal, $this->submission]));
 });
 
 it('menampilkan jawaban author kepada EIC dan Section Editor', function () {

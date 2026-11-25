@@ -13,7 +13,7 @@
 
     <x-journal-banner :journal="$journal" />
 
-    <div class="mx-auto max-w-7xl px-page py-10">
+    <div class="mx-auto max-w-page px-page py-10">
         <nav class="mb-6 text-sm text-muted" aria-label="Breadcrumb">
             <a href="{{ route('journal.home', $journal) }}" class="hover:text-ink">Home</a>
             @if ($issue)
@@ -150,7 +150,7 @@
 
                 <section id="kutip" data-reveal class="rounded-xl border border-l-8 border-line-strong border-l-navy bg-white p-6 sm:p-8"
                          x-data="{ copied: false, copy() { navigator.clipboard?.writeText(this.$refs.apa.innerText).then(() => { this.copied = true; setTimeout(() => this.copied = false, 2000); }); } }">
-                    <h2 class="text-xl font-bold tracking-tight text-ink">Cara mengutip</h2>
+                    <h2 class="text-xl font-bold tracking-tight text-ink">Kutip</h2>
                     <p x-ref="apa" class="mt-3 break-words text-sm leading-relaxed text-ink">{{ $apa }}</p>
                     <div class="mt-4 flex flex-wrap items-center gap-2">
                         <x-button type="button" variant="outline" size="sm" @click="copy()">

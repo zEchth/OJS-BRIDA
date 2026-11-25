@@ -312,12 +312,10 @@ it('menolak area Copy Editor bagi peran lain', function () {
 
 it('menautkan notifikasi penugasan langsung ke halaman tugas dan notifikasi kirim ke detail naskah author', function () {
     UserNotification::create(['user_id' => $this->copyEditor->id, 'submission_id' => $this->submission->id, 'type' => 'copyedit_assigned', 'title' => 'Anda ditugaskan sebagai Copy Editor', 'message' => 'x']);
-    $this->actingAs($this->copyEditor)->get(route('notifications.index'))
-        ->assertSee(route('journal.copyediting.show', [$this->journal, $this->submission]), false);
+    expect(notificationDestinations($this->copyEditor))->toContain(route('journal.copyediting.show', [$this->journal, $this->submission]));
 
     UserNotification::create(['user_id' => $this->submission->author_id, 'submission_id' => $this->submission->id, 'type' => 'copyedit_sent', 'title' => 'Hasil copyediting siap diperiksa', 'message' => 'x']);
-    $this->actingAs($this->submission->author)->get(route('notifications.index'))
-        ->assertSee(route('submissions.show', $this->submission), false);
+    expect(notificationDestinations($this->submission->author))->toContain(route('submissions.show', $this->submission));
 });
 
 it('menyalakan menu Copyediting di sidebar pada kedua tab dan menandai tab Penugasan atau Selesai sesuai halaman', function () {

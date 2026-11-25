@@ -9,5 +9,5 @@
 @endphp
 
 @if ($tone)
-    <span class="absolute inset-y-0 left-0 w-[0.1875rem] {{ $tone }}" aria-hidden="true"></span>
+    <span class="absolute inset-y-0 left-0 w-0.75 {{ $tone }}" aria-hidden="true"></span>
 @endif

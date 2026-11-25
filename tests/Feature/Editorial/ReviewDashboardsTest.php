@@ -225,7 +225,7 @@ describe('tautan notifikasi', function () {
             'invitations' => route('journal.review.invitations', $this->journal),
         };
 
-        $this->actingAs($user)->get(route('notifications.index'))->assertSee($expected, false);
+        expect(notificationDestinations($user))->toContain($expected);
     })->with([
         'naskah masuk ke EIC'       => ['submission_received', 'eic', 'eic'],
         'ditugaskan ke SE'          => ['editor_assigned', 'se', 'assigned'],
@@ -243,9 +243,9 @@ describe('tautan notifikasi', function () {
         notify($this, $this->editor, 'review_submitted', $submission);
         $submission->update(['section_editor_id' => userWithRole(RoleSlug::SectionEditor, $this->journal)->id]);
 
-        $this->actingAs($this->editor)->get(route('notifications.index'))
-            ->assertSee('Notif review_submitted')
-            ->assertDontSee(route('journal.editorial.assigned.show', [$this->journal, $submission]), false);
+        $this->actingAs($this->editor)->get(route('notifications.index'))->assertSee('Notif review_submitted');
+
+        expect(notificationDestinations($this->editor))->toBe([route('notifications.index')]);
     });
 
     it('tidak memberi tautan untuk jenis tanpa halaman tujuan atau tanpa naskah', function () {

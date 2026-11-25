@@ -3,7 +3,7 @@
 @props(['title' => null, 'heading' => null])
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="ui-compact">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -62,7 +62,7 @@
                         @if ($item['active'])
                             <span class="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-gold" aria-hidden="true"></span>
                         @endif
-                        <x-icon :name="$item['icon']" class="h-[1.125rem] w-[1.125rem] shrink-0 transition duration-200 {{ $item['active'] ? 'text-gold' : 'text-white/60 group-hover:text-white' }}" />
+                        <x-icon :name="$item['icon']" class="h-4.5 w-4.5 shrink-0 transition duration-200 {{ $item['active'] ? 'text-gold' : 'text-white/60 group-hover:text-white' }}" />
                         <span class="flex-1">{{ $item['label'] }}</span>
                         @if ($item['badge'])
                             <span class="rounded-full bg-gold px-2 py-0.5 text-2xs font-bold tabular-nums text-ink">
@@ -72,7 +72,7 @@
                     </a>
                 @else
                     <span class="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-white/40" title="Segera tersedia" aria-disabled="true">
-                        <x-icon :name="$item['icon']" class="h-[1.125rem] w-[1.125rem] shrink-0" />
+                        <x-icon :name="$item['icon']" class="h-4.5 w-4.5 shrink-0" />
                         <span class="flex-1">{{ $item['label'] }}</span>
                         <span class="rounded-full border border-white/15 px-2 py-0.5 text-2xs font-semibold">Segera</span>
                     </span>

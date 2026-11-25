@@ -233,9 +233,9 @@
                 @foreach ($history->reverse() as $log)
                     <li class="relative pb-4 pl-6 last:pb-0">
                         @unless ($loop->last)
-                            <span class="absolute bottom-0 left-[0.3125rem] top-3 w-px bg-line-strong" aria-hidden="true"></span>
+                            <span class="absolute bottom-0 left-1.25 top-3 w-px bg-line-strong" aria-hidden="true"></span>
                         @endunless
-                        <span class="absolute left-0 top-1.5 h-[0.6875rem] w-[0.6875rem] rounded-full {{ ($log->from_status || $log->to_status) ? 'bg-gold' : 'bg-info' }}" aria-hidden="true"></span>
+                        <span class="absolute left-0 top-1.5 h-2.75 w-2.75 rounded-full {{ ($log->from_status || $log->to_status) ? 'bg-gold' : 'bg-info' }}" aria-hidden="true"></span>
                         <p class="text-sm font-bold text-ink">{{ $historyLabels[$log->action] }}</p>
                         @if ($log->from_status || $log->to_status)
                             <p class="text-sm text-ink-soft">{{ $statusLabel($log->from_status) }} &rarr; {{ $statusLabel($log->to_status) }}</p>

@@ -21,7 +21,7 @@
 
                     <div class="min-w-0 flex-1">
                         @if ($link)
-                            <a href="{{ $link }}" class="text-sm font-semibold text-ink underline decoration-gold underline-offset-2">{{ $n->title }}</a>
+                            <a href="{{ route('notifications.open', $n) }}" class="text-sm font-semibold text-ink underline decoration-gold underline-offset-2">{{ $n->title }}</a>
                         @else
                             <p class="text-sm font-semibold text-ink">{{ $n->title }}</p>
                         @endif

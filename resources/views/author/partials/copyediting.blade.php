@@ -16,15 +16,11 @@
         </ul>
     </div>
 
-    @if ($copyediting->copyeditor_notes || $errors->has('copyedit'))
-        <div class="space-y-3 border-b border-line p-panel-dense text-sm">
-            @if ($copyediting->copyeditor_notes)
-                <x-comment-card :name="$copyediting->copyeditor?->name ?? 'Copy Editor'" role="Copy Editor" :at="$copyediting->sent_to_author_at ? \App\Support\Wita::format($copyediting->sent_to_author_at) : null">{{ $copyediting->copyeditor_notes }}</x-comment-card>
-            @endif
+    <x-copyedit-author-check :copyediting="$copyediting" :author-name="$submission->author->name" class="border-b border-line p-panel-dense" />
 
-            @if ($errors->has('copyedit'))
-                <x-alert type="error">{{ $errors->first('copyedit') }}</x-alert>
-            @endif
+    @if ($errors->has('copyedit'))
+        <div class="border-b border-line p-panel-dense text-sm">
+            <x-alert type="error">{{ $errors->first('copyedit') }}</x-alert>
         </div>
     @endif
 
@@ -48,8 +44,7 @@
         </form>
     @elseif ($answered)
         <div class="p-panel-dense text-sm">
-            <x-comment-card :name="$submission->author->name" role="Author" :at="\App\Support\Wita::format($copyediting->author_responded_at)"><span class="block font-semibold {{ $approved ? 'text-ok' : 'text-warn' }}">{{ $approved ? 'Menyetujui hasil sunting' : 'Meminta perbaikan' }}</span>@if ($copyediting->author_response_notes){{ $copyediting->author_response_notes }}@endif</x-comment-card>
-            <p class="mt-3 text-muted">
+            <p class="text-muted">
                 @if ($copyediting->isCompleted())
                     Copyediting selesai. Naskah Anda masuk tahap produksi.
                 @elseif (! $approved && $copyediting->revision_sent_at === null)

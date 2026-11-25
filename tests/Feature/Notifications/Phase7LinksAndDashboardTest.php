@@ -130,13 +130,19 @@ describe('tautan notifikasi Fase 7', function () {
     ]);
 
     it('halaman notifikasi menampilkan tautan untuk tiap jenis kepada penerima yang berhak', function () {
-        notificationFor($this, $this->editor, 'revision_submitted');
-        notificationFor($this, $this->eic, 'recommendation_sent');
-        notificationFor($this, $this->author, 'revision_requested');
+        $forEditor = notificationFor($this, $this->editor, 'revision_submitted');
+        $forEic    = notificationFor($this, $this->eic, 'recommendation_sent');
+        $forAuthor = notificationFor($this, $this->author, 'revision_requested');
 
-        $this->actingAs($this->editor)->get(route('notifications.index'))->assertSee(route('journal.editorial.assigned.show', [$this->journal, $this->submission]), false);
-        $this->actingAs($this->eic)->get(route('notifications.index'))->assertSee(route('journal.editorial.submissions.show', [$this->journal, $this->submission]), false);
-        $this->actingAs($this->author)->get(route('notifications.index'))->assertSee(route('submissions.show', $this->submission), false);
+        foreach ([
+            [$this->editor, $forEditor, route('journal.editorial.assigned.show', [$this->journal, $this->submission])],
+            [$this->eic, $forEic, route('journal.editorial.submissions.show', [$this->journal, $this->submission])],
+            [$this->author, $forAuthor, route('submissions.show', $this->submission)],
+        ] as [$user, $notification, $destination]) {
+            $this->actingAs($user)->get(route('notifications.index'))->assertSee(route('notifications.open', $notification), false);
+            $this->actingAs($user)->get(route('notifications.open', $notification))->assertRedirect($destination);
+            expect($notification->fresh()->is_read)->toBeTrue();
+        }
     });
 });
 

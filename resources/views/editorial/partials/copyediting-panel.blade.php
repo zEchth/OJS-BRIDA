@@ -1,7 +1,7 @@
 {{-- editorial/partials/copyediting-panel.blade.php
      Isi tab Copyediting di halaman detail naskah (menggantikan "Proses review" saat naskah di copyediting).
      Butuh: $copyeditingPanel (App\Support\CopyeditingPanel::for), $journal, $submission.
-     Tata letak: satu kartu (info penugasan + berkas + catatan) dengan tombol Riwayat di header yang membuka panel samping bergaris waktu. --}}
+     Tata letak: satu kartu (info penugasan + Pemeriksaan author + berkas) dengan tombol Riwayat di header yang membuka panel samping bergaris waktu. --}}
 @php
     ['copyediting' => $copyediting, 'canAssign' => $canAssign, 'locked' => $locked, 'copyEditors' => $copyEditors, 'history' => $copyHistory, 'actions' => $copyActions, 'files' => $copyFiles, 'canClose' => $canClose, 'phase' => $copyPhase] = $copyeditingPanel;
     $statusLabel = ['assigned' => 'Ditugaskan', 'in_progress' => 'Dikerjakan', 'completed' => 'Selesai'];
@@ -57,6 +57,10 @@
                 <p class="rounded-lg border border-line-strong px-3 py-2.5 text-sm text-muted">Belum ada Copy Editor.@unless ($canAssign) Section Editor atau EIC akan menugaskannya.@endunless</p>
             @endif
 
+            @if ($copyediting)
+                <x-copyedit-author-check :copyediting="$copyediting" :author-name="$submission->author->name" class="pt-1" />
+            @endif
+
             @php
                 $correctionVersion = \App\Models\SubmissionFile::COPYEDIT_CORRECTION_VERSION;
                 $sent            = $copyediting?->sent_to_author_at !== null;
@@ -78,15 +82,6 @@
                         @endforeach
                     @endforeach
                 </ul>
-            @endif
-
-            @if ($copyediting?->copyeditor_notes)
-                <x-comment-card :name="$copyediting->copyeditor?->name ?? 'Copy Editor'" role="Copy Editor" :at="$copyediting->sent_to_author_at ? \App\Support\Wita::format($copyediting->sent_to_author_at) : null">{{ $copyediting->copyeditor_notes }}</x-comment-card>
-            @endif
-
-            @if ($copyediting?->author_response)
-                @php $approved = $copyediting->author_response === 'approved'; @endphp
-                <x-comment-card :name="$submission->author->name" role="Author" :at="\App\Support\Wita::format($copyediting->author_responded_at)"><span class="block font-semibold {{ $approved ? 'text-ok' : 'text-warn' }}">{{ $approved ? 'Menyetujui hasil sunting' : 'Meminta perbaikan' }}</span>@if ($copyediting->author_response_notes){{ $copyediting->author_response_notes }}@endif</x-comment-card>
             @endif
 
             @if ($copyediting && $copyPhase !== \App\Models\Copyediting::PHASE_COMPLETED)
@@ -130,9 +125,9 @@
                     @foreach ($copyHistory->reverse() as $log)
                         <li class="relative pb-4 pl-6 last:pb-0">
                             @unless ($loop->last)
-                                <span class="absolute bottom-0 left-[0.3125rem] top-3 w-px bg-line-strong" aria-hidden="true"></span>
+                                <span class="absolute bottom-0 left-1.25 top-3 w-px bg-line-strong" aria-hidden="true"></span>
                             @endunless
-                            <span class="absolute left-0 top-1.5 h-[0.6875rem] w-[0.6875rem] rounded-full {{ $dotTone[$log->action] ?? 'bg-info' }}" aria-hidden="true"></span>
+                            <span class="absolute left-0 top-1.5 h-2.75 w-2.75 rounded-full {{ $dotTone[$log->action] ?? 'bg-info' }}" aria-hidden="true"></span>
                             <p class="text-sm font-bold text-ink">{{ $copyActions[$log->action] ?? $log->action }}</p>
                             @if ($log->description)
                                 <p class="whitespace-pre-line text-sm text-ink-soft">{{ $log->description }}</p>

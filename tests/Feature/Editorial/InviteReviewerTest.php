@@ -169,6 +169,37 @@ describe('daftar reviewer dan pencarian', function () {
             ->assertSee('Prof. Budi Santoso')->assertDontSee('Budi Lain Jurnal Lain');
     });
 
+    it('memberi saran reviewer langsung saat mengetik, hanya kandidat yang sah di jurnal ini', function () {
+        $match = userWithRole(RoleSlug::Reviewer, $this->journal, 'active', User::factory()->create(['name' => 'Prof. Budi Santoso', 'email' => 'budi@kampus.test']));
+        userWithRole(RoleSlug::Reviewer, Journal::factory()->create(), 'active', User::factory()->create(['name' => 'Budi Jurnal Asing']));
+        $url = route('journal.editorial.assigned.reviewers.candidates', [$this->journal, $this->submission]);
+
+        $this->actingAs($this->editor)->getJson($url.'?q=bud')
+            ->assertOk()
+            ->assertExactJson([['id' => $match->id, 'name' => 'Prof. Budi Santoso', 'email' => 'budi@kampus.test']]);
+
+        $this->actingAs($this->editor)->getJson($url)
+            ->assertOk()
+            ->assertJsonCount(2)
+            ->assertJsonFragment(['id' => $this->reviewer->id])
+            ->assertJsonMissing(['name' => 'Budi Jurnal Asing']);
+    });
+
+    it('menolak saran reviewer bagi Section Editor yang tidak ditugaskan', function () {
+        $other = userWithRole(RoleSlug::SectionEditor, $this->journal);
+
+        $this->actingAs($other)
+            ->getJson(route('journal.editorial.assigned.reviewers.candidates', [$this->journal, $this->submission]))
+            ->assertForbidden();
+    });
+
+    it('memasang daftar saran reviewer di kolom cari undangan', function () {
+        $this->actingAs($this->editor)->get(route('journal.editorial.assigned.show', [$this->journal, $this->submission]))
+            ->assertOk()
+            ->assertSee('reviewerPicker(', false)
+            ->assertSee(str_replace('/', '\\/', route('journal.editorial.assigned.reviewers.candidates', [$this->journal, $this->submission])), false);
+    });
+
     it('menampilkan status, alasan menolak, dan tombol undang ulang', function () {
         $round = ReviewRound::factory()->create(['submission_id' => $this->submission->id]);
         Review::factory()->declined()->create(['review_round_id' => $round->id, 'reviewer_id' => $this->reviewer->id, 'decline_reason' => 'Bukan bidang saya']);

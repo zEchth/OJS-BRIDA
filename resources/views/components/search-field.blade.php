@@ -1,13 +1,12 @@
 {{-- components/search-field.blade.php
-     Kolom cari dengan ikon, tombol hapus, dan pintasan "/" untuk memfokuskannya.
+     Kolom cari dengan ikon dan tombol hapus.
      Props: name (bawaan q), placeholder, value (bawaan request(name)), size (md | compact). --}}
 @props(['name' => 'q', 'placeholder' => 'Cari...', 'value' => null, 'size' => 'md'])
 
 @php $small = $size === 'compact'; @endphp
 
 <label {{ $attributes->merge(['class' => 'group flex min-w-0 items-center gap-2 rounded-md border border-control bg-white px-3 transition duration-200 hover:border-ink/30 focus-within:border-gold focus-within:ring-4 focus-within:ring-gold/20 focus-within:hover:border-gold']) }}
-       x-data="{ q: @js((string) ($value ?? request($name, ''))) }"
-       @keydown.slash.window="if (! ['INPUT', 'TEXTAREA', 'SELECT'].includes($event.target.tagName)) { $event.preventDefault(); $refs.q.focus() }">
+       x-data="{ q: @js((string) ($value ?? request($name, ''))) }">
     <span class="sr-only">{{ $placeholder }}</span>
     <x-icon name="search" class="h-4 w-4 shrink-0 text-muted transition-colors group-focus-within:text-gold" />
     <input type="text" name="{{ $name }}" x-ref="q" x-model="q" autocomplete="off" placeholder="{{ $placeholder }}"
@@ -17,5 +16,4 @@
             aria-label="Hapus kata kunci">
         <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
     </button>
-    <kbd x-show="! q" class="hidden rounded border border-line-strong bg-sand px-1.5 py-0.5 text-2xs font-semibold text-muted md:inline" title="Tekan / untuk mencari">/</kbd>
 </label>

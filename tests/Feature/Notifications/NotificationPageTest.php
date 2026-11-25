@@ -36,3 +36,25 @@ it('memakai tabel user_notifications agar tidak bentrok dengan notifikasi bawaan
     expect(Schema::hasTable('user_notifications'))->toBeTrue()
         ->and(Schema::hasTable('notifications'))->toBeFalse();
 });
+
+it('kembali ke halaman notifikasi saat notifikasi tanpa tujuan dibuka, dan tetap menandainya dibaca', function () {
+    $user         = userWithRole(RoleSlug::Author);
+    $notification = UserNotification::create(['user_id' => $user->id, 'type' => 'role_assigned', 'title' => 'Tanpa tujuan']);
+
+    $this->actingAs($user)
+        ->get(route('notifications.open', $notification))
+        ->assertRedirect(route('notifications.index'));
+
+    expect($notification->fresh()->is_read)->toBeTrue()
+        ->and($notification->fresh()->read_at)->not->toBeNull();
+});
+
+it('menolak membuka notifikasi milik pengguna lain', function () {
+    $user         = userWithRole(RoleSlug::Author);
+    $other        = userWithRole(RoleSlug::Author);
+    $notification = UserNotification::create(['user_id' => $other->id, 'type' => 'role_assigned', 'title' => 'Bukan milik saya']);
+
+    $this->actingAs($user)->get(route('notifications.open', $notification))->assertForbidden();
+
+    expect($notification->fresh()->is_read)->toBeFalse();
+});

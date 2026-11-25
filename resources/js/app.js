@@ -175,6 +175,49 @@ document.addEventListener('submit', (event) => {
 });
 
 /**
+ * Saran reviewer di kolom cari undangan reviewer: daftar kandidat muncul saat kolom difokuskan dan
+ * diperbarui sambil mengetik (jeda 250 ms), tanpa menekan Cari. Tombol Cari tetap bekerja sebagai cadangan.
+ * config: url (endpoint JSON kandidat), taken (ID yang sudah diundang di ronde ini), reinvite (ID yang bisa diundang ulang).
+ */
+Alpine.data('reviewerPicker', (config) => ({
+    results: null,
+    loading: false,
+    failed: false,
+    timer: null,
+    requestId: 0,
+
+    stateOf(id) {
+        if (config.taken.includes(id)) return 'taken';
+        return config.reinvite.includes(id) ? 'reinvite' : 'new';
+    },
+
+    queue(query) {
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.load(query), 250);
+    },
+
+    async load(query) {
+        const id = ++this.requestId;
+        this.loading = true;
+        this.failed = false;
+
+        try {
+            const response = await fetch(config.url + '?q=' + encodeURIComponent(query.trim()), { headers: { Accept: 'application/json' } });
+            if (! response.ok) throw new Error(response.statusText);
+            const data = await response.json();
+            if (id === this.requestId) this.results = data;
+        } catch (e) {
+            if (id === this.requestId) {
+                this.failed = true;
+                this.results ??= [];
+            }
+        } finally {
+            if (id === this.requestId) this.loading = false;
+        }
+    },
+}));
+
+/**
  * Kolom unggah berkas (komponen Blade <x-file-upload>), terinspirasi blok File Upload dari Arc UI.
  * Zona seret-lepas berperan sebagai tombol (Enter atau Spasi membuka pemilih berkas), berkas terpilih tampil
  * sebagai daftar dengan tombol hapus, dan berkas yang melanggar jenis atau ukuran tetap tampil dengan pesan galat
