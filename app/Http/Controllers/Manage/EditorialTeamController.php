@@ -8,10 +8,12 @@ use App\Models\EditorialRole;
 use App\Models\Journal;
 use App\Models\JournalTemplate;
 use App\Services\JournalProvisioner;
+use App\Support\ListOrder;
 use App\Support\RichText;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -82,11 +84,11 @@ class EditorialTeamController extends Controller
         return back()->with('status', 'Peran dan anggotanya dihapus.');
     }
 
-    public function moveRole(Request $request, Journal $journal, EditorialRole $editorialRole): RedirectResponse
+    public function moveRole(Request $request, Journal $journal, EditorialRole $editorialRole): RedirectResponse|Response
     {
         $this->move($request, $journal->editorialRoles()->get(), $editorialRole);
 
-        return back();
+        return ListOrder::respond($request, back());
     }
 
     public function storeMember(Request $request, Journal $journal): RedirectResponse
@@ -137,11 +139,11 @@ class EditorialTeamController extends Controller
         return redirect()->route('journal.manage.team.index', $journal)->with('status', 'Anggota dihapus.');
     }
 
-    public function moveMember(Request $request, Journal $journal, EditorialMember $editorialMember): RedirectResponse
+    public function moveMember(Request $request, Journal $journal, EditorialMember $editorialMember): RedirectResponse|Response
     {
         $this->move($request, $editorialMember->role->members()->get(), $editorialMember);
 
-        return back();
+        return ListOrder::respond($request, back());
     }
 
     /**
@@ -151,18 +153,14 @@ class EditorialTeamController extends Controller
      */
     private function move(Request $request, $siblings, $target): void
     {
-        $direction = $request->validate(['direction' => ['required', 'in:up,down']])['direction'];
+        $destination = ListOrder::target($request->validate(ListOrder::rules()));
 
-        DB::transaction(function () use ($siblings, $target, $direction) {
-            $ids   = $siblings->pluck('id')->values()->all();
-            $index = array_search($target->id, $ids, true);
-            $swap  = $direction === 'up' ? $index - 1 : $index + 1;
+        DB::transaction(function () use ($siblings, $target, $destination) {
+            $ids = ListOrder::move($siblings->pluck('id')->values()->all(), $target->id, $destination);
 
-            if ($index === false || ! isset($ids[$swap])) {
+            if ($ids === null) {
                 return;
             }
-
-            [$ids[$index], $ids[$swap]] = [$ids[$swap], $ids[$index]];
 
             foreach ($ids as $position => $id) {
                 $siblings->firstWhere('id', $id)->update(['sort_order' => $position + 1]);

@@ -1,6 +1,6 @@
 {{-- manage/links.blade.php
      Atur Jurnal > Sidebar: logo bertautan "Diindeks oleh" dan "Tools" di sidebar publik jurnal.
-     Tambah dan ubah lewat panel samping; urutan per kelompok lewat tombol naik/turun. --}}
+     Tambah dan ubah lewat panel samping; urutan per kelompok lewat pegangan seret (atau panah atas/bawah pada pegangan). --}}
 <x-layouts.app title="Sidebar" heading="Atur Jurnal">
     @php
         $iconBtn = 'inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand hover:text-ink disabled:opacity-40';
@@ -50,9 +50,10 @@
                 @if ($items->isEmpty())
                     <p class="p-5 text-sm text-muted">Belum ada tautan. Kelompok ini tidak tampil di sidebar sampai ada tautan aktif.</p>
                 @else
-                    <ul class="divide-y divide-line">
+                    <ul class="divide-y divide-line" x-data="reorderList()">
                         @foreach ($items as $link)
-                            <li class="flex flex-wrap items-center gap-3 px-5 py-3">
+                            <li class="flex flex-wrap items-center gap-3 bg-white px-5 py-3" data-reorder-item data-reorder-title="{{ $link->name }}" data-move-url="{{ route('journal.manage.links.move', [$journal, $link]) }}">
+                                <x-reorder-handle :label="$link->name" />
                                 <span class="flex h-12 w-28 shrink-0 items-center justify-center rounded-md border border-line-strong bg-white p-1.5">
                                     @if ($link->imageUrl())
                                         <img src="{{ $link->imageUrl() }}" alt="" class="max-h-full max-w-full object-contain">
@@ -67,11 +68,6 @@
                                     </p>
                                     <a href="{{ $link->url }}" target="_blank" rel="noopener noreferrer" class="truncate text-xs text-info hover:underline">{{ $link->host() }}</a>
                                 </div>
-                                <form method="POST" action="{{ route('journal.manage.links.move', [$journal, $link]) }}" class="flex gap-1">
-                                    @csrf
-                                    <button name="direction" value="up" class="{{ $iconBtn }}" title="Naikkan" aria-label="Naikkan {{ $link->name }}" @disabled($loop->first)>↑</button>
-                                    <button name="direction" value="down" class="{{ $iconBtn }}" title="Turunkan" aria-label="Turunkan {{ $link->name }}" @disabled($loop->last)>↓</button>
-                                </form>
                                 <button type="button" x-on:click="edit('{{ $link->id }}')" class="{{ $iconBtn }}" title="Ubah" aria-label="Ubah {{ $link->name }}"><x-icon name="pen-line" class="h-4 w-4" /></button>
                                 <form method="POST" action="{{ route('journal.manage.links.destroy', [$journal, $link]) }}"
                                       data-confirm="Hapus tautan {{ $link->name }}? Logonya ikut dihapus dari penyimpanan.">

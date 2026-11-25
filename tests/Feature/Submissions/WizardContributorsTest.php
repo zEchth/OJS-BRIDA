@@ -194,6 +194,15 @@ describe('urutan', function () {
 
         $this->actingAs($this->author)->post(route('wizard.contributors.move', [$this->draft, $first]), ['direction' => 'samping'])->assertSessionHasErrors('direction');
     });
+
+    it('memindah penulis langsung ke posisi tujuan lewat daftar seret', function () {
+        $first = $this->draft->contributors()->first();
+
+        $this->actingAs($this->author)->postJson(route('wizard.contributors.move', [$this->draft, $first]), ['position' => 3])->assertNoContent();
+
+        expect($this->draft->contributors()->pluck('author_name')->all())->toBe(['Kedua', 'Ketiga', 'Budi Pengirim'])
+            ->and($this->draft->contributors()->pluck('author_order')->all())->toBe([1, 2, 3]);
+    });
 });
 
 describe('penulis korespondensi', function () {

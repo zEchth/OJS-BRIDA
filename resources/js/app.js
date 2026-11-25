@@ -249,6 +249,176 @@ Alpine.data('userSuggest', (config) => ({
 }));
 
 /**
+ * Daftar seret-urutkan, meniru pola Arc Reorderable List. Pasang x-data="reorderList({ label })" pada wadah daftar;
+ * tiap baris anak langsung diberi data-reorder-item (opsional data-reorder-title untuk pengumuman, data-move-url untuk
+ * menyimpan ke server) dan memuat <x-reorder-handle>. Nomor urut di dalam baris ditandai data-reorder-number.
+ *
+ * - Seret pegangan: baris mengikuti penunjuk secara vertikal, baris lain bergeser memberi tempat, dilepas untuk menaruh.
+ * - Keyboard (pegangan terfokus): panah atas/bawah memindah satu langkah; fokus tetap di pegangan baris yang dipindah.
+ * - Baris dengan data-move-url: baris dipindah di DOM lalu posisi baru (1 = teratas) dikirim lewat POST { position };
+ *   permintaan diantrekan berurutan. Bila gagal, halaman dimuat ulang agar urutan kembali sesuai server.
+ * - Baris tanpa data-move-url (daftar x-for): event "reorder" { from, to } dikirim ke wadah; pemilik data yang memindah butir.
+ * - Setiap perpindahan diumumkan lewat wilayah aria-live: "<judul>, posisi n dari m."
+ */
+Alpine.data('reorderList', (config = {}) => ({
+    drag: null,
+    saving: Promise.resolve(),
+    live: null,
+    root: null,
+
+    init() {
+        // Disimpan karena baris boleh punya x-data sendiri; di dalam baris itu $el menunjuk baris, bukan wadah daftar
+        this.root = this.$el;
+        this.live = document.createElement('p');
+        this.live.className = 'sr-only';
+        this.live.setAttribute('aria-live', 'polite');
+        document.body.appendChild(this.live);
+    },
+
+    destroy() {
+        this.live?.remove();
+    },
+
+    rows() {
+        return [...this.root.children].filter((child) => child.hasAttribute('data-reorder-item'));
+    },
+
+    rowOf(handle) {
+        return handle.closest('[data-reorder-item]');
+    },
+
+    grab(event) {
+        if (event.button !== 0) return;
+        event.preventDefault();
+
+        const handle = event.currentTarget;
+        const row = this.rowOf(handle);
+        const rows = this.rows();
+        const from = rows.indexOf(row);
+        if (from === -1) return;
+
+        const rects = rows.map((item) => item.getBoundingClientRect());
+        const gap = rows.length > 1 ? Math.max(0, rects[1].top - rects[0].bottom) : 0;
+        const move = (e) => this.follow(e);
+        const release = () => this.release();
+
+        handle.setPointerCapture(event.pointerId);
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('pointerup', release);
+        handle.addEventListener('pointercancel', release);
+        row.setAttribute('data-lifted', '');
+
+        this.drag = { handle, row, rows, rects, from, to: from, startY: event.clientY, shift: rects[from].height + gap, move, release };
+    },
+
+    follow(event) {
+        const d = this.drag;
+        if (! d) return;
+
+        const last = d.rects.length - 1;
+        const offset = Math.min(Math.max(event.clientY - d.startY, d.rects[0].top - d.rects[d.from].top), d.rects[last].bottom - d.rects[d.from].bottom);
+        const center = d.rects[d.from].top + d.rects[d.from].height / 2 + offset;
+
+        let to = d.from;
+        d.rects.forEach((rect, index) => {
+            const middle = rect.top + rect.height / 2;
+            if (index < d.from && center <= middle) to = Math.min(to, index);
+            if (index > d.from && center >= middle) to = Math.max(to, index);
+        });
+
+        d.row.style.transform = `translateY(${offset}px)`;
+        d.rows.forEach((item, index) => {
+            if (item === d.row) return;
+            if (index > d.from && index <= to) item.style.transform = `translateY(${-d.shift}px)`;
+            else if (index < d.from && index >= to) item.style.transform = `translateY(${d.shift}px)`;
+            else item.style.transform = '';
+        });
+        d.to = to;
+    },
+
+    release() {
+        const d = this.drag;
+        if (! d) return;
+        this.drag = null;
+
+        d.handle.removeEventListener('pointermove', d.move);
+        d.handle.removeEventListener('pointerup', d.release);
+        d.handle.removeEventListener('pointercancel', d.release);
+
+        // Lepas geseran tanpa animasi supaya baris tidak "terbang" kembali sebelum dipindah di DOM
+        d.rows.forEach((item) => { item.style.transition = 'none'; item.style.transform = ''; });
+        d.row.offsetHeight;
+        d.rows.forEach((item) => { item.style.transition = ''; });
+        d.row.removeAttribute('data-lifted');
+
+        if (d.to !== d.from) this.commit(d.row, d.from, d.to);
+    },
+
+    step(event, direction) {
+        const row = this.rowOf(event.currentTarget);
+        const rows = this.rows();
+        const from = rows.indexOf(row);
+        const to = from + direction;
+
+        if (from === -1 || to < 0 || to >= rows.length) {
+            this.announce(`${row.dataset.reorderTitle || 'Butir'} sudah di posisi ${direction < 0 ? 'teratas' : 'terbawah'}.`);
+            return;
+        }
+
+        row.setAttribute('data-lifted', '');
+        setTimeout(() => row.removeAttribute('data-lifted'), 260);
+        this.commit(row, from, to);
+    },
+
+    commit(row, from, to) {
+        const rows = this.rows();
+        const title = row.dataset.reorderTitle || 'Butir';
+        this.announce(`${title}, posisi ${to + 1} dari ${rows.length}.`);
+
+        if (! row.dataset.moveUrl) {
+            this.root.dispatchEvent(new CustomEvent('reorder', { detail: { from, to }, bubbles: true }));
+            this.$nextTick(() => this.rows()[to]?.querySelector('[data-reorder-handle]')?.focus());
+            return;
+        }
+
+        this.root.insertBefore(row, to > from ? rows[to].nextSibling : rows[to]);
+        row.querySelector('[data-reorder-handle]')?.focus();
+        this.renumber();
+        this.save(row.dataset.moveUrl, to + 1);
+    },
+
+    renumber() {
+        this.rows().forEach((row, index) => {
+            row.querySelectorAll('[data-reorder-number]').forEach((number) => {
+                if (number.closest('[data-reorder-item]') === row) number.textContent = String(index + 1);
+            });
+        });
+    },
+
+    save(url, position) {
+        const token = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+
+        this.saving = this.saving
+            .then(() => fetch(url, {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ position }),
+            }))
+            .then((response) => { if (! response.ok) throw new Error(String(response.status)); })
+            .catch(() => {
+                this.announce('Urutan gagal disimpan. Halaman dimuat ulang.');
+                setTimeout(() => window.location.reload(), 1200);
+            });
+    },
+
+    announce(message) {
+        if (! this.live) return;
+        this.live.textContent = '';
+        setTimeout(() => { this.live.textContent = message; }, 50);
+    },
+}));
+
+/**
  * Kolom unggah berkas (komponen Blade <x-file-upload>), terinspirasi blok File Upload dari Arc UI.
  * Zona seret-lepas berperan sebagai tombol (Enter atau Spasi membuka pemilih berkas), berkas terpilih tampil
  * sebagai daftar dengan tombol hapus, dan berkas yang melanggar jenis atau ukuran tetap tampil dengan pesan galat

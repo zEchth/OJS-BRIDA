@@ -21,22 +21,13 @@
                         <th scope="col" class="px-5 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-line">
+                <tbody class="divide-y divide-line" x-data="reorderList()">
                     @forelse ($items as $item)
-                        <tr class="hover:bg-cream/60">
+                        <tr class="hover:bg-cream/60" data-reorder-item data-reorder-title="{{ \Illuminate\Support\Str::limit($item->content, 60) }}" data-move-url="{{ route('journal.manage.requirements.move', [$journal, $item]) }}">
                             <td class="px-5 py-4">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-5 text-center text-xs font-semibold text-muted">{{ $loop->iteration }}</span>
-                                    <form method="POST" action="{{ route('journal.manage.requirements.move', [$journal, $item]) }}">
-                                        @csrf
-                                        <input type="hidden" name="direction" value="up">
-                                        <button type="submit" class="{{ $iconBtn }}" @disabled($loop->first) aria-label="Naikkan">↑</button>
-                                    </form>
-                                    <form method="POST" action="{{ route('journal.manage.requirements.move', [$journal, $item]) }}">
-                                        @csrf
-                                        <input type="hidden" name="direction" value="down">
-                                        <button type="submit" class="{{ $iconBtn }}" @disabled($loop->last) aria-label="Turunkan">↓</button>
-                                    </form>
+                                <div class="flex items-center gap-2">
+                                    <x-reorder-handle :label="\Illuminate\Support\Str::limit($item->content, 60)" />
+                                    <span class="w-5 text-center text-xs font-semibold tabular-nums text-muted" data-reorder-number>{{ $loop->iteration }}</span>
                                 </div>
                             </td>
                             <td class="max-w-xl px-5 py-4 text-ink">{{ $item->content }}</td>

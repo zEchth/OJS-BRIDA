@@ -17,13 +17,14 @@
             <p class="border-b border-line bg-bad/5 px-5 py-3 text-xs font-medium text-bad">{{ $message }}</p>
         @enderror
 
-        <ul class="divide-y divide-line">
+        <ul class="divide-y divide-line" x-data="reorderList()">
             @foreach ($contributors as $contributor)
                 @php $isSubmitter = $contributor->user_id === $submission->author_id; @endphp
-                <li class="px-5 py-4" x-data="{ editing: {{ $errors->hasAny(['author_name', 'email', 'affiliation', 'country', 'orcid']) && old('editing_id') == $contributor->id ? 'true' : 'false' }} }" x-on:keydown.escape.window="editing = false">
+                <li class="bg-white px-5 py-4" data-reorder-item data-reorder-title="{{ $contributor->author_name }}" data-move-url="{{ route('wizard.contributors.move', [$submission, $contributor]) }}" x-data="{ editing: {{ $errors->hasAny(['author_name', 'email', 'affiliation', 'country', 'orcid']) && old('editing_id') == $contributor->id ? 'true' : 'false' }} }" x-on:keydown.escape.window="editing = false">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="flex min-w-0 items-start gap-3">
-                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sand text-xs font-bold text-ink-soft">{{ $loop->iteration }}</span>
+                            <x-reorder-handle :label="$contributor->author_name" />
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sand text-xs font-bold text-ink-soft" data-reorder-number>{{ $loop->iteration }}</span>
                             <div class="min-w-0 text-sm">
                                 <p class="font-semibold text-ink">
                                     {{ $contributor->author_name }}
@@ -38,21 +39,13 @@
                         </div>
 
                         <div class="flex items-center gap-1.5">
-                            <form method="POST" action="{{ route('wizard.contributors.move', [$submission, $contributor]) }}">
-                                @csrf <input type="hidden" name="direction" value="up">
-                                <button type="submit" class="{{ $iconBtn }}" @disabled($loop->first) aria-label="Naikkan">↑</button>
-                            </form>
-                            <form method="POST" action="{{ route('wizard.contributors.move', [$submission, $contributor]) }}">
-                                @csrf <input type="hidden" name="direction" value="down">
-                                <button type="submit" class="{{ $iconBtn }}" @disabled($loop->last) aria-label="Turunkan">↓</button>
-                            </form>
                             <button type="button" class="{{ $iconBtn }}" x-on:click="editing = true" title="Ubah contributor" aria-label="Ubah contributor">
                                 <x-icon name="pen-line" class="h-4 w-4" />
                             </button>
                         </div>
                     </div>
 
-                    <div class="mt-3 flex flex-wrap items-center gap-4 pl-10 text-xs font-semibold">
+                    <div class="mt-3 flex flex-wrap items-center gap-4 pl-21 text-xs font-semibold">
                         @unless ($contributor->is_corresponding)
                             <form method="POST" action="{{ route('wizard.contributors.corresponding', [$submission, $contributor]) }}">
                                 @csrf

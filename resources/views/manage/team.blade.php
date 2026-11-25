@@ -61,17 +61,13 @@
                 </x-button>
             </x-slot:actions>
 
-            <ul class="divide-y divide-line">
+            <ul class="divide-y divide-line" x-data="reorderList()">
                 @foreach ($roles as $role)
-                    <li class="space-y-3 px-5 py-4">
+                    <li class="space-y-3 bg-white px-5 py-4" data-reorder-item data-reorder-title="Peran {{ $role->name }}" data-move-url="{{ route('journal.manage.team.roles.move', [$journal, $role]) }}">
                         <div class="flex flex-wrap items-center gap-2">
+                            <x-reorder-handle :label="'peran '.$role->name" />
                             <h3 class="min-w-0 flex-1 basis-56 truncate text-sm font-bold text-ink">{{ $role->name }}</h3>
                             <button type="button" x-on:click="editRole('{{ $role->id }}')" class="{{ $iconBtn }}" title="Ubah nama peran" aria-label="Ubah nama peran {{ $role->name }}"><x-icon name="pen-line" class="h-4 w-4" /></button>
-                            <form method="POST" action="{{ route('journal.manage.team.roles.move', [$journal, $role]) }}" class="flex gap-1">
-                                @csrf
-                                <button name="direction" value="up" class="{{ $iconBtn }}" title="Naikkan peran" aria-label="Naikkan peran" @disabled($loop->first)>↑</button>
-                                <button name="direction" value="down" class="{{ $iconBtn }}" title="Turunkan peran" aria-label="Turunkan peran" @disabled($loop->last)>↓</button>
-                            </form>
                             <button type="button" x-on:click="editMember('new', {{ $role->id }})" class="{{ $iconBtn }}" title="Tambah anggota" aria-label="Tambah anggota pada peran {{ $role->name }}"><x-icon name="plus" class="h-4 w-4" /></button>
                             <form method="POST" action="{{ route('journal.manage.team.roles.destroy', [$journal, $role]) }}"
                                   data-confirm="Hapus peran {{ $role->name }} beserta {{ $role->members->count() }} anggotanya?">
@@ -80,8 +76,11 @@
                             </form>
                         </div>
 
-                        @forelse ($role->members as $member)
-                            <div class="flex flex-wrap items-center gap-3 rounded-md bg-cream/60 px-3 py-2">
+                        @if ($role->members->isNotEmpty())
+                        <div class="space-y-2" x-data="reorderList()">
+                        @foreach ($role->members as $member)
+                            <div class="flex flex-wrap items-center gap-3 rounded-md bg-cream px-3 py-2" data-reorder-item data-reorder-title="{{ $member->name }}" data-move-url="{{ route('journal.manage.team.members.move', [$journal, $member]) }}">
+                                <x-reorder-handle :label="$member->name" />
                                 @if ($member->photoUrl())
                                     <img src="{{ $member->photoUrl() }}" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover">
                                 @else
@@ -91,11 +90,6 @@
                                     <p class="truncate text-sm font-semibold text-ink">{{ $member->name }}</p>
                                     <p class="truncate text-xs text-muted">{{ $member->affiliation ?: 'Tanpa afiliasi' }}</p>
                                 </div>
-                                <form method="POST" action="{{ route('journal.manage.team.members.move', [$journal, $member]) }}" class="flex gap-1">
-                                    @csrf
-                                    <button name="direction" value="up" class="{{ $iconBtn }}" title="Naikkan" aria-label="Naikkan anggota" @disabled($loop->first)>↑</button>
-                                    <button name="direction" value="down" class="{{ $iconBtn }}" title="Turunkan" aria-label="Turunkan anggota" @disabled($loop->last)>↓</button>
-                                </form>
                                 <button type="button" x-on:click="editMember('{{ $member->id }}')" class="{{ $iconBtn }}" title="Ubah anggota" aria-label="Ubah anggota {{ $member->name }}"><x-icon name="pen-line" class="h-4 w-4" /></button>
                                 <form method="POST" action="{{ route('journal.manage.team.members.destroy', [$journal, $member]) }}"
                                       data-confirm="Hapus anggota {{ $member->name }} secara permanen? Fotonya ikut dihapus dari penyimpanan.">
@@ -103,9 +97,11 @@
                                     <button class="{{ $iconBtn }} text-bad! hover:bg-bad-soft!" title="Hapus anggota" aria-label="Hapus anggota {{ $member->name }}"><x-icon name="trash" class="h-4 w-4" /></button>
                                 </form>
                             </div>
-                        @empty
+                        @endforeach
+                        </div>
+                        @else
                             <p class="text-xs text-muted">Belum ada anggota pada peran ini.</p>
-                        @endforelse
+                        @endif
                     </li>
                 @endforeach
             </ul>

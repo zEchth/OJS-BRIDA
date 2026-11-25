@@ -11,9 +11,12 @@ use App\Services\CrossrefDepositor;
 use App\Services\IssueBlockedException;
 use App\Services\IssueComposer;
 use App\Services\IssuePublisher;
+use App\Support\ListOrder;
 use App\Support\Wita;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -170,19 +173,21 @@ class IssueController extends Controller
         return $this->backToShow($journal, $issue)->with('status', 'Artikel dikeluarkan dari edisi.');
     }
 
-    public function moveArticle(Request $request, Journal $journal, Issue $issue, IssueArticle $article, IssueComposer $composer): RedirectResponse
+    public function moveArticle(Request $request, Journal $journal, Issue $issue, IssueArticle $article, IssueComposer $composer): RedirectResponse|Response|JsonResponse
     {
         Gate::authorize('compose', $issue);
 
-        $data = $request->validate(['direction' => ['required', 'in:up,down']]);
+        $destination = ListOrder::target($request->validate(ListOrder::rules()));
 
         try {
-            $composer->move($issue, $request->user(), $article, $data['direction']);
+            $composer->move($issue, $request->user(), $article, $destination);
         } catch (IssueBlockedException $e) {
-            return $this->backToShow($journal, $issue)->withErrors([$e->field ?? 'issue' => $e->getMessage()]);
+            return $request->expectsJson()
+                ? response()->json(['message' => $e->getMessage()], 422)
+                : $this->backToShow($journal, $issue)->withErrors([$e->field ?? 'issue' => $e->getMessage()]);
         }
 
-        return $this->backToShow($journal, $issue);
+        return ListOrder::respond($request, $this->backToShow($journal, $issue));
     }
 
     public function updatePages(Request $request, Journal $journal, Issue $issue, IssueComposer $composer): RedirectResponse

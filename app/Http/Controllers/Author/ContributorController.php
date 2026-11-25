@@ -7,11 +7,12 @@ use App\Http\Requests\Author\ContributorRequest;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
 use App\Models\User;
+use App\Support\ListOrder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 
 /**
  * Daftar penulis naskah. Co-author hanya tercatat: tanpa email undangan dan tanpa akses ke naskah.
@@ -66,27 +67,19 @@ class ContributorController extends Controller
     }
 
     /** Menaikkan atau menurunkan urutan; nomor disusun ulang 1..n agar tidak pernah kembar. */
-    public function move(Request $request, Submission $submission, SubmissionAuthor $contributor): RedirectResponse
+    public function move(Request $request, Submission $submission, SubmissionAuthor $contributor): RedirectResponse|Response
     {
         Gate::authorize('update', $submission);
 
-        $direction = $request->validate(['direction' => ['required', Rule::in(['up', 'down'])]])['direction'];
+        $destination = ListOrder::target($request->validate(ListOrder::rules()));
 
-        $ids   = $submission->contributors()->pluck('id')->all();
-        $index = array_search($contributor->id, $ids, true);
-        $swap  = $direction === 'up' ? $index - 1 : $index + 1;
+        DB::transaction(function () use ($submission, $contributor, $destination): void {
+            foreach (ListOrder::move($submission->contributors()->lockForUpdate()->pluck('id')->all(), $contributor->id, $destination) ?? [] as $position => $id) {
+                SubmissionAuthor::whereKey($id)->update(['author_order' => $position + 1]);
+            }
+        });
 
-        if ($swap < 0 || $swap >= count($ids)) {
-            return $this->back($submission);
-        }
-
-        [$ids[$index], $ids[$swap]] = [$ids[$swap], $ids[$index]];
-
-        foreach ($ids as $position => $id) {
-            SubmissionAuthor::whereKey($id)->update(['author_order' => $position + 1]);
-        }
-
-        return $this->back($submission);
+        return ListOrder::respond($request, $this->back($submission));
     }
 
     /** Memindahkan tanda korespondensi: tepat satu penulis korespondensi per naskah. */

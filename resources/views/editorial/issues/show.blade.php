@@ -71,7 +71,7 @@
                 </x-slot:actions>
             @endif
             @if ($articles->isNotEmpty())
-                <x-table>
+                <x-table :reorderable="$canCompose">
                     <x-slot:head>
                         <tr>
                             <th scope="col" class="px-3 py-2">No</th>
@@ -82,8 +82,15 @@
                     </x-slot:head>
                     @foreach ($articles as $article)
                         @php $own = in_array($article->id, $conflicts, true); @endphp
-                        <tr>
-                            <td class="px-3 py-2 tabular-nums text-ink-soft">{{ $article->sequence }}</td>
+                        <tr class="bg-white" data-reorder-item data-reorder-title="{{ $article->submission->display_id }}" @if ($canCompose && ! $own) data-move-url="{{ route('journal.editorial.issues.articles.move', [$journal, $issue, $article]) }}" @endif>
+                            <td class="px-3 py-2 tabular-nums text-ink-soft">
+                                <span class="inline-flex items-center gap-2">
+                                    @if ($canCompose && ! $own)
+                                        <x-reorder-handle :label="$article->submission->display_id.' '.\Illuminate\Support\Str::limit($article->submission->display_title, 50)" />
+                                    @endif
+                                    <span data-reorder-number>{{ $loop->iteration }}</span>
+                                </span>
+                            </td>
                             <td class="max-w-xs px-3 py-2">
                                 <p class="line-clamp-2 text-sm font-semibold text-ink" title="{{ $article->submission->display_title }}">{{ $article->submission->display_title }}</p>
                                 <p class="text-xs text-muted">{{ $article->submission->display_id }} · {{ $article->submission->author->name }}@if ($own) · Anda penulisnya, hanya EIC lain yang dapat mengaturnya @endif</p>
@@ -105,16 +112,6 @@
                                 <td class="px-3 py-2">
                                     <div class="flex items-center justify-end gap-1">
                                         @unless ($own)
-                                            @foreach (['up' => ['Naikkan', 'M5 15l7-7 7 7'], 'down' => ['Turunkan', 'M19 9l-7 7-7-7']] as $direction => [$title, $path])
-                                                <form method="POST" action="{{ route('journal.editorial.issues.articles.move', [$journal, $issue, $article]) }}">
-                                                    @csrf
-                                                    <input type="hidden" name="direction" value="{{ $direction }}">
-                                                    <button type="submit" title="{{ $title }}" aria-label="{{ $title }} {{ $article->submission->display_id }}" @disabled(($direction === 'up' && $loop->parent->first) || ($direction === 'down' && $loop->parent->last))
-                                                            class="flex h-7 w-7 items-center justify-center rounded-md border border-line-strong text-ink transition hover:bg-sand disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
-                                                        <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $path }}"/></svg>
-                                                    </button>
-                                                </form>
-                                            @endforeach
                                             <form method="POST" action="{{ route('journal.editorial.issues.articles.destroy', [$journal, $issue, $article]) }}" data-confirm="Keluarkan artikel ini dari edisi?">
                                                 @csrf
                                                 @method('DELETE')

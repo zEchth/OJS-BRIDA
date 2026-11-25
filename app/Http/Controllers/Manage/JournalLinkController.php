@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Journal;
 use App\Models\JournalLink;
 use App\Models\JournalTemplate;
+use App\Support\ListOrder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -75,28 +77,19 @@ class JournalLinkController extends Controller
     }
 
     /** Menukar urutan dengan tetangga sekelompok. Urutan dinormalkan dulu supaya nilai kembar tidak membuat tombol macet. */
-    public function move(Request $request, Journal $journal, JournalLink $link): RedirectResponse
+    public function move(Request $request, Journal $journal, JournalLink $link): RedirectResponse|Response
     {
-        $direction = $request->validate(['direction' => ['required', 'in:up,down']])['direction'];
+        $destination = ListOrder::target($request->validate(ListOrder::rules()));
 
-        DB::transaction(function () use ($journal, $link, $direction): void {
+        DB::transaction(function () use ($journal, $link, $destination): void {
             $siblings = $journal->links()->where('group', $link->group)->lockForUpdate()->get();
-            $ids      = $siblings->pluck('id')->values()->all();
-            $index    = array_search($link->id, $ids, true);
-            $swap     = $direction === 'up' ? $index - 1 : $index + 1;
 
-            if ($index === false || ! isset($ids[$swap])) {
-                return;
-            }
-
-            [$ids[$index], $ids[$swap]] = [$ids[$swap], $ids[$index]];
-
-            foreach ($ids as $position => $id) {
+            foreach (ListOrder::move($siblings->pluck('id')->values()->all(), $link->id, $destination) ?? [] as $position => $id) {
                 $siblings->firstWhere('id', $id)->update(['sort_order' => $position + 1]);
             }
         });
 
-        return back();
+        return ListOrder::respond($request, back());
     }
 
     /** @return array{group: string, name: string, url: string, is_active: bool} */

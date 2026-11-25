@@ -9,6 +9,7 @@ use App\Models\IssueArticle;
 use App\Models\Submission;
 use App\Models\SubmissionLog;
 use App\Models\User;
+use App\Support\ListOrder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -99,15 +100,15 @@ class IssueComposer
     }
 
     /**
-     * Menukar urutan artikel dengan tetangganya.
+     * Memindahkan artikel satu langkah ('up'/'down') atau ke posisi tertentu (int, 1 = teratas); urutan disusun ulang 1..n.
      *
-     * @param  'up'|'down'  $direction
+     * @param  'up'|'down'|int  $target
      *
      * @throws IssueBlockedException
      */
-    public function move(Issue $issue, User $eic, IssueArticle $article, string $direction): void
+    public function move(Issue $issue, User $eic, IssueArticle $article, int|string $target): void
     {
-        DB::transaction(function () use ($issue, $eic, $article, $direction): void {
+        DB::transaction(function () use ($issue, $eic, $article, $target): void {
             $locked = $this->lock($issue, $eic);
             $this->renumber($locked);
 
@@ -120,15 +121,14 @@ class IssueComposer
 
             $this->guardAuthor(Submission::findOrFail($articles[$index]->submission_id), $eic);
 
-            $swapWith = $direction === 'up' ? $index - 1 : $index + 1;
-            if (! isset($articles[$swapWith])) {
+            $ids = ListOrder::move($articles->pluck('id')->all(), $article->id, $target);
+            if ($ids === null) {
                 return;
             }
 
-            [$a, $b]   = [$articles[$index], $articles[$swapWith]];
-            $aSequence = $a->sequence;
-            $a->update(['sequence' => $b->sequence]);
-            $b->update(['sequence' => $aSequence]);
+            foreach ($ids as $position => $id) {
+                $articles->firstWhere('id', $id)->update(['sequence' => $position + 1]);
+            }
         });
     }
 

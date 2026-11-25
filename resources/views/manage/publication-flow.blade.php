@@ -52,7 +52,7 @@
                     title: 'Hapus langkah', okLabel: 'Ya, hapus', tone: 'danger', proceed,
                 } }));
             },
-            move(i, d) { const j = i + d; if (j < 0 || j >= this.steps.length) return; [this.steps[i], this.steps[j]] = [this.steps[j], this.steps[i]]; },
+            moveTo(from, to) { const [step] = this.steps.splice(from, 1); this.steps.splice(to, 0, step); },
          }" x-on:keydown.escape.window="if (modalOpen) cancel(); resetOpen = false">
         <form method="POST" action="{{ route('journal.manage.flow.update', $journal) }}" class="space-y-6">
             @csrf
@@ -68,9 +68,10 @@
                         </ul>
                     @endif
 
-                    <ol class="space-y-2">
+                    <ol class="space-y-2" x-data="reorderList()" x-on:reorder="moveTo($event.detail.from, $event.detail.to)">
                         <template x-for="(step, i) in steps" :key="i">
-                            <li class="flex flex-wrap items-center gap-2 rounded-lg border border-line-strong bg-cream/50 px-4 py-2.5">
+                            <li class="flex flex-wrap items-center gap-2 rounded-lg border border-line-strong bg-cream px-4 py-2.5" data-reorder-item x-bind:data-reorder-title="'Langkah ' + step.title">
+                                <x-reorder-handle label="langkah" x-bind:aria-label="'Ubah urutan langkah ' + step.title + '. Gunakan panah atas dan bawah.'" />
                                 <input type="hidden" :name="'steps[' + i + '][title]'" :value="step.title">
                                 <input type="hidden" :name="'steps[' + i + '][description]'" :value="step.description">
                                 <input type="hidden" :name="'steps[' + i + '][icon]'" :value="step.icon">
@@ -85,8 +86,6 @@
                                     <button type="button" @click="edit(i)" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand hover:text-ink" title="Ubah langkah" aria-label="Ubah langkah">
                                         <x-icon name="pen-line" class="h-4 w-4" />
                                     </button>
-                                    <button type="button" @click="move(i, -1)" :disabled="i === 0" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand disabled:opacity-40" title="Naikkan" aria-label="Naikkan langkah">↑</button>
-                                    <button type="button" @click="move(i, 1)" :disabled="i === steps.length - 1" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand disabled:opacity-40" title="Turunkan" aria-label="Turunkan langkah">↓</button>
                                     <button type="button" @click="askRemove(i)" :disabled="steps.length <= 1" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line-strong bg-white text-bad transition hover:bg-bad-soft disabled:opacity-40" title="Hapus langkah" aria-label="Hapus langkah">
                                         <x-icon name="trash" class="h-4 w-4" />
                                     </button>

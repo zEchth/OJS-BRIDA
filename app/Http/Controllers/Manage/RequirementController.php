@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Manage;
 use App\Http\Controllers\Controller;
 use App\Models\Journal;
 use App\Models\SubmissionRequirement;
+use App\Support\ListOrder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class RequirementController extends Controller
@@ -85,33 +87,24 @@ class RequirementController extends Controller
     }
 
     /** Menaikkan atau menurunkan urutan satu butir. */
-    public function move(Request $request, Journal $journal, SubmissionRequirement $requirement): RedirectResponse
+    public function move(Request $request, Journal $journal, SubmissionRequirement $requirement): RedirectResponse|Response
     {
-        $direction = $request->validate([
-            'direction' => ['required', Rule::in(['up', 'down'])],
-        ])['direction'];
+        $destination = ListOrder::target($request->validate(ListOrder::rules()));
 
-        $ids = SubmissionRequirement::where('journal_id', $journal->id)
-            ->orderBy('sort_order')
-            ->orderBy('id')
-            ->pluck('id')
-            ->all();
+        DB::transaction(function () use ($journal, $requirement, $destination): void {
+            $ids = ListOrder::move(
+                SubmissionRequirement::where('journal_id', $journal->id)->orderBy('sort_order')->orderBy('id')->lockForUpdate()->pluck('id')->all(),
+                $requirement->id,
+                $destination
+            );
 
-        $index = array_search($requirement->id, $ids, true);
-        $swap  = $direction === 'up' ? $index - 1 : $index + 1;
+            // Nomor urut disusun ulang 1..n agar tidak pernah ada nilai kembar
+            foreach ($ids ?? [] as $position => $id) {
+                SubmissionRequirement::whereKey($id)->update(['sort_order' => $position + 1]);
+            }
+        });
 
-        if ($index === false || $swap < 0 || $swap >= count($ids)) {
-            return back();
-        }
-
-        [$ids[$index], $ids[$swap]] = [$ids[$swap], $ids[$index]];
-
-        // Nomor urut disusun ulang 1..n agar tidak pernah ada nilai kembar
-        foreach ($ids as $position => $id) {
-            SubmissionRequirement::whereKey($id)->update(['sort_order' => $position + 1]);
-        }
-
-        return back();
+        return ListOrder::respond($request, back());
     }
 
     public function destroy(Journal $journal, SubmissionRequirement $requirement): RedirectResponse

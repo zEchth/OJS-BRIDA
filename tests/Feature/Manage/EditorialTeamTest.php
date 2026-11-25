@@ -126,6 +126,17 @@ describe('kelola', function () {
         expect($this->journal->editorialRoles()->pluck('id')->all())->toBe([$second->id, $this->role->id]);
     });
 
+    it('memindah anggota dan peran ke posisi tujuan lewat daftar seret', function () {
+        $members = collect(range(1, 3))->map(fn ($i) => EditorialMember::factory()->create(['journal_id' => $this->journal->id, 'editorial_role_id' => $this->role->id, 'sort_order' => $i]));
+
+        $this->actingAs($this->admin)->postJson(route('journal.manage.team.members.move', [$this->journal, $members[2]]), ['position' => 1])->assertNoContent();
+        expect($this->role->members()->pluck('id')->all())->toBe([$members[2]->id, $members[0]->id, $members[1]->id]);
+
+        $second = EditorialRole::factory()->create(['journal_id' => $this->journal->id, 'sort_order' => 2]);
+        $this->actingAs($this->admin)->postJson(route('journal.manage.team.roles.move', [$this->journal, $this->role]), ['position' => 2])->assertNoContent();
+        expect($this->journal->editorialRoles()->pluck('id')->all())->toBe([$second->id, $this->role->id]);
+    });
+
     it('menghapus peran beserta anggotanya dan fotonya', function () {
         $member = EditorialMember::factory()->create(['journal_id' => $this->journal->id, 'editorial_role_id' => $this->role->id, 'photo_path' => 'journals/1/team/x.jpg']);
         Storage::disk('s3')->put('journals/1/team/x.jpg', 'x');

@@ -53,6 +53,7 @@
         'chevron-left'  => '<path d="m15 18-6-6 6-6"/>',
         'arrow-left' => '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
         'chevron-down' => '<path d="m6 9 6 6 6-6"/>',
+        'grip-vertical' => '<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>',
     ];
 
     // Kelas dari pemanggil menggantikan ukuran bawaan (bukan digabung)

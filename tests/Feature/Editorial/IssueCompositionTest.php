@@ -205,6 +205,32 @@ it('menukar urutan naik dan turun, dan tidak berbuat apa-apa di ujung', function
     $this->actingAs($this->eic)->post(composeUrl($this, 'articles.move', $a), ['direction' => 'sideways'])->assertSessionHasErrors('direction');
 });
 
+it('memindah artikel langsung ke posisi tujuan lewat daftar seret dan menjawab 204', function () {
+    $a = IssueArticle::factory()->create(['issue_id' => $this->issue->id, 'sequence' => 1, 'submission_id' => readyArticle($this)->id]);
+    $b = IssueArticle::factory()->create(['issue_id' => $this->issue->id, 'sequence' => 2, 'submission_id' => readyArticle($this)->id]);
+    $c = IssueArticle::factory()->create(['issue_id' => $this->issue->id, 'sequence' => 3, 'submission_id' => readyArticle($this)->id]);
+
+    $this->actingAs($this->eic)->postJson(composeUrl($this, 'articles.move', $a), ['position' => 3])->assertNoContent();
+    expect($this->issue->articles()->pluck('id')->all())->toBe([$b->id, $c->id, $a->id])
+        ->and($this->issue->articles()->pluck('sequence')->all())->toBe([1, 2, 3]);
+
+    $this->actingAs($this->eic)->postJson(composeUrl($this, 'articles.move', $a), ['position' => 99])->assertNoContent();
+    expect($this->issue->articles()->pluck('id')->all())->toBe([$b->id, $c->id, $a->id]);
+
+    $this->actingAs($this->eic)->postJson(composeUrl($this, 'articles.move', $a), ['position' => 0])->assertUnprocessable();
+    $this->actingAs($this->eic)->postJson(composeUrl($this, 'articles.move', $a), [])->assertUnprocessable();
+});
+
+it('menampilkan pegangan seret di daftar artikel edisi', function () {
+    IssueArticle::factory()->create(['issue_id' => $this->issue->id, 'sequence' => 1, 'submission_id' => readyArticle($this)->id]);
+
+    $this->actingAs($this->eic)->get(route('journal.editorial.issues.show', [$this->journal, $this->issue]))
+        ->assertOk()
+        ->assertSee('reorderList()', false)
+        ->assertSee('data-reorder-handle', false)
+        ->assertDontSee('name="direction"', false);
+});
+
 it('menyimpan halaman awal dan akhir', function () {
     $a = IssueArticle::factory()->create(['issue_id' => $this->issue->id, 'sequence' => 1, 'submission_id' => readyArticle($this)->id, 'page_start' => null, 'page_end' => null]);
     $b = IssueArticle::factory()->create(['issue_id' => $this->issue->id, 'sequence' => 2, 'submission_id' => readyArticle($this)->id]);

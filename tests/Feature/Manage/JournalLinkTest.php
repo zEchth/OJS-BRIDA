@@ -122,6 +122,16 @@ describe('kelola', function () {
             ->and($tool->fresh()->sort_order)->toBe(1);
     });
 
+    it('memindah tautan ke posisi tujuan lewat daftar seret, hanya di kelompoknya', function () {
+        $links = collect(range(1, 3))->map(fn ($i) => JournalLink::factory()->create(['journal_id' => $this->journal->id, 'sort_order' => $i]));
+        $tool  = JournalLink::factory()->tools()->create(['journal_id' => $this->journal->id, 'sort_order' => 1]);
+
+        $this->actingAs($this->admin)->postJson(route('journal.manage.links.move', [$this->journal, $links[0]]), ['position' => 2])->assertNoContent();
+
+        expect($links->map(fn ($link) => $link->fresh()->sort_order)->all())->toBe([2, 1, 3])
+            ->and($tool->fresh()->sort_order)->toBe(1);
+    });
+
     it('menghapus tautan beserta logonya', function () {
         Storage::disk('s3')->put('journals/logo.png', 'x');
         $link = JournalLink::factory()->create(['journal_id' => $this->journal->id, 'image_path' => 'journals/logo.png']);
