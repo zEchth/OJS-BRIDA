@@ -1,6 +1,6 @@
 {{-- public/home.blade.php
-     Beranda portal: pembuka rata tengah setinggi satu layar (min-h-hero), siluet latar opsional dari public/images/hero-siluet.svg|png, dengan kolom cari dan tautan "Lihat jurnal" ke #jurnal, direktori jurnal (unggulan lebih dulu),
-     lalu artikel terbaru per jurnal (tiga kartu, tombol kiri/kanan untuk berpindah jurnal). Pembuka berlatar merah tua (maroon) bergradien dengan teks putih dan siluet gelap 25%; bagian lain berlatar krem, antarbagian dipisah garis.
+     Beranda portal: pembuka rata tengah setinggi satu layar (min-h-hero), siluet latar opsional dari public/images/hero-siluet.svg|png, dengan kolom cari dan tautan "Lihat jurnal" ke #jurnal, direktori jurnal (judul bagian rata tengah, tautan di bawah isi, teks kartu rata kiri; unggulan lebih dulu; kartu bersampul besar dengan tombol Lihat jurnal dan Terbitan terbaru, dua kolom di lg, lebar kartu tetap dan baris yang tidak penuh di tengah),
+     lalu artikel terbaru per jurnal (paling banyak tiga kartu selebar sepertiga bagian berapa pun jumlahnya, di tengah bila kurang dari tiga, tombol kiri/kanan untuk berpindah jurnal). Pembuka berlatar merah tua (maroon) bergradien dengan teks putih dan siluet gelap 25%; bagian lain berlatar krem, antarbagian dipisah jarak.
      Gerak: pembuka memudar naik saat dibuka, bagian lain muncul saat digulir (data-reveal, app.js),
      kartu carousel masuk dari arah tombol yang ditekan (.slide-in). Semua mati bila pengguna memilih "kurangi gerak".
      Butuh: $journals, $latestIssues ([journal_id => ?Issue]), $articleGroups (PublicCatalog::latestArticlesByJournal). --}}
@@ -43,72 +43,90 @@
 
     {{-- Direktori jurnal --}}
     <section id="jurnal" class="mx-auto max-w-page scroll-mt-16 px-page pt-16 sm:pt-20">
-        <div class="flex flex-wrap items-baseline justify-between gap-3" data-reveal>
-            <h2 class="text-2xl font-bold tracking-tight text-ink">Jurnal</h2>
-            <a href="{{ route('portal', ['type' => 'jurnal']) }}" class="group text-sm font-semibold text-gold-dark hover:underline">Cari jurnal <span class="{{ $arrow }}">→</span></a>
-        </div>
+        <h2 class="text-center text-2xl font-bold tracking-tight text-ink" data-reveal>Jurnal</h2>
 
         @if ($journals->isEmpty())
             <x-empty-state title="Belum ada jurnal" class="mt-6">
                 Jurnal akan tampil di sini setelah diaktifkan oleh admin.
             </x-empty-state>
         @else
-            {{-- Dua kolom di layar md ke atas supaya baris jurnal tidak menyisakan ruang kosong di kanan; satu kolom di ponsel --}}
-            <ul class="mt-5 grid border-t border-line-strong md:grid-cols-2 md:gap-x-12">
+            {{-- Dua kolom di layar lg ke atas; lebar kartu tetap setengah bagian, dan baris yang tidak penuh berada di tengah --}}
+            <ul class="mt-5 flex flex-wrap justify-center gap-5">
                 @foreach ($journals as $index => $journal)
-                    @php $latestIssue = $latestIssues[$journal->id] ?? null; @endphp
-                    <li class="group flex gap-5 border-b border-line py-5" data-reveal style="--reveal-delay: {{ min($index, 5) * 70 }}ms">
-                        <a href="{{ route('journal.home', ['journal' => $journal]) }}" class="shrink-0" tabindex="-1" aria-hidden="true">
-                            <x-journal-cover :journal="$journal" size="sm" class="transition duration-300 motion-safe:group-hover:-translate-y-1 group-hover:shadow-cover-hover" />
-                        </a>
+                    @php
+                        $latestIssue = $latestIssues[$journal->id] ?? null;
+                        $journalUrl  = route('journal.home', ['journal' => $journal]);
+                    @endphp
+                    <li class="w-full lg:w-[calc((100%-var(--spacing)*5)/2)]" data-reveal style="--reveal-delay: {{ min($index, 5) * 70 }}ms">
+                        <article class="group flex h-full flex-col gap-5 rounded-xl border border-line-strong bg-white p-panel shadow-card transition duration-300 hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-1 sm:flex-row sm:p-6">
+                            <a href="{{ $journalUrl }}" class="shrink-0 self-center sm:self-start" tabindex="-1" aria-hidden="true">
+                                <x-journal-cover :journal="$journal" size="lg" />
+                            </a>
 
-                        <div class="min-w-0 flex-1">
-                            @if ($journal->is_featured || $journal->accreditation)
-                                <div class="mb-1.5 flex flex-wrap items-center gap-2">
-                                    @if ($journal->is_featured)
-                                        <span class="eyebrow font-semibold text-gold-dark">Unggulan</span>
-                                    @endif
-                                    @if ($journal->accreditation)
-                                        <x-badge tone="warn">{{ $journal->accreditation }}</x-badge>
+                            <div class="flex min-w-0 flex-1 flex-col">
+                                @if ($journal->is_featured || $journal->accreditation)
+                                    <div class="mb-2 flex flex-wrap items-center gap-2">
+                                        @if ($journal->is_featured)
+                                            <span class="eyebrow font-semibold text-gold-dark">Unggulan</span>
+                                        @endif
+                                        @if ($journal->accreditation)
+                                            <x-badge tone="warn">{{ $journal->accreditation }}</x-badge>
+                                        @endif
+                                    </div>
+                                @endif
+                                <h3 class="text-lg font-bold leading-snug tracking-tight text-ink">
+                                    <a href="{{ $journalUrl }}" class="transition-colors group-hover:text-gold-dark hover:underline">{{ $journal->name }}</a>
+                                </h3>
+                                @if ($journal->description)
+                                    <p class="mt-2 line-clamp-4 text-sm leading-relaxed text-ink-soft">{{ $journal->description }}</p>
+                                @endif
+                                @if ($journal->eissn || $journal->issn || $latestIssue)
+                                    <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                                        @if ($journal->eissn)
+                                            <span>e-ISSN {{ $journal->eissn }}</span>
+                                        @endif
+                                        @if ($journal->issn)
+                                            <span>p-ISSN {{ $journal->issn }}</span>
+                                        @endif
+                                        @if ($latestIssue)
+                                            <span>{{ $latestIssue->label() }}</span>
+                                        @endif
+                                    </p>
+                                @endif
+                                <div class="mt-auto flex flex-wrap gap-2 pt-4">
+                                    <x-button :href="$journalUrl">
+                                        Lihat jurnal<span class="sr-only">: {{ $journal->name }}</span>
+                                    </x-button>
+                                    @if ($latestIssue)
+                                        <x-button variant="outline" :href="route('journal.issue', ['journal' => $journal, 'issue' => $latestIssue->id])">
+                                            Terbitan terbaru<span class="sr-only">: {{ $journal->name }}</span>
+                                        </x-button>
                                     @endif
                                 </div>
-                            @endif
-                            <h3 class="text-lg font-bold leading-snug tracking-tight text-ink">
-                                <a href="{{ route('journal.home', ['journal' => $journal]) }}" class="underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-200 group-hover:text-gold-dark hover:decoration-gold">{{ $journal->name }}</a>
-                            </h3>
-                            @if ($journal->description)
-                                <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-soft">{{ $journal->description }}</p>
-                            @endif
-                            <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-                                @if ($journal->eissn)
-                                    <span>e-ISSN {{ $journal->eissn }}</span>
-                                @endif
-                                @if ($journal->issn)
-                                    <span>p-ISSN {{ $journal->issn }}</span>
-                                @endif
-                                @if ($latestIssue)
-                                    <a href="{{ route('journal.issue', ['journal' => $journal, 'issue' => $latestIssue->id]) }}" class="font-medium text-info hover:underline">Terbitan terbaru: {{ $latestIssue->label() }}</a>
-                                @endif
-                            </p>
-                        </div>
+                            </div>
+                        </article>
                     </li>
                 @endforeach
             </ul>
         @endif
+
+        <p class="mt-6 text-center" data-reveal>
+            <a href="{{ route('portal', ['type' => 'jurnal']) }}" class="group text-sm font-semibold text-gold-dark hover:underline">Cari jurnal <span class="{{ $arrow }}">→</span></a>
+        </p>
     </section>
 
     {{-- Artikel terbaru per jurnal --}}
     <section class="mx-auto max-w-page px-page pb-36 pt-20 sm:pb-44 sm:pt-24">
-        <div class="flex flex-wrap items-baseline justify-between gap-3" data-reveal>
-            <h2 class="text-2xl font-bold tracking-tight text-ink">Artikel terbaru</h2>
-            <a href="{{ route('portal', ['type' => 'artikel', 'sort' => 'terbaru']) }}" class="group text-sm font-semibold text-gold-dark hover:underline">Semua artikel <span class="{{ $arrow }}">→</span></a>
+        {{-- Garis bawah judul hanya selebar teksnya --}}
+        <div class="text-center" data-reveal>
+            <h2 class="inline-block border-b border-line-strong pb-3 text-2xl font-bold tracking-tight text-ink">Artikel terbaru</h2>
         </div>
 
         @if ($articleGroups->isEmpty())
-            <p class="mt-5 border-y border-line-strong py-10 text-center text-sm text-muted" data-reveal>Belum ada artikel yang diterbitkan.</p>
+            <p class="mt-5 py-10 text-center text-sm text-muted" data-reveal>Belum ada artikel yang diterbitkan.</p>
         @else
             {{-- Satu jurnal per tampilan; tombol kiri/kanan berputar ke jurnal lain. dir menentukan arah masuk kartu. Tanpa JavaScript hanya jurnal pertama yang tampil. --}}
-            <div class="mt-5 border-y border-line-strong py-5" data-reveal style="--reveal-delay: 80ms"
+            <div class="mt-6" data-reveal style="--reveal-delay: 80ms"
                  x-data="{ current: 0, dir: 1, total: {{ $articleGroups->count() }}, go(step) { this.dir = step; this.current = (this.current + step + this.total) % this.total } }"
                  x-bind:style="{ '--slide-dir': dir }"
                  x-on:keydown.left="go(-1)" x-on:keydown.right="go(1)">
@@ -140,13 +158,13 @@
 
                 @foreach ($articleGroups as $index => $group)
                     @php $groupJournal = $group['journal']; @endphp
-                    <ol x-show="current === {{ $index }}" @if ($index > 0) x-cloak @endif class="mt-5 grid gap-5 md:grid-cols-3" aria-label="Artikel terbaru {{ $groupJournal->name }}">
+                    <ol x-show="current === {{ $index }}" @if ($index > 0) x-cloak @endif class="mt-5 flex flex-wrap justify-center gap-5" aria-label="Artikel terbaru {{ $groupJournal->name }}">
                         @foreach ($group['articles'] as $position => $article)
                             @php
                                 $issue   = $article->issueArticle?->issue;
                                 $authors = $article->contributors->pluck('author_name')->filter()->implode(', ');
                             @endphp
-                            <li class="slide-in group flex flex-col rounded-xl border border-line-strong bg-white p-panel shadow-card transition duration-300 hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-1"
+                            <li class="slide-in group flex w-full flex-col md:w-[calc((100%-var(--spacing)*10)/3)] rounded-xl border border-line-strong bg-white p-panel shadow-card transition duration-300 hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-1"
                                 style="--i: {{ $position + 1 }}">
                                 @if ($issue)
                                     <p class="eyebrow font-semibold text-muted">{{ $issue->label() }}</p>
@@ -170,5 +188,9 @@
                 @endforeach
             </div>
         @endif
+
+        <p class="mt-6 text-center" data-reveal>
+            <a href="{{ route('portal', ['type' => 'artikel', 'sort' => 'terbaru']) }}" class="group text-sm font-semibold text-gold-dark hover:underline">Semua artikel <span class="{{ $arrow }}">→</span></a>
+        </p>
     </section>
 </x-layouts.public>

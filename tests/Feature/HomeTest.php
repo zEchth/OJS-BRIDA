@@ -53,3 +53,18 @@ it('menampilkan jurnal unggulan lebih dulu di direktori jurnal', function () {
 
     expect($this->get('/')->viewData('journals')->first()->id)->toBe($featured->id);
 });
+
+it('memberi tombol Terbitan terbaru hanya pada jurnal yang punya edisi terbit', function () {
+    $published   = Journal::factory()->create(['status' => 'active']);
+    $unpublished = Journal::factory()->create(['status' => 'active']);
+
+    Issue::factory()->published()->create(['journal_id' => $published->id, 'year' => 2025]);
+    $latest = Issue::factory()->published()->create(['journal_id' => $published->id, 'year' => 2026]);
+    $draft  = Issue::factory()->create(['journal_id' => $unpublished->id]);
+
+    $this->get('/')->assertOk()
+        ->assertSee(route('journal.home', ['journal' => $published]))
+        ->assertSee(route('journal.home', ['journal' => $unpublished]))
+        ->assertSee(route('journal.issue', ['journal' => $published, 'issue' => $latest->id]))
+        ->assertDontSee(route('journal.issue', ['journal' => $unpublished, 'issue' => $draft->id]));
+});
