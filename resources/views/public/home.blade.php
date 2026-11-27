@@ -43,7 +43,7 @@
 
     {{-- Direktori jurnal --}}
     <section id="jurnal" class="mx-auto max-w-page scroll-mt-16 px-page pt-16 sm:pt-20">
-        <h2 class="text-center text-2xl font-bold tracking-tight text-ink" data-reveal>Jurnal</h2>
+        <h2 class="text-center text-2xl font-bold uppercase tracking-wide text-ink" data-reveal>Jurnal</h2>
 
         @if ($journals->isEmpty())
             <x-empty-state title="Belum ada jurnal" class="mt-6">
@@ -119,7 +119,7 @@
     <section class="mx-auto max-w-page px-page pb-36 pt-20 sm:pb-44 sm:pt-24">
         {{-- Garis bawah judul hanya selebar teksnya --}}
         <div class="text-center" data-reveal>
-            <h2 class="inline-block border-b border-line-strong pb-3 text-2xl font-bold tracking-tight text-ink">Artikel terbaru</h2>
+            <h2 class="inline-block border-b border-line-strong pb-3 text-2xl font-bold uppercase tracking-wide text-ink">Artikel terbaru</h2>
         </div>
 
         @if ($articleGroups->isEmpty())
@@ -144,7 +144,7 @@
                     </div>
 
                     @if ($articleGroups->count() > 1)
-                        <span class="hidden shrink-0 text-xs tabular-nums text-muted sm:inline" x-text="(current + 1) + ' / ' + total">1 / {{ $articleGroups->count() }}</span>
+                        <span class="shrink-0 text-xs tabular-nums text-muted" x-text="(current + 1) + ' / ' + total">1 / {{ $articleGroups->count() }}</span>
                         <div class="flex shrink-0 gap-2">
                             <x-button variant="outline" size="icon" x-on:click="go(-1)" aria-label="Jurnal sebelumnya" title="Jurnal sebelumnya">
                                 <x-icon name="chevron-left" class="h-4 w-4" />
