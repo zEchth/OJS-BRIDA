@@ -33,8 +33,13 @@
                     @endif
 
                     <div class="mt-6 flex flex-col gap-6 sm:flex-row">
-                        @if ($journal->coverUrl())
-                            <img src="{{ $journal->coverUrl() }}" alt="Sampul {{ $journal->name }}" class="hidden h-auto w-44 shrink-0 self-start object-contain shadow-cover sm:block">
+                        {{-- Sampul edisi artikel ini bila ada, kalau tidak sampul jurnal --}}
+                        @php
+                            $issueCoverUrl = $issue?->coverUrl($journal);
+                            $coverUrl      = $issueCoverUrl ?? $journal->coverUrl();
+                        @endphp
+                        @if ($coverUrl)
+                            <img src="{{ $coverUrl }}" alt="Sampul {{ $journal->name }}{{ $issueCoverUrl ? ' '.$issue->label() : '' }}" class="hidden h-auto w-44 shrink-0 self-start object-contain shadow-cover sm:block">
                         @else
                             <x-journal-cover :journal="$journal" size="lg" class="hidden sm:flex" />
                         @endif

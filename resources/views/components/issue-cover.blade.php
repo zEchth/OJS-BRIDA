@@ -1,4 +1,4 @@
-{{-- Sampul edisi: memakai sampul jurnal bila ada, kalau tidak otomatis dari nama jurnal. Belum ada unggahan sampul per edisi. --}}
+{{-- Sampul edisi: sampul edisi bila diunggah, kalau tidak sampul jurnal, kalau tidak otomatis dari nama jurnal. --}}
 @props(['issue', 'journal', 'size' => 'md'])
 
 @php
@@ -9,7 +9,7 @@
     ];
     $gradients = ['from-[#1f3d2e] to-navy', 'from-navy-soft to-navy'];
     $gradient  = $gradients[$issue->id % 2];
-    $coverUrl  = $journal->coverUrl();
+    $coverUrl  = $issue->coverUrl($journal) ?? $journal->coverUrl();
 @endphp
 
 @if ($coverUrl)

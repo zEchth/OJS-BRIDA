@@ -46,6 +46,16 @@ class Issue extends Model
         return "Vol. {$this->volume} No. {$this->number} ({$this->year})";
     }
 
+    /** URL sampul edisi, atau null bila belum diunggah (<x-issue-cover> lalu memakai sampul jurnal). */
+    public function coverUrl(Journal $journal): ?string
+    {
+        if (! $this->cover_image) {
+            return null;
+        }
+
+        return route('journal.issue.cover', [$journal, $this]).'?v='.($this->updated_at?->timestamp ?? 0);
+    }
+
     public function statusLabel(): string
     {
         return match ($this->status) {

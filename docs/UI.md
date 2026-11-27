@@ -129,7 +129,8 @@ Pengecualian yang disengaja: tabel tepat di bawah form cari/filter memakai `mt-4
 | `<x-alert>` | `type`: success, error, warning, info |
 | `<x-badge>` | `tone`: neutral, ok, warn, bad, gold, navy. Akreditasi SINTA memakai `warn` |
 | `<x-empty-state>` | Panel kosong: ikon search-x dalam lingkaran sand, judul besar, penjelasan, tautan "Jelajahi Arsip →" |
-| `<x-journal-cover>` | Sampul jurnal: gradien hijau tua→navy dengan judul di bawah. Nanti memakai `cover_image` |
+| `<x-journal-cover>` | Sampul jurnal: gambar `cover_image` bila diunggah, kalau tidak gradien hijau tua→navy dengan judul di bawah |
+| `<x-issue-cover>` | Sampul edisi: sampul edisi (diunggah EIC di panel "Sampul edisi" pada halaman susunan edisi, juga untuk edisi terbit) → sampul jurnal → gradien. Dipakai di arsip edisi, detail edisi, edisi terbaru di beranda jurnal, dan panel pengelolaannya; detail artikel memakai urutan yang sama |
 | `<x-layouts.public>` | Halaman publik: header sticky + footer navy. Di bawah `lg` tombol menu pindah ke kiri logo dan membuka laci navy dari kiri yang sama dengan sidebar dasbor (ikon per menu, nama jurnal dan tautan "Ke beranda portal" di halaman jurnal, Daftar/Masuk atau Dashboard/Keluar di bawah). Di ponsel tombol Daftar dan nama di tombol profil disembunyikan dari header |
 | `<x-layouts.auth>` | Login/register: halaman polos tanpa header/footer, kartu di tengah |
 | `<x-auth-card>` | Kartu login/register: logo ikon, judul, slot isi, dan tombol **X di pojok kanan atas kartu** yang kembali ke beranda |

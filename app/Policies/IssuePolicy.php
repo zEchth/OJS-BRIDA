@@ -7,7 +7,7 @@ use App\Models\Issue;
 use App\Models\Journal;
 use App\Models\User;
 
-/** Edisi dikelola EIC aktif di jurnal edisi itu. Edisi terbit dan diarsipkan terkunci. */
+/** Edisi dikelola EIC aktif di jurnal edisi itu. Edisi terbit dan diarsipkan terkunci, kecuali sampul edisi terbit. */
 class IssuePolicy
 {
     public function viewAny(User $user, Journal $journal): bool
@@ -24,6 +24,12 @@ class IssuePolicy
     public function update(User $user, Issue $issue): bool
     {
         return $user->hasRole(RoleSlug::Eic, $issue->journal) && $issue->isEditable();
+    }
+
+    /** Mengunggah dan menghapus sampul: juga setelah terbit, karena sampul tidak mengubah identitas atau isi edisi. */
+    public function manageCover(User $user, Issue $issue): bool
+    {
+        return $user->hasRole(RoleSlug::Eic, $issue->journal) && $issue->status !== Issue::STATUS_ARCHIVED;
     }
 
     /** Mengarsipkan: hanya edisi draf yang belum berisi artikel, agar tidak ada artikel tertinggal. */

@@ -140,6 +140,29 @@
             @endif
         </x-panel>
 
+        @can('manageCover', $issue)
+            <x-panel title="Sampul edisi">
+                <div class="flex flex-col gap-6 p-panel sm:flex-row">
+                    <x-issue-cover :issue="$issue" :journal="$journal" size="lg" />
+
+                    <div class="min-w-0 flex-1 space-y-3">
+                        @if ($issue->cover_image)
+                            <x-file-row name="Sampul edisi" :thumb="$issue->coverUrl($journal)" :url="$issue->coverUrl($journal)" meta="Menggantikan sampul jurnal untuk edisi ini" badge="Terpasang"
+                                        :delete-action="route('journal.editorial.issues.cover.destroy', [$journal, $issue])" confirm="Hapus sampul edisi dan kembali memakai sampul jurnal?" />
+                        @else
+                            <p class="text-sm text-muted">Belum ada sampul edisi, sehingga sampul jurnal yang dipakai.</p>
+                        @endif
+
+                        <form method="POST" action="{{ route('journal.editorial.issues.cover.update', [$journal, $issue]) }}" enctype="multipart/form-data">
+                            @csrf
+                            <x-file-upload submit :max-size="5 * 1024 * 1024" name="cover" label="Unggah sampul edisi" accept=".jpg,.jpeg,.png,.webp"
+                                           hint="JPG, PNG, atau WEBP. Maksimal 5 MB, minimal 300 × 400 piksel. Disarankan rasio 3:4 (potret); gambar dipotong otomatis agar pas." required />
+                        </form>
+                    </div>
+                </div>
+            </x-panel>
+        @endcan
+
         @if ($canCompose)
             <x-side-panel model="addOpen" title="Tambah artikel ke edisi" readonly width="max-w-xl">
                 @if ($candidates->isEmpty())

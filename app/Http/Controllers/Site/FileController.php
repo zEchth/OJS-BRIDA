@@ -3,14 +3,16 @@
 namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
+use App\Models\Issue;
 use App\Models\Journal;
 use App\Models\JournalLink;
 use App\Models\JournalTemplate;
+use App\Services\PublicCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Berkas publik jurnal (sampul, logo tautan sidebar, dan template aktif), selalu disajikan lewat controller. */
+/** Berkas publik jurnal (sampul jurnal dan edisi, logo tautan sidebar, dan template aktif), selalu disajikan lewat controller. */
 class FileController extends Controller
 {
     public function cover(Request $request, Journal $journal): Response
@@ -26,6 +28,26 @@ class FileController extends Controller
         ]);
         $response->setEtag(md5($journal->cover_image));
 
+        $response->isNotModified($request);
+
+        return $response;
+    }
+
+    /** Sampul edisi. Sebelum edisi terbit (dan setelah diarsipkan) hanya pengelola edisi yang bisa melihatnya, tanpa cache bersama. */
+    public function issueCover(Request $request, Journal $journal, Issue $issue, PublicCatalog $catalog): Response
+    {
+        $isPublic = $catalog->isVisible($issue, $journal);
+
+        abort_unless($isPublic || $request->user()?->can('view', $issue), 404);
+        abort_unless($issue->cover_image, 404);
+
+        $disk = Storage::disk(JournalTemplate::DISK);
+        abort_unless($disk->exists($issue->cover_image), 404);
+
+        $response = $disk->response($issue->cover_image, null, [
+            'Cache-Control' => $isPublic ? 'public, max-age=86400' : 'private, no-store',
+        ]);
+        $response->setEtag(md5($issue->cover_image));
         $response->isNotModified($request);
 
         return $response;

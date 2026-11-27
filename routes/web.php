@@ -28,6 +28,7 @@ use App\Http\Controllers\Editorial\CopyeditingController;
 use App\Http\Controllers\Editorial\DeadlineExtensionController;
 use App\Http\Controllers\Editorial\DecisionController;
 use App\Http\Controllers\Editorial\IssueController;
+use App\Http\Controllers\Editorial\IssueCoverController;
 use App\Http\Controllers\Editorial\ProductionController;
 use App\Http\Controllers\Editorial\ScreeningController;
 use App\Http\Controllers\Editorial\SectionEditorController;
@@ -278,6 +279,10 @@ Route::prefix('j/{journal:slug}')
             ->middleware('journal')
             ->name('issue');
 
+        Route::get('edisi/{issue}/sampul', [FileController::class, 'issueCover'])
+            ->middleware('journal')
+            ->name('issue.cover');
+
         Route::get('artikel/{article}', [ArticleController::class, 'show'])
             ->whereNumber('article')
             ->middleware('journal')
@@ -472,6 +477,8 @@ Route::prefix('j/{journal:slug}')
                     Route::put('issues/{issue}', [IssueController::class, 'update'])->name('issues.update');
                     Route::post('issues/{issue}/archive', [IssueController::class, 'archive'])->name('issues.archive');
                     Route::post('issues/{issue}/restore', [IssueController::class, 'restore'])->name('issues.restore');
+                    Route::post('issues/{issue}/cover', [IssueCoverController::class, 'update'])->name('issues.cover.update');
+                    Route::delete('issues/{issue}/cover', [IssueCoverController::class, 'destroy'])->name('issues.cover.destroy');
                     Route::post('submissions/{submission}/decision', [EditorialSubmissionController::class, 'decide'])->name('submissions.decide');
                     Route::post('submissions/{submission}/section-editor', [SectionEditorController::class, 'update'])->name('submissions.section-editor');
                     Route::post('submissions/{submission}/terminate', [EditorialSubmissionController::class, 'terminate'])->name('submissions.terminate');

@@ -881,6 +881,7 @@ CREATE TABLE `issues` (
   `year` SMALLINT UNSIGNED NOT NULL,
   `title` VARCHAR(255) NULL,
   `description` TEXT NULL,
+  `cover_image` VARCHAR(255) NULL COMMENT 'Sampul edisi; NULL = memakai sampul jurnal',
   `status` VARCHAR(50) NOT NULL DEFAULT 'draft' COMMENT 'draft | scheduled | published | archived',
   `published_at` TIMESTAMP NULL,
   `auto_publish_error` VARCHAR(500) NULL COMMENT 'Alasan terakhir penerbitan otomatis gagal; NULL bila tidak ada',
