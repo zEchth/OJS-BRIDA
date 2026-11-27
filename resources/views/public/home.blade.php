@@ -6,17 +6,12 @@
      Butuh: $journals, $latestIssues ([journal_id => ?Issue]), $articleGroups (PublicCatalog::latestArticlesByJournal). --}}
 @php
     $enter = 'animate-fade-up motion-reduce:animate-none';
-    // Siluet latar pembuka (opsional): taruh public/images/hero-siluet.svg atau .png, tampil menempel di dasar pembuka
-    $heroSilhouette = collect(['hero-siluet.svg', 'hero-siluet.png'])->first(fn ($file) => file_exists(public_path('images/'.$file)));
     $arrow = 'inline-block transition-transform duration-200 group-hover:translate-x-1';
 @endphp
 <x-layouts.public title="Beranda">
     {{-- Pembuka --}}
     <section class="relative isolate flex min-h-hero flex-col overflow-hidden bg-linear-to-b from-maroon to-maroon-dark text-white">
-        @if ($heroSilhouette)
-            <img src="{{ asset('images/'.$heroSilhouette) }}" alt="" aria-hidden="true"
-                 class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 mx-auto h-auto max-h-[70%] w-full max-w-page object-contain object-bottom opacity-25 brightness-0">
-        @endif
+        <x-silhouette class="inset-x-0 bottom-0 -z-10 mx-auto h-auto max-h-[70%] w-full max-w-page object-contain object-bottom opacity-25" />
         <div class="mx-auto flex w-full max-w-page flex-1 flex-col justify-center px-page pb-28 pt-10 text-center">
             <p class="text-sm font-semibold uppercase tracking-widest text-gold-light {{ $enter }}">BRIDA Kota Makassar</p>
             <h1 class="mx-auto mt-4 max-w-5xl text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl {{ $enter }}" style="animation-delay: 80ms">

@@ -1,76 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax meet" fill="#0f1d36">
-  <!-- Siluet pembuka beranda (digambar sendiri, bebas dipakai): kaki langit kota pesisir dengan masjid berkubah,
-       menara pandang, garis pantai, dan kapal pinisi di laut. Ganti berkas ini dengan siluet resmi bila tersedia. -->
+  <!-- Siluet bertema jurnal ilmiah (digambar sendiri, bebas dipakai): tumpukan dan deretan buku, toga,
+       buku terbuka, mikroskop, labu ukur, globe, serta pena bulu di botol tinta, di atas rak. -->
 
-  <!-- Lapisan gedung belakang (lebih tipis) -->
+  <!-- Lapisan belakang (lebih tipis): lembar naskah dan deretan buku -->
   <g opacity="0.5">
-    <rect x="40" y="170" width="70" height="140"/>
-    <rect x="250" y="130" width="60" height="180"/>
-    <rect x="470" y="165" width="80" height="145"/>
-    <rect x="760" y="120" width="55" height="190"/>
-    <rect x="930" y="150" width="70" height="160"/>
-    <rect x="1050" y="205" width="90" height="105"/>
-    <rect x="1170" y="225" width="70" height="85"/>
-    <rect x="1290" y="190" width="60" height="120"/>
-    <rect x="1370" y="215" width="70" height="95"/>
+    <path d="M150 150h62l24 24v140h-86z"/>
+    <rect x="430" y="150" width="30" height="164"/><rect x="465" y="175" width="24" height="139"/><rect x="494" y="135" width="34" height="179"/>
+    <path d="M800 120h66l24 24v170h-90z"/>
+    <rect x="1030" y="165" width="26" height="149"/><rect x="1061" y="140" width="32" height="174"/>
+    <rect x="1250" y="170" width="28" height="144"/><rect x="1283" y="145" width="36" height="169"/><rect x="1324" y="190" width="24" height="124"/>
   </g>
 
-  <!-- Gedung depan kiri -->
-  <rect x="0" y="230" width="60" height="80"/>
-  <rect x="70" y="195" width="45" height="115"/>
-  <path d="M125 310V160h55v-20h20v20h10v150z"/>
-  <rect x="220" y="210" width="40" height="100"/>
-  <path d="M270 310V100l30-20 30 20v210z"/>
-  <rect x="340" y="185" width="50" height="125"/>
+  <!-- Tumpukan buku kiri -->
+  <rect x="8" y="286" width="150" height="26" rx="4"/>
+  <rect x="22" y="257" width="128" height="25" rx="4"/>
+  <rect x="12" y="230" width="140" height="23" rx="4"/>
+  <rect x="34" y="204" width="104" height="22" rx="4"/>
 
-  <!-- Masjid berkubah dengan dua menara -->
-  <rect x="405" y="130" width="14" height="180"/>
-  <path d="M403 130l9-30 9 30z"/>
-  <path d="M430 310V230h20c0-55 40-85 70-95 30 10 70 40 70 95h20v80z"/>
-  <rect x="517" y="108" width="6" height="28"/>
-  <circle cx="520" cy="104" r="6"/>
-  <rect x="621" y="130" width="14" height="180"/>
-  <path d="M619 130l9-30 9 30z"/>
+  <!-- Deretan buku berdiri, satu bersandar -->
+  <rect x="178" y="180" width="30" height="132" rx="3"/>
+  <rect x="213" y="150" width="38" height="162" rx="3"/>
+  <rect x="256" y="196" width="26" height="116" rx="3"/>
+  <rect x="287" y="168" width="32" height="144" rx="3"/>
+  <rect x="338" y="172" width="30" height="144" rx="3" transform="rotate(-17 353 312)"/>
 
-  <!-- Gedung tengah -->
-  <rect x="650" y="205" width="55" height="105"/>
-  <path d="M715 310V75h50v235z"/>
-  <rect x="736" y="40" width="8" height="35"/>
-  <rect x="775" y="170" width="45" height="140"/>
-  <path d="M830 310V140l35-25 35 25v170z"/>
-  <rect x="910" y="215" width="50" height="95"/>
+  <!-- Toga di atas tumpukan buku -->
+  <rect x="425" y="284" width="150" height="28" rx="4"/>
+  <rect x="440" y="254" width="122" height="26" rx="4"/>
+  <path d="M500 168l92 36-92 36-92-36z"/>
+  <path d="M456 230v22c26 18 62 18 88 0v-22l-44 18z"/>
+  <path d="M576 208h6v40l8 14h-22l8-14z"/>
 
-  <!-- Menara pandang -->
-  <rect x="975" y="110" width="16" height="200"/>
-  <path d="M960 115h46l-8-22h-30z"/>
-  <rect x="980" y="75" width="6" height="18"/>
-  <rect x="1005" y="240" width="40" height="70"/>
+  <!-- Buku terbuka di tengah -->
+  <path d="M716 312c-38-28-82-34-124-24V176c44-12 90-4 124 24z"/>
+  <path d="M724 312c38-28 82-34 124-24V176c-44-12-90-4-124 24z"/>
+  <path d="M580 192v108c46-9 92-1 132 22h16c40-23 86-31 132-22V192h-6v100c-46-8-92 1-134 24-42-23-88-32-134-24V192z"/>
 
-  <!-- Garis pantai -->
-  <rect x="0" y="306" width="1440" height="8"/>
+  <!-- Mikroskop -->
+  <rect x="884" y="294" width="116" height="18" rx="5"/>
+  <path d="M968 294c22-34 22-96-26-124l-14 18c34 22 36 62 18 82h-52v14h40v10z"/>
+  <rect x="896" y="128" width="34" height="96" rx="5" transform="rotate(-24 913 176)"/>
+  <rect x="876" y="110" width="26" height="24" rx="3" transform="rotate(-24 889 122)"/>
+  <rect x="918" y="220" width="16" height="24" rx="3" transform="rotate(-24 926 232)"/>
 
-  <!-- Laut -->
-  <path opacity="0.45" d="M0 322c30-7 60-7 90 0s60 7 90 0 60-7 90 0 60 7 90 0 60-7 90 0 60 7 90 0 60-7 90 0 60 7 90 0 60-7 90 0 60 7 90 0 60-7 90 0 60 7 90 0 60-7 90 0 60 7 90 0 60-7 90 0 60 7 90 0V360H0z"/>
-  <path opacity="0.7" d="M0 342c30-6 60-6 90 0s60 6 90 0 60-6 90 0 60 6 90 0 60-6 90 0 60 6 90 0 60-6 90 0 60 6 90 0 60-6 90 0 60 6 90 0 60-6 90 0 60 6 90 0 60-6 90 0 60 6 90 0 60-6 90 0 60 6 90 0V360H0z"/>
+  <!-- Labu ukur -->
+  <path d="M1022 190h34v8h-5v36l33 62c5 9-1 16-11 16h-68c-10 0-16-7-11-16l33-62v-36h-5z"/>
+  <circle cx="1048" cy="170" r="6"/><circle cx="1032" cy="150" r="4"/>
 
-  <!-- Kapal pinisi: lambung melengkung dengan buritan tinggi, dua tiang, layar utama bergaf, dan tiga layar segitiga di haluan -->
-  <g transform="translate(1110 132)">
-    <!-- Cucur (bowsprit) -->
-    <path d="M30 176L-48 160l1-5 79 16z"/>
-    <!-- Lambung -->
-    <path d="M-6 166c14 6 30 10 46 10h170c14 0 26-6 36-16l8 4c-8 18-22 36-40 46H44C22 210 6 190-6 166z"/>
-    <!-- Tiang -->
-    <rect x="96" y="4" width="5" height="174"/>
-    <rect x="168" y="16" width="5" height="162"/>
-    <!-- Layar utama bergaf -->
-    <path d="M104 28l50 20 4 116h-54z"/>
-    <path d="M176 38l52 22 4 104h-56z"/>
-    <!-- Layar puncak -->
-    <path d="M104 24V8l34 30z"/>
-    <path d="M176 34V20l30 26z"/>
-    <!-- Tiga layar segitiga di haluan -->
-    <path d="M92 10L88 150l-30 4z"/>
-    <path d="M84 30L80 152l-46 4z"/>
-    <path d="M76 52L72 154l-62 4z"/>
-  </g>
+  <!-- Globe -->
+  <circle cx="1166" cy="196" r="54"/>
+  <path d="M1126 140c-38 38-38 90 6 124 38 28 82 20 106-8l-8-8c-22 24-58 30-90 6-34-28-34-72-4-104z"/>
+  <rect x="1160" y="266" width="12" height="30"/>
+  <rect x="1128" y="294" width="76" height="18" rx="6"/>
+
+  <!-- Pena bulu di botol tinta -->
+  <path d="M1360 312c-10 0-16-6-16-16v-20c0-10 8-18 18-20v-12h28v12c10 2 18 10 18 20v20c0 10-6 16-16 16z"/>
+  <path d="M1374 244c-8-48 10-108 62-150 4 46-12 82-40 104l16-4c-8 18-22 30-38 34z"/>
+
+  <!-- Rak -->
+  <rect x="0" y="312" width="1440" height="10"/>
+  <rect opacity="0.45" x="0" y="328" width="1440" height="32"/>
 </svg>
