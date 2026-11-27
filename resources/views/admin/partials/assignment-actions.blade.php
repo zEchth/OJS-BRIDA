@@ -2,7 +2,8 @@
      lockReason (opsional: alasan peran ini tidak boleh dinonaktifkan/dihapus, mis. peran Admin Sistem sendiri; tombol tampil nonaktif tanpa form) --}}
 @php $a = $assignment; @endphp
 
-<div class="flex flex-wrap items-center justify-end gap-2 text-xs font-semibold">
+{{-- Tanpa flex-wrap: tombol aksi selalu sebaris, juga saat kolom tabel menyempit karena nama jurnal panjang --}}
+<div class="flex items-center justify-end gap-2 whitespace-nowrap text-xs font-semibold">
     @if ($a->status === 'pending')
         <form method="POST" action="{{ route('admin.assignments.approve', $a) }}">
             @csrf
