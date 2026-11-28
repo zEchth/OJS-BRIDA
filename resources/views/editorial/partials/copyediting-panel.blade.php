@@ -35,7 +35,7 @@
                             <div class="min-w-0"><dt class="{{ $label }}">Ditugaskan oleh</dt><dd class="truncate text-sm text-ink">{{ $copyediting->assigner->name }}</dd></div>
                         </div>
                         <div class="flex items-start gap-2.5 px-3 py-2">
-                            <div class="min-w-0"><dt class="{{ $label }}">Tenggat</dt><dd class="text-sm text-ink"><x-due-badge :at="$copyediting->due_date" /></dd></div>
+                            <div class="min-w-0"><dt class="{{ $label }}">Tenggat</dt><dd class="text-sm text-ink"><x-due-badge :at="$copyediting->due_date" :closed="in_array($copyediting->status, [\App\Models\Copyediting::STATUS_COMPLETED, \App\Models\Copyediting::STATUS_CANCELLED], true)" /></dd></div>
                         </div>
                         <div class="flex items-start gap-2.5 px-3 py-2">
                             <div class="min-w-0"><dt class="{{ $label }}">Status</dt><dd class="mt-0.5"><x-badge :tone="$statusTone[$copyediting->status] ?? 'neutral'">{{ $statusLabel[$copyediting->status] ?? $copyediting->status }}</x-badge></dd></div>

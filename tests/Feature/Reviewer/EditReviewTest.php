@@ -198,3 +198,13 @@ describe('riwayat versi', function () {
             ->assertSee('Riwayat versi (2)')->assertDontSee('Riwayat versi (1)');
     });
 });
+
+it('berhenti menandai tenggat sebagai terlambat setelah review dikirim', function () {
+    $this->freezeSecond();
+    $this->review->update(['deadline' => now()->subDays(18)]);
+
+    $this->actingAs($this->reviewer)->get(route('journal.review.show', [$this->journal, $this->review]))
+        ->assertOk()
+        ->assertSee($this->review->deadline->translatedFormat('d M Y'))
+        ->assertDontSee('Terlambat 18 hari');
+});

@@ -126,3 +126,21 @@ it('menjadikan berkas perbaikan terlihat dan dapat diunduh author setelah dikiri
     $this->actingAs($this->author)->get(route('submissions.copyedit-files.download', [$this->submission, $correction]))->assertOk();
     $this->assertDatabaseHas('user_notifications', ['user_id' => $this->author->id, 'type' => 'copyedit_revision_sent']);
 });
+
+it('menandai tenggat copyediting terlambat hanya selama tugasnya masih berjalan', function (string $state, bool $overdue) {
+    $this->freezeSecond();
+    $task = Copyediting::factory()->{$state}()->create([
+        'submission_id' => $this->submission->id,
+        'copyeditor_id' => $this->copyEditor->id,
+        'due_date'      => now()->subDays(18),
+    ]);
+
+    $page = $this->actingAs($this->eic)->get(route('journal.editorial.submissions.show', [$this->journal, $this->submission]))->assertOk();
+
+    $overdue
+        ? $page->assertSee('Terlambat 18 hari')
+        : $page->assertDontSee('Terlambat 18 hari')->assertSee($task->due_date->translatedFormat('d M Y'));
+})->with([
+    'dikerjakan' => ['inProgress', true],
+    'selesai'    => ['completed', false],
+]);

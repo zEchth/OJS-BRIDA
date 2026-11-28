@@ -114,7 +114,7 @@
             <dl class="divide-y divide-line text-sm">
                 <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink-soft">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
                 <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink-soft">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
-                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink-soft">Tenggat review</dt><dd><x-due-badge :at="$review->deadline" /></dd></div>
+                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink-soft">Tenggat review</dt><dd><x-due-badge :at="$review->deadline" :closed="$review->status !== \App\Models\Review::STATUS_ACCEPTED" /></dd></div>
             </dl>
         </x-panel>
     </div>
