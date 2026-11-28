@@ -30,7 +30,7 @@
                 default => null,
             };
         @endphp
-        <span class="ml-auto flex items-center gap-2 text-xs">
+        <span class="ml-auto flex flex-wrap items-center justify-end gap-2 text-xs">
             @if ($submission->due_at && $extendTarget)
                 @include('editorial.partials.extend-deadline', [
                     'target'  => $extendTarget,
