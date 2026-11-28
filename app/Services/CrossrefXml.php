@@ -8,6 +8,8 @@ use App\Models\Journal;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
 use App\Support\ArticleUrl;
+use App\Support\Wita;
+use Carbon\CarbonInterface;
 use DOMDocument;
 use DOMElement;
 use Illuminate\Support\Carbon;
@@ -48,6 +50,12 @@ class CrossrefXml
         $this->article($element, $submission, $metadata, $issue, $journal);
 
         return (string) $this->document->saveXML();
+    }
+
+    /** Deposit memerlukan minimal satu ISSN: XML ini tidak memuat DOI tingkat jurnal sebagai penggantinya. */
+    public function hasIssn(Journal $journal): bool
+    {
+        return $this->issn($journal->issn) !== null || $this->issn($journal->eissn) !== null;
     }
 
     private function journalMetadata(DOMElement $parent, Journal $journal, ArticleMetadata $metadata): void
@@ -134,7 +142,7 @@ class CrossrefXml
         $program->setAttribute('name', 'AccessIndicators');
         $parent->appendChild($program);
 
-        $start = $issue->published_at?->format('Y-m-d');
+        $start = $this->publishedAt($issue)?->format('Y-m-d');
 
         $free    = $this->document->createElementNS(self::ACCESS_INDICATORS, 'ai:free_to_read');
         $license = $this->document->createElementNS(self::ACCESS_INDICATORS, 'ai:license_ref');
@@ -175,17 +183,25 @@ class CrossrefXml
         }
     }
 
+    /** Tanggal terbit sebenarnya (WITA); tahun edisi hanya dipakai bila edisi belum punya tanggal terbit. */
     private function publicationDate(DOMElement $parent, Issue $issue): void
     {
         $date = $this->add($parent, 'publication_date');
         $date->setAttribute('media_type', 'online');
 
-        if ($issue->published_at !== null) {
-            $this->add($date, 'month', $issue->published_at->format('m'));
-            $this->add($date, 'day', $issue->published_at->format('d'));
+        $published = $this->publishedAt($issue);
+
+        if ($published !== null) {
+            $this->add($date, 'month', $published->format('m'));
+            $this->add($date, 'day', $published->format('d'));
         }
 
-        $this->add($date, 'year', (string) $issue->year);
+        $this->add($date, 'year', $published?->format('Y') ?? (string) $issue->year);
+    }
+
+    private function publishedAt(Issue $issue): ?CarbonInterface
+    {
+        return $issue->published_at?->copy()->setTimezone(Wita::TIMEZONE);
     }
 
     private function language(ArticleMetadata $metadata): string

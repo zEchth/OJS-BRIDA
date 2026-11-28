@@ -7,6 +7,7 @@ use App\Models\ProductionFile;
 use App\Models\ProductionProof;
 use App\Models\Submission;
 use App\Models\User;
+use App\Services\CrossrefDepositor;
 use Illuminate\Support\Collection;
 
 /**
@@ -16,7 +17,7 @@ use Illuminate\Support\Collection;
 class ProductionPanel
 {
     /**
-     * @return array{files: Collection<int, ProductionFile>, metadata: ?ArticleMetadata, canEdit: bool, proof: ?ProductionProof, canSendProof: bool, readiness: array{ready: bool, checks: list<array{label: string, ok: bool}>}, defaultKeywords: string, languages: array<string, string>, licenses: array<string, string>}|null
+     * @return array{files: Collection<int, ProductionFile>, metadata: ?ArticleMetadata, canEdit: bool, proof: ?ProductionProof, canSendProof: bool, crossrefReady: bool, readiness: array{ready: bool, checks: list<array{label: string, ok: bool}>}, defaultKeywords: string, languages: array<string, string>, licenses: array<string, string>}|null
      */
     public static function for(Submission $submission, User $user): ?array
     {
@@ -32,6 +33,7 @@ class ProductionPanel
             'canEdit'         => $user->can('editProduction', $submission),
             'proof'           => $submission->productionProof,
             'canSendProof'    => $user->can('sendProof', $submission),
+            'crossrefReady'   => app(CrossrefDepositor::class)->isConfigured($submission->journal),
             'readiness'       => self::readiness($submission),
             'defaultKeywords' => implode(', ', $submission->keywords ?? []),
             'languages'       => ArticleOptions::languages(),

@@ -19,9 +19,11 @@ return [
     ],
 
     'crossref' => [
-        'test_url'       => env('CROSSREF_TEST_URL', 'https://test.crossref.org/servlet/deposit'),
-        'production_url' => env('CROSSREF_PRODUCTION_URL', 'https://doi.crossref.org/servlet/deposit'),
-        'timeout'        => 30,
+        'test_url'              => env('CROSSREF_TEST_URL', 'https://test.crossref.org/servlet/deposit'),
+        'production_url'        => env('CROSSREF_PRODUCTION_URL', 'https://doi.crossref.org/servlet/deposit'),
+        'test_result_url'       => env('CROSSREF_TEST_RESULT_URL', 'https://test.crossref.org/servlet/submissionDownload'),
+        'production_result_url' => env('CROSSREF_PRODUCTION_RESULT_URL', 'https://doi.crossref.org/servlet/submissionDownload'),
+        'timeout'               => 30,
     ],
 
     'resend' => [

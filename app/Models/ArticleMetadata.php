@@ -15,6 +15,9 @@ class ArticleMetadata extends Model
 
     public const DOI_PENDING = 'pending';
 
+    /** Lolos di server uji Crossref: belum terdaftar, jadi tidak terkunci dan bisa dikirim ulang. */
+    public const DOI_TESTED = 'tested';
+
     public const DOI_REGISTERED = 'registered';
 
     public const DOI_FAILED = 'failed';
@@ -34,6 +37,12 @@ class ArticleMetadata extends Model
     public function submission(): BelongsTo
     {
         return $this->belongsTo(Submission::class);
+    }
+
+    /** DOI yang sedang diproses atau sudah terdaftar tidak boleh diganti atau dikirim lagi. */
+    public function canRequestDoi(): bool
+    {
+        return ! in_array($this->doi_status, [self::DOI_PENDING, self::DOI_REGISTERED], true);
     }
 
     /** DOI yang sudah terdaftar tidak boleh diubah lagi. */

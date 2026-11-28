@@ -3,13 +3,13 @@
      Tata letak mengikuti tab Copyediting: kartu kiri berisi bagian beraksen warna, bilah kesiapan dijadwalkan di atasnya.
      Butuh: $productionPanel (App\Support\ProductionPanel::for), $journal, $submission. --}}
 @php
-    ['files' => $galleys, 'metadata' => $meta, 'canEdit' => $canEditProduction, 'proof' => $proof, 'canSendProof' => $canSendProof, 'readiness' => $readiness, 'defaultKeywords' => $defaultKeywords, 'languages' => $languages, 'licenses' => $licenses] = $productionPanel;
+    ['files' => $galleys, 'metadata' => $meta, 'canEdit' => $canEditProduction, 'proof' => $proof, 'canSendProof' => $canSendProof, 'crossrefReady' => $crossrefReady, 'readiness' => $readiness, 'defaultKeywords' => $defaultKeywords, 'languages' => $languages, 'licenses' => $licenses] = $productionPanel;
     $psize  = \App\Support\FileSize::format(...);
     $plabel = 'text-xs font-semibold uppercase tracking-wide text-muted';
     $galleysLocked = $proof?->locksGalleys() ?? false;
     $doiLocked = $meta?->isDoiLocked() ?? false;
     $showDoiStatus = filled($journal->doi_prefix) || ($meta?->doi_status ?? 'none') !== 'none';
-    $doiStatus = ['none' => 'Belum didaftarkan', 'pending' => 'Menunggu', 'registered' => 'Terdaftar', 'failed' => 'Gagal'];
+    $doiStatus = ['none' => 'Belum didaftarkan', 'pending' => filled($meta?->doi_batch_file) ? 'Menunggu hasil Crossref' : 'Menunggu', 'tested' => 'Lolos uji, belum terdaftar', 'registered' => 'Terdaftar', 'failed' => 'Gagal'];
 @endphp
 <div class="space-y-3">
     <div class="sticky top-below-file-bar z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-xl border border-line-strong bg-white px-3 py-2 text-sm shadow-card transition-shadow duration-200"
@@ -168,13 +168,21 @@
                             <div class="sm:col-span-2"><dt class="{{ $plabel }}">Galat pendaftaran DOI</dt><dd class="text-bad">{{ $meta->doi_last_error }}</dd></div>
                         @endif
                     </dl>
-                    @can('retryDoi', $submission)
-                        @if ($meta?->doi_status === 'failed')
-                            <form method="POST" action="{{ route('journal.editorial.production.doi.retry', [$journal, $submission]) }}" class="mt-2 flex flex-wrap items-center justify-between gap-2">
-                                @csrf
-                                <span class="text-sm text-muted">Mengirim ulang deposit DOI ke Crossref lewat antrean.</span>
-                                <x-button type="submit" variant="outline" size="sm">Coba lagi</x-button>
-                            </form>
+                    @can('registerDoi', $submission)
+                        @if ($showDoiStatus && ($meta?->canRequestDoi() ?? true))
+                            @if ($crossrefReady)
+                                <form method="POST" action="{{ route('journal.editorial.production.doi.register', [$journal, $submission]) }}" class="mt-3 space-y-2 border-t border-line pt-2.5">
+                                    @csrf
+                                    <x-input size="compact" name="doi" label="DOI" :placeholder="$journal->doi_prefix.'/jti.2026.0001'" :value="old('doi', $meta?->doi)"
+                                             :hint="'Harus diawali '.$journal->doi_prefix.'/.'.(blank($meta?->doi) ? ' Kosongkan untuk dibuat otomatis.' : '')" />
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-sm text-muted">{{ $journal->crossref_mode === 'production' ? 'Mengirim DOI ke Crossref lewat antrean.' : 'Mode uji: dikirim ke server uji Crossref dan tidak mendaftarkan DOI sungguhan.' }}</span>
+                                        <x-button type="submit" variant="outline" size="sm">{{ $meta?->doi_status === 'failed' ? 'Coba lagi' : 'Daftarkan DOI' }}</x-button>
+                                    </div>
+                                </form>
+                            @else
+                                <p class="mt-2 text-sm text-muted">Untuk mendaftarkan DOI, Admin Jurnal perlu melengkapi prefix, username, dan kata sandi di tab Crossref &amp; DOI pada Atur Jurnal.</p>
+                            @endif
                         @endif
                     @endcan
                 @endif

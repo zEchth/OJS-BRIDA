@@ -217,8 +217,8 @@ class SubmissionPolicy
             && $user->hasRole(RoleSlug::Eic, $submission->journal);
     }
 
-    /** Mencoba ulang pendaftaran DOI ke Crossref yang gagal: EIC jurnal, untuk artikel yang sudah terbit. */
-    public function retryDoi(User $user, Submission $submission): bool
+    /** Mendaftarkan atau mengirim ulang DOI ke Crossref: EIC jurnal, untuk artikel yang sudah terbit. */
+    public function registerDoi(User $user, Submission $submission): bool
     {
         return $submission->status === SubmissionStatus::Published
             && $user->hasRole(RoleSlug::Eic, $submission->journal);

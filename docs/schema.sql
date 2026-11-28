@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.21  (kontak portal)
+-- Versi   : 3.23  (mode deposit Crossref)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,10 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.23 article_metadata: tambah doi_deposit_mode (server tujuan kiriman terakhir) dan status tested (lolos server uji,
+--       belum terdaftar). submission_logs.action: tambah doi_requested, doi_tested. Tidak ada tabel baru.
+-- v3.22 article_metadata: tambah doi_batch_file (nama berkas deposit yang diterima Crossref, untuk menanyakan hasil
+--       prosesnya; DOI tetap pending sampai hasilnya diketahui). Tidak ada tabel baru.
 -- v3.21 Tabel baru site_contacts (kontak portal di footer halaman publik: alamat, email, telepon dan jam layanan
 --       opsional; satu baris dibuat oleh migration dengan isi footer sebelumnya, diubah Admin Sistem di Halaman Portal).
 -- v3.20 Tabel baru journal_links (logo bertautan sidebar publik jurnal: kelompok indexing "Diindeks oleh" dan tools).
@@ -690,7 +694,7 @@ CREATE TABLE `submission_logs` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `submission_id` BIGINT UNSIGNED NOT NULL,
   `user_id` BIGINT UNSIGNED NULL COMMENT 'NULL = aksi otomatis sistem',
-  `action` VARCHAR(50) NOT NULL COMMENT 'submitted, screening_passed, desk_rejected, editor_assigned, reviewer_invited, reviewer_accepted, reviewer_declined, reviewer_cancelled, reviewer_invitation_expired, deadline_extended, review_submitted, review_updated, recommendation_sent, decision_made, revision_uploaded, deadline_extended, copyedit_assigned, copyedit_reassigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, production_galley_added, production_galley_removed, production_metadata_saved, issue_article_added, issue_article_removed, scheduled, unscheduled, published, doi_registered, doi_failed, doi_retry, withdrawn, terminated',
+  `action` VARCHAR(50) NOT NULL COMMENT 'submitted, screening_passed, desk_rejected, editor_assigned, reviewer_invited, reviewer_accepted, reviewer_declined, reviewer_cancelled, reviewer_invitation_expired, deadline_extended, review_submitted, review_updated, recommendation_sent, decision_made, revision_uploaded, deadline_extended, copyedit_assigned, copyedit_reassigned, copyedit_sent, copyedit_author_responded, copyedit_revision_sent, copyedit_completed, production_galley_added, production_galley_removed, production_metadata_saved, issue_article_added, issue_article_removed, scheduled, unscheduled, published, doi_requested, doi_registered, doi_tested, doi_failed, doi_retry, withdrawn, terminated',
   `from_status` VARCHAR(50) NULL,
   `to_status` VARCHAR(50) NULL,
   `description` TEXT NULL,
@@ -860,7 +864,9 @@ CREATE TABLE `article_metadata` (
   `keywords` TEXT NULL COMMENT 'Pisah koma',
   `references_text` LONGTEXT NULL,
   `doi` VARCHAR(100) NULL,
-  `doi_status` VARCHAR(20) NOT NULL DEFAULT 'none' COMMENT 'none | pending | registered | failed',
+  `doi_status` VARCHAR(20) NOT NULL DEFAULT 'none' COMMENT 'none | pending | tested | registered | failed',
+  `doi_batch_file` VARCHAR(100) NULL COMMENT 'Nama berkas deposit yang diterima Crossref; pending + terisi = menunggu hasil proses',
+  `doi_deposit_mode` VARCHAR(20) NULL COMMENT 'test | production: server tujuan kiriman terakhir',
   `doi_deposited_at` TIMESTAMP NULL,
   `doi_last_error` TEXT NULL,
   `language` VARCHAR(50) NULL COMMENT 'ISO, mis. id, en',

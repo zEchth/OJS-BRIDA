@@ -11,5 +11,6 @@ Artisan::command('inspire', function () {
 Schedule::command('reminders:send-deadline')->hourly()->withoutOverlapping();
 Schedule::command('reviews:cancel-expired-invitations')->hourly()->withoutOverlapping();
 Schedule::command('issues:publish-due')->hourly()->withoutOverlapping();
+Schedule::command('crossref:check-deposits')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('drafts:cleanup')->dailyAt('02:00')->withoutOverlapping();
 Schedule::command('accreditation:send-expiry-reminders')->dailyAt('03:00')->withoutOverlapping();

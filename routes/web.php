@@ -506,7 +506,7 @@ Route::prefix('j/{journal:slug}')
                     Route::put('{submission}/metadata', [ProductionController::class, 'updateMetadata'])->name('metadata.update');
                     Route::post('{submission}/doi', [ProductionController::class, 'generateDoi'])->name('doi.generate');
                     Route::get('{submission}/crossref-xml', [ProductionController::class, 'crossrefXml'])->name('crossref-xml');
-                    Route::post('{submission}/doi/retry', [ProductionController::class, 'retryDoi'])->name('doi.retry');
+                    Route::post('{submission}/doi/register', [ProductionController::class, 'registerDoi'])->name('doi.register');
                 });
 
                 // Section Editor

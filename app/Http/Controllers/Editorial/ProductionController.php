@@ -132,18 +132,20 @@ class ProductionController extends Controller
         return view('editorial.crossref-xml', ['journal' => $journal, 'submission' => $submission, 'xml' => $content]);
     }
 
-    /** Mengulang pendaftaran DOI ke Crossref yang gagal (EIC). */
-    public function retryDoi(Request $request, Journal $journal, Submission $submission, CrossrefDepositor $crossref): RedirectResponse
+    /** Mendaftarkan atau mengirim ulang DOI artikel terbit ke Crossref (EIC). */
+    public function registerDoi(Request $request, Journal $journal, Submission $submission, CrossrefDepositor $crossref): RedirectResponse
     {
-        Gate::authorize('retryDoi', $submission);
+        Gate::authorize('registerDoi', $submission);
+
+        $data = $request->validate(['doi' => $this->doiRules($journal, $submission)], $this->doiMessages($journal), ['doi' => 'DOI']);
 
         try {
-            $crossref->retry($submission, $request->user());
-        } catch (ProductionBlockedException $e) {
-            return $this->back($request, $journal, $submission)->withErrors(['production' => $e->getMessage()]);
+            $crossref->register($submission, $request->user(), $data['doi'] ?? null);
+        } catch (ProductionBlockedException|DoiGenerationException $e) {
+            return $this->back($request, $journal, $submission)->withInput()->withErrors(['production' => $e->getMessage()]);
         }
 
-        return $this->back($request, $journal, $submission)->with('status', 'Pendaftaran DOI diulang. Statusnya diperbarui setelah antrean selesai.');
+        return $this->back($request, $journal, $submission)->with('status', 'Pendaftaran DOI masuk antrean. Statusnya diperbarui setelah Crossref memproses.');
     }
 
     public function updateMetadata(Request $request, Journal $journal, Submission $submission, ProductionManager $production): RedirectResponse
@@ -156,15 +158,13 @@ class ProductionController extends Controller
                 'language'        => ['nullable', Rule::in(array_keys(ArticleOptions::languages()))],
                 'license_url'     => ['nullable', Rule::in(array_keys(ArticleOptions::licenses()))],
                 'references_text' => ['nullable', 'string', 'max:100000'],
-                'doi'             => ['nullable', 'string', 'max:100', 'regex:/^10\.\d{4,9}\/\S+$/', Rule::unique('article_metadata', 'doi')->ignore($submission->metadata?->id)],
+                'doi'             => $this->doiRules($journal, $submission),
             ],
             [
                 'keywords.max'   => 'Kata kunci maksimal 1000 karakter.',
                 'language.in'    => 'Pilih bahasa dari daftar.',
                 'license_url.in' => 'Pilih lisensi dari daftar.',
-                'doi.regex'      => 'DOI harus berformat 10.xxxx/sufiks, misalnya 10.12345/jti.2026.0001.',
-                'doi.unique'     => 'DOI ini sudah dipakai artikel lain.',
-                'doi.max'        => 'DOI maksimal 100 karakter.',
+                ...$this->doiMessages($journal),
             ],
             ['keywords' => 'kata kunci', 'language' => 'bahasa', 'license_url' => 'lisensi', 'references_text' => 'daftar pustaka', 'doi' => 'DOI']
         );
@@ -176,6 +176,33 @@ class ProductionController extends Controller
         }
 
         return $this->back($request, $journal, $submission)->with('status', 'Metadata artikel disimpan.');
+    }
+
+    /**
+     * DOI isian manual. Bila jurnal punya prefix, DOI wajib memakai prefix itu karena Crossref menolak prefix lain.
+     *
+     * @return list<mixed>
+     */
+    private function doiRules(Journal $journal, Submission $submission): array
+    {
+        return [
+            'nullable', 'string', 'max:100', 'regex:/^10\.\d{4,9}\/\S+$/',
+            ...(filled($journal->doi_prefix) ? ["starts_with:{$journal->doi_prefix}/"] : []),
+            Rule::unique('article_metadata', 'doi')->ignore($submission->metadata?->id),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function doiMessages(Journal $journal): array
+    {
+        return [
+            'doi.regex'       => 'DOI harus berformat 10.xxxx/sufiks, misalnya 10.12345/jti.2026.0001.',
+            'doi.starts_with' => "DOI harus diawali prefix jurnal ini: {$journal->doi_prefix}/.",
+            'doi.unique'      => 'DOI ini sudah dipakai artikel lain.',
+            'doi.max'         => 'DOI maksimal 100 karakter.',
+        ];
     }
 
     /** Kembali ke tab Produksi pada halaman detail naskah: EIC di Semua Naskah, Section Editor di Naskah Saya. */
