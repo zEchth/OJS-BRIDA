@@ -326,6 +326,38 @@ it('memakai tahun edisi bila edisi belum punya tanggal terbit', function () {
     expect($xml)->toContain('<year>2026</year>')->not->toContain('<month>');
 });
 
+it('menyertakan abstrak per paragraf dan daftar pustaka beserta DOI-nya', function () {
+    $submission = depositArticle($this);
+    $submission->update(['abstract' => "Paragraf satu\nmasih satu.\n\nParagraf <dua> & akhir.\x0B"]);
+    $submission->metadata()->update(['references_text' => "Santoso, B. (2025). Judul. https://doi.org/10.5555/rujukan.1\n\nBuku tanpa DOI."]);
+
+    $xml = app(CrossrefXml::class)->build($submission->fresh(), $submission->metadata()->first(), $this->issue, $this->journal);
+
+    $document = new DOMDocument;
+    expect($document->loadXML($xml))->toBeTrue();
+    $path = new DOMXPath($document);
+    $path->registerNamespace('cr', 'http://www.crossref.org/schema/5.3.1');
+    $path->registerNamespace('jats', 'http://www.ncbi.nlm.nih.gov/JATS1');
+    $texts = fn (string $query): array => array_map(fn (DOMNode $node) => $node->textContent, iterator_to_array($path->query($query)));
+
+    expect($texts('//cr:journal_article/jats:abstract/jats:p'))->toBe(['Paragraf satu masih satu.', 'Paragraf <dua> & akhir.'])
+        ->and($texts('//cr:citation_list/cr:citation/@key'))->toBe(['ref1', 'ref2'])
+        ->and($texts('//cr:citation_list/cr:citation/cr:doi'))->toBe(['10.5555/rujukan.1'])
+        ->and($texts('//cr:citation_list/cr:citation/cr:unstructured_citation'))->toBe(['Santoso, B. (2025). Judul. https://doi.org/10.5555/rujukan.1', 'Buku tanpa DOI.'])
+        // Urutan elemen ditentukan skema Crossref
+        ->and($path->query('//jats:abstract/following-sibling::cr:publication_date')->length)->toBe(1)
+        ->and($path->query('//cr:doi_data/following-sibling::cr:citation_list')->length)->toBe(1);
+});
+
+it('tidak menulis abstrak atau daftar pustaka yang kosong', function () {
+    $submission = depositArticle($this);
+    $submission->update(['abstract' => '  ']);
+
+    $xml = app(CrossrefXml::class)->build($submission->fresh(), $submission->metadata()->first(), $this->issue, $this->journal);
+
+    expect($xml)->not->toContain('abstract')->not->toContain('citation_list');
+});
+
 it('menampilkan dan mengunduh XML Crossref untuk EIC tanpa mengirim apa pun', function () {
     Http::fake();
     $submission = depositArticle($this);

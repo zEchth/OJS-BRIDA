@@ -119,7 +119,7 @@
                             @if (filled($meta?->references_text))
                                 <div x-show="tab === 'referensi'" @if ($submission->abstract) x-cloak @endif role="tabpanel" x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="opacity-0 translate-y-1">
                                     <h2 class="text-xl font-bold tracking-tight text-ink">Daftar pustaka</h2>
-                                    <div class="mt-3 whitespace-pre-line text-sm leading-loose text-ink">{{ $meta->references_text }}</div>
+                                    <div class="mt-3 whitespace-pre-line break-words text-sm leading-loose text-ink">{{ \App\Support\ReferenceList::linked($meta->references_text) }}</div>
                                 </div>
                             @endif
                             @if ($biographies->isNotEmpty())

@@ -8,10 +8,12 @@ use App\Models\Journal;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
 use App\Support\ArticleUrl;
+use App\Support\ReferenceList;
 use App\Support\Wita;
 use Carbon\CarbonInterface;
 use DOMDocument;
 use DOMElement;
+use DOMText;
 use Illuminate\Support\Carbon;
 
 /** Pembentuk XML `doi_batch` Crossref (skema 5.3.1) untuk satu artikel jurnal. */
@@ -20,6 +22,8 @@ class CrossrefXml
     private const NAMESPACE = 'http://www.crossref.org/schema/5.3.1';
 
     private const ACCESS_INDICATORS = 'http://www.crossref.org/AccessIndicators.xsd';
+
+    private const JATS = 'http://www.ncbi.nlm.nih.gov/JATS1';
 
     private DOMDocument $document;
 
@@ -108,6 +112,7 @@ class CrossrefXml
             }
         }
 
+        $this->articleAbstract($article, $submission);
         $this->publicationDate($article, $issue);
 
         $articleLink = $issue->articles()->where('submission_id', $submission->id)->first();
@@ -126,6 +131,55 @@ class CrossrefXml
         $doiData = $this->add($article, 'doi_data');
         $this->add($doiData, 'doi', (string) $metadata->doi);
         $this->add($doiData, 'resource', ArticleUrl::for($submission));
+
+        $this->citationList($article, $metadata);
+    }
+
+    /** Abstrak dalam format JATS; paragraf dipisahkan baris kosong. Dilewati bila abstrak kosong. */
+    private function articleAbstract(DOMElement $parent, Submission $submission): void
+    {
+        $paragraphs = array_filter(array_map(
+            fn (string $paragraph): string => trim((string) preg_replace('/\s+/u', ' ', $paragraph)),
+            preg_split('/\R\s*\R/u', (string) $submission->abstract) ?: []
+        ), fn (string $paragraph): bool => $paragraph !== '');
+
+        if ($paragraphs === []) {
+            return;
+        }
+
+        $abstract = $this->document->createElementNS(self::JATS, 'jats:abstract');
+        $parent->appendChild($abstract);
+
+        foreach ($paragraphs as $paragraph) {
+            $element = $this->document->createElementNS(self::JATS, 'jats:p');
+            $element->appendChild($this->text($paragraph));
+            $abstract->appendChild($element);
+        }
+    }
+
+    /** Daftar pustaka: tiap rujukan dikirim apa adanya, ditambah DOI-nya bila tertulis. Dilewati bila kosong. */
+    private function citationList(DOMElement $parent, ArticleMetadata $metadata): void
+    {
+        $entries = ReferenceList::entries($metadata->references_text);
+
+        if ($entries === []) {
+            return;
+        }
+
+        $list = $this->add($parent, 'citation_list');
+
+        foreach ($entries as $index => $entry) {
+            $citation = $this->add($list, 'citation');
+            $citation->setAttribute('key', 'ref'.($index + 1));
+
+            $doi = ReferenceList::doi($entry);
+
+            if ($doi !== null) {
+                $this->add($citation, 'doi', $doi);
+            }
+
+            $this->add($citation, 'unstructured_citation', $entry);
+        }
     }
 
     /**
@@ -222,11 +276,19 @@ class CrossrefXml
         $child = $this->document->createElementNS(self::NAMESPACE, $name);
 
         if ($value !== null) {
-            $child->appendChild($this->document->createTextNode($value));
+            $child->appendChild($this->text($value));
         }
 
         $parent->appendChild($child);
 
         return $child;
+    }
+
+    /** Karakter kontrol (sering terbawa dari salin-tempel PDF) tidak sah di XML dan dibuang. */
+    private function text(string $value): DOMText
+    {
+        $valid = preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $value);
+
+        return $this->document->createTextNode($valid ?? $value);
     }
 }

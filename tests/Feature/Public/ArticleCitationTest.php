@@ -219,3 +219,12 @@ it('menyembunyikan tab biografi penulis bila tidak ada afiliasi maupun negara', 
         ->assertOk()
         ->assertDontSee('Biografi penulis');
 });
+
+it('menautkan DOI yang tertulis di daftar pustaka halaman artikel', function () {
+    [$journal, $submission, $metadata] = citableArticle(['Ika Fitrianita']);
+    $metadata->update(['references_text' => 'Santoso, B. (2025). Judul. doi:10.5555/rujukan.1.']);
+
+    $this->get(route('journal.article', [$journal, $submission->id]))
+        ->assertOk()
+        ->assertSee('<a href="https://doi.org/10.5555/rujukan.1"', false);
+});

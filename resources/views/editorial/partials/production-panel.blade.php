@@ -137,7 +137,7 @@
                                 <x-select size="compact" name="license_url" label="Lisensi" required :options="$licenses" :value="old('license_url', $meta?->license_url)" placeholder="Pilih lisensi" />
                             @endif
                         </div>
-                        <x-textarea size="compact" name="references_text" label="Daftar pustaka" rows="3" :value="old('references_text', $meta?->references_text)" />
+                        <x-textarea size="compact" name="references_text" label="Daftar pustaka" rows="3" :value="old('references_text', $meta?->references_text)" hint="Satu rujukan per baris, tanpa judul daftar. Sertakan DOI bila ada." />
                         <div class="grid gap-2 sm:grid-cols-2">
                             <x-input size="compact" name="doi" label="DOI" placeholder="10.12345/jti.2026.0001" :value="old('doi', $meta?->doi)" :disabled="$doiLocked" :hint="$doiLocked ? 'DOI sudah terdaftar di Crossref dan tidak dapat diubah.' : 'Opsional. Kosongkan bila jurnal tidak memakai DOI.'" />
                             @if ($showDoiStatus)
