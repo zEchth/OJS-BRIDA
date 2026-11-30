@@ -11,15 +11,29 @@ beforeEach(function () {
     $this->admin   = userWithRole(RoleSlug::JournalAdmin, $this->journal);
 });
 
-it('menampilkan tab Umum, Halaman, Persyaratan & Template, dan Sampul di Atur Jurnal', function () {
+it('mengelompokkan Atur Jurnal menjadi tiga tab utama yang membuka halaman pertama grupnya', function () {
     $response = $this->actingAs($this->admin)->get(route('journal.manage.settings.edit', $this->journal))->assertOk();
 
-    foreach (['journal.manage.pages.index', 'journal.manage.requirements.index', 'journal.manage.crossref.edit', 'journal.manage.cover.edit'] as $route) {
-        $response->assertSee(route($route, $this->journal), false);
+    $response->assertSeeInOrder(['Profil Jurnal', 'Situs Publik', 'Pengiriman Naskah'])
+        ->assertSee(route('journal.manage.pages.index', $this->journal), false)
+        ->assertSee(route('journal.manage.flow.edit', $this->journal), false);
+});
+
+it('menampilkan sub-menu hanya untuk grup halaman yang sedang dibuka', function (string $route, array $shown, array $hidden) {
+    $response = $this->actingAs($this->admin)->get(route($route, $this->journal))->assertOk();
+
+    foreach ($shown as $subRoute) {
+        $response->assertSee(route($subRoute, $this->journal), false);
     }
 
-    $response->assertSee('Umum')->assertSee('Persyaratan &amp; Template', false)->assertSee('Sampul');
-});
+    foreach ($hidden as $subRoute) {
+        $response->assertDontSee(route($subRoute, $this->journal), false);
+    }
+})->with([
+    'Profil Jurnal'     => ['journal.manage.cover.edit', ['journal.manage.settings.edit', 'journal.manage.cover.edit', 'journal.manage.crossref.edit'], ['journal.manage.announcements.index', 'journal.manage.requirements.index']],
+    'Situs Publik'      => ['journal.manage.links.index', ['journal.manage.pages.index', 'journal.manage.announcements.index', 'journal.manage.team.index', 'journal.manage.links.index'], ['journal.manage.cover.edit', 'journal.manage.requirements.index']],
+    'Pengiriman Naskah' => ['journal.manage.requirements.index', ['journal.manage.flow.edit', 'journal.manage.requirements.index'], ['journal.manage.crossref.edit', 'journal.manage.team.index']],
+]);
 
 it('tidak lagi punya menu Halaman Jurnal, dan Atur Jurnal aktif di semua tab', function (string $route) {
     $this->actingAs($this->admin)->get(route($route, $this->journal))->assertOk();
@@ -31,10 +45,14 @@ it('tidak lagi punya menu Halaman Jurnal, dan Atur Jurnal aktif di semua tab', f
         ->and($items->where('active', true)->pluck('label')->all())->toBe(['Atur Jurnal']);
 })->with([
     'journal.manage.settings.edit',
-    'journal.manage.pages.index',
-    'journal.manage.requirements.index',
-    'journal.manage.crossref.edit',
     'journal.manage.cover.edit',
+    'journal.manage.crossref.edit',
+    'journal.manage.pages.index',
+    'journal.manage.announcements.index',
+    'journal.manage.team.index',
+    'journal.manage.links.index',
+    'journal.manage.flow.edit',
+    'journal.manage.requirements.index',
 ]);
 
 it('menambah seksi dan jenis naskah lewat modal di halaman Seksi & Jenis Naskah', function () {
