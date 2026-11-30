@@ -137,7 +137,7 @@ Tambahan yang belum ada di diagram dan akan diimplementasikan: author menarik na
 - Seksi dan Jenis Naskah: tambah, ubah, aktif/nonaktif, hapus (ditolak bila sudah dipakai naskah). Section Editor per seksi (tabel `section_editors`), kandidat hanya pengguna ber-peran Section Editor aktif di jurnal itu.
 - Tenggat Tahap: 10 tahap, durasi, pengingat sebelum tenggat, ulang pengingat terlambat, batas perpanjangan, aktif/nonaktif. Perubahan berlaku untuk tahap yang dimulai sesudah disimpan.
 - Pengguna dan Peran jurnal: daftar anggota (pending paling atas), setujui/tolak, tambah lewat email, aktif/nonaktif, hapus. Admin Jurnal hanya boleh mengelola EIC, Section Editor, Copy Editor, Reviewer, Author. Peran Admin Jurnal dan Admin Sistem hanya ditetapkan Admin Sistem. Memakai `RoleAssignmentService` yang sama dengan 3A.
-- Konteks peran mengikuti jurnal di URL (`ActiveContext::forJournal`), sehingga sidebar dan header tidak salah jurnal bila pengguna membuka URL jurnal lain.
+- Konteks peran mengikuti halaman yang dibuka (`ActiveContext::forPage`): jurnal di URL dan peran yang diminta route (`role:`), serta Author untuk halaman `submissions.*` dan `wizard.*`. Peran aktif dipertahankan bila boleh membuka halaman itu, sehingga sidebar dan header tidak salah peran atau jurnal saat membuka notifikasi atau URL lain.
 - Navigasi mendukung route berparameter jurnal dan beberapa pola penanda aktif.
 - Model baru: `Section`, `ManuscriptType`.
 

@@ -84,12 +84,28 @@ class ActiveContext
             ->values();
     }
 
-    /** Penugasan aktif terbaik milik pengguna pada sebuah jurnal, atau null bila tidak punya. */
-    public static function forJournal(User $user, Journal $journal): ?UserJournalRole
+    /**
+     * Penugasan yang cocok dengan halaman yang sedang dibuka. Peran aktif dipertahankan bila boleh membuka halaman
+     * itu; kalau tidak, dipilih penugasan lain yang boleh (peran di jurnal halaman didahulukan dari peran sistem).
+     * Bila tidak ada yang cocok, peran aktif tidak berubah.
+     *
+     * @param  list<RoleSlug>  $roles  peran yang membuka halaman
+     * @param  ?Journal  $journal  null untuk halaman lintas jurnal (Author)
+     */
+    public static function forPage(User $user, ?UserJournalRole $current, array $roles, ?Journal $journal): ?UserJournalRole
     {
-        return $user->activeAssignments()
-            ->filter(fn ($a) => $a->journal_id === $journal->id)
-            ->sortBy(fn ($a) => self::PRIORITY[$a->role->slug] ?? 99)
-            ->first();
+        $wanted = array_map(fn (RoleSlug $role) => $role->value, $roles);
+
+        $opensPage = fn (UserJournalRole $a): bool => in_array($a->role->slug, $wanted, true)
+            && ($journal === null || $a->journal_id === null || $a->journal_id === $journal->id);
+
+        if ($current !== null && $opensPage($current)) {
+            return $current;
+        }
+
+        return self::usable($user->activeAssignments())
+            ->filter($opensPage)
+            ->sortBy(fn (UserJournalRole $a) => [$a->journal_id === null, self::PRIORITY[$a->role->slug] ?? 99])
+            ->first() ?? $current;
     }
 }
