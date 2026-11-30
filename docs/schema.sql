@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.23  (mode deposit Crossref)
+-- Versi   : 3.24  (hapus situs web jurnal)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,7 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.24 journals: hapus kolom website (tidak dipakai fitur mana pun dan tidak tampil ke publik). Tidak ada tabel baru.
 -- v3.23 article_metadata: tambah doi_deposit_mode (server tujuan kiriman terakhir) dan status tested (lolos server uji,
 --       belum terdaftar). submission_logs.action: tambah doi_requested, doi_tested. Tidak ada tabel baru.
 -- v3.22 article_metadata: tambah doi_batch_file (nama berkas deposit yang diterima Crossref, untuk menanyakan hasil
@@ -224,7 +225,6 @@ CREATE TABLE `journals` (
   `focus_scope` TEXT NULL,
   `editorial_intro` LONGTEXT NULL COMMENT 'HTML hasil sanitasi; pengantar halaman Editorial Team',
   `contact_email` VARCHAR(100) NOT NULL,
-  `website` VARCHAR(255) NULL,
   `doi_prefix` VARCHAR(30) NULL COMMENT 'Mis. 10.12345',
   `crossref_username` VARCHAR(100) NULL,
   `crossref_password` TEXT NULL COMMENT 'Terenkripsi oleh aplikasi (cast encrypted); tidak pernah ditampilkan ulang',

@@ -101,7 +101,6 @@
                 <x-detail-item label="Fokus dan ruang lingkup"><span class="whitespace-pre-line">{{ $journal->focus_scope }}</span></x-detail-item>
                 <div class="grid gap-5 sm:grid-cols-2">
                     <x-detail-item label="Email kontak" :value="$journal->contact_email" />
-                    <x-detail-item label="Situs web" :value="$journal->website" />
                 </div>
             </dl>
         </x-panel>
@@ -150,7 +149,6 @@
                         hint="Satu topik per baris. Ditampilkan pada halaman jurnal." />
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-input size="compact" name="contact_email" type="email" label="Email kontak" :value="$journal->contact_email" required />
-                <x-input size="compact" name="website" type="url" label="Situs web" :value="$journal->website" placeholder="https://" />
             </div>
         </div>
     </x-panel>
