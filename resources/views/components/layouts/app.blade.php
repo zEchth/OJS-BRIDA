@@ -10,10 +10,20 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
     <x-favicon />
+    {{-- Pasang status sidebar ciut sebelum halaman digambar supaya tidak berkedip (lihat varian sidebar-collapsed di app.css) --}}
+    <script>try { if (localStorage.getItem('sidebar') === 'collapsed') { document.documentElement.dataset.sidebar = 'collapsed'; } } catch (e) {}</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-cream font-sans text-ink"
-      x-data="{ sidebar: false, scrolled: false, navigating: false, navTimer: null }"
+      x-data="{
+          sidebar: false, scrolled: false, navigating: false, navTimer: null,
+          collapsed: document.documentElement.dataset.sidebar === 'collapsed',
+          toggleCollapsed() {
+              this.collapsed = ! this.collapsed;
+              if (this.collapsed) { document.documentElement.dataset.sidebar = 'collapsed'; } else { delete document.documentElement.dataset.sidebar; }
+              try { localStorage.setItem('sidebar', this.collapsed ? 'collapsed' : 'expanded'); } catch (e) {}
+          },
+      }"
       x-bind:class="sidebar && 'overflow-hidden lg:overflow-auto'"
       @keydown.escape.window="sidebar = false"
       @scroll.window.passive="scrolled = window.scrollY > 4"
@@ -45,41 +55,53 @@
          x-transition:leave-end="opacity-0"
          class="fixed inset-0 z-40 bg-ink/50 backdrop-blur-sm lg:hidden" @click="sidebar = false" aria-hidden="true"></div>
 
-    {{-- Sidebar --}}
-    <aside class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-linear-to-b from-navy to-[#0b1730] text-white transition-transform duration-300 ease-out lg:translate-x-0"
+    {{-- Sidebar: di lg ke atas bisa diciutkan menjadi deretan ikon (w-18) lewat tombol di bawah menu; label tetap ada untuk pembaca layar --}}
+    <aside class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-linear-to-b from-navy to-[#0b1730] text-white transition-[translate,width] duration-300 ease-out lg:translate-x-0 lg:sidebar-collapsed:w-18"
            :class="sidebar ? 'translate-x-0 shadow-pop' : '-translate-x-full'">
-        <div class="border-b border-white/10 px-6 pb-5 pt-6">
+        <div class="border-b border-white/10 px-6 pb-5 pt-6 lg:sidebar-collapsed:px-0 lg:sidebar-collapsed:text-center">
             <a href="{{ route('home') }}" aria-label="OJS BRIDA, ke beranda" class="inline-block rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-navy">
-                <x-logo tone="light" />
+                <span class="lg:sidebar-collapsed:hidden"><x-logo tone="light" /></span>
+                <span class="hidden lg:sidebar-collapsed:block"><x-logo tone="light" :mark-only="true" /></span>
             </a>
         </div>
 
         <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 [scrollbar-color:rgb(255_255_255/0.2)_transparent] [scrollbar-width:thin]" aria-label="Menu utama">
             @foreach ($navItems as $item)
                 @if ($item['href'])
-                    <a href="{{ $item['href'] }}"
+                    <a href="{{ $item['href'] }}" title="{{ $item['label'] }}"
                        @if ($item['active']) aria-current="page" @endif
-                       class="group relative flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 {{ $item['active'] ? 'bg-white text-navy shadow-sm' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                       class="group relative flex items-center gap-3 rounded-md px-3 py-2.5 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0 text-sm font-medium transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 {{ $item['active'] ? 'bg-white text-navy shadow-sm' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
                         @if ($item['active'])
                             <span class="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-gold" aria-hidden="true"></span>
                         @endif
                         <x-icon :name="$item['icon']" class="h-4.5 w-4.5 shrink-0 transition duration-200 {{ $item['active'] ? 'text-gold' : 'text-white/60 group-hover:text-white' }}" />
-                        <span class="flex-1">{{ $item['label'] }}</span>
+                        <span class="flex-1 lg:sidebar-collapsed:sr-only">{{ $item['label'] }}</span>
                         @if ($item['badge'])
-                            <span class="rounded-full bg-gold px-2 py-0.5 text-2xs font-bold tabular-nums text-ink">
+                            <span class="rounded-full bg-gold px-2 py-0.5 text-2xs lg:sidebar-collapsed:absolute lg:sidebar-collapsed:right-0.5 lg:sidebar-collapsed:top-0.5 lg:sidebar-collapsed:px-1.5 lg:sidebar-collapsed:py-0 font-bold tabular-nums text-ink">
                                 {{ $item['badge'] > 99 ? '99+' : $item['badge'] }}
                             </span>
                         @endif
                     </a>
                 @else
-                    <span class="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-white/40" title="Segera tersedia" aria-disabled="true">
+                    <span class="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-white/40 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0" title="{{ $item['label'] }} (segera tersedia)" aria-disabled="true">
                         <x-icon :name="$item['icon']" class="h-4.5 w-4.5 shrink-0" />
-                        <span class="flex-1">{{ $item['label'] }}</span>
-                        <span class="rounded-full border border-white/15 px-2 py-0.5 text-2xs font-semibold">Segera</span>
+                        <span class="flex-1 lg:sidebar-collapsed:sr-only">{{ $item['label'] }}</span>
+                        <span class="lg:sidebar-collapsed:hidden rounded-full border border-white/15 px-2 py-0.5 text-2xs font-semibold">Segera</span>
                     </span>
                 @endif
             @endforeach
         </nav>
+
+        {{-- Ciutkan/lebarkan sidebar (lg ke atas); pilihan diingat per browser --}}
+        <div class="hidden px-3 pb-2 lg:block">
+            <button type="button" x-on:click="toggleCollapsed()" x-bind:aria-expanded="(! collapsed).toString()"
+                    x-bind:title="collapsed ? 'Lebarkan menu' : 'Persempit menu'"
+                    class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-white/60 transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0">
+                <x-icon name="panel-left-close" class="h-4.5 w-4.5 shrink-0 lg:sidebar-collapsed:hidden" />
+                <x-icon name="panel-left-open" class="hidden h-4.5 w-4.5 shrink-0 lg:sidebar-collapsed:block" />
+                <span class="lg:sidebar-collapsed:sr-only" x-text="collapsed ? 'Lebarkan menu' : 'Persempit menu'">Persempit menu</span>
+            </button>
+        </div>
 
         {{-- Kartu pengguna + pemilih peran + tombol keluar --}}
         <div class="relative border-t border-white/10 p-3" x-data="{ open: false }" @keydown.escape.window="open = false">
@@ -90,7 +112,7 @@
                  x-transition:leave="transition duration-100 ease-in"
                  x-transition:leave-start="translate-y-0 scale-100 opacity-100"
                  x-transition:leave-end="translate-y-1 scale-95 opacity-0"
-                 class="absolute bottom-full left-3 right-3 mb-2 max-h-80 origin-bottom overflow-y-auto rounded-xl border border-line-strong bg-white p-2 text-ink shadow-pop">
+                 class="absolute bottom-full left-3 right-3 mb-2 max-h-80 origin-bottom lg:sidebar-collapsed:bottom-3 lg:sidebar-collapsed:left-full lg:sidebar-collapsed:right-auto lg:sidebar-collapsed:mb-0 lg:sidebar-collapsed:ml-2 lg:sidebar-collapsed:w-64 lg:sidebar-collapsed:origin-bottom-left overflow-y-auto rounded-xl border border-line-strong bg-white p-2 text-ink shadow-pop">
 
                 @if ($myAssignments->count() > 1)
                     <p class="px-3 pb-1 pt-2 eyebrow font-bold text-muted">Ganti peran</p>
@@ -132,7 +154,8 @@
             </div>
 
             <button type="button" @click="open = !open"
-                    class="flex w-full min-w-0 items-center gap-3 rounded-lg p-2 text-left transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+                    class="flex w-full min-w-0 items-center gap-3 rounded-lg p-2 text-left transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:p-1"
+                    title="{{ $user->name }}"
                     :class="open && 'bg-white/10'"
                     aria-haspopup="true" :aria-expanded="open">
                 @if ($user->photoUrl())
@@ -140,17 +163,17 @@
                 @else
                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-ink ring-2 ring-gold/40 ring-offset-2 ring-offset-navy">{{ $initial }}</span>
                 @endif
-                <span class="min-w-0 flex-1 leading-tight">
+                <span class="min-w-0 flex-1 leading-tight lg:sidebar-collapsed:sr-only">
                     <span class="block truncate text-sm font-semibold">{{ $user->name }}</span>
                     <span class="block truncate text-xs text-gold-soft/90">{{ $activeAssignment?->role->name ?? 'Belum ada peran' }}</span>
                 </span>
-                <x-icon name="chevrons-up-down" class="h-4 w-4 shrink-0 text-white/60" />
+                <x-icon name="chevrons-up-down" class="h-4 w-4 shrink-0 text-white/60 lg:sidebar-collapsed:hidden" />
             </button>
         </div>
     </aside>
 
     {{-- Area konten --}}
-    <div class="lg:pl-64">
+    <div class="transition-[padding] duration-300 ease-out lg:pl-64 lg:sidebar-collapsed:pl-18">
         <header class="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-cream/85 px-4 py-3.5 backdrop-blur-md transition-shadow duration-300 sm:gap-4 sm:px-6 sm:py-4"
                 :class="scrolled && 'shadow-header'">
             <button type="button" class="rounded-md p-2 text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 lg:hidden" @click="sidebar = true" aria-label="Buka menu">

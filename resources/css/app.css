@@ -6,6 +6,10 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/* Sidebar dasbor diciutkan menjadi deretan ikon (hanya lg ke atas). Atribut data-sidebar="collapsed" di <html> dipasang
+   skrip kecil di <head> layout dasbor dari localStorage sebelum halaman digambar, jadi tidak ada kedip saat dimuat. */
+@custom-variant sidebar-collapsed (&:where([data-sidebar=collapsed], [data-sidebar=collapsed] *));
+
 @theme {
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
