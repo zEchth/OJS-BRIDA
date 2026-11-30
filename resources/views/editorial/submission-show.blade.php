@@ -332,7 +332,7 @@
         </div>
 
     </div>
-    <x-side-panel model="historyOpen" title="Riwayat naskah" readonly width="max-w-xl">
+    <x-side-panel model="historyOpen" title="Riwayat naskah" readonly width="max-w-md">
         @if ($history->isEmpty())
             <p class="text-sm text-muted">Belum ada riwayat.</p>
         @else

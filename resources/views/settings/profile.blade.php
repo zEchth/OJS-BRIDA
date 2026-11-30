@@ -122,7 +122,7 @@
             </div>
         </x-side-panel>
 
-        <x-side-panel model="passwordOpen" title="Ubah password" :action="route('settings.password.update')" method="PUT" submit="Simpan password" width="max-w-xl">
+        <x-side-panel model="passwordOpen" title="Ubah password" :action="route('settings.password.update')" method="PUT" submit="Simpan password" width="max-w-md">
             <div x-data="{
               current: '',
               pw: '',

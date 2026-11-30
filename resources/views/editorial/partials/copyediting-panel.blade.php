@@ -117,7 +117,7 @@
             </x-form-modal>
         @endif
 
-        <x-side-panel model="historyOpen" title="Riwayat copyediting" readonly width="max-w-xl">
+        <x-side-panel model="historyOpen" title="Riwayat copyediting" readonly width="max-w-md">
             @if ($copyHistory->isEmpty())
                 <p class="text-sm text-muted">Belum ada riwayat.</p>
             @else
