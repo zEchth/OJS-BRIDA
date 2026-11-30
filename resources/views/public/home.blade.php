@@ -1,6 +1,6 @@
 {{-- public/home.blade.php
      Beranda portal: pembuka rata tengah setinggi satu layar (min-h-hero), siluet latar opsional dari public/images/hero-siluet.svg|png, dengan kolom cari dan tautan "Lihat jurnal" ke #jurnal, direktori jurnal (judul bagian rata tengah, tautan di bawah isi, teks kartu rata kiri; unggulan lebih dulu; kartu bersampul besar dengan tombol Lihat jurnal dan Terbitan terbaru, dua kolom di lg, lebar kartu tetap dan baris yang tidak penuh di tengah),
-     lalu artikel terbaru per jurnal (paling banyak tiga kartu selebar sepertiga bagian berapa pun jumlahnya, di tengah bila kurang dari tiga, tombol kiri/kanan untuk berpindah jurnal). Pembuka berlatar merah tua (maroon) bergradien dengan teks putih dan siluet gelap 25%; bagian lain berlatar krem, antarbagian dipisah jarak.
+     lalu artikel terbaru per jurnal (paling banyak tiga kartu selebar sepertiga bagian berapa pun jumlahnya, di tengah bila kurang dari tiga, tombol kiri/kanan untuk berpindah jurnal). Pembuka berlatar merah tua (maroon) bergradien dengan teks putih dan siluet gelap 25%; Jurnal berlatar krem, Artikel terbaru di pita maroon sangat muda (bg-maroon-soft) tanpa siluet; kepala kedua bagian memakai x-section-heading (judul besar rata tengah).
      Gerak: pembuka memudar naik saat dibuka, bagian lain muncul saat digulir (data-reveal, app.js),
      kartu carousel masuk dari arah tombol yang ditekan (.slide-in). Semua mati bila pengguna memilih "kurangi gerak".
      Butuh: $journals, $latestIssues ([journal_id => ?Issue]), $articleGroups (PublicCatalog::latestArticlesByJournal). --}}
@@ -13,8 +13,7 @@
     <section class="relative isolate flex min-h-hero flex-col overflow-hidden bg-linear-to-b from-maroon to-maroon-dark text-white">
         <x-silhouette class="inset-x-0 bottom-0 -z-10 mx-auto h-auto max-h-[70%] w-full max-w-page object-contain object-bottom opacity-25" />
         <div class="mx-auto flex w-full max-w-page flex-1 flex-col justify-center px-page pb-28 pt-10 text-center">
-            <p class="text-sm font-semibold uppercase tracking-widest text-gold-light {{ $enter }}">BRIDA Kota Makassar</p>
-            <h1 class="mx-auto mt-4 max-w-5xl text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl {{ $enter }}" style="animation-delay: 80ms">
+            <h1 class="mx-auto max-w-5xl text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl {{ $enter }}" style="animation-delay: 80ms">
                 Sistem Informasi Publikasi Ilmiah Daerah
             </h1>
             <p class="mx-auto mt-5 max-w-4xl text-base leading-relaxed text-white/85 sm:text-lg {{ $enter }}" style="animation-delay: 160ms">
@@ -37,17 +36,17 @@
     </section>
 
     {{-- Direktori jurnal --}}
-    <section id="jurnal" class="mx-auto max-w-page scroll-mt-16 px-page pt-16 sm:pt-20">
-        <h2 class="text-center text-2xl font-bold uppercase tracking-wide text-ink" data-reveal>Jurnal</h2>
+    <section id="jurnal" aria-labelledby="judul-jurnal" class="mx-auto max-w-page scroll-mt-16 px-page py-16 sm:py-20">
+        <x-section-heading title="Jurnal" id="judul-jurnal" />
 
         @if ($journals->isEmpty())
-            <x-empty-state title="Belum ada jurnal" class="mt-6">
+            <x-empty-state title="Belum ada jurnal" class="mt-8">
                 Jurnal akan tampil di sini setelah diaktifkan oleh admin.
             </x-empty-state>
         @else
             {{-- Dua kolom di layar lg ke atas; lebar kartu tetap setengah bagian, dan baris yang tidak penuh berada di tengah.
                  Bila hanya ada satu jurnal, kartunya selebar bagian supaya tidak menyisakan ruang kosong di kiri-kanan. --}}
-            <ul class="mt-5 flex flex-wrap justify-center gap-5">
+            <ul class="mt-8 flex flex-wrap justify-center gap-5">
                 @foreach ($journals as $index => $journal)
                     @php
                         $latestIssue = $latestIssues[$journal->id] ?? null;
@@ -111,89 +110,88 @@
         </p>
     </section>
 
-    {{-- Artikel terbaru per jurnal --}}
-    <section class="mx-auto max-w-page px-page pb-36 pt-20 sm:pb-44 sm:pt-24">
-        {{-- Garis bawah judul hanya selebar teksnya --}}
-        <div class="text-center" data-reveal>
-            <h2 class="inline-block border-b border-line-strong pb-3 text-2xl font-bold uppercase tracking-wide text-ink">Artikel terbaru</h2>
-        </div>
+    {{-- Artikel terbaru per jurnal: pita selebar layar berwarna maroon sangat muda, menyambung ke pembuka --}}
+    <section aria-labelledby="judul-artikel" class="border-t border-line bg-maroon-soft">
+        <div class="mx-auto max-w-page px-page pb-36 pt-16 sm:pb-44 sm:pt-20">
+            <x-section-heading title="Artikel terbaru" id="judul-artikel" />
 
-        @if ($articleGroups->isEmpty())
-            <p class="mt-5 py-10 text-center text-sm text-muted" data-reveal>Belum ada artikel yang diterbitkan.</p>
-        @else
-            {{-- Satu jurnal per tampilan; tombol kiri/kanan berputar ke jurnal lain. dir menentukan arah masuk kartu. Tanpa JavaScript hanya jurnal pertama yang tampil. --}}
-            <div class="mt-6" data-reveal style="--reveal-delay: 80ms"
-                 x-data="{ current: 0, dir: 1, total: {{ $articleGroups->count() }}, go(step) { this.dir = step; this.current = (this.current + step + this.total) % this.total } }"
-                 x-bind:style="{ '--slide-dir': dir }"
-                 x-on:keydown.left="go(-1)" x-on:keydown.right="go(1)">
-                <div class="flex items-center gap-3">
-                    <div class="min-w-0 flex-1 overflow-hidden" aria-live="polite">
-                        @foreach ($articleGroups as $index => $group)
-                            @php $groupJournal = $group['journal']; @endphp
-                            <div x-show="current === {{ $index }}" @if ($index > 0) x-cloak @endif class="slide-in flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                                <h3 class="min-w-0 text-lg font-bold leading-snug tracking-tight text-ink">
-                                    <a href="{{ route('journal.home', ['journal' => $groupJournal]) }}" class="transition-colors hover:text-gold-dark">{{ $groupJournal->name }}</a>
-                                </h3>
-                                <a href="{{ route('journal.archive', ['journal' => $groupJournal]) }}" class="group shrink-0 text-xs font-semibold text-gold-dark hover:underline">Lihat arsip edisi <span class="{{ $arrow }}">→</span></a>
+            @if ($articleGroups->isEmpty())
+                <p class="mt-8 py-10 text-center text-sm text-ink-soft" data-reveal>Belum ada artikel yang diterbitkan.</p>
+            @else
+                {{-- Satu jurnal per tampilan; tombol kiri/kanan berputar ke jurnal lain. dir menentukan arah masuk kartu. Tanpa JavaScript hanya jurnal pertama yang tampil. --}}
+                <div class="mt-8" data-reveal style="--reveal-delay: 80ms"
+                     x-data="{ current: 0, dir: 1, total: {{ $articleGroups->count() }}, go(step) { this.dir = step; this.current = (this.current + step + this.total) % this.total } }"
+                     x-bind:style="{ '--slide-dir': dir }"
+                     x-on:keydown.left="go(-1)" x-on:keydown.right="go(1)">
+                    <div class="flex items-center gap-3">
+                        <div class="min-w-0 flex-1 overflow-hidden" aria-live="polite">
+                            @foreach ($articleGroups as $index => $group)
+                                @php $groupJournal = $group['journal']; @endphp
+                                <div x-show="current === {{ $index }}" @if ($index > 0) x-cloak @endif class="slide-in flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                                    <h3 class="min-w-0 text-lg font-bold leading-snug tracking-tight text-ink">
+                                        <a href="{{ route('journal.home', ['journal' => $groupJournal]) }}" class="transition-colors hover:text-gold-dark">{{ $groupJournal->name }}</a>
+                                    </h3>
+                                    <a href="{{ route('journal.archive', ['journal' => $groupJournal]) }}" class="group shrink-0 text-xs font-semibold text-gold-dark hover:underline">Lihat arsip edisi <span class="{{ $arrow }}">→</span></a>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        @if ($articleGroups->count() > 1)
+                            <span class="shrink-0 text-xs tabular-nums text-ink-soft" x-text="(current + 1) + ' / ' + total">1 / {{ $articleGroups->count() }}</span>
+                            <div class="flex shrink-0 gap-2">
+                                <x-button variant="outline" size="icon" x-on:click="go(-1)" aria-label="Jurnal sebelumnya" title="Jurnal sebelumnya">
+                                    <x-icon name="chevron-left" class="h-4 w-4" />
+                                </x-button>
+                                <x-button variant="outline" size="icon" x-on:click="go(1)" aria-label="Jurnal berikutnya" title="Jurnal berikutnya">
+                                    <x-icon name="chevron-right" class="h-4 w-4" />
+                                </x-button>
                             </div>
-                        @endforeach
+                        @endif
                     </div>
 
-                    @if ($articleGroups->count() > 1)
-                        <span class="shrink-0 text-xs tabular-nums text-muted" x-text="(current + 1) + ' / ' + total">1 / {{ $articleGroups->count() }}</span>
-                        <div class="flex shrink-0 gap-2">
-                            <x-button variant="outline" size="icon" x-on:click="go(-1)" aria-label="Jurnal sebelumnya" title="Jurnal sebelumnya">
-                                <x-icon name="chevron-left" class="h-4 w-4" />
-                            </x-button>
-                            <x-button variant="outline" size="icon" x-on:click="go(1)" aria-label="Jurnal berikutnya" title="Jurnal berikutnya">
-                                <x-icon name="chevron-right" class="h-4 w-4" />
-                            </x-button>
-                        </div>
-                    @endif
+                    @foreach ($articleGroups as $index => $group)
+                        @php
+                            $groupJournal = $group['journal'];
+                            $isSingleArticle = $group['articles']->count() === 1;
+                        @endphp
+                        {{-- Tiga kolom di layar md ke atas; satu artikel saja tampil selebar bagian dengan cuplikan abstrak lebih panjang --}}
+                        <ol x-show="current === {{ $index }}" @if ($index > 0) x-cloak @endif class="mt-5 flex flex-wrap justify-center gap-5" aria-label="Artikel terbaru {{ $groupJournal->name }}">
+                            @foreach ($group['articles'] as $position => $article)
+                                @php
+                                    $issue   = $article->issueArticle?->issue;
+                                    $authors = $article->contributors->pluck('author_name')->filter()->implode(', ');
+                                @endphp
+                                <li @class([
+                                        'slide-in group flex w-full flex-col rounded-xl border border-line-strong bg-white p-panel shadow-card transition duration-300 hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-1',
+                                        'md:w-[calc((100%-var(--spacing)*10)/3)]' => ! $isSingleArticle,
+                                    ])
+                                    style="--i: {{ $position + 1 }}">
+                                    @if ($issue)
+                                        <p class="eyebrow font-semibold text-muted">{{ $issue->label() }}</p>
+                                    @endif
+                                    <h4 class="mt-2 line-clamp-3 text-base font-bold leading-snug tracking-tight text-ink">
+                                        <a href="{{ route('journal.article', [$groupJournal, $article->id]) }}" class="transition-colors group-hover:text-gold-dark hover:underline">{{ $article->title }}</a>
+                                    </h4>
+                                    @if ($authors !== '')
+                                        <p class="mt-2 line-clamp-1 text-compact text-ink-soft">{{ $authors }}</p>
+                                    @endif
+                                    @if ($article->abstract)
+                                        <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-soft">{{ str($article->abstract)->limit($isSingleArticle ? 600 : 240) }}</p>
+                                    @endif
+                                    <p class="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-muted">
+                                        <span>Diterbitkan {{ \App\Support\Wita::date($article->published_at, 'd M Y') }}</span>
+                                        <span class="font-semibold text-gold-dark opacity-0 transition duration-300 group-hover:opacity-100" aria-hidden="true">Baca <span class="{{ $arrow }}">→</span></span>
+                                    </p>
+                                </li>
+                            @endforeach
+                        </ol>
+                    @endforeach
                 </div>
+            @endif
 
-                @foreach ($articleGroups as $index => $group)
-                    @php
-                        $groupJournal = $group['journal'];
-                        $isSingleArticle = $group['articles']->count() === 1;
-                    @endphp
-                    {{-- Tiga kolom di layar md ke atas; satu artikel saja tampil selebar bagian dengan cuplikan abstrak lebih panjang --}}
-                    <ol x-show="current === {{ $index }}" @if ($index > 0) x-cloak @endif class="mt-5 flex flex-wrap justify-center gap-5" aria-label="Artikel terbaru {{ $groupJournal->name }}">
-                        @foreach ($group['articles'] as $position => $article)
-                            @php
-                                $issue   = $article->issueArticle?->issue;
-                                $authors = $article->contributors->pluck('author_name')->filter()->implode(', ');
-                            @endphp
-                            <li @class([
-                                    'slide-in group flex w-full flex-col rounded-xl border border-line-strong bg-white p-panel shadow-card transition duration-300 hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-1',
-                                    'md:w-[calc((100%-var(--spacing)*10)/3)]' => ! $isSingleArticle,
-                                ])
-                                style="--i: {{ $position + 1 }}">
-                                @if ($issue)
-                                    <p class="eyebrow font-semibold text-muted">{{ $issue->label() }}</p>
-                                @endif
-                                <h4 class="mt-2 line-clamp-3 text-base font-bold leading-snug tracking-tight text-ink">
-                                    <a href="{{ route('journal.article', [$groupJournal, $article->id]) }}" class="transition-colors group-hover:text-gold-dark hover:underline">{{ $article->title }}</a>
-                                </h4>
-                                @if ($authors !== '')
-                                    <p class="mt-2 line-clamp-1 text-compact text-ink-soft">{{ $authors }}</p>
-                                @endif
-                                @if ($article->abstract)
-                                    <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-soft">{{ str($article->abstract)->limit($isSingleArticle ? 600 : 240) }}</p>
-                                @endif
-                                <p class="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-muted">
-                                    <span>Diterbitkan {{ \App\Support\Wita::date($article->published_at, 'd M Y') }}</span>
-                                    <span class="font-semibold text-gold-dark opacity-0 transition duration-300 group-hover:opacity-100" aria-hidden="true">Baca <span class="{{ $arrow }}">→</span></span>
-                                </p>
-                            </li>
-                        @endforeach
-                    </ol>
-                @endforeach
-            </div>
-        @endif
-
-        <p class="mt-6 text-center" data-reveal>
-            <a href="{{ route('portal', ['type' => 'artikel', 'sort' => 'terbaru']) }}" class="group text-sm font-semibold text-gold-dark hover:underline">Semua artikel <span class="{{ $arrow }}">→</span></a>
-        </p>
+            <p class="mt-6 text-center" data-reveal>
+                <a href="{{ route('portal', ['type' => 'artikel', 'sort' => 'terbaru']) }}" class="group text-sm font-semibold text-gold-dark hover:underline">Semua artikel <span class="{{ $arrow }}">→</span></a>
+            </p>
+        </div>
     </section>
 </x-layouts.public>

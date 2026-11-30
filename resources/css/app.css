@@ -46,6 +46,7 @@
     --color-brand: #e63b2e;
     --color-maroon: #7b2224;       /* latar pembuka beranda (merah tua BRIDA, kontras tinggi dengan teks putih) */
     --color-maroon-dark: #5e1719;  /* tepi bawah gradien pembuka */
+    --color-maroon-soft: #f7eeec;  /* pita Artikel terbaru di beranda: maroon sangat muda yang menyambung ke pembuka */
 
     --color-ok: #2a7048;
     --color-ok-soft: #e7f3ec;
