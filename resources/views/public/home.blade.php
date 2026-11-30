@@ -45,14 +45,15 @@
                 Jurnal akan tampil di sini setelah diaktifkan oleh admin.
             </x-empty-state>
         @else
-            {{-- Dua kolom di layar lg ke atas; lebar kartu tetap setengah bagian, dan baris yang tidak penuh berada di tengah --}}
+            {{-- Dua kolom di layar lg ke atas; lebar kartu tetap setengah bagian, dan baris yang tidak penuh berada di tengah.
+                 Bila hanya ada satu jurnal, kartunya selebar bagian supaya tidak menyisakan ruang kosong di kiri-kanan. --}}
             <ul class="mt-5 flex flex-wrap justify-center gap-5">
                 @foreach ($journals as $index => $journal)
                     @php
                         $latestIssue = $latestIssues[$journal->id] ?? null;
                         $journalUrl  = route('journal.home', ['journal' => $journal]);
                     @endphp
-                    <li class="w-full lg:w-[calc((100%-var(--spacing)*5)/2)]" data-reveal style="--reveal-delay: {{ min($index, 5) * 70 }}ms">
+                    <li @class(['w-full', 'lg:w-[calc((100%-var(--spacing)*5)/2)]' => $journals->count() > 1]) data-reveal style="--reveal-delay: {{ min($index, 5) * 70 }}ms">
                         <article class="group flex h-full flex-col gap-5 rounded-xl border border-line-strong bg-white p-panel shadow-card transition duration-300 hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-1 sm:flex-row sm:p-6">
                             <a href="{{ $journalUrl }}" class="shrink-0 self-center sm:self-start" tabindex="-1" aria-hidden="true">
                                 <x-journal-cover :journal="$journal" size="lg" />
@@ -152,14 +153,21 @@
                 </div>
 
                 @foreach ($articleGroups as $index => $group)
-                    @php $groupJournal = $group['journal']; @endphp
+                    @php
+                        $groupJournal = $group['journal'];
+                        $isSingleArticle = $group['articles']->count() === 1;
+                    @endphp
+                    {{-- Tiga kolom di layar md ke atas; satu artikel saja tampil selebar bagian dengan cuplikan abstrak lebih panjang --}}
                     <ol x-show="current === {{ $index }}" @if ($index > 0) x-cloak @endif class="mt-5 flex flex-wrap justify-center gap-5" aria-label="Artikel terbaru {{ $groupJournal->name }}">
                         @foreach ($group['articles'] as $position => $article)
                             @php
                                 $issue   = $article->issueArticle?->issue;
                                 $authors = $article->contributors->pluck('author_name')->filter()->implode(', ');
                             @endphp
-                            <li class="slide-in group flex w-full flex-col md:w-[calc((100%-var(--spacing)*10)/3)] rounded-xl border border-line-strong bg-white p-panel shadow-card transition duration-300 hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-1"
+                            <li @class([
+                                    'slide-in group flex w-full flex-col rounded-xl border border-line-strong bg-white p-panel shadow-card transition duration-300 hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-1',
+                                    'md:w-[calc((100%-var(--spacing)*10)/3)]' => ! $isSingleArticle,
+                                ])
                                 style="--i: {{ $position + 1 }}">
                                 @if ($issue)
                                     <p class="eyebrow font-semibold text-muted">{{ $issue->label() }}</p>
@@ -171,7 +179,7 @@
                                     <p class="mt-2 line-clamp-1 text-compact text-ink-soft">{{ $authors }}</p>
                                 @endif
                                 @if ($article->abstract)
-                                    <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-soft">{{ str($article->abstract)->limit(240) }}</p>
+                                    <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-soft">{{ str($article->abstract)->limit($isSingleArticle ? 600 : 240) }}</p>
                                 @endif
                                 <p class="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-muted">
                                     <span>Diterbitkan {{ \App\Support\Wita::date($article->published_at, 'd M Y') }}</span>
