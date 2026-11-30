@@ -43,7 +43,7 @@
                         <td class="px-5 py-4 text-right" x-data="{ reassignOpen: {{ old('submission_marker') == $submission->id && $errors->any() ? 'true' : 'false' }} }" x-on:keydown.escape.window="reassignOpen = false">
                             @can('reassignSectionEditor', $submission)
                                 @if (($candidates[$submission->id] ?? []) === [])
-                                    <span class="text-xs text-muted">Tidak ada pengganti</span>
+                                    <x-no-replacement-editor :journal="$journal" :submission="$submission" class="ml-auto min-w-56 max-w-xs" />
                                 @else
                                     <x-button type="button" variant="outline" size="sm" x-on:click="reassignOpen = true">Ganti</x-button>
 

@@ -279,6 +279,8 @@
                                             <p class="text-left text-xs text-muted">Saat ini: {{ $submission->sectionEditor->name }}. Review yang berjalan ditangani Section Editor baru.</p>
                                             <x-select size="compact" name="section_editor_id" label="Section Editor pengganti" required :options="$sectionEditorCandidates->mapWithKeys(fn ($editor) => [$editor->id => $submission->staffCandidateLabel($editor)])->all()" placeholder="Pilih Section Editor" />
                                         </x-form-modal>
+                                    @elseif (isset($sectionEditorCandidates) && auth()->user()->can('reassignSectionEditor', $submission))
+                                        <x-no-replacement-editor :journal="$journal" :submission="$submission" class="basis-full" />
                                     @endif
                                 </dd>
                             </div>

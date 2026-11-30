@@ -233,3 +233,53 @@ describe('reviewer naskah tidak boleh menjadi Section Editornya (temuan audit F0
             ->toThrow(ReviewBlockedException::class, 'Anda Section Editor naskah ini, sehingga tidak dapat sekaligus mengirim review.');
     });
 });
+
+describe('penjelasan saat belum ada pengganti', function () {
+    beforeEach(function () {
+        $this->section->editors()->detach($this->newSe->id);
+    });
+
+    it('mengarahkan EIC ke Admin Jurnal tanpa tautan Kelola Jurnal', function () {
+        $this->actingAs($this->eic)->get(route('journal.editorial.submissions.show', [$this->journal, $this->submission]))
+            ->assertOk()
+            ->assertSee('Belum ada pengganti.')
+            ->assertSee("di seksi {$this->section->name}")
+            ->assertSee('Minta Admin Jurnal')
+            ->assertDontSee(route('journal.manage.structure', $this->journal), false)
+            ->assertDontSee('Ganti Section Editor');
+    });
+
+    it('memberi Admin Jurnal tautan untuk menambahkan pengganti di daftar penugasan', function () {
+        $this->actingAs($this->admin)->get(route('journal.manage.editors.index', $this->journal))
+            ->assertOk()
+            ->assertSee('Belum ada pengganti.')
+            ->assertSee(route('journal.manage.members.index', $this->journal), false)
+            ->assertSee(route('journal.manage.structure', $this->journal), false)
+            ->assertDontSee('Minta Admin Jurnal');
+    });
+
+    it('memberi EIC yang juga Admin Jurnal tautan yang sama di detail naskah', function () {
+        grantRole($this->eic, RoleSlug::JournalAdmin, $this->journal);
+
+        $this->actingAs($this->eic)->get(route('journal.editorial.submissions.show', [$this->journal, $this->submission]))
+            ->assertOk()
+            ->assertSee('Belum ada pengganti.')
+            ->assertSee(route('journal.manage.structure', $this->journal), false);
+    });
+
+    it('tidak muncul bila ada pengganti', function () {
+        $this->section->editors()->attach($this->newSe->id);
+
+        $this->actingAs($this->eic)->get(route('journal.editorial.submissions.show', [$this->journal, $this->submission]))
+            ->assertOk()->assertSee('Ganti Section Editor')->assertDontSee('Belum ada pengganti.');
+        $this->actingAs($this->admin)->get(route('journal.manage.editors.index', $this->journal))
+            ->assertOk()->assertDontSee('Belum ada pengganti.');
+    });
+
+    it('tidak muncul di halaman Section Editor, meski ia juga EIC', function () {
+        grantRole($this->oldSe, RoleSlug::Eic, $this->journal);
+
+        $this->actingAs($this->oldSe)->get(route('journal.editorial.assigned.show', [$this->journal, $this->submission]))
+            ->assertOk()->assertDontSee('Belum ada pengganti.');
+    });
+});
