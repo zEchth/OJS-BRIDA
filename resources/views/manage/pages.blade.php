@@ -120,19 +120,19 @@
             <span class="text-muted">(tidak dapat diubah)</span>
         </div>
 
-        @foreach ($pages as $page)
-            <template x-if="editing === {{ $page->id }}">
-                <x-rich-editor name="content" label="Konten" :value="$page->content" :standalone="(int) old('_editing') !== $page->id"
-                               :upload-url="route('journal.manage.pages.image', $journal)" />
-            </template>
-        @endforeach
-
         <div>
             <x-toggle name="is_active" value="1" x-model="form.is_active" label="Halaman aktif" description="Tampil di situs publik. Konten tidak boleh kosong. Urutan di Quick Menu diatur dengan menyeret baris di tabel." />
             @error('is_active')
                 <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p>
             @enderror
         </div>
+
+        @foreach ($pages as $page)
+            <template x-if="editing === {{ $page->id }}">
+                <x-rich-editor name="content" label="Konten" :value="$page->content" :standalone="(int) old('_editing') !== $page->id"
+                               :upload-url="route('journal.manage.pages.image', $journal)" />
+            </template>
+        @endforeach
     </x-side-panel>
     </div>
 </x-layouts.app>

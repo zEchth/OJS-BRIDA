@@ -96,17 +96,6 @@
 
         <x-input size="compact" name="title" label="Judul" x-model="form.title" required />
 
-        @foreach ($announcements as $announcement)
-            <template x-if="editing === '{{ $announcement->id }}'">
-                <x-rich-editor name="content" label="Isi pengumuman" :value="$announcement->content" :standalone="old('_editing') !== (string) $announcement->id"
-                               :upload-url="route('journal.manage.pages.image', $journal)" />
-            </template>
-        @endforeach
-        <template x-if="editing === 'new'">
-            <x-rich-editor name="content" label="Isi pengumuman" value="" :standalone="old('_editing') !== 'new'"
-                           :upload-url="route('journal.manage.pages.image', $journal)" />
-        </template>
-
         <div class="grid gap-5 sm:grid-cols-2">
             <x-select size="compact" name="status" label="Status" :options="['draft' => 'Draf (tidak tampil)', 'published' => 'Terbit']" x-model="form.status" required />
             <div class="sm:pt-6.75">
@@ -120,6 +109,17 @@
 
         <x-file-upload :max-size="5 * 1024 * 1024" name="cover" label="Gambar sampul (opsional)" accept=".jpg,.jpeg,.png,.webp" hint="JPG, PNG, atau WEBP, maksimal 5 MB."
                        existing-bind="form.has_cover ? { name: form.cover_name } : null" remove-name="remove_cover" reset-on="editing" />
+
+        @foreach ($announcements as $announcement)
+            <template x-if="editing === '{{ $announcement->id }}'">
+                <x-rich-editor name="content" label="Isi pengumuman" :value="$announcement->content" :standalone="old('_editing') !== (string) $announcement->id"
+                               :upload-url="route('journal.manage.pages.image', $journal)" />
+            </template>
+        @endforeach
+        <template x-if="editing === 'new'">
+            <x-rich-editor name="content" label="Isi pengumuman" value="" :standalone="old('_editing') !== 'new'"
+                           :upload-url="route('journal.manage.pages.image', $journal)" />
+        </template>
     </x-side-panel>
     </div>
 </x-layouts.app>

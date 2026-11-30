@@ -43,8 +43,6 @@
                 Alamat halaman: <strong>/{{ $page->slug }}</strong> <span class="text-muted">(tidak dapat diubah)</span>
             </div>
 
-            <x-rich-editor name="content" label="Konten" :value="$page->content" :upload-url="route('admin.site-pages.image')" />
-
             <div>
                 <x-toggle name="is_active" value="1" :checked="$isActive" label="Halaman aktif"
                           :description="$page->isPrivacyPolicy()
@@ -60,6 +58,8 @@
                             label="Perubahan penting: minta semua pengguna menyetujui ulang"
                             description="Tanggal berlaku diperbarui ke saat ini, dan setiap pengguna diminta menyetujui versi baru saat masuk berikutnya. Biarkan kosong untuk perbaikan kecil (salah ketik, tautan)." />
             @endif
+
+            <x-rich-editor name="content" label="Konten" :value="$page->content" :upload-url="route('admin.site-pages.image')" />
         </x-side-panel>
     </div>
 </x-layouts.app>
