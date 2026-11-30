@@ -23,14 +23,14 @@
             <form method="GET" action="{{ route('portal') }}" role="search" class="mx-auto mt-8 flex w-full max-w-4xl flex-col gap-2 text-left sm:flex-row {{ $enter }}" style="animation-delay: 240ms">
                 <input type="hidden" name="type" value="artikel">
                 <x-search-field class="flex-1 border-white/40" placeholder="Judul, kata kunci, atau penulis" />
-                <x-button type="submit" variant="gold" :spin="false" class="sm:px-6">Cari</x-button>
+                <x-button type="submit" variant="light" :spin="false" class="sm:px-6">Cari</x-button>
             </form>
         </div>
 
         <div class="flex justify-center pb-6 {{ $enter }}" style="animation-delay: 320ms">
-            <a href="#jurnal" class="group inline-flex flex-col items-center gap-1 rounded-md px-3 py-1.5 text-sm font-semibold text-white/80 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light/70">
+            <a href="#jurnal" class="group inline-flex flex-col items-center gap-1 rounded-md px-3 py-1.5 text-sm font-semibold text-white/80 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
                 Lihat jurnal
-                <x-icon name="chevron-down" class="h-5 w-5 text-gold-light motion-safe:animate-bounce" />
+                <x-icon name="chevron-down" class="h-5 w-5 text-white motion-safe:animate-bounce" />
             </a>
         </div>
     </section>
@@ -53,7 +53,7 @@
                         $journalUrl  = route('journal.home', ['journal' => $journal]);
                     @endphp
                     <li @class(['w-full', 'lg:w-[calc((100%-var(--spacing)*5)/2)]' => $journals->count() > 1]) data-reveal style="--reveal-delay: {{ min($index, 5) * 70 }}ms">
-                        <article class="group flex h-full flex-col gap-5 rounded-xl border border-line-strong bg-white p-panel shadow-card transition duration-300 hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-1 sm:flex-row sm:p-6">
+                        <article class="group flex h-full flex-col gap-5 rounded-xl border border-line-strong bg-white p-panel shadow-card transition duration-300 hover:border-maroon/50 hover:shadow-card-hover motion-safe:hover:-translate-y-1 sm:flex-row sm:p-6">
                             <a href="{{ $journalUrl }}" class="shrink-0 self-center sm:self-start" tabindex="-1" aria-hidden="true">
                                 <x-journal-cover :journal="$journal" size="lg" />
                             </a>
@@ -62,7 +62,7 @@
                                 @if ($journal->is_featured || $journal->accreditation)
                                     <div class="mb-2 flex flex-wrap items-center gap-2">
                                         @if ($journal->is_featured)
-                                            <span class="eyebrow font-semibold text-gold-dark">Unggulan</span>
+                                            <span class="eyebrow font-bold text-maroon">Unggulan</span>
                                         @endif
                                         @if ($journal->accreditation)
                                             <x-badge tone="warn">{{ $journal->accreditation }}</x-badge>
@@ -70,7 +70,7 @@
                                     </div>
                                 @endif
                                 <h3 class="text-lg font-bold leading-snug tracking-tight text-ink">
-                                    <a href="{{ $journalUrl }}" class="transition-colors group-hover:text-gold-dark hover:underline">{{ $journal->name }}</a>
+                                    <a href="{{ $journalUrl }}" class="transition-colors group-hover:text-maroon hover:underline">{{ $journal->name }}</a>
                                 </h3>
                                 @if ($journal->description)
                                     <p class="mt-2 line-clamp-4 text-sm leading-relaxed text-ink-soft">{{ $journal->description }}</p>
@@ -89,7 +89,7 @@
                                     </p>
                                 @endif
                                 <div class="mt-auto flex flex-wrap gap-2 pt-4">
-                                    <x-button :href="$journalUrl">
+                                    <x-button variant="maroon" :href="$journalUrl">
                                         Lihat jurnal<span class="sr-only">: {{ $journal->name }}</span>
                                     </x-button>
                                     @if ($latestIssue)
@@ -106,7 +106,7 @@
         @endif
 
         <p class="mt-6 text-center" data-reveal>
-            <a href="{{ route('portal', ['type' => 'jurnal']) }}" class="group text-sm font-semibold text-gold-dark hover:underline">Cari jurnal <span class="{{ $arrow }}">→</span></a>
+            <a href="{{ route('portal', ['type' => 'jurnal']) }}" class="group text-sm font-bold text-maroon hover:underline">Cari jurnal <span class="{{ $arrow }}">→</span></a>
         </p>
     </section>
 
@@ -129,9 +129,9 @@
                                 @php $groupJournal = $group['journal']; @endphp
                                 <div x-show="current === {{ $index }}" @if ($index > 0) x-cloak @endif class="slide-in flex flex-wrap items-baseline gap-x-4 gap-y-1">
                                     <h3 class="min-w-0 text-lg font-bold leading-snug tracking-tight text-ink">
-                                        <a href="{{ route('journal.home', ['journal' => $groupJournal]) }}" class="transition-colors hover:text-gold-dark">{{ $groupJournal->name }}</a>
+                                        <a href="{{ route('journal.home', ['journal' => $groupJournal]) }}" class="transition-colors hover:text-maroon">{{ $groupJournal->name }}</a>
                                     </h3>
-                                    <a href="{{ route('journal.archive', ['journal' => $groupJournal]) }}" class="group shrink-0 text-xs font-semibold text-gold-dark hover:underline">Lihat arsip edisi <span class="{{ $arrow }}">→</span></a>
+                                    <a href="{{ route('journal.archive', ['journal' => $groupJournal]) }}" class="group shrink-0 text-xs font-bold text-maroon hover:underline">Lihat arsip edisi <span class="{{ $arrow }}">→</span></a>
                                 </div>
                             @endforeach
                         </div>
@@ -162,7 +162,7 @@
                                     $authors = $article->contributors->pluck('author_name')->filter()->implode(', ');
                                 @endphp
                                 <li @class([
-                                        'slide-in group flex w-full flex-col rounded-xl border border-line-strong bg-white p-panel shadow-card transition duration-300 hover:border-gold/40 hover:shadow-card-hover motion-safe:hover:-translate-y-1',
+                                        'slide-in group flex w-full flex-col rounded-xl border border-line-strong bg-white p-panel shadow-card transition duration-300 hover:border-maroon/50 hover:shadow-card-hover motion-safe:hover:-translate-y-1',
                                         'md:w-[calc((100%-var(--spacing)*10)/3)]' => ! $isSingleArticle,
                                     ])
                                     style="--i: {{ $position + 1 }}">
@@ -170,7 +170,7 @@
                                         <p class="eyebrow font-semibold text-muted">{{ $issue->label() }}</p>
                                     @endif
                                     <h4 class="mt-2 line-clamp-3 text-base font-bold leading-snug tracking-tight text-ink">
-                                        <a href="{{ route('journal.article', [$groupJournal, $article->id]) }}" class="transition-colors group-hover:text-gold-dark hover:underline">{{ $article->title }}</a>
+                                        <a href="{{ route('journal.article', [$groupJournal, $article->id]) }}" class="transition-colors group-hover:text-maroon hover:underline">{{ $article->title }}</a>
                                     </h4>
                                     @if ($authors !== '')
                                         <p class="mt-2 line-clamp-1 text-compact text-ink-soft">{{ $authors }}</p>
@@ -180,7 +180,7 @@
                                     @endif
                                     <p class="mt-auto flex items-center justify-between gap-3 pt-4 text-xs text-muted">
                                         <span>Diterbitkan {{ \App\Support\Wita::date($article->published_at, 'd M Y') }}</span>
-                                        <span class="font-semibold text-gold-dark opacity-0 transition duration-300 group-hover:opacity-100" aria-hidden="true">Baca <span class="{{ $arrow }}">→</span></span>
+                                        <span class="font-bold text-maroon opacity-0 transition duration-300 group-hover:opacity-100" aria-hidden="true">Baca <span class="{{ $arrow }}">→</span></span>
                                     </p>
                                 </li>
                             @endforeach
@@ -190,7 +190,7 @@
             @endif
 
             <p class="mt-6 text-center" data-reveal>
-                <a href="{{ route('portal', ['type' => 'artikel', 'sort' => 'terbaru']) }}" class="group text-sm font-semibold text-gold-dark hover:underline">Semua artikel <span class="{{ $arrow }}">→</span></a>
+                <a href="{{ route('portal', ['type' => 'artikel', 'sort' => 'terbaru']) }}" class="group text-sm font-bold text-maroon hover:underline">Semua artikel <span class="{{ $arrow }}">→</span></a>
             </p>
         </div>
     </section>

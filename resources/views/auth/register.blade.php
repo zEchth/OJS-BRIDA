@@ -16,7 +16,7 @@
                 <div class="sm:col-span-2">
                     <x-checkbox name="privacy" value="1" :checked="(bool) old('privacy')" required>
                         Saya telah membaca dan menyetujui
-                        <a href="{{ route('site.privacy') }}" target="_blank" rel="noopener" class="text-gold-dark underline-offset-2 hover:underline">Kebijakan Privasi</a>.
+                        <a href="{{ route('site.privacy') }}" target="_blank" rel="noopener" class="font-semibold text-maroon underline decoration-maroon/40 underline-offset-2 hover:decoration-maroon">Kebijakan Privasi</a>.
                     </x-checkbox>
                     @error('privacy')
                         <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p>
@@ -24,12 +24,12 @@
                 </div>
             @endif
 
-            <x-button type="submit" size="lg" class="w-full sm:col-span-2">Buat Akun</x-button>
+            <x-button type="submit" variant="maroon" size="lg" class="w-full sm:col-span-2">Buat Akun</x-button>
         </form>
 
         <p class="mt-6 text-center text-sm text-ink-soft">
             Sudah punya akun?
-            <a href="{{ route('login') }}" class="font-semibold text-gold-dark hover:underline">Masuk</a>
+            <a href="{{ route('login') }}" class="font-bold text-maroon hover:underline">Masuk</a>
         </p>
     </x-auth-card>
 </x-layouts.auth>

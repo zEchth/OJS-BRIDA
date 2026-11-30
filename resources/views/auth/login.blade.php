@@ -12,20 +12,20 @@
 
             <div class="flex items-center justify-between text-sm">
                 <label class="inline-flex items-center gap-2 text-ink-soft">
-                    <input type="checkbox" name="remember" value="1" class="h-4 w-4 rounded border-control accent-gold">
+                    <input type="checkbox" name="remember" value="1" class="h-4 w-4 rounded border-control accent-maroon">
                     Remember me
                 </label>
-                <a href="{{ Route::has('password.request') ? route('password.request') : '#' }}" class="font-medium text-gold-dark hover:underline">
+                <a href="{{ Route::has('password.request') ? route('password.request') : '#' }}" class="font-semibold text-maroon hover:underline">
                     Lupa Password?
                 </a>
             </div>
 
-            <x-button type="submit" size="lg" class="w-full">Masuk</x-button>
+            <x-button type="submit" variant="maroon" size="lg" class="w-full">Masuk</x-button>
         </form>
 
         <p class="mt-6 text-center text-sm text-ink-soft">
             Belum Mempunyai Akun?
-            <a href="{{ route('register') }}" class="font-semibold text-gold-dark hover:underline">Buat akun</a>
+            <a href="{{ route('register') }}" class="font-bold text-maroon hover:underline">Buat akun</a>
         </p>
     </x-auth-card>
 </x-layouts.auth>

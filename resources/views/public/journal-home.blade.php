@@ -4,7 +4,7 @@
         ->filter()
         ->values();
 
-    $dots = ['bg-info', 'bg-gold', 'bg-navy-soft'];
+    $dots = ['bg-maroon', 'bg-info', 'bg-ok'];
     $reviewLabels = ['double_blind' => 'Double blind', 'single_blind' => 'Single blind', 'open' => 'Open review'];
     $accessLabels = ['open_access' => 'Open access', 'delayed_open_access' => 'Delayed open access', 'subscription' => 'Berlangganan'];
 @endphp
@@ -13,17 +13,17 @@
     <x-journal-banner :journal="$journal" />
 
     <div class="mx-auto max-w-page px-page py-10">
-        <section class="grid gap-6 rounded-xl bg-navy p-panel text-white sm:p-8 lg:grid-cols-3 animate-fade-up motion-reduce:animate-none">
+        <section class="grid gap-6 rounded-xl border border-line-strong bg-white p-panel shadow-card sm:p-8 lg:grid-cols-3 animate-fade-up motion-reduce:animate-none">
             <div class="min-w-0 lg:col-span-2">
-                <span class="inline-block rounded-full bg-gold px-3 py-1 text-xs font-semibold text-ink">{{ $journal->abbreviation ?: $journal->name }}</span>
-                <h1 class="mt-3 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">{{ $journal->name }}</h1>
+                <span class="inline-block rounded-full bg-maroon-soft px-3 py-1 text-xs font-bold text-maroon">{{ $journal->abbreviation ?: $journal->name }}</span>
+                <h1 class="mt-3 text-2xl font-bold leading-snug tracking-tight text-ink sm:text-3xl">{{ $journal->name }}</h1>
 
                 @if ($journal->publisher)
-                    <p class="mt-2 text-sm text-white/70">{{ $journal->publisher }}</p>
+                    <p class="mt-2 text-sm text-muted">{{ $journal->publisher }}</p>
                 @endif
 
                 @if ($journal->description)
-                    <p class="mt-4 text-sm leading-relaxed text-white/85">{{ $journal->description }}</p>
+                    <p class="mt-4 text-sm leading-relaxed text-ink-soft">{{ $journal->description }}</p>
                 @endif
 
                 <div class="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
@@ -33,23 +33,23 @@
                         <span class="rounded-full bg-bad-soft px-3 py-1 text-bad">Tidak menerima naskah</span>
                     @endif
                     @if ($journal->licenseName())
-                        <a href="{{ $journal->license_url }}" target="_blank" rel="noopener license" class="rounded-full border border-white/30 px-3 py-1 hover:bg-white/10">Lisensi: {{ $journal->licenseName() }}</a>
+                        <a href="{{ $journal->license_url }}" target="_blank" rel="noopener license" class="rounded-full border border-line-strong px-3 py-1 text-ink-soft transition hover:border-maroon/50 hover:text-maroon">Lisensi: {{ $journal->licenseName() }}</a>
                     @endif
                     @if ($journal->eissn)
-                        <span class="rounded-full border border-white/30 px-3 py-1">Online ISSN: {{ $journal->eissn }}</span>
+                        <span class="rounded-full border border-line-strong px-3 py-1 text-ink-soft">Online ISSN: {{ $journal->eissn }}</span>
                     @endif
                     @if ($journal->issn)
-                        <span class="rounded-full border border-white/30 px-3 py-1">Print ISSN: {{ $journal->issn }}</span>
+                        <span class="rounded-full border border-line-strong px-3 py-1 text-ink-soft">Print ISSN: {{ $journal->issn }}</span>
                     @endif
-                    <span class="rounded-full border border-white/30 px-3 py-1">Peer-reviewed · {{ $reviewLabels[$journal->review_type] ?? $journal->review_type }}</span>
-                    <span class="rounded-full border border-white/30 px-3 py-1">{{ $accessLabels[$journal->access_policy] ?? $journal->access_policy }}</span>
+                    <span class="rounded-full border border-line-strong px-3 py-1 text-ink-soft">Peer-reviewed · {{ $reviewLabels[$journal->review_type] ?? $journal->review_type }}</span>
+                    <span class="rounded-full border border-line-strong px-3 py-1 text-ink-soft">{{ $accessLabels[$journal->access_policy] ?? $journal->access_policy }}</span>
                 </div>
             </div>
 
             @if ($topics->isNotEmpty())
-                <div class="h-fit rounded-xl border border-white/15 bg-white/5 p-5 animate-fade-up motion-reduce:animate-none" style="animation-delay: 160ms">
-                    <h2 class="text-base font-bold">Fokus jurnal</h2>
-                    <ul class="mt-3 space-y-2 text-sm text-white/85">
+                <div class="h-fit rounded-xl bg-maroon-soft p-5 animate-fade-up motion-reduce:animate-none" style="animation-delay: 160ms">
+                    <h2 class="text-base font-bold text-maroon">Fokus jurnal</h2>
+                    <ul class="mt-3 space-y-2 text-sm text-ink-soft">
                         @foreach ($topics->take(5) as $topic)
                             <li class="flex items-start gap-3">
                                 <span class="mt-1.5 size-2 shrink-0 rounded-full {{ $dots[$loop->index % 3] }}"></span>
@@ -66,10 +66,10 @@
                 <section class="rounded-xl border border-line-strong bg-white p-panel sm:p-6 animate-fade-up motion-reduce:animate-none" style="animation-delay: 120ms">
                     <div class="flex w-fit gap-1 rounded-full border border-line-strong bg-cream p-1" role="tablist">
                         <button type="button" role="tab" :aria-selected="tab === 'tentang'" @click="tab = 'tentang'"
-                                :class="tab === 'tentang' ? 'bg-navy text-white' : 'text-muted hover:text-ink'"
+                                :class="tab === 'tentang' ? 'bg-maroon text-white' : 'text-muted hover:text-maroon'"
                                 class="rounded-full px-4 py-1.5 text-sm font-semibold transition">Tentang Jurnal</button>
                         <button type="button" role="tab" :aria-selected="tab === 'rilisan'" @click="tab = 'rilisan'"
-                                :class="tab === 'rilisan' ? 'bg-navy text-white' : 'text-muted hover:text-ink'"
+                                :class="tab === 'rilisan' ? 'bg-maroon text-white' : 'text-muted hover:text-maroon'"
                                 class="rounded-full px-4 py-1.5 text-sm font-semibold transition">Rilisan Terbaru</button>
                     </div>
 
@@ -105,7 +105,7 @@
                                         <p class="mt-1 text-sm text-ink-soft">{{ $latestIssue->title }}</p>
                                     @endif
                                     @if ($latestIssue->published_at)
-                                        <p class="mt-2 text-sm text-ink-soft"><span class="font-bold text-navy">Published:</span> {{ \App\Support\Wita::date($latestIssue->published_at, 'Y-m-d') }}</p>
+                                        <p class="mt-2 text-sm text-ink-soft"><span class="font-bold text-maroon">Published:</span> {{ \App\Support\Wita::date($latestIssue->published_at, 'Y-m-d') }}</p>
                                     @endif
                                 </div>
                                 <a href="{{ route('journal.issue', [$journal, $latestIssue]) }}" class="group hidden sm:block">

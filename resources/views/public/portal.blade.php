@@ -58,7 +58,7 @@
                         placeholder="Cari jurnal, artikel, atau penulis"
                         class="min-w-0 flex-1 border-0 bg-transparent px-2 py-2 text-sm text-ink placeholder:text-muted focus:outline-none"
                     >
-                    <x-button type="submit" size="sm">Cari</x-button>
+                    <x-button type="submit" variant="maroon" size="sm">Cari</x-button>
                 </div>
             </form>
 
@@ -66,7 +66,7 @@
                 @foreach ($tabs as $key => $label)
                     <a
                         href="{{ route('portal', array_filter(['type' => $key, 'q' => $q])) }}"
-                        class="rounded-md border px-5 py-2 text-sm font-medium transition {{ $type === $key ? 'border-navy bg-navy text-white' : 'border-line-strong bg-white text-ink hover:bg-sand' }}"
+                        class="rounded-md border px-5 py-2 text-sm font-medium transition {{ $type === $key ? 'border-maroon bg-maroon text-white' : 'border-line-strong bg-white text-ink hover:bg-sand' }}"
                     >
                         {{ $label }}
                     </a>
@@ -181,7 +181,7 @@
                                     </div>
 
                                     <div class="flex items-start">
-                                        <x-button size="sm" :href="route('journal.home', ['journal' => $journal])">
+                                        <x-button variant="maroon" size="sm" :href="route('journal.home', ['journal' => $journal])">
                                             Lihat Jurnal <x-icon name="arrow-right" class="h-4 w-4" />
                                         </x-button>
                                     </div>
@@ -208,7 +208,7 @@
                         <x-empty-state :title="$m['empty']">
                             Kami belum menemukan {{ $m['noun'] }} untuk “{{ $q }}”. Coba ubah kata kunci Anda agar pencarian lebih luas.
                             <div class="mt-5">
-                                <a href="{{ route('home') }}" class="text-sm font-semibold text-gold-dark hover:underline">Jelajahi Arsip →</a>
+                                <a href="{{ route('home') }}" class="text-sm font-bold text-maroon hover:underline">Jelajahi Arsip →</a>
                             </div>
                             <p class="mt-5 text-xs text-muted">Ubah kata kunci pada kolom pencarian di atas, lalu pilih Cari.</p>
                         </x-empty-state>

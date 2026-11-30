@@ -1,7 +1,7 @@
 <x-layouts.public :title="$title">
     <div class="mx-auto max-w-6xl px-page py-10">
         <h1 class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{{ $title }}</h1>
-        <div class="mt-2 h-1 w-14 rounded-full bg-gold" aria-hidden="true"></div>
+        <div class="mt-2 h-1 w-14 rounded-full bg-maroon" aria-hidden="true"></div>
         @if ($since)
             <p class="mt-3 text-sm text-muted">Berlaku sejak {{ \App\Support\Wita::date($since, 'j F Y') }}</p>
         @endif
@@ -34,7 +34,7 @@
                                 @foreach ($journals as $journal)
                                     <tr class="hover:bg-cream/60">
                                         <td class="px-5 py-4">
-                                            <a href="{{ route('journal.home', $journal) }}" class="font-semibold text-ink underline decoration-gold decoration-2 underline-offset-4 hover:text-gold-dark">{{ $journal->name }}</a>
+                                            <a href="{{ route('journal.home', $journal) }}" class="font-semibold text-ink underline decoration-maroon/40 decoration-2 underline-offset-4 hover:text-maroon">{{ $journal->name }}</a>
                                         </td>
                                         <td class="px-5 py-4">
                                             @php $accreditation = $journal->currentAccreditation; @endphp

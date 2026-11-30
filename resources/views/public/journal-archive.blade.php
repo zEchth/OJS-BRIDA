@@ -16,7 +16,7 @@
                         @foreach ($row as $issue)
                             <a href="{{ route('journal.issue', [$journal, $issue]) }}" class="group block">
                                 <x-issue-cover :issue="$issue" :journal="$journal" size="sm" class="transition duration-300 motion-safe:group-hover:-translate-y-1 group-hover:shadow-cover-hover" />
-                                <p class="mt-3 text-sm font-bold text-navy group-hover:underline">{{ $issue->label() }}</p>
+                                <p class="mt-3 text-sm font-bold text-maroon group-hover:underline">{{ $issue->label() }}</p>
                                 <p class="mt-0.5 text-xs text-muted">{{ $counts[$issue->id] ?? 0 }} artikel</p>
                             </a>
                         @endforeach

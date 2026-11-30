@@ -18,7 +18,7 @@
                             <p class="mt-1 text-sm text-ink-soft">{{ $issue->title }}</p>
                         @endif
                         @if ($issue->published_at)
-                            <p class="mt-2 text-sm text-ink-soft"><span class="font-bold text-navy">Published:</span> {{ \App\Support\Wita::date($issue->published_at, 'Y-m-d') }}</p>
+                            <p class="mt-2 text-sm text-ink-soft"><span class="font-bold text-maroon">Published:</span> {{ \App\Support\Wita::date($issue->published_at, 'Y-m-d') }}</p>
                         @endif
                     </div>
                 </div>

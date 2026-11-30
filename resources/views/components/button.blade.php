@@ -1,5 +1,6 @@
 {{-- components/button.blade.php
-     variant : primary | gold | outline | ghost | danger | soft
+     variant : primary | gold | outline | ghost | danger | soft | maroon | maroon-outline | light
+               (maroon, maroon-outline, dan light hanya untuk halaman publik, senada SIGAP BRIDA; light = putih bertulisan maroon di atas latar maroon)
      size    : xs (ringkas) | sm (bawaan, untuk semua tombol) | lg (±44px, setinggi input; tombol utama halaman masuk/daftar) | icon (kotak 36px, 44px di layar sentuh untuk aksi baris tabel)
      spin    : tombol submit otomatis menampilkan spinner setelah form dikirim (matikan dengan :spin="false") --}}
 @props(['variant' => 'primary', 'href' => null, 'type' => 'button', 'size' => 'sm', 'spin' => true])
@@ -24,6 +25,9 @@
         'ghost'   => 'text-ink hover:bg-sand',
         'soft'    => 'bg-gold-soft text-gold-dark hover:bg-gold/20',
         'danger'  => 'bg-bad text-white shadow-btn-danger hover:bg-bad/90 hover:shadow-btn-danger-hover',
+        'maroon'  => 'bg-maroon text-white shadow-xs hover:bg-maroon-dark hover:shadow-card-hover',
+        'maroon-outline' => 'border border-maroon bg-white text-maroon hover:bg-maroon hover:text-white',
+        'light'   => 'bg-white text-maroon shadow-xs hover:bg-white/90',
     ];
 
     $classes  = $base.' '.($sizes[$size] ?? $sizes['sm']).' '.($variants[$variant] ?? $variants['primary']);

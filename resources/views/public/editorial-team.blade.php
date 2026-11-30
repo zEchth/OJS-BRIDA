@@ -16,7 +16,7 @@
 
         @forelse ($roles as $role)
             <section class="mt-10" aria-labelledby="peran-{{ $role->id }}" data-reveal>
-                <h2 id="peran-{{ $role->id }}" class="border-b border-line-strong pb-2 text-sm font-bold uppercase tracking-wide text-gold-dark">{{ $role->name }}</h2>
+                <h2 id="peran-{{ $role->id }}" class="border-b border-line-strong pb-2 text-sm font-bold uppercase tracking-wide text-maroon">{{ $role->name }}</h2>
 
                 <ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($role->members as $member)
@@ -24,7 +24,7 @@
                             @if ($member->photoUrl())
                                 <img src="{{ $member->photoUrl() }}" alt="Foto {{ $member->name }}" loading="lazy" class="h-16 w-16 shrink-0 rounded-full object-cover">
                             @else
-                                <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-navy to-navy-soft text-lg font-bold text-gold-soft" aria-hidden="true">{{ $member->initials() }}</span>
+                                <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-maroon to-maroon-deep text-lg font-bold text-white" aria-hidden="true">{{ $member->initials() }}</span>
                             @endif
                             <div class="min-w-0">
                                 <h3 class="text-sm font-bold leading-snug text-ink">{{ $member->name }}</h3>
@@ -33,10 +33,10 @@
                                 @endif
                                 <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold">
                                     @if ($member->orcidUrl())
-                                        <a href="{{ $member->orcidUrl() }}" target="_blank" rel="noopener noreferrer" class="text-gold-dark hover:underline">ORCID</a>
+                                        <a href="{{ $member->orcidUrl() }}" target="_blank" rel="noopener noreferrer" class="font-semibold text-maroon underline decoration-maroon/40 underline-offset-2 hover:decoration-maroon">ORCID</a>
                                     @endif
                                     @if ($member->show_email && $member->email)
-                                        <a href="mailto:{{ $member->email }}" class="break-all text-gold-dark hover:underline">{{ $member->email }}</a>
+                                        <a href="mailto:{{ $member->email }}" class="break-all font-semibold text-maroon underline decoration-maroon/40 underline-offset-2 hover:decoration-maroon">{{ $member->email }}</a>
                                     @endif
                                 </div>
                             </div>

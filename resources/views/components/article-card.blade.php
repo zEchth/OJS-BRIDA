@@ -21,7 +21,7 @@
         @endif
 
         @foreach ($submission->publicGalleys as $galley)
-            <x-button size="xs" class="mr-2 mt-3" :href="route('journal.article.download', [$submission->journal, $submission->id, $galley->id])">
+            <x-button variant="maroon" size="xs" class="mr-2 mt-3" :href="route('journal.article.download', [$submission->journal, $submission->id, $galley->id])">
                 <x-icon name="download" class="h-3.5 w-3.5" /> {{ $galley->label ?: 'PDF' }}
             </x-button>
         @endforeach
@@ -35,7 +35,7 @@
     <article class="rounded-lg border border-line-strong bg-white px-4 py-3.5 sm:px-5" data-reveal>
         <div class="flex flex-wrap items-center justify-between gap-2">
             @if ($showJournal)
-                <a href="{{ route('journal.home', ['journal' => $submission->journal->slug]) }}" class="text-xs font-semibold text-gold-dark hover:underline">
+                <a href="{{ route('journal.home', ['journal' => $submission->journal->slug]) }}" class="text-xs font-bold text-maroon hover:underline">
                     {{ $submission->journal->name }}
                 </a>
             @else

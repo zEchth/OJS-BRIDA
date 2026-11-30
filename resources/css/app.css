@@ -8,6 +8,10 @@
 
 /* Sidebar dasbor diciutkan menjadi deretan ikon (hanya lg ke atas). Atribut data-sidebar="collapsed" di <html> dipasang
    skrip kecil di <head> layout dasbor dari localStorage sebelum halaman digambar, jadi tidak ada kedip saat dimuat. */
+/* Gaya khusus halaman publik dan auth (layout memasang site-public di <body>), untuk komponen yang dipakai bersama
+   dasbor: mis. checkbox emas di dasbor menjadi maroon di halaman publik. */
+@custom-variant site-public (&:where(.site-public *));
+
 @custom-variant sidebar-collapsed (&:where([data-sidebar=collapsed], [data-sidebar=collapsed] *));
 
 @theme {
@@ -44,9 +48,13 @@
     --color-gold-soft: #fbf1e0;
 
     --color-brand: #e63b2e;
-    --color-maroon: #7b2224;       /* latar pembuka beranda (merah tua BRIDA, kontras tinggi dengan teks putih) */
-    --color-maroon-dark: #5e1719;  /* tepi bawah gradien pembuka */
-    --color-maroon-soft: #f7eeec;  /* pita Artikel terbaru di beranda: maroon sangat muda yang menyambung ke pembuka */
+    /* Maroon BRIDA, disamakan dengan SIGAP BRIDA (maroon-700/800/100 di sigap.brida.makassarkota.go.id). Warna aksen
+       halaman publik: pembuka, judul bagian, tautan berpanah (selalu tebal), menu aktif, tombol, sorotan kartu.
+       Dasbor tetap memakai emas. */
+    --color-maroon: #7a2222;       /* 10:1 di atas putih, 9,4:1 di atas krem */
+    --color-maroon-dark: #661b1b;  /* hover tombol maroon, tepi bawah gradien pembuka */
+    --color-maroon-soft: #faeeee;  /* latar maroon sangat muda: pita Artikel terbaru, menu aktif sidebar jurnal */
+    --color-maroon-deep: #4a1313;  /* footer publik dan laci menu ponsel (maroon-900 SIGAP) */
 
     --color-ok: #2a7048;
     --color-ok-soft: #e7f3ec;
@@ -228,6 +236,9 @@
 .rich-content li + li { margin-top: 0.25rem; }
 .rich-content li > p { margin: 0; }
 .rich-content a { font-weight: 500; color: var(--color-gold-dark); text-decoration: underline; text-underline-offset: 3px; }
+/* Teks kaya di halaman publik (layout publik memasang site-public di <body>): tautan dan kutipan maroon, senada SIGAP */
+.site-public .rich-content a { color: var(--color-maroon); }
+.site-public .rich-content blockquote { border-left-color: var(--color-maroon); }
 .rich-content blockquote { border-left: 4px solid var(--color-gold); padding-left: 1rem; color: color-mix(in srgb, var(--color-ink) 70%, transparent); }
 .rich-content hr { border: 0; border-top: 1px solid var(--color-line-strong); margin: 1.5rem 0; }
 .rich-content img { max-width: 100%; height: auto; border-radius: 0; }

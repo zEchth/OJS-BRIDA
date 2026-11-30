@@ -21,7 +21,7 @@
             @enderror
             <div class="flex flex-col-reverse items-center gap-3 sm:flex-row sm:justify-between">
                 <button type="submit" form="privacy-logout" class="text-sm font-semibold text-ink-soft hover:text-ink">Tidak setuju, keluar</button>
-                <x-button type="submit" size="lg" class="w-full sm:w-auto">Setuju dan lanjutkan</x-button>
+                <x-button type="submit" variant="maroon" size="lg" class="w-full sm:w-auto">Setuju dan lanjutkan</x-button>
             </div>
         </form>
 

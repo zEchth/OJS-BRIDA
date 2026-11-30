@@ -5,9 +5,9 @@
 
 <div {{ $attributes->merge(['class' => 'text-center']) }} data-reveal>
     @if ($eyebrow)
-        <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-gold-dark">{{ $eyebrow }}</p>
+        <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-maroon">{{ $eyebrow }}</p>
     @endif
-    <h2 @if ($id) id="{{ $id }}" @endif class="text-3xl font-bold uppercase tracking-wide text-ink sm:text-4xl">{{ $title }}</h2>
+    <h2 @if ($id) id="{{ $id }}" @endif class="text-3xl font-extrabold uppercase tracking-wide text-maroon sm:text-4xl">{{ $title }}</h2>
     @if ($slot->isNotEmpty())
         <p class="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-ink-soft">{{ $slot }}</p>
     @endif

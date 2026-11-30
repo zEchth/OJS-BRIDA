@@ -15,7 +15,7 @@
 
         <form method="POST" action="{{ route('verification.send') }}" class="mt-5">
             @csrf
-            <x-button type="submit" size="lg" class="w-full">Kirim ulang tautan verifikasi</x-button>
+            <x-button type="submit" variant="maroon" size="lg" class="w-full">Kirim ulang tautan verifikasi</x-button>
         </form>
 
         <form method="POST" action="{{ route('logout') }}" class="mt-3 text-center">

@@ -25,10 +25,10 @@
 
         <div class="grid gap-8 lg:grid-cols-3">
             <div class="min-w-0 space-y-8 lg:col-span-2">
-                <article class="border-t-4 border-navy">
+                <article class="border-t-4 border-maroon">
                     @if ($issue)
                         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-line-strong px-1 py-4">
-                            <a href="{{ route('journal.issue', [$journal, $issue]) }}" class="text-sm font-bold text-navy hover:underline">{{ $issue->label() }}</a>
+                            <a href="{{ route('journal.issue', [$journal, $issue]) }}" class="text-sm font-bold text-maroon hover:underline">{{ $issue->label() }}</a>
                         </div>
                     @endif
 
@@ -86,30 +86,30 @@
                 @endphp
                 @if ($hasTabs)
                     <section x-data="{ tab: '{{ $firstTab }}' }">
-                        <div role="tablist" class="flex flex-wrap bg-navy">
+                        <div role="tablist" class="flex flex-wrap overflow-hidden rounded-t-xl border border-b-0 border-line-strong bg-white">
                             @if ($submission->abstract)
                                 <button type="button" role="tab" @click="tab = 'abstrak'" :aria-selected="tab === 'abstrak'"
-                                        :class="tab === 'abstrak' ? 'bg-gold-light text-ink' : 'text-white hover:bg-navy-soft'"
+                                        :class="tab === 'abstrak' ? 'bg-maroon text-white' : 'text-ink-soft hover:bg-maroon-soft hover:text-maroon'"
                                         class="px-5 py-3 text-sm font-bold transition">Abstrak</button>
                             @endif
                             @if (filled($meta?->references_text))
                                 <button type="button" role="tab" @click="tab = 'referensi'" :aria-selected="tab === 'referensi'"
-                                        :class="tab === 'referensi' ? 'bg-gold-light text-ink' : 'text-white hover:bg-navy-soft'"
+                                        :class="tab === 'referensi' ? 'bg-maroon text-white' : 'text-ink-soft hover:bg-maroon-soft hover:text-maroon'"
                                         class="px-5 py-3 text-sm font-bold transition">Referensi</button>
                             @endif
                             @if ($biographies->isNotEmpty())
                                 <button type="button" role="tab" @click="tab = 'biografi'" :aria-selected="tab === 'biografi'"
-                                        :class="tab === 'biografi' ? 'bg-gold-light text-ink' : 'text-white hover:bg-navy-soft'"
+                                        :class="tab === 'biografi' ? 'bg-maroon text-white' : 'text-ink-soft hover:bg-maroon-soft hover:text-maroon'"
                                         class="px-5 py-3 text-sm font-bold transition">Biografi penulis</button>
                             @endif
                             @if ($licenseName)
                                 <button type="button" role="tab" @click="tab = 'lisensi'" :aria-selected="tab === 'lisensi'"
-                                        :class="tab === 'lisensi' ? 'bg-gold-light text-ink' : 'text-white hover:bg-navy-soft'"
+                                        :class="tab === 'lisensi' ? 'bg-maroon text-white' : 'text-ink-soft hover:bg-maroon-soft hover:text-maroon'"
                                         class="px-5 py-3 text-sm font-bold transition">Lisensi</button>
                             @endif
                         </div>
 
-                        <div class="rounded-b-xl border border-t-0 border-l-8 border-line-strong border-l-navy bg-white p-6 sm:p-8">
+                        <div class="rounded-b-xl border border-t-0 border-l-8 border-line-strong border-l-maroon bg-white p-6 sm:p-8">
                             @if ($submission->abstract)
                                 <div x-show="tab === 'abstrak'" role="tabpanel" x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="opacity-0 translate-y-1">
                                     <h2 class="text-xl font-bold tracking-tight text-ink">Abstrak</h2>
@@ -153,7 +153,7 @@
                     </section>
                 @endif
 
-                <section id="kutip" data-reveal class="rounded-xl border border-l-8 border-line-strong border-l-navy bg-white p-6 sm:p-8"
+                <section id="kutip" data-reveal class="rounded-xl border border-l-8 border-line-strong border-l-maroon bg-white p-6 sm:p-8"
                          x-data="{ copied: false, copy() { navigator.clipboard?.writeText(this.$refs.apa.innerText).then(() => { this.copied = true; setTimeout(() => this.copied = false, 2000); }); } }">
                     <h2 class="text-xl font-bold tracking-tight text-ink">Kutip</h2>
                     <p x-ref="apa" class="mt-3 break-words text-sm leading-relaxed text-ink">{{ $apa }}</p>
@@ -169,7 +169,7 @@
                 @if ($similar->isNotEmpty())
                     <section data-reveal>
                         <h2 class="text-xl font-bold tracking-tight text-ink">Artikel terkait</h2>
-                        <ul class="mt-4 list-disc space-y-3 pl-5 text-sm leading-relaxed text-ink marker:text-navy">
+                        <ul class="mt-4 list-disc space-y-3 pl-5 text-sm leading-relaxed text-ink marker:text-maroon">
                             @foreach ($similar as $related)
                                 <li>
                                     {{ $related->contributors->pluck('author_name')->filter()->implode(', ') }},
@@ -187,11 +187,11 @@
             <div class="space-y-4">
                 @if ($keywords->isNotEmpty())
                     <section class="rounded-xl border border-line-strong bg-white p-5" data-reveal>
-                        <h2 class="border-b-2 border-navy pb-2 text-lg font-bold tracking-tight text-ink">Kata kunci</h2>
+                        <h2 class="border-b-2 border-maroon pb-2 text-lg font-bold tracking-tight text-ink">Kata kunci</h2>
                         <div class="mt-3 flex flex-wrap gap-2">
                             @foreach ($keywords as $keyword)
                                 <a href="{{ route('portal', ['type' => 'artikel', 'q' => $keyword, 'jurnal' => $journal->slug]) }}"
-                                   class="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-navy transition hover:bg-sand">{{ $keyword }}</a>
+                                   class="rounded-full bg-maroon-soft px-3 py-1 text-xs font-semibold text-maroon transition hover:bg-maroon hover:text-white">{{ $keyword }}</a>
                             @endforeach
                         </div>
                     </section>
