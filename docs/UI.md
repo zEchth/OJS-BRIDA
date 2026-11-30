@@ -57,17 +57,17 @@ Satu keluarga: **Inter Variable** (dibundel lewat npm, tanpa Google Fonts).
 
 Semua judul `font-bold`. Judul berukuran `text-lg` ke atas selalu `tracking-tight`.
 
-Semua ukuran berbasis rem (font, spacing, container, radius) ditulis ulang ×0,9 di `@theme` (`--spacing: 0.225rem`, `--text-sm: 0.7875rem`, dst.); root tetap 16px, tanpa skala `font-size: 90%` di `<html>`, dan berlaku sama di layout publik, auth, dan dasbor. Breakpoint tidak diubah. Nilai di bawah sudah ukuran akhir di layar.
+Semua ukuran memakai skala bawaan Tailwind (root 16px, spacing 4px, `text-sm` 14px), sama di layout publik, auth, dan dasbor. Skala ×0,9 yang dulu dipakai sudah dihapus (30 Nov 2026) demi keterbacaan; pengguna yang ingin tampilan lebih rapat memakai zoom browser. Nilai di bawah adalah ukuran akhir di layar.
 
 Skala ukuran kecil (token di `@theme`, **jangan** menulis `text-[...]`):
 
 | Token | Ukuran | Dipakai untuk |
 |---|---|---|
-| `text-3xs` | 9px | Chip angka di tab, penanda kecil (Berjalan, Belum dimulai). Ukuran terkecil |
-| `text-2xs` | 9,9px | Petunjuk input `size="sm"`, keterangan kartu ringkasan |
-| `text-xs` | 10,8px | Meta, keterangan, pesan error |
-| `text-compact` | 11,7px | Navigasi atas publik, isi kartu artikel, toolbar editor |
-| `text-sm` | 12,6px | Isi panel, tabel, label form, tombol |
+| `text-3xs` | 10px | Chip angka di tab, penanda kecil (Berjalan, Belum dimulai). Ukuran terkecil |
+| `text-2xs` | 11px | Petunjuk input `size="sm"`, keterangan kartu ringkasan |
+| `text-xs` | 12px | Meta, keterangan, pesan error |
+| `text-compact` | 13px | Navigasi atas publik, isi kartu artikel, toolbar editor |
+| `text-sm` | 14px | Isi panel, tabel, label form, tombol |
 
 Utilitas `eyebrow` = `text-2xs` + huruf kapital + `tracking-wide`. Ketebalan dan warna ditulis terpisah di elemennya.
 
@@ -75,19 +75,19 @@ Kalimat: sentence case untuk isi dan tombol. Huruf kapital hanya untuk navigasi 
 
 ### Bentuk dan jarak
 
-- Radius bertingkat dari luar ke dalam: `rounded-xl` (10,8px) panel, kartu ringkasan, kartu login → `rounded-lg` (7,2px) kartu di dalam panel (kartu komentar, grup berkas, alert) → `rounded-md` (5,4px) tombol, input, tombol ikon → `rounded` (3,6px) badge → `rounded-full` pil, chip angka, avatar.
+- Radius bertingkat dari luar ke dalam: `rounded-xl` (12px) panel, kartu ringkasan, kartu login → `rounded-lg` (8px) kartu di dalam panel (kartu komentar, grup berkas, alert) → `rounded-md` (6px) tombol, input, tombol ikon → `rounded` (4px) badge → `rounded-full` pil, chip angka, avatar.
 - Kartu dan panel: `border border-line-strong bg-white shadow-card`.
 - Tepi **setiap** kotak, termasuk kartu di dalam panel (kartu komentar, grup berkas `ul`, kotak info, kotak logo, pil tab), memakai `border-line-strong`. `border-line` hanya untuk pemisah di dalam kotak: `divide-y divide-line`, `border-b border-line` di bawah header, `border-t` di atas footer.
 
 ### Jarak (token di `@theme`)
 
-Semua jarak memakai skala Tailwind (kelipatan 3,6px); **jangan** menulis `p-[..px]` atau `mt-[..]`; ukuran khusus memakai kelipatan spacing (mis. `h-4.5`), bukan `[..rem]`. Untuk tingkat panel ada token semantik:
+Semua jarak memakai skala Tailwind (kelipatan 4px); **jangan** menulis `p-[..px]` atau `mt-[..]`; ukuran khusus memakai kelipatan spacing (mis. `h-4.5`), bukan `[..rem]`. Untuk tingkat panel ada token semantik:
 
 | Token | Nilai | Dipakai untuk |
 |---|---|---|
-| `p-panel` / `px-panel` | 18px | Isi `x-panel` biasa; header dan footer `x-panel` memakai `px-panel` |
-| `p-panel-dense` / `px-panel-dense` | 14,4px | Isi panel padat di halaman naskah (Copyediting, Pemeriksaan galley, form revisi, Copy Editor, Reviewer) |
-| `space-y-stack` / `mt-stack` / `mb-stack` | 21,6px | Jarak antarpanel atau antarbagian yang bertumpuk di satu halaman |
+| `p-panel` / `px-panel` | 20px | Isi `x-panel` biasa; header dan footer `x-panel` memakai `px-panel` |
+| `p-panel-dense` / `px-panel-dense` | 16px | Isi panel padat di halaman naskah (Copyediting, Pemeriksaan galley, form revisi, Copy Editor, Reviewer) |
+| `space-y-stack` / `mt-stack` / `mb-stack` | 24px | Jarak antarpanel atau antarbagian yang bertumpuk di satu halaman |
 
 Pengecualian yang disengaja: tabel tepat di bawah form cari/filter memakai `mt-4` (satu kelompok, bukan tumpukan panel). Jarak di dalam panel (baris daftar `px-3 py-2`, kartu dalam `p-3`/`p-4`, `gap-2`/`gap-3` antar-elemen sebaris) tetap memakai skala biasa.
 
@@ -103,10 +103,10 @@ Pengecualian yang disengaja: tabel tepat di bawah form cari/filter memakai `mt-4
 | `shadow-btn-navy`, `-gold`, `-danger` (+ `-hover`) | Hanya di `x-button` |
 | `shadow-glow-gold` | Titik penanda aktif di sidebar |
 | `shadow-xs` / `shadow-sm` | Kontrol form, tombol outline, kartu login, kolom cari, toggle |
-- Lebar isi halaman publik: `max-w-page` (1280px, token `--container-page`, tidak ikut skala ×0,9) di header, footer, banner jurnal, dan kontainer isi; dasbor tetap `max-w-7xl`.
-- Jarak kiri-kanan isi halaman publik: utilitas `px-page` (21,6px di ponsel, 36px di `sm`, 57,6px di `lg`), dipakai di semua kontainer isi termasuk banner jurnal; navbar dan footer tetap `px-6` sehingga isi sedikit menjorok dari logo.
+- Lebar isi halaman publik: `max-w-page` (1280px, token `--container-page`) di header, footer, banner jurnal, dan kontainer isi; dasbor tetap `max-w-7xl` (1280px).
+- Jarak kiri-kanan isi halaman publik: utilitas `px-page` (24px di ponsel, 40px di `sm`, 64px di `lg`), dipakai di semua kontainer isi termasuk banner jurnal; navbar dan footer tetap `px-6` sehingga isi sedikit menjorok dari logo.
 - Lebar konten publik: `max-w-7xl` (kotak luarnya sama dengan header dan footer) untuk beranda, semua halaman jurnal, dan banner jurnal; `max-w-5xl` untuk pencarian `/cari`; `max-w-3xl` sampai `max-w-4xl` untuk halaman baca tanpa sidebar (detail pengumuman, halaman portal) dan form. Halaman dalam memakai `py-10`.
-- Kotak di halaman publik: `rounded-xl border border-line-strong bg-white` dengan `p-panel` (18px di ponsel), naik ke `sm:p-6` untuk kotak isi atau `sm:p-8` untuk kotak baca. Tidak ada kotak bersudut tajam.
+- Kotak di halaman publik: `rounded-xl border border-line-strong bg-white` dengan `p-panel` (20px di ponsel), naik ke `sm:p-6` untuk kotak isi atau `sm:p-8` untuk kotak baca. Tidak ada kotak bersudut tajam.
 - Judul daftar di dalam kotak (mis. "Artikel" di halaman edisi dan Rilisan terbaru): `h2 text-base font-bold tracking-tight`, bukan label berlatar.
 - Aksi di halaman publik memakai `x-button` (galley PDF = `primary` atau `outline`, Kutip = `outline`, ukuran `xs` di kartu artikel). Merah (`bad`) tidak dipakai untuk unduh.
 - Tautan teks berwarna `gold-dark` (bukan `gold`: hanya 3,2:1 di atas putih) atau `info`.
@@ -121,7 +121,7 @@ Pengecualian yang disengaja: tabel tepat di bawah form cari/filter memakai `mt-4
 | `<x-logo>` | Logo. Membaca `public/images/logo.svg` atau `.png`; jika tidak ada, tampil placeholder. Teks "OJS BRIDA / Kota Makassar" selalu tampil. Prop: `tone` (dark/light), `size`, `mark-only` |
 | `<x-favicon />` | Ikon tab browser. Dipasang di `<head>` ketiga layout (public, auth, app). Membaca `public/favicon.ico`, `public/favicon.svg`, `public/apple-touch-icon.png` (180×180); berkas yang tidak ada dilewati |
 | `<x-icon name="...">` | Ikon garis (gaya Lucide). Tambah ikon baru di array `$icons` |
-| `<x-button>` | `variant`: `primary` (navy), `gold`, `outline`, `ghost`, `soft`, `danger`. `size`: `sm` (bawaan, untuk semua tombol), `xs` (ringkas), `lg` (±41px, setinggi input; tombol kirim halaman masuk, daftar, lupa dan reset kata sandi), `icon` (32,4 px, 39,6 px di layar sentuh lewat `pointer-coarse:`). Dengan `href` jadi tautan |
+| `<x-button>` | `variant`: `primary` (navy), `gold`, `outline`, `ghost`, `soft`, `danger`. `size`: `sm` (bawaan, untuk semua tombol), `xs` (ringkas), `lg` (±44px, setinggi input; tombol kirim halaman masuk, daftar, lupa dan reset kata sandi), `icon` (36px, 44px di layar sentuh lewat `pointer-coarse:`). Dengan `href` jadi tautan |
 | `<x-input>` | Label + input + hint + pesan error otomatis. `size="sm"` (juga di `x-select` dan `x-textarea`) untuk kolom ringkas di dalam panel padat |
 | `<x-textarea>` / `<x-select>` | Sama seperti `x-input` untuk area teks dan dropdown. `x-select` menerima `:options="[nilai => label]"`, `placeholder`, `value` |
 | `<x-settings-tabs active="...">` | Tab halaman Pengaturan: Profil, Kata sandi, Peran dan jurnal |
@@ -137,7 +137,7 @@ Pengecualian yang disengaja: tabel tepat di bawah form cari/filter memakai `mt-4
 | `<x-layouts.app>` | Dasbor: sidebar navy (menu per peran, kartu pengguna + pemilih peran) + header sticky + area konten. Slot: `heading`, `title`, `actions` |
 | `<x-panel>` | Kartu putih berjudul untuk tabel/daftar. Slot `actions` di kanan judul |
 | `<x-side-panel>` | Panel samping dari kanan untuk form (atau `readonly` untuk riwayat). Editor teks kaya (`<x-rich-editor>`) selalu diletakkan **paling bawah**: isian pendek, toggle, checkbox, dan unggahan berada di atasnya supaya tidak tersembunyi di bawah konten editor yang panjang |
-| `select-chevron` (utilitas CSS) | Untuk `<select>` biasa di luar `<x-select>`: panah sendiri 2,5 langkah (9px) dari tepi kanan dan ruang kanan 9 langkah, sehingga panah tidak menempel ke border. Pakai `pl-*`, bukan `px-*`. Dipakai di filter halaman Pencarian, negara penulis di wizard, dan ikon/warna alur publikasi |
+| `select-chevron` (utilitas CSS) | Untuk `<select>` biasa di luar `<x-select>`: panah sendiri 2,5 langkah (10px) dari tepi kanan dan ruang kanan 9 langkah, sehingga panah tidak menempel ke border. Pakai `pl-*`, bukan `px-*`. Dipakai di filter halaman Pencarian, negara penulis di wizard, dan ikon/warna alur publikasi |
 | `<x-reorder-handle :label>` | Pegangan seret (ikon grip) untuk daftar berurutan, pola Arc Reorderable List. Wadah daftar diberi `x-data="reorderList()"` (atau `<x-table reorderable>`), tiap baris `data-reorder-item`, `data-reorder-title`, dan `data-move-url` (endpoint pindah yang menerima `position`, 1 = teratas, lewat `App\Support\ListOrder`); nomor urut ditandai `data-reorder-number`. Seret pegangan untuk memindah (baris lain bergeser memberi tempat), atau fokuskan pegangan lalu panah atas/bawah. Urutan langsung disimpan lewat fetch (204); bila gagal halaman dimuat ulang. Tiap perpindahan diumumkan lewat aria-live. Daftar `x-for` tanpa `data-move-url` menerima event `reorder` `{ from, to }`. Dipakai di persyaratan, halaman Quick Menu, sidebar, tim editorial (peran dan anggota), artikel edisi, penulis di wizard, dan alur publikasi. Tidak ada lagi tombol ↑/↓ |
 | `<x-comment-card>` | Kartu komentar/catatan: ikon orang hitam tanpa latar, nama · peran, waktu di kanan, isi di bawah |
 | `<x-copyedit-author-check>` | "Pemeriksaan author" copyediting (pola sama dengan Pemeriksaan author di tab Produksi): ringkasan Dikirim ke author · Jawaban author · Dijawab, lalu catatan Copy Editor dan komentar author. Dipasang setelah info penugasan di tab Copyediting, halaman tugas Copy Editor, dan detail naskah author; tampil setelah hasil sunting dikirim |
@@ -177,7 +177,7 @@ Tanpa header/footer. Latar krem, kartu putih `max-w-md` di tengah (register mema
 Layout dasbor + stepper horizontal 6 langkah: **Pilih Jurnal (0) → Persyaratan (1) → Upload Submission (2) → Masukkan Metadata (3) → Konfirmasi (4) → Selanjutnya (5)**. Langkah selesai = lingkaran centang + garis emas, aktif = lingkaran emas bernomor, belum = abu. Nama jurnal terpilih di bawah stepper. Isi dalam panel putih. Footer aksi: **Back** (outline) kiri, **Save and Continue** (emas) kanan; tombol dinonaktifkan sampai syarat terpenuhi (checklist persyaratan wajib dicentang). Langkah terakhir: ringkasan dengan badge "Siap dikirim", lalu "Finish Submission". Layar sukses menampilkan Submission ID (BR-xxxx), bagian "Apa yang terjadi selanjutnya?", tombol "Ke Naskah Saya".
 
 ### Dasbor (sidebar navy)
-- Sidebar kiri 230,4px (`w-64`), navy. Atas: logo. Tengah: menu (ikon + label; aktif = latar putih teks navy). Bawah: kartu pengguna (avatar lingkaran emas berinisial, nama, peran aktif). Pengguna multi-peran: kartu ini membuka **pemilih jurnal & peran**.
+- Sidebar kiri 256px (`w-64`), navy. Atas: logo. Tengah: menu (ikon + label; aktif = latar putih teks navy). Bawah: kartu pengguna (avatar lingkaran emas berinisial, nama, peran aktif). Pengguna multi-peran: kartu ini membuka **pemilih jurnal & peran**.
 - Konten: judul halaman `text-2xl font-bold`, tombol aksi emas di kanan atas.
 - **Kartu ringkasan**: 3 sampai 4 kartu putih, label kecil huruf kapital `text-xs text-muted`, angka `text-3xl font-bold`. Jangan dekorasi tambahan.
 - **Tabel**: kepala `sand` huruf kapital kecil, baris dengan hover tipis, kolom aksi ikon outline kecil, status = `<x-badge>`, paginasi "Showing 1-6 of 112" kiri + nomor halaman kanan (aktif = emas).

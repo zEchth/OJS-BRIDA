@@ -1,6 +1,6 @@
 {{-- components/button.blade.php
      variant : primary | gold | outline | ghost | danger | soft
-     size    : xs (ringkas) | sm (bawaan, untuk semua tombol) | lg (±41px, setinggi input; tombol utama halaman masuk/daftar) | icon (kotak 32,4px, 39,6px di layar sentuh untuk aksi baris tabel)
+     size    : xs (ringkas) | sm (bawaan, untuk semua tombol) | lg (±44px, setinggi input; tombol utama halaman masuk/daftar) | icon (kotak 36px, 44px di layar sentuh untuk aksi baris tabel)
      spin    : tombol submit otomatis menampilkan spinner setelah form dikirim (matikan dengan :spin="false") --}}
 @props(['variant' => 'primary', 'href' => null, 'type' => 'button', 'size' => 'sm', 'spin' => true])
 
