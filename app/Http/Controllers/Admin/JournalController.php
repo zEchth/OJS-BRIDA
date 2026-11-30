@@ -112,7 +112,8 @@ class JournalController extends Controller
         $blocker = $this->archiveBlocker($journal, $data['status']);
 
         if ($blocker) {
-            return back()->withErrors(['status' => $blocker]);
+            // Aksi ini dipanggil dari menu daftar jurnal yang tidak punya tempat error per isian; layout menampilkan kunci general
+            return back()->withErrors(['general' => $blocker]);
         }
 
         $journal->update($data);

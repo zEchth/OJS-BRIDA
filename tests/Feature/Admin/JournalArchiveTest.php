@@ -36,18 +36,29 @@ beforeEach(function () {
 });
 
 describe('jalur satuan', function () {
-    it('menolak mengarsipkan jurnal dengan naskah dalam review', function (Closure $archive) {
+    it('menolak mengarsipkan jurnal dengan naskah dalam review', function (Closure $archive, string $errorKey) {
         $journal = journalWithSubmissions(['in_review', 'in_review', 'draft']);
 
         $archive($this->actingAs($this->admin)->from(route('admin.journals.show', $journal)), $journal)
             ->assertRedirect(route('admin.journals.show', $journal))
-            ->assertSessionHasErrors(['status' => "{$journal->name} masih punya 2 naskah berjalan dan belum dapat diarsipkan."]);
+            ->assertSessionHasErrors([$errorKey => "{$journal->name} masih punya 2 naskah berjalan dan belum dapat diarsipkan."]);
 
         expect($journal->fresh()->status)->toBe(Journal::STATUS_ACTIVE);
     })->with([
-        'ubah status' => fn ($request, Journal $journal) => $request->patch(route('admin.journals.status', $journal), ['status' => 'archived']),
-        'form edit'   => fn ($request, Journal $journal) => $request->put(route('admin.journals.update', $journal), journalFormPayload($journal, 'archived')),
+        'ubah status' => [fn ($request, Journal $journal) => $request->patch(route('admin.journals.status', $journal), ['status' => 'archived']), 'general'],
+        'form edit'   => [fn ($request, Journal $journal) => $request->put(route('admin.journals.update', $journal), journalFormPayload($journal, 'archived')), 'status'],
     ]);
+
+    it('menampilkan alasan penolakan pengarsipan di halaman daftar jurnal', function () {
+        $journal = journalWithSubmissions(['in_review']);
+
+        $this->actingAs($this->admin)
+            ->from(route('admin.journals.index'))
+            ->followingRedirects()
+            ->patch(route('admin.journals.status', $journal), ['status' => 'archived'])
+            ->assertOk()
+            ->assertSee("{$journal->name} masih punya 1 naskah berjalan dan belum dapat diarsipkan.");
+    });
 
     it('mengarsipkan jurnal yang hanya punya draft atau naskah berstatus akhir', function () {
         $journal = journalWithSubmissions(['draft', 'published', 'rejected', 'desk_rejected', 'withdrawn']);
