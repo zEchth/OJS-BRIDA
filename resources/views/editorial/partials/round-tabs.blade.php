@@ -20,26 +20,23 @@
              reveal(n, target) { this.pick(n); this.$nextTick(() => document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' })); },
          }" x-on:hashchange.window="fromHash()" x-on:reveal-in-round.window="reveal($event.detail.round, $event.detail.target)">
 
-    <div role="tablist" aria-label="Ronde review" class="mb-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line-strong">
+    <x-tab-list label="Ronde review" class="mb-4">
         @forelse ($rounds as $item)
             @php $n = $item['round']->round_number; $done = $item['reviews']->where('status', 'completed')->count(); @endphp
-            <button type="button" role="tab" id="ronde-tab-{{ $n }}" aria-controls="ronde-panel-{{ $n }}"
-                    x-on:click="pick({{ $n }})" x-bind:aria-selected="tab === {{ $n }}"
-                    x-bind:class="tab === {{ $n }} ? 'border-gold text-ink bg-white' : 'border-transparent text-muted hover:text-ink'"
-                    class="flex items-center gap-2 whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-xs font-semibold transition">
-                <x-icon :name="$item['round']->isOpen() ? 'refresh-cw' : 'check-circle'" class="h-3 w-3" />
+            <x-tab :icon="$item['round']->isOpen() ? 'refresh-cw' : 'check-circle'" id="ronde-tab-{{ $n }}" aria-controls="ronde-panel-{{ $n }}"
+                   x-on:click="pick({{ $n }})" x-bind:aria-selected="tab === {{ $n }}">
                 Ronde {{ $n }}
                 @if ($item['round']->isOpen())
                     <span class="rounded-full bg-gold-soft px-1.5 py-0.5 text-3xs font-bold uppercase tracking-wide text-gold-dark">Berjalan</span>
                 @endif
                 <span class="rounded-full bg-sand px-1.5 py-0.5 text-3xs font-bold text-ink-soft" title="Review masuk dari reviewer yang diundang">{{ $done }}/{{ $item['reviews']->count() }}</span>
-            </button>
+            </x-tab>
         @empty
-            <button type="button" role="tab" aria-selected="true" class="flex items-center gap-2 rounded-t-lg border-b-2 border-gold bg-white px-3 py-2 text-xs font-semibold text-ink">
-                <x-icon name="refresh-cw" class="h-3 w-3" /> Ronde 1 <span class="rounded-full bg-sand px-1.5 py-0.5 text-3xs font-bold uppercase tracking-wide text-ink-soft">Belum dimulai</span>
-            </button>
+            <x-tab icon="refresh-cw" aria-selected="true">
+                Ronde 1 <span class="rounded-full bg-sand px-1.5 py-0.5 text-3xs font-bold uppercase tracking-wide text-ink-soft">Belum dimulai</span>
+            </x-tab>
         @endforelse
-    </div>
+    </x-tab-list>
 
     @forelse ($rounds as $item)
         @php $round = $item['round']; $n = $round->round_number; @endphp

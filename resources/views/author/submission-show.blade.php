@@ -81,18 +81,16 @@
                  x-data="{ tab: '{{ $defaultTab }}', keys: @js(array_keys($tabs)),
                            init() { const hit = location.hash.replace('#', ''); if (this.keys.includes(hit)) { this.tab = hit; } },
                            pick(key) { this.tab = key; history.replaceState(null, '', '#' + key); } }">
-            <div role="tablist" aria-label="Tahap naskah" class="mb-3 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line-strong">
+            <x-tab-list label="Tahap naskah" class="mb-4">
                 @foreach ($tabs as $key => $tab)
-                    <button type="button" role="tab" x-on:click="pick('{{ $key }}')" x-bind:aria-selected="tab === '{{ $key }}'"
-                            x-bind:class="tab === '{{ $key }}' ? 'border-gold bg-white text-ink' : 'border-transparent text-muted hover:text-ink'"
-                            class="flex items-center gap-1.5 whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-xs font-semibold transition">
-                        <x-icon :name="$tab['icon']" class="h-3.5 w-3.5" /> {{ $tab['label'] }}
+                    <x-tab :icon="$tab['icon']" x-on:click="pick('{{ $key }}')" x-bind:aria-selected="tab === '{{ $key }}'">
+                        {{ $tab['label'] }}
                         @if ($tabNeedsAnswer[$key])
                             <span class="h-1.5 w-1.5 rounded-full bg-gold" aria-label="Perlu tindakan Anda"></span>
                         @endif
-                    </button>
+                    </x-tab>
                 @endforeach
-            </div>
+            </x-tab-list>
 
             @if (isset($tabs['keputusan']))
                 <div x-show="tab === 'keputusan'" @if ($defaultTab !== 'keputusan') x-cloak @endif>

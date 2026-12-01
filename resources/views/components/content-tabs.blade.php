@@ -1,7 +1,7 @@
 {{-- components/content-tabs.blade.php
      Navigasi pengaturan jurnal. Tiga grup menurut tujuan (Profil Jurnal, Situs Publik, Pengiriman Naskah) menjadi menu
      sidebar (App\Support\Navigation); tab grupnya hanya tampil di bawah lg, tempat sidebar tersembunyi. Di bawahnya
-     sub-menu pil berisi halaman di grup yang aktif. Kartu ringkasan hanya tampil di halaman Umum.
+     sub-menu halaman di grup yang aktif (pil hanya di bawah lg). Kartu ringkasan hanya tampil di halaman Umum.
      Props : journal, active (key halaman: settings, cover, crossref, pages, announcements, team, links, flow, requirements). --}}
 @props(['journal', 'active' => 'settings'])
 
@@ -44,12 +44,6 @@
 
 <x-tab-nav label="Pengaturan jurnal" :active="$activeGroup" class="mb-4! lg:hidden" :tabs="$tabs" />
 
-<nav class="scroll-x-fancy mb-6 flex gap-2" aria-label="{{ $groups[$activeGroup][0] }}">
-    @foreach ($subPages as $key => [$label, $routeName])
-        <a href="{{ $pageUrl($routeName) }}"
-           @if ($active === $key) aria-current="page" @endif
-           class="whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 {{ $active === $key ? 'bg-navy text-white' : 'bg-sand text-ink-soft hover:bg-line hover:text-ink' }}">
-            {{ $label }}
-        </a>
-    @endforeach
-</nav>
+{{-- Tingkat kedua: bergaris bawah seperti tab lain di layar lebar; di bawah lg pil, karena tab grup ada di atasnya --}}
+<x-tab-nav :label="$groups[$activeGroup][0]" :active="$active" pill-below-lg
+           :tabs="collect($subPages)->map(fn (array $page) => ['label' => $page[0], 'url' => $pageUrl($page[1])])->all()" />

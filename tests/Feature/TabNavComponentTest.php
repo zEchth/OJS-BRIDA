@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\File;
 
 function renderTabNav(array $tabs, string $active = 'a', string $extra = ''): string
 {
@@ -30,6 +31,28 @@ it('menampilkan tab tanpa url sebagai tab segera yang tidak bisa diklik', functi
 
     expect($html)->toContain('title="Segera tersedia"')->toContain('segera')
         ->and(substr_count($html, '<a '))->toBe(1);
+});
+
+it('menampilkan pil di bawah lg hanya bila diminta', function () {
+    $tabs = ['a' => ['label' => 'Satu', 'url' => '/satu']];
+
+    expect(renderTabNav($tabs))->not->toContain('max-lg:rounded-full')
+        ->and(renderTabNav($tabs, extra: 'pill-below-lg'))->toContain('max-lg:rounded-full')->toContain('max-lg:border-b-0');
+});
+
+it('merender tab tanpa tautan sebagai tombol tab dengan gaya yang sama dengan tautan', function () {
+    $html = Blade::render('<x-tab-list label="Bagian"><x-tab icon="layers" x-bind:aria-selected="tab === 1">Produksi</x-tab></x-tab-list>');
+
+    expect($html)->toContain('role="tablist"')->toContain('aria-label="Bagian"')->toContain('<button type="button" role="tab"')
+        ->toContain('x-bind:aria-selected="tab === 1"')->toContain('aria-selected:border-gold')->toContain('<svg');
+});
+
+it('memakai komponen tab yang sama di semua baris tab dasbor', function () {
+    $offenders = collect(File::allFiles(resource_path('views')))
+        ->reject(fn ($file) => str_starts_with($file->getRelativePathname(), 'public/') || in_array($file->getFilename(), ['tab.blade.php', 'tab-list.blade.php'], true))
+        ->filter(fn ($file) => str_contains($file->getContents(), 'role="tablist"') || str_contains($file->getContents(), 'role="tab"'));
+
+    expect($offenders->map->getRelativePathname()->values()->all())->toBe([]);
 });
 
 it('meneruskan kelas tambahan ke nav tanpa membuang kelas bawaannya', function () {
