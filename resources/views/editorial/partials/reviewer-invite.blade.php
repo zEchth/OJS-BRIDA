@@ -23,13 +23,22 @@
             <p x-show="! failed && results.length === 0" class="text-sm text-muted">Tidak ada reviewer yang cocok.</p>
             <ul x-show="! failed && results.length > 0" class="divide-y divide-line rounded-lg border border-line-strong bg-white transition-opacity" :class="loading && 'opacity-60'">
                 <template x-for="reviewer in results" :key="reviewer.id">
-                    <li class="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                        <span class="min-w-0"><span class="block truncate font-semibold text-ink" x-text="reviewer.name"></span><span class="block truncate text-xs text-muted" x-text="reviewer.email"></span><span x-show="reviewer.coauthor" class="mt-0.5 block text-xs font-semibold text-warn">Tercantum sebagai co-author naskah ini</span></span>
+                    <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+                        <span class="min-w-0 flex-1 basis-52">
+                            <span class="block truncate font-semibold text-ink" x-text="reviewer.name"></span><span class="block truncate text-xs text-muted" x-text="reviewer.email"></span>
+                            <span x-show="reviewer.interests.length" class="mt-1.5 flex flex-wrap gap-1">
+                                <span class="sr-only">Bidang keahlian:</span>
+                                <template x-for="tag in reviewer.interests" :key="tag">
+                                    <x-interest-tag x-text="tag" />
+                                </template>
+                            </span>
+                            <span x-show="reviewer.coauthor" class="mt-0.5 block text-xs font-semibold text-warn">Tercantum sebagai co-author naskah ini</span>
+                        </span>
                         <template x-if="stateOf(reviewer.id) === 'taken'">
-                            <x-badge tone="neutral">Sudah diundang</x-badge>
+                            <x-badge tone="neutral" class="ml-auto">Sudah diundang</x-badge>
                         </template>
                         <template x-if="stateOf(reviewer.id) !== 'taken'">
-                            <form method="POST" action="{{ route('journal.editorial.assigned.reviewers.invite', [$journal, $submission]) }}" class="shrink-0">
+                            <form method="POST" action="{{ route('journal.editorial.assigned.reviewers.invite', [$journal, $submission]) }}" class="ml-auto shrink-0">
                                 @csrf
                                 <input type="hidden" name="reviewer_id" :value="reviewer.id">
                                 <x-button type="submit" variant="gold" size="sm"><span x-text="stateOf(reviewer.id) === 'reinvite' ? 'Undang ulang' : 'Undang'"></span></x-button>
@@ -48,12 +57,23 @@
         @else
             <ul class="mt-4 divide-y divide-line rounded-lg border border-line-strong bg-white">
                 @foreach ($reviewerHits as $hit)
-                    <li class="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                        <span><span class="font-semibold text-ink">{{ $hit->name }}</span><span class="block text-xs text-muted">{{ $hit->email }}</span>@if ($submission->listsAsCoauthor($hit))<span class="mt-0.5 block text-xs font-semibold text-warn">Tercantum sebagai co-author naskah ini</span>@endif</span>
+                    <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+                        <span class="min-w-0 flex-1 basis-52">
+                            <span class="block font-semibold text-ink">{{ $hit->name }}</span><span class="block text-xs text-muted">{{ $hit->email }}</span>
+                            @if ($hit->interestTags() !== [])
+                                <span class="mt-1.5 flex flex-wrap gap-1">
+                                    <span class="sr-only">Bidang keahlian:</span>
+                                    @foreach ($hit->interestTags() as $tag)
+                                        <x-interest-tag>{{ $tag }}</x-interest-tag>
+                                    @endforeach
+                                </span>
+                            @endif
+                            @if ($submission->listsAsCoauthor($hit))<span class="mt-0.5 block text-xs font-semibold text-warn">Tercantum sebagai co-author naskah ini</span>@endif
+                        </span>
                         @if (in_array($hit->id, $takenIds, true))
-                            <x-badge tone="neutral">Sudah diundang</x-badge>
+                            <x-badge tone="neutral" class="ml-auto">Sudah diundang</x-badge>
                         @else
-                            <form method="POST" action="{{ route('journal.editorial.assigned.reviewers.invite', [$journal, $submission]) }}">
+                            <form method="POST" action="{{ route('journal.editorial.assigned.reviewers.invite', [$journal, $submission]) }}" class="ml-auto shrink-0">
                                 @csrf
                                 <input type="hidden" name="reviewer_id" value="{{ $hit->id }}">
                                 <x-button type="submit" variant="gold" size="sm">{{ in_array($hit->id, $reinvitable, true) ? 'Undang ulang' : 'Undang' }}</x-button>

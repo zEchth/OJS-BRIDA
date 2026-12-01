@@ -72,6 +72,22 @@ class User extends Authenticatable implements MustVerifyEmail
         return Str::upper(Str::substr(trim($this->name), 0, 1));
     }
 
+    /**
+     * Bidang keahlian sebagai daftar: isian dipisah koma, tanpa butir kosong atau kembar, paling banyak 12.
+     *
+     * @return list<string>
+     */
+    public function interestTags(): array
+    {
+        return collect(explode(',', (string) $this->interests))
+            ->map(fn (string $tag) => trim($tag))
+            ->filter()
+            ->unique()
+            ->take(12)
+            ->values()
+            ->all();
+    }
+
     /** Keikutsertaan sebagai penulis (kontributor berakun) pada naskah. */
     public function contributions(): HasMany
     {

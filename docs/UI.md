@@ -131,6 +131,7 @@ Pengecualian yang disengaja: tabel tepat di bawah form cari/filter memakai `mt-4
 | `<x-badge>` | `tone`: neutral, ok, warn, bad, gold, navy. Akreditasi SINTA memakai `warn` |
 | `<x-empty-state>` | Panel kosong: ikon search-x dalam lingkaran sand, judul besar, penjelasan, tautan "Jelajahi Arsip →" |
 | `<x-journal-cover>` | Sampul jurnal: gambar `cover_image` bila diunggah, kalau tidak gradien hijau tua→navy dengan judul di bawah (dipakai bersama dasbor, jadi tetap navy) |
+| `<x-interest-tag>` | Label satu bidang keahlian (profil dan pencarian reviewer) |
 | `<x-issue-cover>` | Sampul edisi: sampul edisi (diunggah EIC di panel "Sampul edisi" pada halaman susunan edisi, juga untuk edisi terbit) → sampul jurnal → gradien. Dipakai di arsip edisi, detail edisi, edisi terbaru di beranda jurnal, dan panel pengelolaannya; detail artikel memakai urutan yang sama |
 | `<x-layouts.public>` | Halaman publik: header sticky + footer `maroon-deep`. Di bawah `lg` tombol menu pindah ke kiri logo dan membuka laci maroon (gradien `maroon` ke `maroon-deep`) dari kiri yang sama dengan sidebar dasbor (ikon per menu, nama jurnal dan tautan "Ke beranda portal" di halaman jurnal, Daftar/Masuk atau Dashboard/Keluar di bawah). Di ponsel tombol Daftar dan nama di tombol profil disembunyikan dari header |
 | `<x-layouts.auth>` | Login/register: halaman polos tanpa header/footer, kartu di tengah |
@@ -225,6 +226,8 @@ Di langkah **Masukkan Metadata**, mengubah daftar penulis memuat ulang halaman t
 | Author | **Kirim Naskah, Naskah Saya, Notifikasi** (referensi ada) | Total naskah, Dalam review, Perlu revisi, Terbit | Naskah terbaru + tombol Kirim Naskah |
 
 Semua peran: Notifikasi (panel lonceng di header dan halaman Notifikasi) dan Pengaturan (Profil, Kata sandi, Daftar peran; menu samping dan menu profil). Judul notifikasi bertaut ke `notifications.open`, yang menandai notifikasi dibaca lalu mengarahkan ke tujuannya; tombol "Tandai dibaca" tetap ada untuk menandai tanpa membuka.
+
+**Profil (Pengaturan).** Satu kartu berkepala foto, nama, dan email dengan tombol Edit (satu-satunya tombol emas), lalu Afiliasi, Negara, ORCID, Bidang keahlian, dan Biografi dalam dua kolom (kosong = "Belum diisi"); di bawahnya satu baris Password dengan tombol "Ubah password" bergaris tepi. Bidang keahlian (`User::interestTags()`, label `<x-interest-tag>`) juga tampil di saran dan hasil cari reviewer pada halaman Section Editor.
 
 ### Status naskah → badge
 

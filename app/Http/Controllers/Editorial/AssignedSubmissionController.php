@@ -140,7 +140,7 @@ class AssignedSubmissionController extends Controller
 
         return response()->json(
             $this->searchReviewers($invitations, $submission, trim((string) $request->query('q')))
-                ->map(fn (User $reviewer) => ['id' => $reviewer->id, 'name' => $reviewer->name, 'email' => $reviewer->email, 'coauthor' => $submission->listsAsCoauthor($reviewer)])
+                ->map(fn (User $reviewer) => ['id' => $reviewer->id, 'name' => $reviewer->name, 'email' => $reviewer->email, 'coauthor' => $submission->listsAsCoauthor($reviewer), 'interests' => $reviewer->interestTags()])
                 ->values()
         );
     }
@@ -157,7 +157,7 @@ class AssignedSubmissionController extends Controller
         return $invitations->candidates($submission)
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query->where('users.name', 'like', $like)->orWhere('users.email', 'like', $like)))
             ->limit(10)
-            ->get(['users.id', 'users.name', 'users.email']);
+            ->get(['users.id', 'users.name', 'users.email', 'users.interests']);
     }
 
     /** Mengundang reviewer; undangan pertama membuat ronde 1. */

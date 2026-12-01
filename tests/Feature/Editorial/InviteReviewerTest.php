@@ -176,7 +176,7 @@ describe('daftar reviewer dan pencarian', function () {
 
         $this->actingAs($this->editor)->getJson($url.'?q=bud')
             ->assertOk()
-            ->assertExactJson([['id' => $match->id, 'name' => 'Prof. Budi Santoso', 'email' => 'budi@kampus.test', 'coauthor' => false]]);
+            ->assertExactJson([['id' => $match->id, 'name' => 'Prof. Budi Santoso', 'email' => 'budi@kampus.test', 'coauthor' => false, 'interests' => []]]);
 
         $this->actingAs($this->editor)->getJson($url)
             ->assertOk()
@@ -192,7 +192,7 @@ describe('daftar reviewer dan pencarian', function () {
         $this->actingAs($this->editor)
             ->getJson(route('journal.editorial.assigned.reviewers.candidates', [$this->journal, $this->submission]).'?q=dicantumkan')
             ->assertOk()
-            ->assertExactJson([['id' => $listed->id, 'name' => 'Reviewer Dicantumkan', 'email' => 'dicantumkan@kampus.test', 'coauthor' => true]]);
+            ->assertExactJson([['id' => $listed->id, 'name' => 'Reviewer Dicantumkan', 'email' => 'dicantumkan@kampus.test', 'coauthor' => true, 'interests' => []]]);
 
         invite($this, $listed->id)->assertSessionHasNoErrors();
     });
@@ -203,6 +203,21 @@ describe('daftar reviewer dan pencarian', function () {
         $this->actingAs($other)
             ->getJson(route('journal.editorial.assigned.reviewers.candidates', [$this->journal, $this->submission]))
             ->assertForbidden();
+    });
+
+    it('menampilkan bidang keahlian reviewer di saran dan hasil cari', function () {
+        $this->reviewer->update(['name' => 'Reviewer Ahli', 'interests' => 'tata kelola sampah, kebijakan publik']);
+
+        $this->actingAs($this->editor)
+            ->getJson(route('journal.editorial.assigned.reviewers.candidates', [$this->journal, $this->submission]).'?q=Reviewer Ahli')
+            ->assertOk()
+            ->assertJsonPath('0.interests', ['tata kelola sampah', 'kebijakan publik']);
+
+        $this->actingAs($this->editor)->get(route('journal.editorial.assigned.show', [$this->journal, $this->submission, 'cari_reviewer' => 'Reviewer Ahli']))
+            ->assertOk()
+            ->assertSee('tata kelola sampah')
+            ->assertSee('kebijakan publik')
+            ->assertSee('x-text="tag"', false);
     });
 
     it('memasang daftar saran reviewer di kolom cari undangan', function () {

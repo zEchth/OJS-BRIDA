@@ -8,6 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->user = User::factory()->create([
@@ -29,6 +30,33 @@ it('menampilkan profil sebagai detail, dengan Edit yang membuka panel samping', 
         ->assertSee('action="'.route('settings.profile.update').'"', false);
 });
 
+it('menampilkan nama dan email sekali di kepala kartu, dengan Edit sebagai satu-satunya tombol emas', function () {
+    $html = $this->actingAs($this->user)->get(route('settings.profile'))->assertOk()->getContent();
+
+    // Isi halaman tanpa panel samping (formulir Edit memuat nama dan email sebagai nilai isian)
+    $main = Str::before(Str::betweenFirst($html, '<main', '</main>'), 'role="dialog"');
+
+    expect($main)->not->toContain('Nama lengkap')->not->toContain('>Email<')
+        ->and(substr_count($main, e($this->user->email)))->toBe(1)
+        ->and(substr_count($main, 'bg-gold text-ink shadow-btn-gold'))->toBe(1);
+});
+
+it('menulis Belum diisi untuk biografi dan bidang keahlian yang kosong', function () {
+    $this->user->update(['bio' => null, 'interests' => null, 'affiliation' => 'Terisi', 'country' => 'ID', 'orcid' => '0000-0002-1825-0097']);
+
+    $html = $this->actingAs($this->user)->get(route('settings.profile'))->assertOk()->getContent();
+
+    expect(substr_count(Str::betweenFirst($html, '<main', '</main>'), 'Belum diisi'))->toBe(2);
+});
+
+it('memecah bidang keahlian menjadi label tanpa butir kosong atau kembar, paling banyak 12', function () {
+    $user = User::factory()->make(['interests' => ' tata kota, ,sampah,tata kota,'.implode(',', range(1, 20))]);
+
+    expect($user->interestTags())->toHaveCount(12)
+        ->and(array_slice($user->interestTags(), 0, 3))->toBe(['tata kota', 'sampah', '1'])
+        ->and(User::factory()->make(['interests' => null])->interestTags())->toBe([]);
+});
+
 it('menyimpan profil dan kembali ke halaman profil', function () {
     $this->actingAs($this->user)->put(route('settings.profile.update'), ['name' => 'Nama Baru', 'email' => $this->user->email])
         ->assertRedirect(route('settings.profile'));
@@ -39,7 +67,7 @@ it('menyimpan profil dan kembali ke halaman profil', function () {
 it('menampilkan password tersembunyi dengan tombol Ubah password yang membuka panel samping', function () {
     $this->actingAs($this->user)->get(route('settings.profile'))
         ->assertOk()
-        ->assertSee('Keamanan')
+        ->assertSee('Disembunyikan')
         ->assertSee('Ubah password')
         ->assertSee('action="'.route('settings.password.update').'"', false);
 });
