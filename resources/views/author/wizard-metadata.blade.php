@@ -1,14 +1,17 @@
 {{-- author/wizard-metadata.blade.php
      Langkah 3: Masukkan Metadata. Panel Penulis di atas (dikelola lewat form tersendiri), lalu form metadata.
-     Penulis ditempatkan lebih dulu agar mengubah daftar penulis tidak membuang isian metadata. --}}
+     Mengubah daftar penulis memuat ulang halaman. Agar isian metadata yang belum disimpan tidak hilang, form di dalam
+     panel Penulis (data-carry-form) ikut mengirim isian #metadata-form dan ContributorController mengembalikannya sebagai
+     old input. Meninggalkan halaman dengan isian yang berbeda dari yang tersimpan (data-saved) memunculkan peringatan. --}}
 @php
     $iconBtn = 'inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white';
+    $saved   = [...$submission->only(\App\Http\Requests\Author\UpdateMetadataRequest::FIELDS), 'keywords' => $submission->keywords ?? []];
 @endphp
 
 <x-layouts.app title="Kirim Naskah" heading="Kirim Naskah">
     <x-wizard-stepper :current="3" :journal="$journal" />
 
-    <x-panel id="penulis" x-data="{ addOpen: {{ $errors->hasAny(['author_name', 'email', 'affiliation', 'country', 'orcid']) && old('editing_id') === null ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false" title="Penulis" subtitle="Anda otomatis menjadi penulis pertama. Tambahkan co-author sesuai urutan di artikel dan tandai satu penulis korespondensi. Co-author hanya dicatat; mereka tidak menerima email dan tidak memiliki akses ke naskah ini.">
+    <x-panel id="penulis" data-carry-form="metadata-form" x-data="{ addOpen: {{ $errors->hasAny(['author_name', 'email', 'affiliation', 'country', 'orcid']) && old('editing_id') === null ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false" title="Penulis" subtitle="Anda otomatis menjadi penulis pertama. Tambahkan co-author sesuai urutan di artikel dan tandai satu penulis korespondensi. Co-author hanya dicatat; mereka tidak menerima email dan tidak memiliki akses ke naskah ini.">
         <x-slot:actions>
             <x-button type="button" variant="gold" x-on:click="addOpen = true">Tambah contributor</x-button>
         </x-slot:actions>
@@ -98,7 +101,7 @@
 
     <div class="h-6"></div>
 
-    <form method="POST" action="{{ route('wizard.metadata.update', $submission) }}">
+    <form id="metadata-form" method="POST" action="{{ route('wizard.metadata.update', $submission) }}" data-saved="{{ json_encode($saved) }}">
         @csrf
         @method('PUT')
 
@@ -117,10 +120,11 @@
                             hint="Maksimal 3000 karakter, teks biasa." />
 
                 @php
-                    $oldKeywords  = old('keywords');
-                    $initialTags  = is_array($oldKeywords)
-                        ? $oldKeywords
-                        : array_filter(array_map('trim', explode(',', (string) ($oldKeywords ?? $keywords))));
+                    // Bila ada old input metadata, kata kunci yang tidak ikut terkirim berarti semuanya sudah dihapus
+                    $tagSource    = array_key_exists('title', session()->getOldInput()) ? old('keywords', []) : $keywords;
+                    $initialTags  = is_array($tagSource)
+                        ? array_filter($tagSource, 'is_string')
+                        : array_filter(array_map('trim', explode(',', (string) $tagSource)));
                 @endphp
                 <x-tag-input name="keywords" label="Kata kunci" :tags="$initialTags" :max="\App\Http\Requests\Author\UpdateMetadataRequest::MAX_KEYWORDS"
                              hint="Ketik satu kata kunci lalu tekan Enter. Isi 3 sampai 8 kata kunci. Klik x untuk menghapus." />

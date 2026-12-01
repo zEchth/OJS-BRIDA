@@ -419,9 +419,34 @@ Alpine.data('reorderList', (config = {}) => ({
 }));
 
 /**
- * Peringatan sebelum halaman ditinggalkan bila ada berkas terpilih yang belum diunggah (atribut data-upload-pending
- * pada <x-file-upload submit>): pindah halaman, muat ulang, tutup tab, atau mengirim form lain. Mengirim form unggah
- * itu sendiri tidak diperingatkan. Teks dialog ditentukan browser. Bila pengguna memilih tetap di halaman, event
+ * Isian ikut dibawa: form di dalam [data-carry-form="id"] turut mengirim isian form ber-id itu (tanpa _token dan
+ * _method), supaya server bisa menampilkannya lagi setelah halaman dimuat ulang. Dipakai form penulis di langkah
+ * metadata wizard. Event formdata hanya terjadi saat form benar-benar dikirim.
+ */
+document.addEventListener('formdata', (event) => {
+    const source = document.getElementById(event.target.closest?.('[data-carry-form]')?.dataset.carryForm);
+    if (! source) return;
+
+    for (const [name, value] of new FormData(source)) {
+        if (! name.startsWith('_')) event.formData.append(name, value);
+    }
+});
+
+/** Isian <form data-saved> berbeda dari nilai tersimpan (JSON di atributnya; daftar dikirim sebagai nama[]). */
+const hasUnsavedInput = (form) => {
+    const data = new FormData(form);
+    const normalize = (value) => String(value ?? '').replace(/\r\n/g, '\n').trim();
+
+    return Object.entries(JSON.parse(form.dataset.saved)).some(([name, saved]) => (Array.isArray(saved)
+        ? normalize(data.getAll(`${name}[]`).join('\n')) !== normalize(saved.join('\n'))
+        : normalize(data.get(name)) !== normalize(saved)));
+};
+
+/**
+ * Peringatan sebelum halaman ditinggalkan (pindah halaman, muat ulang, tutup tab, atau mengirim form lain) bila:
+ * ada berkas terpilih yang belum diunggah (atribut data-upload-pending pada <x-file-upload submit>), atau isian
+ * <form data-saved> belum disimpan. Tidak diperingatkan saat mengirim form itu sendiri, atau form yang membawa
+ * isiannya (data-carry-form). Teks dialog ditentukan browser. Bila pengguna memilih tetap di halaman, event
  * leave-cancelled mematikan spinner tombol form lain yang batal terkirim.
  */
 let submittingForm = null;
@@ -434,7 +459,10 @@ window.addEventListener('submit', (event) => {
 window.addEventListener('beforeunload', (event) => {
     const losesSelection = [...document.querySelectorAll('[data-upload-pending]')]
         .some((list) => ! submittingForm || list.closest('form') !== submittingForm);
-    if (! losesSelection) return;
+    const carriedFormId = submittingForm?.closest('[data-carry-form]')?.dataset.carryForm;
+    const losesInput = [...document.querySelectorAll('form[data-saved]')]
+        .some((form) => form !== submittingForm && form.id !== carriedFormId && hasUnsavedInput(form));
+    if (! losesSelection && ! losesInput) return;
 
     submittingForm = null;
     event.preventDefault();

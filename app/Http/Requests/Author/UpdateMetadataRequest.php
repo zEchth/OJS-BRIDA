@@ -14,6 +14,9 @@ class UpdateMetadataRequest extends FormRequest
 {
     public const MAX_KEYWORDS = 8;
 
+    /** Isian formulir metadata; ikut dibawa saat daftar penulis diubah agar yang belum disimpan tidak hilang. */
+    public const FIELDS = ['prefix', 'title', 'subtitle', 'abstract', 'keywords', 'comments_for_editor'];
+
     /**
      * Otorisasi lebih dulu dari validasi (403). Langkah ini baru terbuka setelah persyaratan disetujui
      * dan naskah utama diunggah, sehingga tidak bisa dilewati dengan mengirim langsung ke endpoint.

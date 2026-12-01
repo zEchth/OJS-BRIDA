@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Author;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Author\ContributorRequest;
+use App\Http\Requests\Author\UpdateMetadataRequest;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
 use App\Support\ListOrder;
@@ -97,9 +98,14 @@ class ContributorController extends Controller
         return $this->back($submission, 'Penulis korespondensi diperbarui.');
     }
 
+    /**
+     * Kembali ke panel Penulis. Isian metadata yang ikut terkirim bersama form penulis (belum disimpan) ditaruh
+     * sebagai old input sehingga tampil lagi setelah halaman dimuat ulang. Kolom penulis sengaja tidak ikut.
+     */
     private function back(Submission $submission, ?string $status = null): RedirectResponse
     {
-        $redirect = redirect()->to(route('wizard.metadata', $submission).'#penulis');
+        $redirect = redirect()->to(route('wizard.metadata', $submission).'#penulis')
+            ->withInput(request()->only(UpdateMetadataRequest::FIELDS));
 
         return $status ? $redirect->with('status', $status) : $redirect;
     }

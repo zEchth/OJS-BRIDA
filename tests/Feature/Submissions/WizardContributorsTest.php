@@ -257,6 +257,55 @@ describe('menghapus', function () {
     });
 });
 
+describe('isian metadata yang belum disimpan', function () {
+    beforeEach(function () {
+        $this->draft->update(['title' => 'Judul tersimpan', 'subtitle' => 'Subjudul tersimpan', 'abstract' => null, 'keywords' => ['lama']]);
+        openAuthors($this, $this->draft);
+        addCoauthor($this, $this->draft, coauthor());
+        $this->second   = SubmissionAuthor::where('email', 'citra@example.test')->sole();
+        $this->metadata = ['title' => 'Judul diketik', 'subtitle' => '', 'abstract' => 'Abstrak diketik', 'keywords' => ['riset', 'daerah']];
+    });
+
+    it('dikembalikan setelah daftar penulis diubah tanpa disimpan ke database', function (Closure $act) {
+        $response   = $act->call($this);
+        $isRejected = (bool) session('errors')?->has('email');
+
+        $response->assertSessionHasInput('title', 'Judul diketik')
+            ->assertSessionHasInput('abstract', 'Abstrak diketik')
+            ->assertSessionHasInput('keywords', ['riset', 'daerah']);
+
+        // Isian penulis hanya kembali bila form penulisnya yang ditolak validasi (perilaku bawaan Laravel)
+        expect(array_key_exists('author_name', session()->getOldInput()))->toBe($isRejected)
+            ->and($this->draft->fresh()->title)->toBe('Judul tersimpan')
+            ->and($this->draft->fresh()->abstract)->toBeNull();
+    })->with([
+        'tambah'                 => [fn () => addCoauthor($this, $this->draft, coauthor(['email' => 'tiga@example.test']) + $this->metadata)->assertSessionHasNoErrors()],
+        'ubah'                   => [fn () => $this->actingAs($this->author)->put(route('wizard.contributors.update', [$this->draft, $this->second]), coauthor() + $this->metadata)],
+        'jadikan korespondensi'  => [fn () => $this->actingAs($this->author)->post(route('wizard.contributors.corresponding', [$this->draft, $this->second]), $this->metadata)],
+        'hapus'                  => [fn () => $this->actingAs($this->author)->delete(route('wizard.contributors.destroy', [$this->draft, $this->second]), $this->metadata)],
+        'hapus pengirim ditolak' => [fn () => $this->actingAs($this->author)->delete(route('wizard.contributors.destroy', [$this->draft, $this->draft->contributors()->first()]), $this->metadata)->assertSessionHasErrors('contributors')],
+        'isian penulis ditolak'  => [fn () => addCoauthor($this, $this->draft, coauthor(['email' => 'bukan-email']) + $this->metadata)->assertSessionHasErrors('email')],
+    ]);
+
+    it('tampil lagi di formulir, termasuk kolom dan kata kunci yang dikosongkan', function () {
+        addCoauthor($this, $this->draft, coauthor(['email' => 'tiga@example.test', 'title' => 'Judul diketik', 'subtitle' => '', 'abstract' => 'Abstrak diketik']));
+
+        $this->get(route('wizard.metadata', $this->draft))
+            ->assertSee('value="Judul diketik"', false)
+            ->assertSee('Abstrak diketik')
+            ->assertDontSee('value="Subjudul tersimpan"', false)
+            ->assertViewHas('keywords', 'lama')
+            ->assertSee('tags: [],', false);
+    });
+
+    it('menandai formulir metadata dan panel penulis untuk dibawa serta dibandingkan dengan nilai tersimpan', function () {
+        $this->actingAs($this->author)->get(route('wizard.metadata', $this->draft))
+            ->assertSee('data-carry-form="metadata-form"', false)
+            ->assertSee('id="metadata-form"', false)
+            ->assertSee('data-saved="'.e(json_encode(['prefix' => $this->draft->prefix, 'title' => 'Judul tersimpan', 'subtitle' => 'Subjudul tersimpan', 'abstract' => null, 'keywords' => ['lama'], 'comments_for_editor' => $this->draft->comments_for_editor])).'"', false);
+    });
+});
+
 describe('isolasi dan otorisasi', function () {
     it('menjawab 404 untuk penulis milik naskah lain, walau naskah itu juga milik pengguna ini', function () {
         $other   = Submission::factory()->create(['journal_id' => $this->journal->id, 'author_id' => $this->author->id]);
