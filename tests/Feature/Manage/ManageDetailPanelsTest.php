@@ -5,6 +5,7 @@ use App\Models\Announcement;
 use App\Models\Journal;
 use App\Models\JournalPage;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->journal = Journal::factory()->create(['publisher' => 'Penerbit Panel']);
@@ -18,6 +19,18 @@ it('menampilkan Atur Jurnal Umum sebagai detail dengan Edit yang membuka panel s
         ->assertSee('editOpen = true', false)
         ->assertSee('Ubah pengaturan jurnal')
         ->assertSee('action="'.route('journal.manage.settings.update', $this->journal).'"', false);
+});
+
+it('membungkus isi tab Umum dalam satu kartu Pengaturan umum dengan Edit di kepala kartu, bukan di header halaman', function () {
+    $html   = $this->actingAs($this->admin)->get(route('journal.manage.settings.edit', $this->journal))->assertOk()->getContent();
+    $header = Str::betweenFirst($html, '<header', '</header>');
+    $card   = Str::after($html, '</header>');
+
+    expect($header)->not->toContain('editOpen')
+        ->and(substr_count($html, 'x-on:click="editOpen = true"'))->toBe(1)
+        ->and($card)->toContain('Pengaturan umum')->toContain('id="akreditasi"')
+        ->and(strpos($card, 'Pengaturan umum'))->toBeLessThan(strpos($card, 'x-on:click="editOpen = true"'))
+        ->and(strpos($card, 'x-on:click="editOpen = true"'))->toBeLessThan(strpos($card, 'id="umum-identitas"'));
 });
 
 it('membuka panel samping untuk mengubah halaman dan tidak lagi punya halaman ubah terpisah', function () {
