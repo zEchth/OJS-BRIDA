@@ -443,6 +443,29 @@ const hasUnsavedInput = (form) => {
 };
 
 /**
+ * Bilah simpan yang hanya tampil bila isian <form x-ref="form" data-saved> berbeda dari nilai tersimpan (isian boleh di
+ * luar form lewat atribut form="..."). Batal mengembalikan isian ke nilai tersimpan.
+ */
+Alpine.data('unsavedForm', () => ({
+    dirty: false,
+
+    init() {
+        this.$nextTick(() => this.check());
+    },
+
+    check() {
+        this.dirty = hasUnsavedInput(this.$refs.form);
+    },
+
+    reset() {
+        Object.entries(JSON.parse(this.$refs.form.dataset.saved)).forEach(([name, value]) => {
+            this.$refs.form.elements.namedItem(name).value = value ?? '';
+        });
+        this.check();
+    },
+}));
+
+/**
  * Peringatan sebelum halaman ditinggalkan (pindah halaman, muat ulang, tutup tab, atau mengirim form lain) bila:
  * ada berkas terpilih yang belum diunggah (atribut data-upload-pending pada <x-file-upload submit>), atau isian
  * <form data-saved> belum disimpan. Tidak diperingatkan saat mengirim form itu sendiri, atau form yang membawa

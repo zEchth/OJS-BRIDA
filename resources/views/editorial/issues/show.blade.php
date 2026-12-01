@@ -1,27 +1,32 @@
-{{-- editorial/issues/show.blade.php -- Susunan edisi: artikel di dalamnya (urutan, halaman) dan artikel siap dijadwalkan yang bisa dimasukkan. --}}
+{{-- editorial/issues/show.blade.php -- Susunan edisi: artikel di dalamnya (urutan, halaman) dan artikel siap dijadwalkan yang bisa dimasukkan.
+     Satu tombol emas saja (Terbitkan sekarang) di kartu Ringkasan edisi. Bilah Simpan halaman tampil hanya bila nomor
+     halaman berbeda dari yang tersimpan, dan browser memperingatkan bila halaman ditinggalkan sebelum disimpan. --}}
 <x-layouts.app :title="$issue->label()" :heading="$issue->label()" :back="route('journal.editorial.issues.index', $journal)" back-label="Edisi">
-    <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <x-badge :tone="$issue->statusTone()">{{ $issue->statusLabel() }}</x-badge>
-        @if ($issue->title)<span class="font-semibold text-ink">{{ $issue->title }}</span>@endif
-        @if ($issue->published_at)<span class="text-muted">{{ $issue->isPublished() ? 'Terbit '.\App\Support\Wita::format($issue->published_at) : 'Dijadwalkan '.\App\Support\Wita::date($issue->published_at) }}</span>@endif
-        @can('update', $issue)
-            <button type="button" class="font-semibold text-gold-dark hover:underline"
-                    x-on:click="$dispatch('issue-modal', @js(['mode' => 'edit', 'action' => route('journal.editorial.issues.update', [$journal, $issue]), 'volume' => (string) $issue->volume, 'number' => (string) $issue->number, 'year' => (string) $issue->year, 'title' => (string) $issue->title, 'description' => (string) $issue->description]))">Ubah data edisi</button>
-        @endcan
-    </div>
-
     @if ($issue->status === 'scheduled' && $issue->auto_publish_error)
         <x-alert type="warning" class="mb-3">Penerbitan otomatis edisi ini tertunda. {{ $issue->auto_publish_error }} Perbaiki masalahnya, edisi terbit otomatis pada pemeriksaan berikutnya, atau terbitkan manual.</x-alert>
     @endif
     @if ($errors->has('scheduled_for'))
         <x-alert type="error" class="mb-3">{{ $errors->first('scheduled_for') }}</x-alert>
     @endif
-    @canany(['schedule', 'publish', 'unschedule'], $issue)
-        <div class="mb-3" x-data="{ scheduleOpen: @js($errors->has('scheduled_for')) }">
-            <x-panel title="Penerbitan">
+
+    <div class="mb-stack" x-data="{ scheduleOpen: @js($errors->has('scheduled_for')) }">
+        <x-panel title="Ringkasan edisi">
+            @canany(['update', 'schedule', 'publish', 'unschedule'], $issue)
                 <x-slot:actions>
+                    @can('update', $issue)
+                        <x-button type="button" variant="outline" size="sm"
+                                  x-on:click="$dispatch('issue-modal', {{ \Illuminate\Support\Js::from(['mode' => 'edit', 'action' => route('journal.editorial.issues.update', [$journal, $issue]), 'volume' => (string) $issue->volume, 'number' => (string) $issue->number, 'year' => (string) $issue->year, 'title' => (string) $issue->title, 'description' => (string) $issue->description]) }})">
+                            <x-icon name="pen-line" class="h-4 w-4" /> Ubah data
+                        </x-button>
+                    @endcan
                     @can('schedule', $issue)
                         <x-button type="button" variant="outline" size="sm" x-on:click="scheduleOpen = true">Jadwalkan terbit</x-button>
+                    @endcan
+                    @can('unschedule', $issue)
+                        <form method="POST" action="{{ route('journal.editorial.issues.unschedule', [$journal, $issue]) }}" data-confirm="Batalkan jadwal terbit? Edisi kembali menjadi draf.">
+                            @csrf
+                            <x-button type="submit" variant="outline" size="sm">Batalkan jadwal</x-button>
+                        </form>
                     @endcan
                     @can('publish', $issue)
                         <form method="POST" action="{{ route('journal.editorial.issues.publish', [$journal, $issue]) }}" data-confirm="Terbitkan {{ $issue->label() }} sekarang? Semua artikelnya terbit dan tidak dapat ditarik kembali.">
@@ -29,23 +34,24 @@
                             <x-button type="submit" variant="gold" size="sm">Terbitkan sekarang</x-button>
                         </form>
                     @endcan
-                    @can('unschedule', $issue)
-                        <form method="POST" action="{{ route('journal.editorial.issues.unschedule', [$journal, $issue]) }}" data-confirm="Batalkan jadwal terbit? Edisi kembali menjadi draf.">
-                            @csrf
-                            <x-button type="submit" variant="outline" size="xs" class="py-1.5!">Batalkan jadwal</x-button>
-                        </form>
-                    @endcan
                 </x-slot:actions>
-            </x-panel>
+            @endcanany
 
-            @can('schedule', $issue)
-                <x-form-modal model="scheduleOpen" title="Jadwalkan terbit" :action="route('journal.editorial.issues.schedule', [$journal, $issue])" submit="Jadwalkan" width="max-w-md">
-                    <p class="text-sm text-muted">Edisi terbit otomatis pada tanggal yang dipilih. Semua artikelnya ikut berstatus terjadwal.</p>
-                    <x-input size="compact" type="date" name="scheduled_for" label="Tanggal terbit" required :value="old('scheduled_for')" />
-                </x-form-modal>
-            @endcan
-        </div>
-    @endcanany
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 p-panel text-sm">
+                <x-badge :tone="$issue->statusTone()">{{ $issue->statusLabel() }}</x-badge>
+                @if ($issue->title)<span class="font-semibold text-ink">{{ $issue->title }}</span>@endif
+                <span class="text-muted">{{ $articles->count() }} artikel</span>
+                @if ($issue->published_at)<span class="text-muted">{{ $issue->isPublished() ? 'Terbit '.\App\Support\Wita::format($issue->published_at) : 'Dijadwalkan '.\App\Support\Wita::date($issue->published_at) }}</span>@endif
+            </div>
+        </x-panel>
+
+        @can('schedule', $issue)
+            <x-form-modal model="scheduleOpen" title="Jadwalkan terbit" :action="route('journal.editorial.issues.schedule', [$journal, $issue])" submit="Jadwalkan" width="max-w-md">
+                <p class="text-sm text-muted">Edisi terbit otomatis pada tanggal yang dipilih. Semua artikelnya ikut berstatus terjadwal.</p>
+                <x-input size="compact" type="date" name="scheduled_for" label="Tanggal terbit" required :value="old('scheduled_for')" />
+            </x-form-modal>
+        @endcan
+    </div>
 
     @if ($errors->has('issue') || $errors->has('submission_id') || $errors->has('pages'))
         <x-alert type="error" class="mb-3">{{ $errors->first('issue') ?: ($errors->first('submission_id') ?: $errors->first('pages')) }}</x-alert>
@@ -63,72 +69,85 @@
         <x-panel title="Artikel dalam edisi" icon="layers">
             @if ($canCompose)
                 <x-slot:actions>
-                    <x-button type="button" variant="gold" size="sm" x-on:click="addOpen = true"><x-icon name="plus" class="h-4 w-4" /> Tambah artikel{{ $candidates->isNotEmpty() ? ' ('.$candidates->count().')' : '' }}</x-button>
+                    <x-button type="button" variant="outline" size="sm" x-on:click="addOpen = true"><x-icon name="plus" class="h-4 w-4" /> Tambah artikel{{ $candidates->isNotEmpty() ? ' ('.$candidates->count().')' : '' }}</x-button>
                 </x-slot:actions>
             @endif
             @if ($articles->isNotEmpty())
-                <x-table :reorderable="$canCompose">
-                    <x-slot:head>
-                        <tr>
-                            <th scope="col" class="px-3 py-2">No</th>
-                            <th scope="col" class="px-3 py-2">Artikel</th>
-                            <th scope="col" class="px-3 py-2">Halaman</th>
-                            @if ($canCompose)<th scope="col" class="px-3 py-2 text-right">Aksi</th>@endif
-                        </tr>
-                    </x-slot:head>
-                    @foreach ($articles as $article)
-                        @php $own = in_array($article->id, $conflicts, true); @endphp
-                        <tr class="bg-white" data-reorder-item data-reorder-title="{{ $article->submission->display_id }}" @if ($canCompose && ! $own) data-move-url="{{ route('journal.editorial.issues.articles.move', [$journal, $issue, $article]) }}" @endif>
-                            <td class="px-3 py-2 tabular-nums text-ink-soft">
-                                <span class="inline-flex items-center gap-2">
-                                    @if ($canCompose && ! $own)
-                                        <x-reorder-handle :label="$article->submission->display_id.' '.\Illuminate\Support\Str::limit($article->submission->display_title, 50)" />
-                                    @endif
-                                    <span data-reorder-number>{{ $loop->iteration }}</span>
-                                </span>
-                            </td>
-                            <td class="max-w-xs px-3 py-2">
-                                <p class="line-clamp-2 text-sm font-semibold text-ink" title="{{ $article->submission->display_title }}">{{ $article->submission->display_title }}</p>
-                                <p class="text-xs text-muted">{{ $article->submission->display_id }} · {{ $article->submission->author->name }}@if ($own) · Anda penulisnya, hanya EIC lain yang dapat mengaturnya @endif</p>
-                            </td>
-                            <td class="whitespace-nowrap px-3 py-2">
-                                @if ($canCompose && ! $own)
-                                    <span class="inline-flex items-center gap-1">
-                                        <input form="pages-form" name="pages[{{ $article->id }}][start]" value="{{ old('pages.'.$article->id.'.start', $article->page_start) }}" aria-label="Halaman awal {{ $article->submission->display_id }}" maxlength="20"
-                                               class="w-14 rounded-md border border-control bg-white px-2 py-1 text-sm text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
-                                        <span class="text-muted">–</span>
-                                        <input form="pages-form" name="pages[{{ $article->id }}][end]" value="{{ old('pages.'.$article->id.'.end', $article->page_end) }}" aria-label="Halaman akhir {{ $article->submission->display_id }}" maxlength="20"
-                                               class="w-14 rounded-md border border-control bg-white px-2 py-1 text-sm text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
+                @php
+                    // Nilai tersimpan tiap kolom halaman yang bisa diubah, untuk membandingkan dengan isian
+                    $savedPages = $canCompose
+                        ? $articles->reject(fn ($article) => in_array($article->id, $conflicts, true))
+                            ->flatMap(fn ($article) => ["pages[{$article->id}][start]" => $article->page_start, "pages[{$article->id}][end]" => $article->page_end])
+                            ->all()
+                        : [];
+                @endphp
+                <div @if ($canCompose) x-data="unsavedForm" x-on:input="check()" @endif>
+                    <x-table :reorderable="$canCompose">
+                        <x-slot:head>
+                            <tr>
+                                <th scope="col" class="px-3 py-2">No</th>
+                                <th scope="col" class="px-3 py-2">Artikel</th>
+                                <th scope="col" class="px-3 py-2">Halaman</th>
+                                @if ($canCompose)<th scope="col" class="px-3 py-2 text-right">Aksi</th>@endif
+                            </tr>
+                        </x-slot:head>
+                        @foreach ($articles as $article)
+                            @php $own = in_array($article->id, $conflicts, true); @endphp
+                            <tr class="bg-white" data-reorder-item data-reorder-title="{{ $article->submission->display_id }}" @if ($canCompose && ! $own) data-move-url="{{ route('journal.editorial.issues.articles.move', [$journal, $issue, $article]) }}" @endif>
+                                <td class="px-3 py-2 tabular-nums text-ink-soft">
+                                    <span class="inline-flex items-center gap-2">
+                                        @if ($canCompose && ! $own)
+                                            <x-reorder-handle :label="$article->submission->display_id.' '.\Illuminate\Support\Str::limit($article->submission->display_title, 50)" />
+                                        @endif
+                                        <span data-reorder-number>{{ $loop->iteration }}</span>
                                     </span>
-                                @else
-                                    <span class="text-sm text-ink-soft">{{ $article->page_start ? $article->page_start.($article->page_end ? '–'.$article->page_end : '') : '-' }}</span>
-                                @endif
-                            </td>
-                            @if ($canCompose)
-                                <td class="px-3 py-2">
-                                    <div class="flex items-center justify-end gap-1">
-                                        @unless ($own)
-                                            <form method="POST" action="{{ route('journal.editorial.issues.articles.destroy', [$journal, $issue, $article]) }}" data-confirm="Keluarkan artikel ini dari edisi?">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" title="Keluarkan dari edisi" aria-label="Keluarkan {{ $article->submission->display_id }}"
-                                                        class="flex h-7 w-7 items-center justify-center rounded-md border border-line-strong text-bad transition hover:bg-bad-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-bad/40"><x-icon name="x" class="h-3.5 w-3.5" /></button>
-                                            </form>
-                                        @endunless
-                                    </div>
                                 </td>
-                            @endif
-                        </tr>
-                    @endforeach
-                </x-table>
+                                <td class="max-w-xs px-3 py-2">
+                                    <p class="line-clamp-2 text-sm font-semibold text-ink" title="{{ $article->submission->display_title }}">{{ $article->submission->display_title }}</p>
+                                    <p class="text-xs text-muted">{{ $article->submission->display_id }} · {{ $article->submission->author->name }}@if ($own) · Anda penulisnya, hanya EIC lain yang dapat mengaturnya @endif</p>
+                                </td>
+                                <td class="whitespace-nowrap px-3 py-2">
+                                    @if ($canCompose && ! $own)
+                                        <span class="inline-flex items-center gap-1">
+                                            <input form="pages-form" name="pages[{{ $article->id }}][start]" value="{{ old('pages.'.$article->id.'.start', $article->page_start) }}" aria-label="Halaman awal {{ $article->submission->display_id }}" maxlength="20"
+                                                   class="w-14 rounded-md border border-control bg-white px-2 py-1 text-sm text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
+                                            <span class="text-muted">–</span>
+                                            <input form="pages-form" name="pages[{{ $article->id }}][end]" value="{{ old('pages.'.$article->id.'.end', $article->page_end) }}" aria-label="Halaman akhir {{ $article->submission->display_id }}" maxlength="20"
+                                                   class="w-14 rounded-md border border-control bg-white px-2 py-1 text-sm text-ink focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20">
+                                        </span>
+                                    @else
+                                        <span class="text-sm text-ink-soft">{{ $article->page_start ? $article->page_start.($article->page_end ? '–'.$article->page_end : '') : '-' }}</span>
+                                    @endif
+                                </td>
+                                @if ($canCompose)
+                                    <td class="px-3 py-2">
+                                        <div class="flex items-center justify-end gap-1">
+                                            @unless ($own)
+                                                <form method="POST" action="{{ route('journal.editorial.issues.articles.destroy', [$journal, $issue, $article]) }}" data-confirm="Keluarkan artikel ini dari edisi?">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" title="Keluarkan dari edisi" aria-label="Keluarkan {{ $article->submission->display_id }}"
+                                                            class="flex h-7 w-7 items-center justify-center rounded-md border border-line-strong text-bad transition hover:bg-bad-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-bad/40"><x-icon name="x" class="h-3.5 w-3.5" /></button>
+                                                </form>
+                                            @endunless
+                                        </div>
+                                    </td>
+                                @endif
+                            </tr>
+                        @endforeach
+                    </x-table>
 
-                @if ($canCompose)
-                    <form id="pages-form" method="POST" action="{{ route('journal.editorial.issues.pages.update', [$journal, $issue]) }}" class="flex items-center justify-end gap-3 border-t border-line bg-sand/40 px-3 py-2">
-                        @csrf
-                        @method('PUT')
-                        <x-button type="submit" variant="gold" size="sm">Simpan halaman</x-button>
-                    </form>
-                @endif
+                    @if ($canCompose)
+                        <form id="pages-form" x-ref="form" x-show="dirty" x-cloak method="POST" action="{{ route('journal.editorial.issues.pages.update', [$journal, $issue]) }}"
+                              data-saved="{{ json_encode((object) $savedPages) }}" class="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-warn-soft/60 px-3 py-2">
+                            @csrf
+                            @method('PUT')
+                            <p class="mr-auto text-xs font-semibold text-warn" role="status">Ada perubahan nomor halaman yang belum disimpan.</p>
+                            <x-button type="button" variant="outline" size="sm" x-on:click="reset()">Batal</x-button>
+                            <x-button type="submit" variant="primary" size="sm">Simpan halaman</x-button>
+                        </form>
+                    @endif
+                </div>
             @else
                 <x-empty-state class="m-4 py-8!" icon="layers" title="Belum ada artikel">
                     Artikel yang sudah siap dijadwalkan akan tersedia untuk dimasukkan ke edisi ini.

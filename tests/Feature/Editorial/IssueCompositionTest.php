@@ -11,6 +11,7 @@ use App\Models\ProductionProof;
 use App\Models\Submission;
 use App\Models\SubmissionAuthor;
 use App\Support\ProductionPanel;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->journal = Journal::factory()->create();
@@ -229,6 +230,32 @@ it('menampilkan pegangan seret di daftar artikel edisi', function () {
         ->assertSee('reorderList()', false)
         ->assertSee('data-reorder-handle', false)
         ->assertDontSee('name="direction"', false);
+});
+
+it('menyiapkan bilah simpan halaman yang membandingkan isian dengan nilai tersimpan', function () {
+    $article = IssueArticle::factory()->create(['issue_id' => $this->issue->id, 'sequence' => 1, 'submission_id' => readyArticle($this)->id, 'page_start' => '1', 'page_end' => null]);
+
+    $this->actingAs($this->eic)->get(route('journal.editorial.issues.show', [$this->journal, $this->issue]))
+        ->assertOk()
+        ->assertSee('x-data="unsavedForm"', false)
+        ->assertSee('x-show="dirty" x-cloak', false)
+        ->assertSee('data-saved="'.e(json_encode(["pages[{$article->id}][start]" => '1', "pages[{$article->id}][end]" => null])).'"', false);
+});
+
+it('menempatkan aksi edisi di kartu Ringkasan edisi dengan satu tombol emas', function () {
+    IssueArticle::factory()->create(['issue_id' => $this->issue->id, 'sequence' => 1, 'submission_id' => readyArticle($this)->id]);
+
+    $html = $this->actingAs($this->eic)->get(route('journal.editorial.issues.show', [$this->journal, $this->issue]))
+        ->assertSeeInOrder(['Ringkasan edisi', 'Ubah data', 'Jadwalkan terbit', 'Terbitkan sekarang', 'Artikel dalam edisi', 'Tambah artikel', 'Simpan halaman'])
+        ->assertDontSee('>Penerbitan<', false)
+        ->getContent();
+
+    $main   = Str::betweenFirst($html, '<main', '</main>');
+    $before = Str::before($main, 'role="dialog"');
+
+    expect(substr_count($before, 'bg-gold text-ink shadow-btn-gold'))->toBe(1)
+        ->and($main)->not->toContain('@js(')
+        ->and($main)->toContain("\$dispatch('issue-modal', JSON.parse(");
 });
 
 it('menyimpan halaman awal dan akhir', function () {

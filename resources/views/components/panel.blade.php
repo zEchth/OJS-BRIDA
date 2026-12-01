@@ -24,7 +24,7 @@
             @endif
 
             @isset($actions)
-                <div class="ml-auto flex shrink-0 flex-wrap items-center gap-2">{{ $actions }}</div>
+                <div class="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2">{{ $actions }}</div>
             @endisset
         </header>
     @endif

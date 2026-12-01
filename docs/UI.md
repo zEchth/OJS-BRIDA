@@ -190,6 +190,8 @@ Di langkah **Masukkan Metadata**, mengubah daftar penulis memuat ulang halaman t
 
 **Periksa revisi (Section Editor).** Kartunya hanya menyebut revisi yang menunggu (nomor, tingkat, waktu kirim) dengan tombol **Lihat revisi & komentar** menuju tab ronde; balasan author dan berkas dibaca di kartu "Revisi naskah" di sana. Bila revisi diminta sebelum ada ronde review, kartu itu tidak ada, sehingga balasan utuh dan berkas tampil di kartu Periksa revisi.
 
+**Detail edisi (EIC).** Kartu "Ringkasan edisi" (status, judul, jumlah artikel, tanggal) dengan tombol Ubah data, Jadwalkan terbit atau Batalkan jadwal (garis tepi), dan **Terbitkan sekarang** sebagai satu-satunya tombol emas. Tambah artikel bergaya garis tepi. Bilah **Simpan halaman** (navy, latar `warn-soft`) tampil hanya bila nomor halaman berbeda dari yang tersimpan (`x-data="unsavedForm"` + `data-saved`), dengan Batal dan peringatan browser bila halaman ditinggalkan.
+
 **Balasan author di halaman reviewer.** Pada ronde ulang, panel "Balasan author" berada di bawah daftar berkas dan di atas kartu review (dibaca sebelum menilai); tingginya dibatasi dan bisa digulir.
 
 **Metadata di halaman reviewer.** Satu kartu "Metadata" selebar halaman, bergaya sama dengan sisi editorial: kelompok Seksi, Jenis naskah, Tenggat review, lalu Judul, Subjudul, Abstrak, Kata kunci. Tanpa data author dan komentar untuk editor (double blind).
