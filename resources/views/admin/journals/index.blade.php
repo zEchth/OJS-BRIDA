@@ -1,12 +1,6 @@
 {{-- admin/journals/index.blade.php --}}
 
 <x-layouts.app title="Direktori Jurnal Global" heading="Direktori Jurnal Global">
-    <x-slot:actions>
-        <x-button variant="gold" size="sm" :href="route('admin.journals.create')">
-            <x-icon name="plus" class="h-4 w-4" /> Tambah Jurnal Baru
-        </x-button>
-    </x-slot:actions>
-
     <x-stat-grid :stats="$stats" />
 
     @php
@@ -41,7 +35,8 @@
         {{-- Pencarian dan filter --}}
         <form method="GET" data-auto-submit action="{{ route('admin.journals.index') }}" class="space-y-3">
             <div class="flex flex-wrap items-center gap-3">
-                <x-search-field size="compact" class="min-w-0 flex-1 border-line-strong!" placeholder="Cari nama jurnal, editor, atau nomor ISSN..." />
+                <x-search-field size="compact" class="min-w-0 flex-1 basis-64 border-line-strong!" placeholder="Cari nama jurnal, editor, atau nomor ISSN..." />
+                <x-button variant="gold" size="sm" class="w-full sm:w-auto" :href="route('admin.journals.create')"><x-icon name="plus" class="h-4 w-4" /> Tambah Jurnal Baru</x-button>
             </div>
 
             <div class="flex flex-wrap items-center gap-3">

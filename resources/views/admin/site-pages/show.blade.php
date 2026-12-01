@@ -1,14 +1,14 @@
 {{-- admin/site-pages/show.blade.php -- Detail halaman portal (hanya baca). Isi diubah lewat tombol Edit (panel samping). --}}
 @php $isActive = session()->hasOldInput() ? (bool) old('is_active') : (bool) $page->is_active; @endphp
 <x-layouts.app :title="$page->title" heading="Halaman Portal" :back="route('admin.site-pages.index')" back-label="daftar halaman portal">
-    <x-slot:actions>
-        <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-edit')">
-            <x-icon name="pen-line" class="h-4 w-4" /> Edit
-        </x-button>
-    </x-slot:actions>
-
-    <div class="space-y-stack" x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }" x-on:open-edit.window="editOpen = true">
+    <div class="space-y-stack" x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }">
         <x-panel title="Isi halaman">
+            <x-slot:actions>
+                <x-button type="button" variant="gold" size="sm" x-on:click="editOpen = true">
+                    <x-icon name="pen-line" class="h-4 w-4" /> Edit
+                </x-button>
+            </x-slot:actions>
+
             <dl class="grid gap-5 p-panel sm:grid-cols-2">
                 <x-detail-item label="Judul halaman" :value="$page->title" />
                 <x-detail-item label="Alamat halaman" :value="'/'.$page->slug" />

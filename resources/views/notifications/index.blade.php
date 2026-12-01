@@ -1,19 +1,19 @@
 <x-layouts.app title="Notifikasi" heading="Notifikasi">
-    <x-slot:actions>
-        @if ($unreadCount > 0)
-            <form method="POST" action="{{ route('notifications.read') }}">
-                @csrf
-                <x-button type="submit" size="sm">Tandai semua dibaca</x-button>
-            </form>
-        @endif
-    </x-slot:actions>
-
     @if ($notifications->isEmpty())
         <x-empty-state title="Belum ada notifikasi" icon="bell">
             Pemberitahuan tentang naskah, review, dan tenggat akan muncul di sini.
         </x-empty-state>
     @else
-        <x-panel>
+        <x-panel title="Semua notifikasi">
+            <x-slot:actions>
+                @if ($unreadCount > 0)
+                    <form method="POST" action="{{ route('notifications.read') }}">
+                        @csrf
+                        <x-button type="submit" variant="outline" size="sm"><x-icon name="check" class="h-4 w-4" /> Tandai semua dibaca</x-button>
+                    </form>
+                @endif
+            </x-slot:actions>
+
             @foreach ($notifications as $n)
                 @php $link = \App\Support\NotificationLink::for($n, auth()->user()); @endphp
                 <div class="flex items-start gap-4 border-b border-line px-5 py-4 last:border-b-0 {{ $n->is_read ? '' : 'bg-gold-soft/40' }}">

@@ -1,9 +1,5 @@
 {{-- manage/members.blade.php --}}
 <x-layouts.app title="Pengguna & Peran" heading="Pengguna & Peran">
-    <x-slot:actions>
-        <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-add-member')">Tambah pengguna</x-button>
-    </x-slot:actions>
-
     @if ($pendingCount > 0 && request('status') !== 'pending')
         <x-alert type="warning" title="Ada permintaan peran yang menunggu" class="mb-6">
             Ada <strong>{{ $pendingCount }}</strong> permintaan peran yang menunggu persetujuan Anda.
@@ -25,6 +21,7 @@
         @if ($hasFilter)
             <x-button variant="ghost" size="sm" :href="route('journal.manage.members.index', $journal)">Reset</x-button>
         @endif
+        <x-button type="button" variant="gold" size="sm" class="w-full sm:ml-auto sm:w-auto" x-on:click="$dispatch('open-add-member')"><x-icon name="plus" class="h-4 w-4" /> Tambah pengguna</x-button>
     </form>
 
     <x-panel class="mt-4">

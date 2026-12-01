@@ -8,10 +8,6 @@
     ]));
 @endphp
 <x-layouts.app title="Naskah" heading="Naskah">
-    <x-slot:actions>
-        <x-button variant="gold" size="sm" :href="route('wizard.create')">Kirim Naskah</x-button>
-    </x-slot:actions>
-
     <x-stat-grid :stats="$stats" />
 
     <form method="GET" data-auto-submit action="{{ route('submissions.index') }}" class="mt-6 mb-4 flex flex-wrap items-end gap-3">
@@ -22,6 +18,7 @@
         <div class="w-full sm:w-52">
             <x-select name="status" size="compact" aria-label="Status" :options="$statusOptions" :value="$status" placeholder="Semua status" />
         </div>
+        <x-button variant="gold" size="sm" class="w-full sm:ml-auto sm:w-auto" :href="route('wizard.create')"><x-icon name="plus" class="h-4 w-4" /> Kirim Naskah</x-button>
     </form>
 
     <x-panel>

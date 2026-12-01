@@ -1,7 +1,8 @@
 {{-- components/layouts/app.blade.php (dasbor: sidebar navy + header sticky)
      Props : title, heading (judul header), back (alamat halaman sebelumnya; bila diisi tampil tombol ikon panah di kiri judul),
              backLabel (nama halaman tujuan untuk tooltip dan pembaca layar: "Kembali ke ...")
-     Slot  : default, actions (tombol tindakan di kanan header, sebelum lonceng notifikasi dan menu profil) --}}
+     Slot  : default. Header hanya berisi navigasi: tombol kembali, judul, lonceng notifikasi, dan menu profil. Tombol
+             tindakan halaman ditaruh di isi halaman, dekat data yang diubahnya (kepala kartu atau baris pencarian) --}}
 
 @props(['title' => null, 'heading' => null, 'back' => null, 'backLabel' => null])
 
@@ -97,8 +98,7 @@
 
     {{-- Area konten --}}
     <div class="transition-[padding] duration-300 ease-out lg:pl-64 lg:sidebar-collapsed:pl-18">
-        {{-- Di ponsel tombol tindakan halaman turun ke baris sendiri agar judul tidak terdesak lonceng dan avatar --}}
-        <header class="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b border-line bg-cream/85 px-4 py-3.5 backdrop-blur-md transition-shadow duration-300 sm:gap-4 sm:px-6 sm:py-4"
+        <header class="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-cream/85 px-4 py-3.5 backdrop-blur-md transition-shadow duration-300 sm:gap-4 sm:px-6 sm:py-4"
                 :class="scrolled && 'shadow-header'">
             <button type="button" class="rounded-md p-2 text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 lg:hidden" @click="sidebar = true" aria-label="Buka menu">
                 <x-icon name="menu" />
@@ -119,10 +119,6 @@
                     </p>
                 @endif
             </div>
-
-            @isset($actions)
-                <div class="order-last flex w-full justify-end sm:order-none sm:w-auto sm:shrink-0">{{ $actions }}</div>
-            @endisset
 
             <div class="flex shrink-0 items-center gap-1 sm:gap-2">
                 <x-header-notifications />

@@ -7,15 +7,12 @@
     ]));
 @endphp
 <x-layouts.app title="Edisi" heading="Edisi">
-    <x-slot:actions>
-        <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('issue-modal', { mode: 'new' })"><x-icon name="plus" class="h-4 w-4" /> Edisi baru</x-button>
-    </x-slot:actions>
-
     <form method="GET" data-auto-submit action="{{ route('journal.editorial.issues.index', $journal) }}" class="mb-4 flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari volume, nomor, atau judul..." />
         <div class="w-full sm:w-48">
             <x-select size="compact" name="status" aria-label="Status" class="border-line-strong!" :options="$statuses" :value="$status" placeholder="Semua (tanpa arsip)" />
         </div>
+        <x-button type="button" variant="gold" size="sm" class="w-full sm:ml-auto sm:w-auto" x-on:click="$dispatch('issue-modal', { mode: 'new' })"><x-icon name="plus" class="h-4 w-4" /> Edisi baru</x-button>
     </form>
 
     <x-panel>

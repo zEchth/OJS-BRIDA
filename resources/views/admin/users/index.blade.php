@@ -1,11 +1,5 @@
 {{-- admin/users/index.blade.php --}}
 <x-layouts.app title="Pengguna" heading="Pengguna">
-    <x-slot:actions>
-        <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-add-user')">
-            <x-icon name="plus" class="h-4 w-4" /> Tambah Pengguna
-        </x-button>
-    </x-slot:actions>
-
     @php
         $statusLabels = ['active' => 'Aktif', 'inactive' => 'Nonaktif'];
 
@@ -29,7 +23,10 @@
     @endphp
 
     <form method="GET" data-auto-submit action="{{ route('admin.users.index') }}" class="space-y-3">
-        <x-search-field size="compact" class="border-line-strong!" placeholder="Cari nama, email, atau afiliasi..." />
+        <div class="flex flex-wrap items-center gap-3">
+            <x-search-field size="compact" class="min-w-0 flex-1 basis-64 border-line-strong!" placeholder="Cari nama, email, atau afiliasi..." />
+            <x-button type="button" variant="gold" size="sm" class="w-full sm:w-auto" x-on:click="$dispatch('open-add-user')"><x-icon name="plus" class="h-4 w-4" /> Tambah Pengguna</x-button>
+        </div>
 
         <div class="flex flex-wrap items-center gap-3">
             <div class="w-full min-w-40 sm:w-auto sm:flex-1">
