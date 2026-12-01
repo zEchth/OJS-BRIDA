@@ -98,7 +98,8 @@
 
     {{-- Area konten --}}
     <div class="transition-[padding] duration-300 ease-out lg:pl-64 lg:sidebar-collapsed:pl-18">
-        {{-- Tinggi tetap h-18: bilah berkas naskah menempel tepat di bawahnya (top-18) --}}
+        {{-- Tinggi tetap h-18: bilah berkas naskah menempel tepat di bawahnya (top-18). Di ponsel judul boleh dua baris
+             (text-lg) dan tetap muat di tinggi itu bersama nama jurnal; mulai sm satu baris. --}}
         <header class="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-cream/85 px-4 h-18 backdrop-blur-md transition-shadow duration-300 sm:gap-4 sm:px-6"
                 :class="scrolled && 'shadow-header'">
             <button type="button" class="rounded-md p-2 text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 lg:hidden" @click="sidebar = true" aria-label="Buka menu">
@@ -112,7 +113,7 @@
             @endif
 
             <div class="min-w-0 flex-1">
-                <h1 class="truncate text-xl font-bold tracking-tight sm:text-2xl">{{ $heading ?? $title }}</h1>
+                <h1 class="font-bold tracking-tight wrap-anywhere max-sm:line-clamp-2 max-sm:text-lg max-sm:leading-tight sm:truncate sm:text-2xl">{{ $heading ?? $title }}</h1>
                 @if ($activeAssignment?->journal && $activeAssignment->role->slug !== 'author')
                     <p class="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
                         <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>

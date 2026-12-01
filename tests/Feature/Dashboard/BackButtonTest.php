@@ -40,3 +40,11 @@ it('menjaga tombol kembali halaman dasbor hanya lewat prop back, bukan di slot a
     expect($pages->filter(fn ($file) => str_contains($file->getContents(), 'back-label='))->count())->toBe(9)
         ->and($offenders->map->getRelativePathname()->values()->all())->toBe([]);
 });
+
+it('membiarkan judul header turun ke dua baris di ponsel tanpa mengubah tinggi header', function () {
+    $author = userWithRole(RoleSlug::Author, Journal::factory()->create());
+
+    $header = Str::betweenFirst($this->actingAs($author)->get(route('submissions.index'))->assertOk()->getContent(), '<header', '</header>');
+
+    expect($header)->toContain('h-18')->toContain('max-sm:line-clamp-2')->toContain('sm:truncate');
+});
