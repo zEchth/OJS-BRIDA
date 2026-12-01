@@ -22,30 +22,33 @@
         $hasQuery    = $filterCount > 0 || request()->filled('q');
     @endphp
 
-    <form method="GET" data-auto-submit action="{{ route('admin.users.index') }}" class="space-y-3">
-        <div class="flex flex-wrap items-center gap-3">
-            <x-search-field size="compact" class="min-w-0 flex-1 basis-64 border-line-strong!" placeholder="Cari nama, email, atau afiliasi..." />
-            <x-button type="button" variant="gold" size="sm" class="w-full sm:w-auto" x-on:click="$dispatch('open-add-user')"><x-icon name="plus" class="h-4 w-4" /> Tambah Pengguna</x-button>
-        </div>
+    <x-panel title="Daftar pengguna">
+        <x-slot:actions>
+            <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-add-user')"><x-icon name="plus" class="h-4 w-4" /> Tambah Pengguna</x-button>
+        </x-slot:actions>
 
-        <div class="flex flex-wrap items-center gap-3">
-            <div class="w-full min-w-40 sm:w-auto sm:flex-1">
-                <x-select size="compact" name="role" aria-label="Peran" standalone class="border-line-strong!" :value="request('role')" placeholder="Semua peran" :options="$roleOptions" />
-            </div>
-            <div class="w-full min-w-40 sm:w-auto sm:flex-1">
-                <x-select size="compact" name="journal" aria-label="Jurnal" standalone class="border-line-strong!" :value="request('journal')" placeholder="Semua jurnal" :options="$journalOptions" />
-            </div>
-            <div class="w-full min-w-40 sm:w-auto sm:flex-1">
-                <x-select size="compact" name="status" aria-label="Status akun" standalone class="border-line-strong!" :value="request('status')" placeholder="Semua status"
-                          :options="['active' => 'Aktif', 'inactive' => 'Nonaktif']" />
-            </div>
-            <x-filter-toggle name="pending" label="Permintaan pending" :checked="request()->boolean('pending')" />
-        </div>
-    </form>
+        <x-table-toolbar>
+            <form method="GET" data-auto-submit action="{{ route('admin.users.index') }}" class="space-y-3">
+                <x-search-field size="compact" class="border-line-strong!" placeholder="Cari nama, email, atau afiliasi..." />
 
-    <x-filter-chips :chips="$chips" :clear-url="route('admin.users.index', array_filter(['q' => request('q')]))" class="mt-3" />
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="w-full min-w-40 sm:w-auto sm:flex-1">
+                        <x-select size="compact" name="role" aria-label="Peran" standalone class="border-line-strong!" :value="request('role')" placeholder="Semua peran" :options="$roleOptions" />
+                    </div>
+                    <div class="w-full min-w-40 sm:w-auto sm:flex-1">
+                        <x-select size="compact" name="journal" aria-label="Jurnal" standalone class="border-line-strong!" :value="request('journal')" placeholder="Semua jurnal" :options="$journalOptions" />
+                    </div>
+                    <div class="w-full min-w-40 sm:w-auto sm:flex-1">
+                        <x-select size="compact" name="status" aria-label="Status akun" standalone class="border-line-strong!" :value="request('status')" placeholder="Semua status"
+                                  :options="['active' => 'Aktif', 'inactive' => 'Nonaktif']" />
+                    </div>
+                    <x-filter-toggle name="pending" label="Permintaan pending" :checked="request()->boolean('pending')" />
+                </div>
+            </form>
 
-    <x-panel class="mt-4">
+            <x-filter-chips :chips="$chips" :clear-url="route('admin.users.index', array_filter(['q' => request('q')]))" class="mt-3" />
+        </x-table-toolbar>
+
         @if ($users->isEmpty())
             <div class="p-5">
                 @if ($hasQuery)

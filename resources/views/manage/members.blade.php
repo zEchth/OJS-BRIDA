@@ -9,22 +9,27 @@
 
     @php $hasFilter = request()->filled('q') || request()->filled('role') || request()->filled('status'); @endphp
 
-    <form method="GET" data-auto-submit action="{{ route('journal.manage.members.index', $journal) }}" class="flex flex-wrap items-end gap-3">
-        <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari nama, email, atau afiliasi..." />
-        <div class="w-full sm:w-48">
-            <x-select size="compact" name="role" aria-label="Peran" standalone class="border-line-strong!" :value="request('role')" placeholder="Semua peran" :options="$filterRoles" />
-        </div>
-        <div class="w-full sm:w-52">
-            <x-select size="compact" name="status" aria-label="Status" standalone class="border-line-strong!" :value="request('status')" placeholder="Semua status"
-                      :options="['pending' => 'Menunggu persetujuan', 'active' => 'Aktif', 'inactive' => 'Nonaktif']" />
-        </div>
-        @if ($hasFilter)
-            <x-button variant="ghost" size="sm" :href="route('journal.manage.members.index', $journal)">Reset</x-button>
-        @endif
-        <x-button type="button" variant="gold" size="sm" class="w-full sm:ml-auto sm:w-auto" x-on:click="$dispatch('open-add-member')"><x-icon name="plus" class="h-4 w-4" /> Tambah pengguna</x-button>
-    </form>
+    <x-panel title="Daftar pengguna">
+        <x-slot:actions>
+            <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-add-member')"><x-icon name="plus" class="h-4 w-4" /> Tambah pengguna</x-button>
+        </x-slot:actions>
 
-    <x-panel class="mt-4">
+        <x-table-toolbar>
+            <form method="GET" data-auto-submit action="{{ route('journal.manage.members.index', $journal) }}" class="flex flex-wrap items-end gap-3">
+                <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari nama, email, atau afiliasi..." />
+                <div class="w-full sm:w-48">
+                    <x-select size="compact" name="role" aria-label="Peran" standalone class="border-line-strong!" :value="request('role')" placeholder="Semua peran" :options="$filterRoles" />
+                </div>
+                <div class="w-full sm:w-52">
+                    <x-select size="compact" name="status" aria-label="Status" standalone class="border-line-strong!" :value="request('status')" placeholder="Semua status"
+                              :options="['pending' => 'Menunggu persetujuan', 'active' => 'Aktif', 'inactive' => 'Nonaktif']" />
+                </div>
+                @if ($hasFilter)
+                    <x-button variant="ghost" size="sm" :href="route('journal.manage.members.index', $journal)">Reset</x-button>
+                @endif
+            </form>
+        </x-table-toolbar>
+
         @if ($members->isEmpty())
             <div class="p-5">
                 @if ($hasFilter)

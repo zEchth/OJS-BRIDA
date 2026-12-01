@@ -9,17 +9,17 @@
 <x-layouts.app title="Naskah" heading="Naskah">
     <x-section-editor-submission-tabs :journal="$journal" :active="$filter === 'production' ? 'production' : 'all'" :stats="$stats" />
 
-    <form method="GET" data-auto-submit action="{{ route('journal.editorial.assigned.index', $journal) }}" class="mb-4 flex flex-wrap items-end gap-3">
-        <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
-        <div class="w-full sm:w-52">
-            <x-select size="compact" name="filter" aria-label="Filter" class="border-line-strong!" :options="$filters" :value="$filter" placeholder="Semua naskah" />
-        </div>
-    </form>
+    <x-panel title="Naskah ditugaskan">
+        <x-table-toolbar>
+            <form method="GET" data-auto-submit action="{{ route('journal.editorial.assigned.index', $journal) }}" class="flex flex-wrap items-end gap-3">
+                <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
+                <div class="w-full sm:w-52">
+                    <x-select size="compact" name="filter" aria-label="Filter" class="border-line-strong!" :options="$filters" :value="$filter" placeholder="Semua naskah" />
+                </div>
+            </form>
 
-    <x-panel>
-        @if (count($chips) > 0)
-            <x-filter-chips :chips="$chips" :clear-url="route('journal.editorial.assigned.index', $journal)" class="border-b border-line px-5 py-3" />
-        @endif
+            <x-filter-chips :chips="$chips" :clear-url="route('journal.editorial.assigned.index', $journal)" class="mt-3" />
+        </x-table-toolbar>
 
         @if ($submissions->isEmpty())
             <div class="p-5">

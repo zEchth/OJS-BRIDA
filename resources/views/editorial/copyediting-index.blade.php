@@ -3,11 +3,13 @@
     <x-section-editor-submission-tabs :journal="$journal" active="copyediting" yield-to-eic />
     <x-eic-submission-tabs :journal="$journal" active="copyediting" />
 
-    <form method="GET" data-auto-submit action="{{ route('journal.editorial.copyediting.index', $journal) }}" class="mb-4 flex flex-wrap items-end gap-3">
-        <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
-    </form>
+    <x-panel title="Naskah copyediting">
+        <x-table-toolbar>
+            <form method="GET" data-auto-submit action="{{ route('journal.editorial.copyediting.index', $journal) }}" class="flex flex-wrap items-end gap-3">
+                <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
+            </form>
+        </x-table-toolbar>
 
-    <x-panel>
         @if ($submissions->isEmpty())
             <div class="p-5">
                 @if ($search !== '')

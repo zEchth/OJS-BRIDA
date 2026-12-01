@@ -10,21 +10,24 @@
 <x-layouts.app title="Naskah" heading="Naskah">
     <x-stat-grid :stats="$stats" />
 
-    <form method="GET" data-auto-submit action="{{ route('submissions.index') }}" class="mt-6 mb-4 flex flex-wrap items-end gap-3">
-        <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
-        <div class="w-full sm:w-72">
-            <x-select name="jurnal" size="compact" aria-label="Jurnal" :options="$journals" :value="$journal?->slug" placeholder="Semua jurnal" />
-        </div>
-        <div class="w-full sm:w-52">
-            <x-select name="status" size="compact" aria-label="Status" :options="$statusOptions" :value="$status" placeholder="Semua status" />
-        </div>
-        <x-button variant="gold" size="sm" class="w-full sm:ml-auto sm:w-auto" :href="route('wizard.create')"><x-icon name="plus" class="h-4 w-4" /> Kirim Naskah</x-button>
-    </form>
+    <x-panel title="Daftar naskah" class="mt-6">
+        <x-slot:actions>
+            <x-button variant="gold" size="sm" :href="route('wizard.create')"><x-icon name="plus" class="h-4 w-4" /> Kirim Naskah</x-button>
+        </x-slot:actions>
 
-    <x-panel>
-        @if (count($chips) > 0)
-            <x-filter-chips :chips="$chips" :clear-url="route('submissions.index')" class="border-b border-line px-5 py-3" />
-        @endif
+        <x-table-toolbar>
+            <form method="GET" data-auto-submit action="{{ route('submissions.index') }}" class="flex flex-wrap items-end gap-3">
+                <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
+                <div class="w-full sm:w-72">
+                    <x-select name="jurnal" size="compact" aria-label="Jurnal" :options="$journals" :value="$journal?->slug" placeholder="Semua jurnal" />
+                </div>
+                <div class="w-full sm:w-52">
+                    <x-select name="status" size="compact" aria-label="Status" :options="$statusOptions" :value="$status" placeholder="Semua status" />
+                </div>
+            </form>
+
+            <x-filter-chips :chips="$chips" :clear-url="route('submissions.index')" class="mt-3" />
+        </x-table-toolbar>
 
         @if ($submissions->isEmpty())
             <div class="p-5">

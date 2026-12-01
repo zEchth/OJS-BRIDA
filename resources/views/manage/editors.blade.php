@@ -6,14 +6,16 @@
         <x-alert type="error" class="mb-6">{{ $errors->first('section_editor_id') }}</x-alert>
     @endif
 
-    <form method="GET" data-auto-submit action="{{ route('journal.manage.editors.index', $journal) }}" class="flex flex-wrap items-end gap-3">
-        <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul naskah..." />
-        @if (request()->filled('q'))
-            <x-button variant="ghost" size="sm" :href="route('journal.manage.editors.index', $journal)">Reset</x-button>
-        @endif
-    </form>
+    <x-panel title="Penugasan Section Editor">
+        <x-table-toolbar>
+            <form method="GET" data-auto-submit action="{{ route('journal.manage.editors.index', $journal) }}" class="flex flex-wrap items-end gap-3">
+                <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul naskah..." />
+                @if (request()->filled('q'))
+                    <x-button variant="ghost" size="sm" :href="route('journal.manage.editors.index', $journal)">Reset</x-button>
+                @endif
+            </form>
+        </x-table-toolbar>
 
-    <x-panel class="mt-4">
         @if ($submissions->isEmpty())
             <div class="p-5">
                 <x-empty-state :title="request()->filled('q') ? 'Tidak ada naskah yang sesuai' : 'Belum ada naskah berjalan'">
@@ -63,8 +65,10 @@
                     </tr>
                 @endforeach
             </x-table>
+
+            @if ($submissions->hasPages())
+                <div class="border-t border-line px-5 py-3">{{ $submissions->links() }}</div>
+            @endif
         @endif
     </x-panel>
-
-    <div class="mt-4">{{ $submissions->links() }}</div>
 </x-layouts.app>

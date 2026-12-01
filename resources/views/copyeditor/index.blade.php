@@ -15,21 +15,21 @@
 <x-layouts.app :title="$filter === 'completed' ? 'Selesai' : 'Penugasan'" heading="Copyediting">
     <x-copy-editor-tabs :journal="$journal" :active="$filter === 'completed' ? 'completed' : 'tasks'" :stats="$stats" />
 
-    <form method="GET" data-auto-submit action="{{ route('journal.copyediting.index', $journal) }}" class="mb-4 flex flex-wrap items-end gap-3">
-        <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
-        @if ($onCompletedTab)
-            <input type="hidden" name="filter" value="completed">
-        @else
-            <div class="w-full sm:w-48">
-                <x-select size="compact" name="filter" aria-label="Filter" class="border-line-strong!" :options="array_diff_key($filters, ['completed' => true])" :value="$filter" placeholder="Semua yang berjalan" />
-            </div>
-        @endif
-    </form>
+    <x-panel title="{{ $onCompletedTab ? 'Tugas selesai' : 'Tugas copyediting' }}">
+        <x-table-toolbar>
+            <form method="GET" data-auto-submit action="{{ route('journal.copyediting.index', $journal) }}" class="flex flex-wrap items-end gap-3">
+                <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
+                @if ($onCompletedTab)
+                    <input type="hidden" name="filter" value="completed">
+                @else
+                    <div class="w-full sm:w-48">
+                        <x-select size="compact" name="filter" aria-label="Filter" class="border-line-strong!" :options="array_diff_key($filters, ['completed' => true])" :value="$filter" placeholder="Semua yang berjalan" />
+                    </div>
+                @endif
+            </form>
 
-    <x-panel>
-        @if (count($chips) > 0)
-            <x-filter-chips :chips="$chips" :clear-url="$tabUrl" class="border-b border-line px-4 py-2" />
-        @endif
+            <x-filter-chips :chips="$chips" :clear-url="$tabUrl" class="mt-3" />
+        </x-table-toolbar>
 
         @if ($tasks->isEmpty())
             <div class="p-5">
