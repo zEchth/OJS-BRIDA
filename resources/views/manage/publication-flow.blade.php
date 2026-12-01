@@ -1,4 +1,4 @@
-<x-layouts.app title="Alur Publikasi" heading="Atur Jurnal">
+<x-layouts.app title="Alur Publikasi" heading="Pengiriman Naskah">
     <x-content-tabs :journal="$journal" active="flow" />
 
     @php

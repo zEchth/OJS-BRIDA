@@ -1,4 +1,4 @@
-<x-layouts.app title="Tim Editorial" heading="Atur Jurnal">
+<x-layouts.app title="Tim Editorial" heading="Situs Publik">
     @php
         $iconBtn = 'inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand hover:text-ink disabled:opacity-40';
         $roleMap = $roles->mapWithKeys(fn ($role) => [(string) $role->id => [

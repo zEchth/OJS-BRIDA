@@ -1,7 +1,7 @@
 {{-- manage/links.blade.php
-     Atur Jurnal > Sidebar: logo bertautan "Diindeks oleh" dan "Tools" di sidebar publik jurnal.
+     Profil Jurnal > Sidebar: logo bertautan "Diindeks oleh" dan "Tools" di sidebar publik jurnal.
      Tambah dan ubah lewat panel samping; urutan per kelompok lewat pegangan seret (atau panah atas/bawah pada pegangan). --}}
-<x-layouts.app title="Sidebar" heading="Atur Jurnal">
+<x-layouts.app title="Sidebar" heading="Situs Publik">
     @php
         $iconBtn = 'inline-flex h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-md border border-line-strong bg-white text-ink-soft transition hover:bg-sand hover:text-ink disabled:opacity-40';
         $hints   = [

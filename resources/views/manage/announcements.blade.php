@@ -1,4 +1,4 @@
-<x-layouts.app title="Pengumuman" heading="Atur Jurnal">
+<x-layouts.app title="Pengumuman" heading="Situs Publik">
     @php
         $toLocal = fn ($moment) => $moment?->copy()->setTimezone(\App\Support\Wita::TIMEZONE)->format('Y-m-d\TH:i');
         $blank   = ['title' => '', 'status' => 'draft', 'is_pinned' => false, 'published_at' => '', 'expires_at' => '', 'has_cover' => false, 'cover_name' => ''];

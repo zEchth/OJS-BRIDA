@@ -126,7 +126,7 @@ class IssueController extends Controller
         $response = $this->backToShow($journal, $issue)->with('status', "{$issue->label()} diterbitkan.");
 
         if (! $crossref->isConfigured($journal)) {
-            $response->with('warning', 'Prefix atau kredensial Crossref jurnal belum lengkap, sehingga DOI tidak didaftarkan. Admin Jurnal dapat melengkapinya di tab Crossref & DOI pada Atur Jurnal.');
+            $response->with('warning', 'Prefix atau kredensial Crossref jurnal belum lengkap, sehingga DOI tidak didaftarkan. Admin Jurnal dapat melengkapinya di menu Profil Jurnal, tab Crossref & DOI.');
         }
 
         return $response;

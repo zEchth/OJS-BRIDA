@@ -1,4 +1,4 @@
-{{-- manage/settings.blade.php -- Atur Jurnal, tab Umum: detail hanya baca dalam satu kartu "Pengaturan umum" yang dibagi per
+{{-- manage/settings.blade.php -- Profil Jurnal, tab Umum: detail hanya baca dalam satu kartu "Pengaturan umum" yang dibagi per
      bagian dengan garis; perubahan lewat tombol Edit di kepala kartu (panel samping). --}}
 @php
     $hasOld       = session()->hasOldInput();
@@ -12,7 +12,7 @@
     $heading      = 'px-panel pt-4 text-sm font-bold text-ink';
 @endphp
 
-<x-layouts.app title="Atur Jurnal" heading="Atur Jurnal">
+<x-layouts.app title="Profil Jurnal" heading="Profil Jurnal">
     <x-accreditation-alert :journal="$journal" class="mb-6" />
 
     @if (! $journal->isActive())

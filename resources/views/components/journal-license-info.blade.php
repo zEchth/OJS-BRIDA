@@ -1,5 +1,5 @@
 {{-- components/journal-license-info.blade.php
-     Tampilan hanya baca lisensi artikel dan pemegang hak cipta jurnal. Dipakai di panel Kebijakan pada Atur Jurnal dan
+     Tampilan hanya baca lisensi artikel dan pemegang hak cipta jurnal. Dipakai di panel Kebijakan pada Profil Jurnal dan
      detail jurnal Admin Sistem.
      Props : journal. --}}
 @props(['journal'])

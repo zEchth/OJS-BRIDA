@@ -10,7 +10,7 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    /** Tidak ada lagi dasbor per peran: setiap peran dialihkan ke halaman kerja utamanya, tempat kartu ringkasan berada (Author dan Section Editor: Naskah, EIC: Screening, Reviewer: Undangan, Copy Editor: Penugasan, Admin Jurnal: Atur Jurnal, Admin Sistem: Jurnal). Hanya pengguna tanpa peran aktif yang melihat halaman kosong. */
+    /** Tidak ada lagi dasbor per peran: setiap peran dialihkan ke halaman kerja utamanya, tempat kartu ringkasan berada (Author dan Section Editor: Naskah, EIC: Screening, Reviewer: Undangan, Copy Editor: Penugasan, Admin Jurnal: Profil Jurnal, Admin Sistem: Jurnal). Hanya pengguna tanpa peran aktif yang melihat halaman kosong. */
     public function __invoke(Request $request): View|RedirectResponse
     {
         $user       = $request->user();

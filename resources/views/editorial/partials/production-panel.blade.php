@@ -181,7 +181,7 @@
                                     </div>
                                 </form>
                             @else
-                                <p class="mt-2 text-sm text-muted">Untuk mendaftarkan DOI, Admin Jurnal perlu melengkapi prefix, username, dan kata sandi di tab Crossref &amp; DOI pada Atur Jurnal.</p>
+                                <p class="mt-2 text-sm text-muted">Untuk mendaftarkan DOI, Admin Jurnal perlu melengkapi prefix, username, dan kata sandi di menu Profil Jurnal, tab Crossref &amp; DOI.</p>
                             @endif
                         @endif
                     @endcan

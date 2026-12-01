@@ -1,8 +1,8 @@
-{{-- manage/crossref.blade.php -- Tab Crossref & DOI di Atur Jurnal: pengaturan Crossref dan prefix DOI jurnal: detail hanya baca, diubah lewat tombol Edit (panel samping). Kata sandi tidak pernah ditampilkan ulang. --}}
+{{-- manage/crossref.blade.php -- Tab Crossref & DOI di Profil Jurnal: pengaturan Crossref dan prefix DOI jurnal: detail hanya baca, diubah lewat tombol Edit (panel samping). Kata sandi tidak pernah ditampilkan ulang. --}}
 @php
     $complete = filled($journal->doi_prefix) && filled($journal->crossref_username) && $hasPassword;
 @endphp
-<x-layouts.app title="Crossref & DOI" heading="Atur Jurnal">
+<x-layouts.app title="Crossref & DOI" heading="Profil Jurnal">
     <x-content-tabs :journal="$journal" active="crossref" />
 
     <div x-data="{ editOpen: {{ $errors->any() ? 'true' : 'false' }} }">

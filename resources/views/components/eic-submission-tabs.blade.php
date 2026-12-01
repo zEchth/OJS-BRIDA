@@ -1,7 +1,7 @@
 {{-- components/eic-submission-tabs.blade.php
      Tab menu Naskah untuk EIC: Screening, Menunggu Keputusan, Copyediting, dan Semua. Dua antrean pertama memuat jumlah naskahnya.
      Halaman Copyediting dipakai bersama Section Editor, jadi tab hanya tampil bagi EIC jurnal ini.
-     Kartu ringkasan tampil di atas tab pada semua tab (sama dengan tab Atur Jurnal); halaman yang sudah punya kartunya mengirim lewat props stats.
+     Kartu ringkasan tampil di atas tab pada semua tab; halaman yang sudah punya kartunya mengirim lewat props stats.
      Props : journal, active (screening | decisions | copyediting | all), stats (opsional)
      Baris tab hanya tampil di bawah lg; mulai lg menu yang sama ada di sidebar (App\Support\Navigation). --}}
 @props(['journal', 'active' => 'screening', 'stats' => null])

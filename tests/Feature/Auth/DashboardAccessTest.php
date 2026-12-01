@@ -44,7 +44,7 @@ it('menampilkan halaman tanpa peran, bukan 404, bila satu-satunya peran ada di j
     $this->actingAs($user)->get('/dashboard')->assertOk();
 });
 
-it('tetap mengarahkan Admin Jurnal ke Atur Jurnal walau jurnalnya belum aktif', function () {
+it('tetap mengarahkan Admin Jurnal ke Profil Jurnal walau jurnalnya belum aktif', function () {
     $journal = Journal::factory()->pending()->create();
     $user    = userWithRole(RoleSlug::JournalAdmin, $journal);
 

@@ -1,4 +1,4 @@
-<x-layouts.app title="Halaman" heading="Atur Jurnal">
+<x-layouts.app title="Halaman" heading="Situs Publik">
     @php
         $pagesMap = $pages->mapWithKeys(fn ($page) => [$page->id => [
             'title'      => $page->title,

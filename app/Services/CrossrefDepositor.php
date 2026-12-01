@@ -73,7 +73,7 @@ class CrossrefDepositor
         $submission->loadMissing('journal');
 
         if (! $this->isConfigured($submission->journal)) {
-            throw new ProductionBlockedException('Prefix atau kredensial Crossref jurnal belum lengkap. Admin Jurnal perlu melengkapinya di tab Crossref & DOI pada Atur Jurnal.');
+            throw new ProductionBlockedException('Prefix atau kredensial Crossref jurnal belum lengkap. Admin Jurnal perlu melengkapinya di menu Profil Jurnal, tab Crossref & DOI.');
         }
 
         DB::transaction(function () use ($submission, $user, $doi): void {
@@ -135,7 +135,7 @@ class CrossrefDepositor
         }
 
         if (! $this->xml->hasIssn($journal)) {
-            $this->fail($metadata, $submission, 'Jurnal belum memiliki ISSN yang diterima Crossref (8 karakter). Admin Jurnal perlu mengisinya di Atur Jurnal, lalu EIC mencoba lagi.');
+            $this->fail($metadata, $submission, 'Jurnal belum memiliki ISSN yang diterima Crossref (8 karakter). Admin Jurnal perlu mengisinya di menu Profil Jurnal, lalu EIC mencoba lagi.');
 
             return;
         }

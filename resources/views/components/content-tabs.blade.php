@@ -1,6 +1,7 @@
 {{-- components/content-tabs.blade.php
-     Navigasi Atur Jurnal dua tingkat: tiga tab utama menurut tujuan (Profil Jurnal, Situs Publik, Pengiriman Naskah),
-     lalu sub-menu pil berisi halaman di grup yang aktif. Tab utama membuka halaman pertama grupnya.
+     Navigasi pengaturan jurnal. Tiga grup menurut tujuan (Profil Jurnal, Situs Publik, Pengiriman Naskah) menjadi menu
+     sidebar (App\Support\Navigation); tab grupnya hanya tampil di bawah lg, tempat sidebar tersembunyi. Di bawahnya
+     sub-menu pil berisi halaman di grup yang aktif. Kartu ringkasan hanya tampil di halaman Umum.
      Props : journal, active (key halaman: settings, cover, crossref, pages, announcements, team, links, flow, requirements). --}}
 @props(['journal', 'active' => 'settings'])
 
@@ -35,9 +36,13 @@
     $subPages = $groups[$activeGroup][1];
 @endphp
 
-<x-stat-grid :stats="\App\Support\JournalAdminStats::for($journal)" />
+@if ($active === 'settings')
+    <div class="mb-6">
+        <x-stat-grid :stats="\App\Support\JournalAdminStats::for($journal)" />
+    </div>
+@endif
 
-<x-tab-nav label="Pengaturan jurnal" :active="$activeGroup" class="mt-6 mb-4!" :tabs="$tabs" />
+<x-tab-nav label="Pengaturan jurnal" :active="$activeGroup" class="mb-4! lg:hidden" :tabs="$tabs" />
 
 <nav class="scroll-x-fancy mb-6 flex gap-2" aria-label="{{ $groups[$activeGroup][0] }}">
     @foreach ($subPages as $key => [$label, $routeName])

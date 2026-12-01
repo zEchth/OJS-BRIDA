@@ -11,7 +11,7 @@ beforeEach(function () {
     $this->admin   = userWithRole(RoleSlug::JournalAdmin, $this->journal);
 });
 
-it('mengelompokkan Atur Jurnal menjadi tiga tab utama yang membuka halaman pertama grupnya', function () {
+it('mengelompokkan pengaturan jurnal menjadi tiga grup yang membuka halaman pertamanya', function () {
     $response = $this->actingAs($this->admin)->get(route('journal.manage.settings.edit', $this->journal))->assertOk();
 
     $response->assertSeeInOrder(['Profil Jurnal', 'Situs Publik', 'Pengiriman Naskah'])
@@ -35,25 +35,33 @@ it('menampilkan sub-menu hanya untuk grup halaman yang sedang dibuka', function 
     'Pengiriman Naskah' => ['journal.manage.requirements.index', ['journal.manage.flow.edit', 'journal.manage.requirements.index'], ['journal.manage.crossref.edit', 'journal.manage.team.index']],
 ]);
 
-it('tidak lagi punya menu Halaman Jurnal, dan Atur Jurnal aktif di semua tab', function (string $route) {
-    $this->actingAs($this->admin)->get(route($route, $this->journal))->assertOk();
+it('menjadikan tiap grup pengaturan satu menu sidebar yang aktif di semua halamannya', function (string $route, string $menu) {
+    $this->actingAs($this->admin)->get(route($route, $this->journal))
+        ->assertOk()
+        ->assertSee('>'.$menu.'</h1>', false);
 
     $assignment = $this->admin->journalRoles()->with(['role', 'journal'])->first();
     $items      = collect(Navigation::for($assignment));
 
-    expect($items->pluck('label')->all())->not->toContain('Halaman Jurnal')
-        ->and($items->where('active', true)->pluck('label')->all())->toBe(['Atur Jurnal']);
+    expect($items->pluck('label')->all())->toBe(['Profil Jurnal', 'Situs Publik', 'Pengiriman Naskah', 'Seksi & Jenis Naskah', 'Naskah', 'Tenggat Tahap', 'Pengguna & Peran', 'Pengaturan'])
+        ->and($items->where('active', true)->pluck('label')->all())->toBe([$menu]);
 })->with([
-    'journal.manage.settings.edit',
-    'journal.manage.cover.edit',
-    'journal.manage.crossref.edit',
-    'journal.manage.pages.index',
-    'journal.manage.announcements.index',
-    'journal.manage.team.index',
-    'journal.manage.links.index',
-    'journal.manage.flow.edit',
-    'journal.manage.requirements.index',
+    ['journal.manage.settings.edit', 'Profil Jurnal'],
+    ['journal.manage.cover.edit', 'Profil Jurnal'],
+    ['journal.manage.crossref.edit', 'Profil Jurnal'],
+    ['journal.manage.pages.index', 'Situs Publik'],
+    ['journal.manage.announcements.index', 'Situs Publik'],
+    ['journal.manage.team.index', 'Situs Publik'],
+    ['journal.manage.links.index', 'Situs Publik'],
+    ['journal.manage.flow.edit', 'Pengiriman Naskah'],
+    ['journal.manage.requirements.index', 'Pengiriman Naskah'],
 ]);
+
+it('menyisakan tab grup pengaturan hanya di bawah lg', function () {
+    $this->actingAs($this->admin)->get(route('journal.manage.cover.edit', $this->journal))
+        ->assertOk()
+        ->assertSee('lg:hidden" aria-label="Pengaturan jurnal"', false);
+});
 
 it('menambah seksi dan jenis naskah lewat modal di halaman Seksi & Jenis Naskah', function () {
     $this->actingAs($this->admin)->get(route('journal.manage.structure', $this->journal))
@@ -144,15 +152,21 @@ it('tidak membawa error atau isian tambah pengguna ke dropdown filter peran', fu
     expect(substr_count($html, 'id="role-error"'))->toBeLessThanOrEqual(1);
 });
 
-it('menampilkan kartu ringkasan di semua tab Atur Jurnal', function (string $route) {
-    $this->actingAs($this->admin)->get(route($route, $this->journal))
+it('menampilkan kartu ringkasan hanya di halaman Umum', function () {
+    $this->actingAs($this->admin)->get(route('journal.manage.settings.edit', $this->journal))
         ->assertOk()
         ->assertSee('Permintaan Peran')
         ->assertSee('Pengguna Aktif');
+});
+
+it('tidak menampilkan kartu ringkasan di halaman pengaturan lainnya', function (string $route) {
+    $this->actingAs($this->admin)->get(route($route, $this->journal))
+        ->assertOk()
+        ->assertDontSee('Permintaan Peran')
+        ->assertDontSee('Pengguna Aktif');
 })->with([
-    'journal.manage.settings.edit',
+    'journal.manage.cover.edit',
+    'journal.manage.crossref.edit',
     'journal.manage.pages.index',
     'journal.manage.requirements.index',
-    'journal.manage.crossref.edit',
-    'journal.manage.cover.edit',
 ]);

@@ -6,7 +6,7 @@ use App\Enums\SubmissionStatus;
 use App\Models\Journal;
 use Illuminate\Support\Facades\DB;
 
-/** Kartu ringkasan Admin Jurnal pada halaman Atur Jurnal (menggantikan dasbor Admin Jurnal). */
+/** Kartu ringkasan Admin Jurnal pada halaman Profil Jurnal tab Umum (menggantikan dasbor Admin Jurnal). */
 class JournalAdminStats
 {
     /**

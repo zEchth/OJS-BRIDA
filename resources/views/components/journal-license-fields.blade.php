@@ -1,5 +1,5 @@
 {{-- components/journal-license-fields.blade.php
-     Isian lisensi artikel dan pemegang hak cipta jurnal. Dipakai di panel Kebijakan pada Atur Jurnal dan form jurnal
+     Isian lisensi artikel dan pemegang hak cipta jurnal. Dipakai di panel Kebijakan pada Profil Jurnal dan form jurnal
      Admin Sistem (divalidasi JournalRequest).
      Props : journal. --}}
 @props(['journal'])

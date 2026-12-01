@@ -103,8 +103,8 @@ class AccreditationExpiryReminder
                 'type'       => $expired ? 'accreditation_expired' : 'accreditation_expiring',
                 'title'      => $expired ? 'Akreditasi jurnal sudah berakhir' : 'Akreditasi jurnal segera berakhir',
                 'message'    => $expired
-                    ? "Masa berlaku {$accreditation->label} untuk {$name} habis pada {$until}, sehingga peringkat tidak lagi tampil di situs publik. Perbarui peringkat dan nomor SK yang baru di Atur Jurnal."
-                    : "Masa berlaku {$accreditation->label} untuk {$name} habis dalam {$daysLeft} hari ({$until}). Setelah itu peringkat tidak lagi tampil di situs publik. Perbarui di Atur Jurnal setelah akreditasi diperpanjang.",
+                    ? "Masa berlaku {$accreditation->label} untuk {$name} habis pada {$until}, sehingga peringkat tidak lagi tampil di situs publik. Perbarui peringkat dan nomor SK yang baru di menu Profil Jurnal."
+                    : "Masa berlaku {$accreditation->label} untuk {$name} habis dalam {$daysLeft} hari ({$until}). Setelah itu peringkat tidak lagi tampil di situs publik. Perbarui di menu Profil Jurnal setelah akreditasi diperpanjang.",
             ]);
         });
     }

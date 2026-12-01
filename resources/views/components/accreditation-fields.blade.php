@@ -1,5 +1,5 @@
 {{-- components/accreditation-fields.blade.php
-     Isian akreditasi SINTA (peringkat, nomor SK, masa berlaku, tautan profil). Dipakai di Atur Jurnal dan form Admin Sistem (peringatan statusnya: x-accreditation-alert).
+     Isian akreditasi SINTA (peringkat, nomor SK, masa berlaku, tautan profil). Dipakai di Profil Jurnal dan form Admin Sistem (peringatan statusnya: x-accreditation-alert).
      Prefill dari catatan terbaru (termasuk yang sudah kedaluwarsa) agar pengelola bisa memperbaruinya. Props: journal. --}}
 @props(['journal', 'anchor' => true])
 

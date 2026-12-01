@@ -8,7 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**
- * Pengaturan Crossref jurnal untuk Admin Jurnal dan Admin Sistem (tab Crossref & DOI di Atur Jurnal). Kolom ditulis satu per satu
+ * Pengaturan Crossref jurnal untuk Admin Jurnal dan Admin Sistem (tab Crossref & DOI di Profil Jurnal). Kolom ditulis satu per satu
  * (bukan mass assignment) dan kata sandi tidak pernah dikirim ke tampilan.
  */
 class CrossrefSettingsController extends Controller

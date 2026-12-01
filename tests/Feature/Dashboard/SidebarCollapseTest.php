@@ -37,6 +37,6 @@ it('menyimpan label menu untuk pembaca layar dan tooltip saat sidebar diciutkan'
 
     $this->actingAs($admin)->get(route('journal.manage.settings.edit', $journal))
         ->assertOk()
-        ->assertSee('title="Atur Jurnal"', false)
+        ->assertSee('title="Profil Jurnal"', false)
         ->assertSee('lg:sidebar-collapsed:sr-only', false);
 });

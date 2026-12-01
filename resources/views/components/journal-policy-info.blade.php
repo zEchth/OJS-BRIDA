@@ -1,6 +1,6 @@
 {{-- components/journal-policy-info.blade.php
      Kebijakan akses dan jenis peer review yang berlaku untuk semua jurnal (belum dapat dipilih per jurnal).
-     Dipakai di panel Kebijakan pada Atur Jurnal dan form jurnal Admin Sistem.
+     Dipakai di panel Kebijakan pada Profil Jurnal dan form jurnal Admin Sistem.
      Props : showDescription (bawaan true; false menyembunyikan kalimat penjelas, dipakai di Admin Sistem). --}}
 @props(['showDescription' => true])
 
