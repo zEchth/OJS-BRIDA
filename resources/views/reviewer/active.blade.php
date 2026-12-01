@@ -1,5 +1,5 @@
 {{-- reviewer/active.blade.php -- Review Berjalan: undangan yang sudah diterima dan belum dikirim. --}}
-<x-layouts.app title="Review Berjalan" heading="Review">
+<x-layouts.app title="Review Berjalan" heading="Review Berjalan">
     <x-reviewer-tabs :journal="$journal" active="active" />
 
     @if ($nearDue)

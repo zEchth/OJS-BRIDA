@@ -83,11 +83,11 @@ describe('menu sidebar Section Editor', function () {
 
         expect($active)->toBe([$expected]);
     })->with([
-        'tanpa filter'     => [null, 'Naskah'],
-        'filter aktif'     => ['aktif', 'Naskah'],
-        'siap dievaluasi'  => ['siap_dievaluasi', 'Naskah'],
-        'revisi diperiksa' => ['revisi_diperiksa', 'Naskah'],
-        'production'       => ['production', 'Naskah'],
+        'tanpa filter'     => [null, 'Semua naskah'],
+        'filter aktif'     => ['aktif', 'Semua naskah'],
+        'siap dievaluasi'  => ['siap_dievaluasi', 'Semua naskah'],
+        'revisi diperiksa' => ['revisi_diperiksa', 'Semua naskah'],
+        'production'       => ['production', 'Production'],
     ]);
 });
 

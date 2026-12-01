@@ -1,5 +1,5 @@
 {{-- editorial/copyediting-index.blade.php -- Copyediting untuk EIC (seluruh jurnal) dan Section Editor (yang ditugaskan). --}}
-<x-layouts.app title="Copyediting" heading="Naskah">
+<x-layouts.app title="Copyediting" heading="Copyediting">
     <x-section-editor-submission-tabs :journal="$journal" active="copyediting" yield-to-eic />
     <x-eic-submission-tabs :journal="$journal" active="copyediting" />
 

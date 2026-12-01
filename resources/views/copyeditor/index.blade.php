@@ -12,7 +12,7 @@
     $statusLabel = ['assigned' => 'Baru ditugaskan', 'in_progress' => 'Dikerjakan', 'completed' => 'Selesai'];
     $statusTone  = ['assigned' => 'warn', 'in_progress' => 'gold', 'completed' => 'ok'];
 @endphp
-<x-layouts.app :title="$filter === 'completed' ? 'Selesai' : 'Penugasan'" heading="Copyediting">
+<x-layouts.app :title="$filter === 'completed' ? 'Selesai' : 'Penugasan'" :heading="$filter === 'completed' ? 'Selesai' : 'Penugasan'">
     <x-copy-editor-tabs :journal="$journal" :active="$filter === 'completed' ? 'completed' : 'tasks'" :stats="$stats" />
 
     <x-panel title="{{ $onCompletedTab ? 'Tugas selesai' : 'Tugas copyediting' }}">

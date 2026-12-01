@@ -6,7 +6,9 @@
         $filter        ? ['label' => 'Filter: '.$filters[$filter], 'url' => $url(['filter'])] : null,
     ]));
 @endphp
-<x-layouts.app title="Naskah" heading="Naskah">
+@php $listName = $filter === 'production' ? 'Production' : 'Semua naskah'; @endphp
+
+<x-layouts.app :title="$listName" :heading="$listName">
     <x-section-editor-submission-tabs :journal="$journal" :active="$filter === 'production' ? 'production' : 'all'" :stats="$stats" />
 
     <x-panel title="Naskah ditugaskan">

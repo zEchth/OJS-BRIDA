@@ -318,15 +318,16 @@ it('menautkan notifikasi penugasan langsung ke halaman tugas dan notifikasi kiri
     expect(notificationDestinations($this->submission->author))->toContain(route('submissions.show', $this->submission));
 });
 
-it('menyalakan menu Copyediting di sidebar pada kedua tab dan menandai tab Penugasan atau Selesai sesuai halaman', function () {
-    $nav = fn (string $url) => collect($this->actingAs($this->copyEditor)->get($url)->viewData('navItems'))->keyBy('label');
+it('menyalakan menu Penugasan atau Selesai di sidebar dan menandai tab yang sama sesuai halaman', function () {
+    $nav = fn (string $url) => collect($this->actingAs($this->copyEditor)->get($url)->viewData('navItems'))->where('active', true)->pluck('label')->all();
 
-    $active = $nav(route('journal.copyediting.index', $this->journal));
-    expect($active)->toHaveKey('Copyediting')->not->toHaveKeys(['Penugasan', 'Selesai', 'Dasbor'])
-        ->and($active['Copyediting']['active'])->toBeTrue();
+    $items = collect($this->actingAs($this->copyEditor)->get(route('journal.copyediting.index', $this->journal))->viewData('navItems'));
 
-    $done = $nav(route('journal.copyediting.index', [$this->journal, 'filter' => 'completed']));
-    expect($done['Copyediting']['active'])->toBeTrue();
+    expect($items->pluck('label')->all())->toBe(['Penugasan', 'Selesai', 'Pengaturan'])
+        ->and($nav(route('journal.copyediting.index', $this->journal)))->toBe(['Penugasan'])
+        ->and($nav(route('journal.copyediting.index', [$this->journal, 'filter' => 'terlambat'])))->toBe(['Penugasan'])
+        ->and($nav(route('journal.copyediting.index', [$this->journal, 'filter' => 'completed'])))->toBe(['Selesai'])
+        ->and($nav(route('journal.copyediting.show', [$this->journal, $this->submission])))->toBe(['Penugasan']);
 
     $tasksTab = route('journal.copyediting.index', $this->journal);
     $doneTab  = route('journal.copyediting.index', [$this->journal, 'filter' => 'completed']);

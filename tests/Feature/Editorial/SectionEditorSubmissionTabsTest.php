@@ -30,18 +30,19 @@ it('menampilkan tab Semua, Copyediting, dan Production di halaman Naskah dan Cop
         ->assertSee('Production');
 })->with(['journal.editorial.assigned.index', 'journal.editorial.copyediting.index']);
 
-it('menyatukan menu sidebar Section Editor menjadi satu item Naskah yang aktif di semua tab', function (array $query, string $route) {
+it('menjadikan Semua naskah, Copyediting, dan Production menu sidebar yang aktif sesuai halamannya', function (array $query, string $route, string $menu) {
     $this->actingAs($this->editor)->get(route($route, [$this->journal] + $query))->assertOk();
 
     $assignment = $this->editor->journalRoles()->with(['role', 'journal'])->first();
     $items      = collect(Navigation::for($assignment));
 
-    expect($items->pluck('label')->all())->toContain('Naskah')->not->toContain('Copyediting')->not->toContain('Production')
-        ->and($items->where('active', true)->pluck('label')->all())->toBe(['Naskah']);
+    expect($items->pluck('label')->all())->toBe(['Semua naskah', 'Copyediting', 'Production', 'Pengaturan'])
+        ->and($items->where('active', true)->pluck('label')->all())->toBe([$menu])
+        ->and($items->firstWhere('label', 'Production')['href'])->toBe(route('journal.editorial.assigned.index', [$this->journal, 'filter' => 'production']));
 })->with([
-    'semua'       => [[], 'journal.editorial.assigned.index'],
-    'production'  => [['filter' => 'production'], 'journal.editorial.assigned.index'],
-    'copyediting' => [[], 'journal.editorial.copyediting.index'],
+    'semua'       => [[], 'journal.editorial.assigned.index', 'Semua naskah'],
+    'production'  => [['filter' => 'production'], 'journal.editorial.assigned.index', 'Production'],
+    'copyediting' => [[], 'journal.editorial.copyediting.index', 'Copyediting'],
 ]);
 
 it('menampilkan jumlah naskah milik Section Editor ini saja pada tab Copyediting dan Production', function () {

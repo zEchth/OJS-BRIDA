@@ -73,11 +73,14 @@
             </button>
         </div>
 
-        @php [$pinnedItems, $mainItems] = collect($navItems)->partition('pinned'); @endphp
+        @php
+            [$pinnedItems, $mainItems] = collect($navItems)->partition('pinned');
+            $navCounts = \App\Support\NavigationCounts::for(auth()->user(), $activeAssignment);
+        @endphp
 
         <nav class="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4 [scrollbar-color:rgb(255_255_255/0.2)_transparent] [scrollbar-width:thin]" aria-label="Menu utama">
             @foreach ($mainItems as $item)
-                <x-sidebar-item :item="$item" />
+                <x-sidebar-item :item="$item" :count="$navCounts[$item['count']] ?? 0" />
             @endforeach
 
             @if ($pinnedItems->isNotEmpty())

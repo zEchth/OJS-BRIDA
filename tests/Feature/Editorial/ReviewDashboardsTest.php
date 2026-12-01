@@ -175,7 +175,7 @@ describe('menu Review Reviewer', function () {
         expect(ReviewerQueueCounts::for($this->reviewer, $this->journal))->toBe(['invitations' => 0, 'active' => 0]);
     });
 
-    it('mengarahkan /dashboard Reviewer ke Undangan dan menyatukan menu sidebar menjadi satu item Review', function (string $route) {
+    it('mengarahkan /dashboard Reviewer ke Undangan dan menjadikan tiap antrean satu menu sidebar', function (string $route, string $menu) {
         $this->actingAs($this->reviewer)->get(route('dashboard'))->assertRedirect(route('journal.review.invitations', $this->journal));
 
         $this->actingAs($this->reviewer)->get(route($route, $this->journal))->assertOk()->assertSee('aria-label="Review"', false);
@@ -183,9 +183,13 @@ describe('menu Review Reviewer', function () {
         $assignment = $this->reviewer->journalRoles()->with(['role', 'journal'])->first();
         $items      = collect(Navigation::for($assignment));
 
-        expect($items->pluck('label')->all())->toContain('Review')->not->toContain('Dasbor')->not->toContain('Undangan')->not->toContain('Riwayat')
-            ->and($items->where('active', true)->pluck('label')->all())->toBe(['Review']);
-    })->with(['journal.review.invitations', 'journal.review.active', 'journal.review.history']);
+        expect($items->pluck('label')->all())->toBe(['Undangan', 'Berjalan', 'Riwayat', 'Pengaturan'])
+            ->and($items->where('active', true)->pluck('label')->all())->toBe([$menu]);
+    })->with([
+        ['journal.review.invitations', 'Undangan'],
+        ['journal.review.active', 'Berjalan'],
+        ['journal.review.history', 'Riwayat'],
+    ]);
 
     it('menampilkan jumlah pada tab Undangan dan Berjalan', function () {
         reviewFor($this, 'invited');

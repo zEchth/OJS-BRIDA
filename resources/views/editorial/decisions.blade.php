@@ -7,7 +7,7 @@
         $overdue       ? ['label' => 'Terlambat', 'url' => $url(['terlambat'])] : null,
     ]));
 @endphp
-<x-layouts.app title="Menunggu Keputusan" heading="Naskah">
+<x-layouts.app title="Menunggu Keputusan" heading="Menunggu Keputusan">
     <x-eic-submission-tabs :journal="$journal" active="decisions" />
 
     <x-panel title="Menunggu keputusan">

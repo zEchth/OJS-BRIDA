@@ -36,20 +36,19 @@ it('menampilkan empat tab Naskah di semua halaman EIC', function (string $route)
     'journal.editorial.submissions.index',
 ]);
 
-it('menyatukan menu sidebar EIC menjadi satu item Naskah yang aktif di keempat tab', function (string $route) {
+it('menjadikan tiap antrean EIC satu menu sidebar yang aktif sesuai halamannya', function (string $route, string $menu) {
     $this->actingAs($this->eic)->get(route($route, $this->journal))->assertOk();
 
     $assignment = $this->eic->journalRoles()->with(['role', 'journal'])->first();
     $items      = collect(Navigation::for($assignment));
 
-    expect($items->pluck('label')->all())->toContain('Naskah', 'Edisi')
-        ->not->toContain('Screening')->not->toContain('Menunggu Keputusan')->not->toContain('Semua Naskah')->not->toContain('Copyediting')
-        ->and($items->where('active', true)->pluck('label')->all())->toBe(['Naskah']);
+    expect($items->pluck('label')->all())->toBe(['Screening', 'Menunggu Keputusan', 'Copyediting', 'Semua naskah', 'Edisi', 'Pengaturan'])
+        ->and($items->where('active', true)->pluck('label')->all())->toBe([$menu]);
 })->with([
-    'journal.editorial.screening',
-    'journal.editorial.decisions',
-    'journal.editorial.copyediting.index',
-    'journal.editorial.submissions.index',
+    ['journal.editorial.screening', 'Screening'],
+    ['journal.editorial.decisions', 'Menunggu Keputusan'],
+    ['journal.editorial.copyediting.index', 'Copyediting'],
+    ['journal.editorial.submissions.index', 'Semua naskah'],
 ]);
 
 it('menampilkan jumlah naskah pada tab Screening dan Menunggu Keputusan sesuai isi antreannya', function () {

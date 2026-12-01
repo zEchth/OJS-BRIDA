@@ -8,15 +8,18 @@ use Illuminate\Support\Facades\Route;
 class Navigation
 {
     /**
-     * Setiap item: [label, ikon, nama route atau null, pola penanda aktif (string atau array, opsional)].
+     * Setiap item: [label, ikon, nama route atau null, pola penanda aktif (string atau array, opsional), opsi].
      * Route null atau belum terdaftar = tampil abu-abu "segera",
      * dan otomatis aktif begitu route-nya dibuat di fase berikutnya.
      * Route berawalan "journal." otomatis diberi parameter jurnal dari penugasan aktif.
      *
+     * Opsi: `filter` = item menaut ke ?filter=... dan aktif hanya untuk nilai itu; `exceptFilter` = item aktif kecuali
+     * untuk nilai itu (dipakai dua item yang berbagi satu route); `count` = kunci angka antrean di NavigationCounts.
+     *
      * Notifikasi dan menu profil tidak ada di sini: keduanya di header dasbor. Item `pinned` (Pengaturan) ditaruh di
      * dasar sidebar, terpisah dari menu kerja.
      *
-     * @return array<int, array{label: string, icon: string, href: ?string, active: bool, pinned: bool}>
+     * @return array<int, array{label: string, icon: string, href: ?string, active: bool, pinned: bool, count: ?string}>
      */
     public static function for(?UserJournalRole $assignment): array
     {
@@ -35,17 +38,25 @@ class Navigation
                 ['Pengguna & Peran',     'users',     'journal.manage.members.index',  'journal.manage.members.*'],
             ],
             'eic' => [
-                ['Naskah',             'file-text',       'journal.editorial.screening', ['journal.editorial.screening*', 'journal.editorial.decisions*', 'journal.editorial.submissions.index', 'journal.editorial.copyediting.*']],
-                ['Edisi',              'book-open',       'journal.editorial.issues.index', 'journal.editorial.issues.*'],
+                ['Screening',          'inbox',     'journal.editorial.screening',         'journal.editorial.screening*', ['count' => 'screening']],
+                ['Menunggu Keputusan', 'scale',     'journal.editorial.decisions',         'journal.editorial.decisions*', ['count' => 'decisions']],
+                ['Copyediting',        'file-pen',  'journal.editorial.copyediting.index', 'journal.editorial.copyediting.*'],
+                ['Semua naskah',       'file-text', 'journal.editorial.submissions.index', 'journal.editorial.submissions.index'],
+                ['Edisi',              'book-open', 'journal.editorial.issues.index',      'journal.editorial.issues.*'],
             ],
             'section_editor' => [
-                ['Naskah',          'file-text',       'journal.editorial.assigned.index', ['journal.editorial.assigned.*', 'journal.editorial.copyediting.*']],
+                ['Semua naskah', 'file-text', 'journal.editorial.assigned.index',    'journal.editorial.assigned.*',     ['exceptFilter' => 'production']],
+                ['Copyediting',  'file-pen',  'journal.editorial.copyediting.index', 'journal.editorial.copyediting.*',  ['count' => 'copyediting']],
+                ['Production',   'layers',    'journal.editorial.assigned.index',    'journal.editorial.assigned.index', ['filter' => 'production', 'count' => 'production']],
             ],
             'reviewer' => [
-                ['Review', 'pen-line', 'journal.review.invitations', 'journal.review.*'],
+                ['Undangan', 'mail',     'journal.review.invitations', 'journal.review.invitations*',                          ['count' => 'invitations']],
+                ['Berjalan', 'pen-line', 'journal.review.active',      ['journal.review.active', 'journal.review.show'],       ['count' => 'active']],
+                ['Riwayat',  'history',  'journal.review.history',     'journal.review.history'],
             ],
             'copy_editor' => [
-                ['Copyediting', 'file-pen', 'journal.copyediting.index', 'journal.copyediting.*'],
+                ['Penugasan', 'file-pen',     'journal.copyediting.index', 'journal.copyediting.*',     ['exceptFilter' => 'completed', 'count' => 'tasks']],
+                ['Selesai',   'check-circle', 'journal.copyediting.index', 'journal.copyediting.index', ['filter' => 'completed']],
             ],
             'author' => [
                 ['Kirim Naskah', 'send',      'wizard.create', 'wizard.*'],
@@ -60,7 +71,7 @@ class Navigation
         $items[] = ['Pengaturan', 'settings', 'settings.profile',   'settings.*'];
 
         return array_map(function (array $item) use ($assignment) {
-            [$label, $icon, $routeName, $pattern] = array_pad($item, 4, null);
+            [$label, $icon, $routeName, $pattern, $options] = array_pad($item, 5, null);
 
             $enabled = $routeName !== null && Route::has($routeName);
             $params  = [];
@@ -73,7 +84,14 @@ class Navigation
                 }
             }
 
-            $active = $enabled && request()->routeIs(...(array) ($pattern ?? $routeName));
+            $filter = request()->query('filter');
+            $active = $enabled && request()->routeIs(...(array) ($pattern ?? $routeName))
+                && (! isset($options['filter']) || $filter === $options['filter'])
+                && (! isset($options['exceptFilter']) || $filter !== $options['exceptFilter']);
+
+            if (isset($options['filter'])) {
+                $params['filter'] = $options['filter'];
+            }
 
             return [
                 'label'  => $label,
@@ -81,6 +99,7 @@ class Navigation
                 'href'   => $enabled ? route($routeName, $params) : null,
                 'active' => $active,
                 'pinned' => $routeName === 'settings.profile',
+                'count'  => $options['count'] ?? null,
             ];
         }, $items);
     }
