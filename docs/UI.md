@@ -198,7 +198,7 @@ Di langkah **Masukkan Metadata**, mengubah daftar penulis memuat ulang halaman t
 
 ### Dasbor (sidebar navy)
 - Sidebar kiri 256px (`w-64`), navy. Di `lg` ke atas bisa diciutkan menjadi deretan ikon 72px (`w-18`) lewat tombol ikon di samping logo pada bagian atas sidebar (tooltip "Persempit menu" / "Lebarkan menu"; saat ciut tombolnya berada di bawah logo): label menjadi `sr-only` dengan tooltip `title`, Pilihan disimpan di `localStorage` (`sidebar`) dan dipasang sebagai `data-sidebar="collapsed"` di `<html>` oleh skrip di `<head>` sebelum halaman digambar; gaya ciut memakai varian `lg:sidebar-collapsed:*`. Di bawah `lg` sidebar tetap laci penuh. Atas: logo. Di bawahnya menu (ikon + label; aktif = latar putih teks navy). Notifikasi, profil, dan Keluar tidak ada di sidebar.
-- Header, kanan: **lonceng notifikasi** (angka belum dibaca, maks. "99+"; membuka halaman Notifikasi, berlatar `gold-soft` saat halaman itu dibuka) dan **menu profil** (avatar; mulai `md` disertai nama peran aktif). Menu profil diawali nama, email, dan peran, lalu **pemilih jurnal & peran** (pengguna multi-peran), Pengaturan akun, Ke beranda publik, dan Keluar. Header tidak memuat tombol tindakan halaman.
+- Header, kanan: **lonceng notifikasi** (angka belum dibaca, maks. "99+"; membuka **panel** berisi 5 notifikasi terbaru, "Tandai semua dibaca", dan "Lihat semua notifikasi"; membuka panel tidak menandai dibaca, mengklik notifikasi menandai dan menuju tujuannya; tutup dengan Esc, klik di luar, atau lonceng lagi; di ponsel panel selebar layar di bawah header; di halaman Notifikasi lonceng hanya tautan berlatar `gold-soft`) dan **menu profil** (avatar; mulai `md` disertai nama peran aktif). Menu profil diawali nama, email, dan peran, lalu **pemilih jurnal & peran** (pengguna multi-peran), Pengaturan akun, Ke beranda publik, dan Keluar. Header tidak memuat tombol tindakan halaman.
 - Header dasbor bertinggi tetap `h-18`; bilah berkas naskah menempel tepat di bawahnya (`top-18`) tanpa celah.
 - Konten: judul halaman `font-bold` di header, `text-2xl` satu baris mulai `sm`; di ponsel `text-lg` dan boleh dua baris (tinggi header tetap `h-18`); tombol aksi emas di kanan kepala kartu.
 - **Tabel berpencarian atau berfilter** berada dalam satu `<x-panel title>`: kepala kartu (judul tabel, tombol Tambah/Kirim di slot `actions`), lalu `<x-table-toolbar>` (formulir `data-auto-submit` dan `<x-filter-chips class="mt-3">`), tabel atau keadaan kosong, dan paginasi di dasar kartu. Kartu ringkasan dan tab tetap di luar kartu.
@@ -224,7 +224,7 @@ Di langkah **Masukkan Metadata**, mengubah daftar penulis memuat ulang halaman t
 | Copy Editor | Dasbor, Penugasan, Selesai | Ditugaskan, Dikerjakan, Selesai, Terlambat | Daftar penugasan |
 | Author | **Kirim Naskah, Naskah Saya, Notifikasi** (referensi ada) | Total naskah, Dalam review, Perlu revisi, Terbit | Naskah terbaru + tombol Kirim Naskah |
 
-Semua peran: Notifikasi (lonceng di header) dan Pengaturan (Profil, Kata sandi, Daftar peran; menu samping dan menu profil). Judul notifikasi bertaut ke `notifications.open`, yang menandai notifikasi dibaca lalu mengarahkan ke tujuannya; tombol "Tandai dibaca" tetap ada untuk menandai tanpa membuka.
+Semua peran: Notifikasi (panel lonceng di header dan halaman Notifikasi) dan Pengaturan (Profil, Kata sandi, Daftar peran; menu samping dan menu profil). Judul notifikasi bertaut ke `notifications.open`, yang menandai notifikasi dibaca lalu mengarahkan ke tujuannya; tombol "Tandai dibaca" tetap ada untuk menandai tanpa membuka.
 
 ### Status naskah → badge
 

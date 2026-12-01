@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Mail\NotificationMail;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Mail;
@@ -65,6 +66,21 @@ class UserNotification extends Model
                 report($e);
             }
         });
+    }
+
+    /**
+     * Notifikasi terbaru milik pengguna untuk panel lonceng di header.
+     *
+     * @return Collection<int, self>
+     */
+    public static function latestFor(User $user, int $limit = 5): Collection
+    {
+        return self::query()
+            ->where('user_id', $user->id)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get();
     }
 
     protected function casts(): array

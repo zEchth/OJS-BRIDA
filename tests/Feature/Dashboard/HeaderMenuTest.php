@@ -51,6 +51,44 @@ it('menandai lonceng saat halaman Notifikasi dibuka', function () {
         ->and(dashboardParts($this)['header'])->not->toContain('aria-current="page"');
 });
 
+it('membuka panel berisi lima notifikasi terbaru milik pengguna di bawah lonceng', function () {
+    foreach (range(1, 7) as $number) {
+        UserNotification::create(['user_id' => $this->user->id, 'type' => 'role_assigned', 'title' => "Kabar nomor {$number}", 'message' => "Isi nomor {$number}", 'created_at' => now()->subMinutes(10 - $number)]);
+    }
+
+    UserNotification::create(['user_id' => User::factory()->create()->id, 'type' => 'role_assigned', 'title' => 'Kabar orang lain']);
+
+    $newest = UserNotification::where('title', 'Kabar nomor 7')->sole();
+
+    ['header' => $header] = dashboardParts($this);
+
+    expect($header)->toContain('aria-controls="panel-notifikasi"')
+        ->toContain('href="'.route('notifications.open', $newest).'"')
+        ->toContain('Isi nomor 7')
+        ->toContain('Kabar nomor 3')
+        ->toContain('Tandai semua dibaca')
+        ->toContain('action="'.route('notifications.read').'"')
+        ->toContain('Lihat semua notifikasi')
+        ->not->toContain('Kabar nomor 2')
+        ->not->toContain('Kabar orang lain')
+        ->and(strpos($header, 'Kabar nomor 7'))->toBeLessThan(strpos($header, 'Kabar nomor 6'))
+        ->and(UserNotification::where('user_id', $this->user->id)->where('is_read', true)->count())->toBe(0);
+});
+
+it('menampilkan keadaan kosong di panel dan menyembunyikan Tandai semua dibaca bila tidak ada yang belum dibaca', function () {
+    expect(dashboardParts($this)['header'])->toContain('Belum ada notifikasi.')
+        ->toContain('Lihat semua notifikasi')
+        ->not->toContain('Tandai semua dibaca');
+});
+
+it('hanya menautkan lonceng tanpa panel di halaman Notifikasi', function () {
+    unreadNotifications($this->user, 2);
+
+    expect(dashboardParts($this, 'notifications.index')['header'])->toContain('href="'.route('notifications.index').'"')
+        ->not->toContain('panel-notifikasi')
+        ->not->toContain('Tandai semua dibaca');
+});
+
 it('menaruh menu profil di header berisi nama, email, peran, pengaturan, beranda, dan keluar', function () {
     ['header' => $header, 'sidebar' => $sidebar] = dashboardParts($this);
 
