@@ -58,11 +58,22 @@ class Review extends Model
     {
         return $query->where('reviews.reviewer_id', $reviewer->id)
             ->where('reviews.status', $status)
-            ->whereHas('round', fn (Builder $round) => $round
-                ->where('status', ReviewRound::STATUS_OPEN)
-                ->whereHas('submission', fn (Builder $submission) => $submission
-                    ->where('journal_id', $journal->id)
-                    ->where('status', SubmissionStatus::InReview->value)));
+            ->liveIn($journal);
+    }
+
+    /**
+     * Review di jurnal ini pada naskah yang masih dalam review di ronde yang terbuka.
+     *
+     * @param  Builder<Review>  $query
+     * @return Builder<Review>
+     */
+    public function scopeLiveIn(Builder $query, Journal $journal): Builder
+    {
+        return $query->whereHas('round', fn (Builder $round) => $round
+            ->where('status', ReviewRound::STATUS_OPEN)
+            ->whereHas('submission', fn (Builder $submission) => $submission
+                ->where('journal_id', $journal->id)
+                ->where('status', SubmissionStatus::InReview->value)));
     }
 
     public function statusLabel(): string

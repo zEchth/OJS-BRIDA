@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
 use App\Support\Wita;
+use App\Support\Workload;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -231,6 +232,22 @@ class Submission extends Model
     public function listsAsCoauthor(User $user): bool
     {
         return filled($user->email) && in_array(mb_strtolower((string) $user->email), $this->coauthorEmails(), true);
+    }
+
+    /**
+     * Pilihan Section Editor untuk naskah ini: label calon staf ditambah jumlah naskah aktifnya. Beri $load bila
+     * sudah dihitung untuk banyak naskah sekaligus.
+     *
+     * @param  iterable<User>  $editors
+     * @param  ?array<int, string>  $load
+     * @return array<int, string>
+     */
+    public function sectionEditorOptions(iterable $editors, ?array $load = null): array
+    {
+        $editors = collect($editors);
+        $load ??= Workload::sectionEditors($this->journal, $editors->pluck('id'));
+
+        return $editors->mapWithKeys(fn (User $editor) => [$editor->id => $this->staffCandidateLabel($editor).' · '.$load[$editor->id]])->all();
     }
 
     /** Label calon staf naskah (Section Editor, reviewer): nama, ditambah peringatan bila emailnya tercantum sebagai co-author. */

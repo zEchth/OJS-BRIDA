@@ -3,6 +3,7 @@
     $currentReviews = $item ? $item['reviews'] : collect();
     $takenIds       = $currentReviews->whereIn('status', ['invited', 'accepted', 'completed'])->pluck('reviewer_id')->all();
     $reinvitable    = $currentReviews->whereIn('status', ['declined', 'cancelled'])->pluck('reviewer_id')->all();
+    $hitLoad        = \App\Support\Workload::reviewers($journal, $reviewerHits->pluck('id'));
 @endphp
 <div class="border-t border-line bg-cream/60 p-5">
     @if (! $item)
@@ -32,6 +33,7 @@
                                     <x-interest-tag x-text="tag" />
                                 </template>
                             </span>
+                            <span class="mt-1 block text-xs text-ink-soft" x-text="reviewer.workload"></span>
                             <span x-show="reviewer.coauthor" class="mt-0.5 block text-xs font-semibold text-warn">Tercantum sebagai co-author naskah ini</span>
                         </span>
                         <template x-if="stateOf(reviewer.id) === 'taken'">
@@ -68,6 +70,7 @@
                                     @endforeach
                                 </span>
                             @endif
+                            <span class="mt-1 block text-xs text-ink-soft">{{ $hitLoad[$hit->id] }}</span>
                             @if ($submission->listsAsCoauthor($hit))<span class="mt-0.5 block text-xs font-semibold text-warn">Tercantum sebagai co-author naskah ini</span>@endif
                         </span>
                         @if (in_array($hit->id, $takenIds, true))

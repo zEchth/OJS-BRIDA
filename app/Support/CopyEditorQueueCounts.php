@@ -15,12 +15,7 @@ class CopyEditorQueueCounts
     public static function for(User $copyEditor, Journal $journal): array
     {
         return [
-            'tasks' => Copyediting::query()
-                ->where('copyeditor_id', $copyEditor->id)
-                ->where('status', '!=', Copyediting::STATUS_COMPLETED)
-                ->whereHas('submission', fn ($query) => $query->where('journal_id', $journal->id)
-                    ->whereIn('status', array_map(fn ($status) => $status->value, Copyediting::taskVisibleStatuses())))
-                ->count(),
+            'tasks' => Copyediting::query()->openIn($journal)->where('copyeditor_id', $copyEditor->id)->count(),
         ];
     }
 }

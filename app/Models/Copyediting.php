@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SubmissionStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -49,6 +50,20 @@ class Copyediting extends Model
     public static function taskVisibleStatuses(): array
     {
         return [SubmissionStatus::InCopyediting, SubmissionStatus::InProduction, SubmissionStatus::Scheduled, SubmissionStatus::Published];
+    }
+
+    /**
+     * Tugas yang belum selesai di jurnal ini pada naskah yang masih terlihat Copy Editor (daftar Penugasan).
+     *
+     * @param  Builder<Copyediting>  $query
+     * @return Builder<Copyediting>
+     */
+    public function scopeOpenIn(Builder $query, Journal $journal): Builder
+    {
+        return $query->where('status', '!=', self::STATUS_COMPLETED)
+            ->whereHas('submission', fn (Builder $submission) => $submission
+                ->where('journal_id', $journal->id)
+                ->whereIn('status', array_map(fn (SubmissionStatus $status) => $status->value, self::taskVisibleStatuses())));
     }
 
     protected $table = 'copyediting';

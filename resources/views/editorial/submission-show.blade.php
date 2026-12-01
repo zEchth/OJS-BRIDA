@@ -163,7 +163,7 @@
                                   class="flex min-h-0 flex-col">
                                 @csrf
                                 <div class="space-y-4 overflow-y-auto px-5 py-4">
-                                    <x-select size="compact" name="section_editor_id" label="Section Editor" required :options="$candidates->mapWithKeys(fn ($editor) => [$editor->id => $submission->staffCandidateLabel($editor)])->all()" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
+                                    <x-select size="compact" name="section_editor_id" label="Section Editor" required :options="$submission->sectionEditorOptions($candidates)" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
                                     <x-textarea size="compact" name="internal_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="3" maxlength="2000" :value="old('internal_notes')" />
                                     @php $supplements = $files->where('file_stage', \App\Models\SubmissionFile::STAGE_SUBMISSION)->where('file_type', \App\Models\SubmissionFile::TYPE_SUPPLEMENTARY); @endphp
                                     @if ($supplements->isNotEmpty())
@@ -329,7 +329,7 @@
                                                       :action="route('journal.editorial.submissions.section-editor', [$journal, $submission])" submit="Ganti Section Editor"
                                                       confirm="Ganti Section Editor naskah ini? Section Editor sekarang kehilangan akses.">
                                             <p class="text-left text-xs text-muted">Saat ini: {{ $submission->sectionEditor->name }}. Review yang berjalan ditangani Section Editor baru.</p>
-                                            <x-select size="compact" name="section_editor_id" label="Section Editor pengganti" required :options="$sectionEditorCandidates->mapWithKeys(fn ($editor) => [$editor->id => $submission->staffCandidateLabel($editor)])->all()" placeholder="Pilih Section Editor" />
+                                            <x-select size="compact" name="section_editor_id" label="Section Editor pengganti" required :options="$submission->sectionEditorOptions($sectionEditorCandidates)" placeholder="Pilih Section Editor" />
                                         </x-form-modal>
                                     @elseif (isset($sectionEditorCandidates) && auth()->user()->can('reassignSectionEditor', $submission))
                                         <x-no-replacement-editor :journal="$journal" :submission="$submission" />

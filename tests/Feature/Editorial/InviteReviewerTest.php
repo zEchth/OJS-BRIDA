@@ -176,7 +176,7 @@ describe('daftar reviewer dan pencarian', function () {
 
         $this->actingAs($this->editor)->getJson($url.'?q=bud')
             ->assertOk()
-            ->assertExactJson([['id' => $match->id, 'name' => 'Prof. Budi Santoso', 'email' => 'budi@kampus.test', 'coauthor' => false, 'interests' => []]]);
+            ->assertExactJson([['id' => $match->id, 'name' => 'Prof. Budi Santoso', 'email' => 'budi@kampus.test', 'coauthor' => false, 'interests' => [], 'workload' => 'tidak ada review berjalan']]);
 
         $this->actingAs($this->editor)->getJson($url)
             ->assertOk()
@@ -192,7 +192,7 @@ describe('daftar reviewer dan pencarian', function () {
         $this->actingAs($this->editor)
             ->getJson(route('journal.editorial.assigned.reviewers.candidates', [$this->journal, $this->submission]).'?q=dicantumkan')
             ->assertOk()
-            ->assertExactJson([['id' => $listed->id, 'name' => 'Reviewer Dicantumkan', 'email' => 'dicantumkan@kampus.test', 'coauthor' => true, 'interests' => []]]);
+            ->assertExactJson([['id' => $listed->id, 'name' => 'Reviewer Dicantumkan', 'email' => 'dicantumkan@kampus.test', 'coauthor' => true, 'interests' => [], 'workload' => 'tidak ada review berjalan']]);
 
         invite($this, $listed->id)->assertSessionHasNoErrors();
     });

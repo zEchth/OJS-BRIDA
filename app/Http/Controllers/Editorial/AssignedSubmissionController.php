@@ -23,6 +23,7 @@ use App\Support\Countries;
 use App\Support\ProductionPanel;
 use App\Support\ReviewTimeline;
 use App\Support\SectionEditorStats;
+use App\Support\Workload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -138,9 +139,12 @@ class AssignedSubmissionController extends Controller
     {
         Gate::authorize('manageReviews', $submission);
 
+        $reviewers = $this->searchReviewers($invitations, $submission, trim((string) $request->query('q')));
+        $load      = Workload::reviewers($journal, $reviewers->pluck('id'));
+
         return response()->json(
-            $this->searchReviewers($invitations, $submission, trim((string) $request->query('q')))
-                ->map(fn (User $reviewer) => ['id' => $reviewer->id, 'name' => $reviewer->name, 'email' => $reviewer->email, 'coauthor' => $submission->listsAsCoauthor($reviewer), 'interests' => $reviewer->interestTags()])
+            $reviewers
+                ->map(fn (User $reviewer) => ['id' => $reviewer->id, 'name' => $reviewer->name, 'email' => $reviewer->email, 'coauthor' => $submission->listsAsCoauthor($reviewer), 'interests' => $reviewer->interestTags(), 'workload' => $load[$reviewer->id]])
                 ->values()
         );
     }

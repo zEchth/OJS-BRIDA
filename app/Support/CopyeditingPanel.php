@@ -38,13 +38,23 @@ class CopyeditingPanel
             'canClose'    => $user->can('closeCopyediting', $submission),
             'phase'       => $submission->copyediting?->phase(),
             'locked'      => $locked,
-            'copyEditors' => $canAssign
-                ? $assigner->candidates($submission)->get(['users.id', 'users.name', 'users.email'])
-                    ->mapWithKeys(fn (User $candidate) => [$candidate->id => "{$candidate->name} ({$candidate->email})"])->all()
-                : [],
-            'files'   => $submission->files()->where('file_stage', SubmissionFile::STAGE_COPYEDIT)->orderBy('id')->get(),
-            'history' => $submission->logs()->where('action', 'like', 'copyedit\\_%')->with('user:id,name')->get(),
-            'actions' => SubmissionLog::EDITORIAL_LABELS,
+            'copyEditors' => $canAssign ? self::copyEditorOptions($submission, $assigner) : [],
+            'files'       => $submission->files()->where('file_stage', SubmissionFile::STAGE_COPYEDIT)->orderBy('id')->get(),
+            'history'     => $submission->logs()->where('action', 'like', 'copyedit\\_%')->with('user:id,name')->get(),
+            'actions'     => SubmissionLog::EDITORIAL_LABELS,
         ];
+    }
+
+    /**
+     * Pilihan Copy Editor: nama, email, dan jumlah tugasnya yang berjalan.
+     *
+     * @return array<int, string>
+     */
+    private static function copyEditorOptions(Submission $submission, CopyeditingAssigner $assigner): array
+    {
+        $candidates = $assigner->candidates($submission)->get(['users.id', 'users.name', 'users.email']);
+        $load       = Workload::copyEditors($submission->journal, $candidates->pluck('id'));
+
+        return $candidates->mapWithKeys(fn (User $candidate) => [$candidate->id => "{$candidate->name} ({$candidate->email}) · {$load[$candidate->id]}"])->all();
     }
 }
