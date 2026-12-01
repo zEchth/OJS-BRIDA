@@ -67,7 +67,7 @@
             <form method="POST" action="{{ route('revision.files.store', [$submission, 'supplementary']) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-3 p-panel-dense">
                 @csrf
                 <input type="hidden" name="upload_kind" value="supplementary">
-                <div class="flex-1 basis-64"><x-file-upload submit :max-size="50 * 1024 * 1024" name="file" id="file-supplementary" :show-error="$failedUpload === 'supplementary'" label="Berkas pendukung (opsional)" /></div>
+                <div class="flex-1 basis-64"><x-file-upload submit :max-size="50 * 1024 * 1024" name="file" id="file-supplementary" :show-error="$failedUpload === 'supplementary'" label="Berkas pendukung (opsional)" :accept="\App\Models\SubmissionFile::supplementaryAccept()" /></div>
             <p class="w-full text-2xs text-muted">Maksimal {{ $max }} berkas, 50 MB per berkas. Editor dapat meneruskannya ke reviewer, jadi hapus juga identitas penulis dari berkas ini.</p>
         </form>
         @endif

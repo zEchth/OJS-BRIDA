@@ -47,7 +47,7 @@
                 @csrf
                 <input type="hidden" name="upload_kind" value="supplementary">
                 <div class="min-w-0 flex-1 basis-64">
-                    <x-file-upload submit :max-size="50 * 1024 * 1024" name="file" id="file-supplementary" :show-error="$failedUpload === 'supplementary'" label="Tambah berkas pendukung" />
+                    <x-file-upload submit :max-size="50 * 1024 * 1024" name="file" id="file-supplementary" :show-error="$failedUpload === 'supplementary'" label="Tambah berkas pendukung" :accept="\App\Models\SubmissionFile::supplementaryAccept()" />
                 </div>
             </form>
         @else

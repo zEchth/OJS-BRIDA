@@ -45,7 +45,7 @@
             <form method="POST" action="{{ route('submissions.fix.supplementary', $submission) }}" enctype="multipart/form-data" class="p-panel-dense">
                 @csrf
                 <input type="hidden" name="upload_kind" value="supplementary">
-                <x-file-upload submit :max-size="50 * 1024 * 1024" name="file" id="fix-supplementary" :show-error="$failedUpload === 'supplementary'" label="Tambah berkas pendukung (opsional)" />
+                <x-file-upload submit :max-size="50 * 1024 * 1024" name="file" id="fix-supplementary" :show-error="$failedUpload === 'supplementary'" label="Tambah berkas pendukung (opsional)" :accept="\App\Models\SubmissionFile::supplementaryAccept()" />
             </form>
         @endif
     </div>

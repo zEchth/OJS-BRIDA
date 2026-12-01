@@ -66,7 +66,7 @@
                     <form method="POST" action="{{ route('journal.editorial.production.galleys.store', [$journal, $submission]) }}" enctype="multipart/form-data" class="mt-3 space-y-2 border-t border-line pt-3">
                         @csrf
                         <x-input size="compact" name="label" label="Label tombol unduh" placeholder="PDF" :value="old('label')" hint="Teks tombol unduh di halaman artikel. Kosongkan untuk memakai PDF." />
-                        <div class="pt-2"><x-file-upload submit name="file" label="Unggah galley PDF" accept=".pdf" /></div>
+                        <div class="pt-2"><x-file-upload submit :max-size="\App\Models\SubmissionFile::GALLEY_MAX_KB * 1024" name="file" label="Unggah galley PDF" accept=".pdf" /></div>
                         @if ($galleys->isNotEmpty())
                             <div class="pt-2"><x-select size="compact" name="replace_id" label="Ganti galley yang ada (opsional)" :options="$galleys->mapWithKeys(fn ($galley) => [$galley->id => $galley->label.' · '.$galley->file_name])->all()" :value="old('replace_id')" placeholder="Tambah sebagai galley baru" /></div>
                         @endif

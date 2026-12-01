@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\SubmissionFile;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\File;
 
 it('menampilkan zona unggah yang dapat dipakai papan ketik dengan input berkas asli di dalam form', function () {
     $this->withViewErrors([]);
@@ -54,6 +56,27 @@ it('menandai berkas pilihan belum tersimpan tanpa tanda centang bila ikut disimp
         ->toContain('Belum tersimpan, tekan Simpan')
         ->toContain('item.preview')
         ->not->toContain('text-ok');
+});
+
+it('memakai batas server 50 MB bila kolom tidak menentukan batas ukuran', function () {
+    $this->withViewErrors([]);
+
+    expect(Blade::render('<x-file-upload name="file" />'))->toContain('maxSize: 52428800')
+        ->and(Blade::render('<x-file-upload name="file" :max-size="1024" />'))->toContain('maxSize: 1024');
+});
+
+it('tidak menyisakan kolom unggah berkas pendukung tanpa daftar jenis berkas', function () {
+    expect(SubmissionFile::supplementaryAccept())->toStartWith('.pdf,.doc,')
+        ->toContain(',.zip')
+        ->not->toContain('mp4');
+
+    $views = collect(File::allFiles(resource_path('views')))
+        ->flatMap(fn ($file) => preg_match_all('/<x-file-upload\b(?:"[^"]*"|\'[^\']*\'|[^>])*>/s', $file->getContents(), $tags) ? $tags[0] : []);
+    // Sebutan komponen di komentar tidak berisi name="..."
+    $uploads = $views->filter(fn (string $tag) => preg_match('/\sname="/', $tag) === 1);
+
+    expect($uploads->count())->toBeGreaterThan(15)
+        ->and($uploads->reject(fn (string $tag) => str_contains($tag, 'accept='))->values()->all())->toBe([]);
 });
 
 it('menampilkan berkas yang sudah tersimpan sebagai baris dengan ikon hapus dan input penghapusan', function () {

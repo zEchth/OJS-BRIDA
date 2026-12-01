@@ -614,6 +614,9 @@ Alpine.data('fileUpload', (config, previews = new Map()) => ({
     },
 }));
 
+/** Batas gambar yang disisipkan lewat editor teks kaya; sama dengan aturan server (max:5120). */
+const MAX_EDITOR_IMAGE_BYTES = 5 * 1024 * 1024;
+
 /**
  * Editor teks kaya (Tiptap). Dimuat dinamis supaya halaman publik tidak ikut menanggung ukurannya.
  * Pemakaian lewat komponen Blade <x-rich-editor>.
@@ -670,6 +673,12 @@ Alpine.data('richEditor', (config) => {
             if (! file) return;
 
             this.error = '';
+            // Diperiksa di browser: permintaan di atas batas server ditolak nginx/Caddy tanpa pesan dari aplikasi
+            if (file.size > MAX_EDITOR_IMAGE_BYTES) {
+                this.error = 'Ukuran gambar maksimal 5 MB.';
+                return;
+            }
+
             this.uploading = true;
             const body = new FormData();
             body.append('image', file);
@@ -681,6 +690,10 @@ Alpine.data('richEditor', (config) => {
                     body,
                     headers: { Accept: 'application/json' },
                 });
+                if (response.status === 413) {
+                    this.error = 'Ukuran gambar terlalu besar untuk server. Maksimal 5 MB.';
+                    return;
+                }
                 const data = await response.json();
                 if (! response.ok) {
                     this.error = data.errors?.image?.[0] || data.message || 'Gambar gagal diunggah.';

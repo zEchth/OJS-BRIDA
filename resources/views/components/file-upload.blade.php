@@ -2,7 +2,8 @@
      Kolom unggah berkas: zona seret-lepas yang juga bisa dipakai lewat papan ketik, daftar berkas terpilih dengan tombol hapus,
      validasi jenis dan ukuran di sisi klien, serta pesan galat server. Terinspirasi blok File Upload dari Arc UI (uiarc.dev).
      Props : name, label, hint (teks bantu, ditautkan lewat aria-describedby), accept (ekstensi atau MIME, dipisah koma),
-             maxSize (byte; berkas lebih besar tampil dengan galat dan tidak dikirim), multiple (bawaan false: berkas baru menggantikan yang lama),
+             maxSize (byte; berkas lebih besar tampil dengan galat dan tidak dikirim; bawaan batas server 50 MB, karena
+             permintaan di atas 55 MB ditolak nginx/Caddy sebelum sampai ke aplikasi), multiple (bawaan false: berkas baru menggantikan yang lama),
              size (md | sm; sm = zona satu baris untuk bilah form ringkas),
              existing (berkas yang sudah tersimpan: ['name' => ..., 'url' => ..., 'thumb' => ...]; tampil sebagai baris di bawah zona),
              existingBind (ekspresi Alpine yang menghasilkan array seperti di atas atau null, untuk panel yang isinya berganti),
@@ -21,6 +22,7 @@
 @props(['name', 'label' => null, 'hint' => null, 'accept' => null, 'maxSize' => null, 'multiple' => false, 'size' => 'md', 'submit' => false, 'existing' => null, 'existingBind' => null, 'removeName' => null, 'resetOn' => null, 'zoneClass' => '', 'id' => null, 'showError' => true])
 
 @php
+    $maxSize   ??= \App\Models\SubmissionFile::SUPPLEMENTARY_MAX_KB * 1024;
     $small       = $size === 'sm';
     $inputId     = $id ?? $name;
     $hasError    = $showError && $errors->has($name);

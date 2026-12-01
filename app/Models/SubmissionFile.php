@@ -84,6 +84,12 @@ class SubmissionFile extends Model
         };
     }
 
+    /** Isi atribut accept kolom unggah berkas pendukung dan lampiran review, mis. ".pdf,.doc,...". */
+    public static function supplementaryAccept(): string
+    {
+        return '.'.implode(',.', self::SUPPLEMENTARY_EXTENSIONS);
+    }
+
     /**
      * Nama berkas untuk reviewer, mis. "Naskah utama BR-12.docx": nama asli bisa memuat identitas author (double blind).
      * Ekstensi nama asli dipakai hanya bila dikenal, karena teks sesudah titik terakhir juga bisa berisi nama.

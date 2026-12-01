@@ -23,6 +23,7 @@
 @if ($canAttach && $attachments->count() < $attachmentMax)
     <form method="POST" action="{{ route('journal.review.attachments.store', [$journal, $review]) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-2 border-t border-line px-4 py-3">
         @csrf
-        <div class="flex-1 basis-64"><x-file-upload submit name="file" label="Tambah lampiran" size="sm" zone-class="py-6!" required /></div>
+        <div class="flex-1 basis-64"><x-file-upload submit :max-size="\App\Models\SubmissionFile::SUPPLEMENTARY_MAX_KB * 1024" :accept="\App\Models\SubmissionFile::supplementaryAccept()" name="file" label="Tambah lampiran" size="sm" zone-class="py-6!"
+                                                     hint="Maksimal 50 MB per berkas: dokumen, tabel, presentasi, gambar, atau ZIP. Video tidak diterima; cantumkan tautannya di komentar." required /></div>
     </form>
 @endif
