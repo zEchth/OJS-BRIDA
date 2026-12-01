@@ -2,7 +2,7 @@
      Navigasi pengaturan jurnal. Tiga grup menurut tujuan (Profil Jurnal, Situs Publik, Pengiriman Naskah) menjadi menu
      sidebar (App\Support\Navigation); tab grupnya hanya tampil di bawah lg, tempat sidebar tersembunyi. Di bawahnya
      sub-menu halaman di grup yang aktif (pil hanya di bawah lg). Kartu ringkasan hanya tampil di halaman Umum.
-     Props : journal, active (key halaman: settings, cover, crossref, pages, announcements, team, links, flow, requirements). --}}
+     Props : journal, active (key halaman: settings, cover, crossref, pages, announcements, team, links, structure, flow, requirements). --}}
 @props(['journal', 'active' => 'settings'])
 
 @php
@@ -19,6 +19,7 @@
             'links'         => ['Sidebar', 'journal.manage.links.index'],
         ]],
         'submission' => ['Pengiriman Naskah', [
+            'structure'    => ['Seksi & Jenis Naskah', 'journal.manage.structure'],
             'flow'         => ['Alur Publikasi', 'journal.manage.flow.edit'],
             'requirements' => ['Persyaratan & Template', 'journal.manage.requirements.index'],
         ]],

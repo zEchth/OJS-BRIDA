@@ -30,18 +30,16 @@ class StructureController extends Controller
             ->selectRaw('manuscript_type_id, count(*) as total')
             ->pluck('total', 'manuscript_type_id');
 
-        // Pilihan Section Editor di modal ubah seksi: pengguna aktif berperan Section Editor aktif, ditambah editor yang sudah terpasang
-        $eligible = User::query()
+        // Calon di panel Section Editor tiap seksi: pengguna aktif berperan Section Editor aktif
+        $eligibleEditors = User::query()
             ->where('is_active', true)
             ->whereHas('journalRoles', fn ($q) => $q
                 ->where('journal_id', $journal->id)
                 ->where('status', 'active')
                 ->whereHas('role', fn ($r) => $r->where('slug', 'section_editor')))
             ->orderBy('name')
-            ->pluck('name', 'id');
+            ->get(['id', 'name', 'email']);
 
-        $editorOptions = fn (Section $section) => $eligible->union($section->editors->pluck('name', 'id'))->all();
-
-        return view('manage.structure', compact('journal', 'sections', 'types', 'sectionUsage', 'typeUsage', 'editorOptions'));
+        return view('manage.structure', compact('journal', 'sections', 'types', 'sectionUsage', 'typeUsage', 'eligibleEditors'));
     }
 }

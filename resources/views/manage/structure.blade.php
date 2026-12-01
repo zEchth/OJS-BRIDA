@@ -1,9 +1,13 @@
-{{-- manage/structure.blade.php --}}
+{{-- manage/structure.blade.php -- Pengiriman Naskah > Seksi & Jenis Naskah. Section Editor tiap seksi diatur lewat tombol
+     ikon anggota yang membuka panel samping (manage/partials/section-editors-panel); panelnya langsung terbuka untuk
+     seksi yang baru ditambahkan. Modal ubah hanya nama, deskripsi, dan status. --}}
 @php
     $field = 'block w-full rounded-md border border-control bg-white px-3 py-2 text-sm text-ink shadow-xs transition duration-200 hover:border-ink/60 focus:border-gold focus:outline-none focus:ring-4 focus:ring-gold/20';
     $label = 'mb-1.5 block text-sm font-semibold text-ink';
 @endphp
-<x-layouts.app title="Seksi & Jenis Naskah" heading="Seksi & Jenis Naskah">
+<x-layouts.app title="Seksi & Jenis Naskah" heading="Pengiriman Naskah">
+    <x-content-tabs :journal="$journal" active="structure" />
+
     {{-- Seksi --}}
     <x-panel title="Seksi" x-data="{ addOpen: {{ $errors->hasAny(['section_name', 'section_description']) ? 'true' : 'false' }} }" x-on:keydown.escape.window="addOpen = false">
         <x-slot:actions>
@@ -35,10 +39,10 @@
                             'name'        => $wasEdited ? old('name') : $section->name,
                             'description' => $wasEdited ? old('description') : $section->description,
                             'active'      => $wasEdited ? (bool) old('is_active') : (bool) $section->is_active,
-                            'editors'     => array_map('strval', $wasEdited ? (array) old('editors', []) : $section->editors->pluck('id')->all()),
                         ];
+                        $openMembers = (int) session('members_panel', old('members_panel')) === $section->id;
                     @endphp
-                    <tr x-data="{ editOpen: {{ $wasEdited ? 'true' : 'false' }}, name: @js($initial['name']), description: @js($initial['description']), active: @js($initial['active']), editors: @js($initial['editors']) }" x-on:keydown.escape.window="editOpen = false">
+                    <tr x-data="{ editOpen: {{ $wasEdited ? 'true' : 'false' }}, membersOpen: {{ $openMembers ? 'true' : 'false' }}, name: @js($initial['name']), description: @js($initial['description']), active: @js($initial['active']) }" x-on:keydown.escape.window="editOpen = false">
                         <td class="max-w-sm px-5 py-4">
                             <button type="button" x-on:click="editOpen = true" class="text-left font-semibold text-ink transition hover:text-gold-dark focus:outline-none focus-visible:underline">{{ $section->name }}</button>
                             @if ($section->description)
@@ -46,13 +50,11 @@
                             @endif
                         </td>
                         <td class="px-5 py-4">
-                            <div class="flex flex-wrap gap-1.5">
-                                @forelse ($section->editors as $editor)
-                                    <x-badge tone="neutral">{{ $editor->name }}</x-badge>
-                                @empty
-                                    <x-badge tone="warn">Belum ada</x-badge>
-                                @endforelse
-                            </div>
+                            @if ($section->editors->isEmpty())
+                                <x-badge tone="warn">Belum ada</x-badge>
+                            @else
+                                <p class="max-w-xs text-ink-soft">{{ $section->editors->sortBy('name')->pluck('name')->join(', ') }}</p>
+                            @endif
                         </td>
                         <td class="px-5 py-4 text-right font-semibold tabular-nums">{{ $sectionUsage->get($section->id, 0) }}</td>
                         <td class="px-5 py-4">
@@ -60,6 +62,9 @@
                         </td>
                         <td class="px-5 py-4">
                             <div class="flex justify-end gap-2">
+                                <x-button type="button" variant="outline" size="icon" x-on:click="membersOpen = true" title="Section Editor seksi ini" aria-label="Section Editor seksi {{ $section->name }}">
+                                    <x-icon name="users" class="h-4 w-4" />
+                                </x-button>
                                 <x-button type="button" variant="outline" size="icon" x-on:click="editOpen = true" title="Ubah seksi" aria-label="Ubah seksi {{ $section->name }}">
                                     <x-icon name="pen-line" class="h-4 w-4" />
                                 </x-button>
@@ -73,7 +78,6 @@
 
                                 <x-form-modal model="editOpen" title="Ubah seksi" method="PUT" :action="route('journal.manage.sections.update', [$journal, $section])" submit="Simpan perubahan">
                                     <input type="hidden" name="edit_section_id" value="{{ $section->id }}">
-                                    <input type="hidden" name="sync_editors" value="1">
 
                                     <div class="text-left">
                                         <label for="section-name-{{ $section->id }}" class="{{ $label }}">Nama seksi <span class="text-bad">*</span></label>
@@ -87,44 +91,12 @@
                                         @if ($wasEdited) @error('description') <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p> @enderror @endif
                                     </div>
 
-                                    <div class="text-left" x-data="{ options: @js(collect($editorOptions($section))->map(fn ($name, $id) => ['id' => (string) $id, 'name' => $name])->values()->all()), pick: '',
-                                                   nameOf(id) { return this.options.find(option => option.id === String(id))?.name ?? ('Pengguna #' + id) } }">
-                                        <label for="section-editor-pick-{{ $section->id }}" class="{{ $label }}">Section Editor</label>
-                                        <template x-if="options.length === 0">
-                                            <p class="text-sm text-ink-soft">Belum ada Section Editor di jurnal ini. Tambahkan lewat menu <a href="{{ route('journal.manage.members.index', $journal) }}" class="font-semibold text-gold-dark underline-offset-2 hover:underline">Pengguna &amp; Peran</a>.</p>
-                                        </template>
-                                        <div class="relative" x-show="options.length > 0">
-                                            <select id="section-editor-pick-{{ $section->id }}" x-model="pick"
-                                                    x-on:change="if (pick && ! editors.includes(pick)) { editors.push(pick); } pick = ''"
-                                                    class="{{ $field }} cursor-pointer appearance-none pr-9">
-                                                <option value="">Pilih Section Editor untuk ditambahkan</option>
-                                                <template x-for="option in options" :key="option.id">
-                                                    <option :value="option.id" x-text="option.name" x-show="! editors.includes(option.id)" :disabled="editors.includes(option.id)"></option>
-                                                </template>
-                                            </select>
-                                            <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                                        </div>
-
-                                        <div class="mt-2 flex flex-wrap gap-1.5" aria-live="polite">
-                                            <template x-for="id in editors" :key="id">
-                                                <span class="inline-flex items-center gap-1 rounded-md bg-gold-soft py-1 pl-2.5 pr-1 text-sm font-medium text-gold-dark">
-                                                    <span x-text="nameOf(id)"></span>
-                                                    <button type="button" class="rounded p-0.5 text-gold-dark/70 transition hover:bg-gold/20 hover:text-gold-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
-                                                            x-on:click="editors = editors.filter(e => e !== id)" x-bind:aria-label="'Lepas ' + nameOf(id)">
-                                                        <svg class="h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                                                    </button>
-                                                    <input type="hidden" name="editors[]" x-bind:value="id">
-                                                </span>
-                                            </template>
-                                            <p class="text-xs text-muted" x-show="editors.length === 0">Belum ada Section Editor dipilih.</p>
-                                        </div>
-                                        @if ($wasEdited) @error('editors') <p class="mt-1.5 text-xs font-medium text-bad">{{ $message }}</p> @enderror @endif
-                                    </div>
-
                                     <div class="text-left">
                                         <x-toggle name="is_active" value="1" x-model="active" label="Seksi aktif" description="Seksi nonaktif tidak bisa dipilih author, naskah lama tetap aman." />
                                     </div>
                                 </x-form-modal>
+
+                                @include('manage.partials.section-editors-panel')
                             </div>
                         </td>
                     </tr>

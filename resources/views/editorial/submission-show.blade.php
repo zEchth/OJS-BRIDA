@@ -155,7 +155,7 @@
 
                         @if ($candidates->isEmpty())
                             <div class="px-5 py-4">
-                                <x-alert type="warning">Seksi ini belum punya Section Editor aktif. Minta Admin Jurnal menambahkannya di Seksi &amp; Jenis Naskah sebelum naskah dapat diteruskan.</x-alert>
+                                <x-alert type="warning">Seksi ini belum punya Section Editor aktif. Minta Admin Jurnal menambahkannya di menu Pengiriman Naskah, tab Seksi &amp; Jenis Naskah, sebelum naskah dapat diteruskan.</x-alert>
                             </div>
                         @else
                             <form method="POST" action="{{ route('journal.editorial.submissions.send-to-review', [$journal, $submission]) }}"

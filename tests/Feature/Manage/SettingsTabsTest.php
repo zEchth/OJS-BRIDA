@@ -16,7 +16,7 @@ it('mengelompokkan pengaturan jurnal menjadi tiga grup yang membuka halaman pert
 
     $response->assertSeeInOrder(['Profil Jurnal', 'Situs Publik', 'Pengiriman Naskah'])
         ->assertSee(route('journal.manage.pages.index', $this->journal), false)
-        ->assertSee(route('journal.manage.flow.edit', $this->journal), false);
+        ->assertSee(route('journal.manage.structure', $this->journal), false);
 });
 
 it('menampilkan sub-menu hanya untuk grup halaman yang sedang dibuka', function (string $route, array $shown, array $hidden) {
@@ -32,7 +32,7 @@ it('menampilkan sub-menu hanya untuk grup halaman yang sedang dibuka', function 
 })->with([
     'Profil Jurnal'     => ['journal.manage.cover.edit', ['journal.manage.settings.edit', 'journal.manage.cover.edit', 'journal.manage.crossref.edit'], ['journal.manage.announcements.index', 'journal.manage.requirements.index']],
     'Situs Publik'      => ['journal.manage.links.index', ['journal.manage.pages.index', 'journal.manage.announcements.index', 'journal.manage.team.index', 'journal.manage.links.index'], ['journal.manage.cover.edit', 'journal.manage.requirements.index']],
-    'Pengiriman Naskah' => ['journal.manage.requirements.index', ['journal.manage.flow.edit', 'journal.manage.requirements.index'], ['journal.manage.crossref.edit', 'journal.manage.team.index']],
+    'Pengiriman Naskah' => ['journal.manage.requirements.index', ['journal.manage.structure', 'journal.manage.flow.edit', 'journal.manage.requirements.index'], ['journal.manage.crossref.edit', 'journal.manage.team.index']],
 ]);
 
 it('menjadikan tiap grup pengaturan satu menu sidebar yang aktif di semua halamannya', function (string $route, string $menu) {
@@ -43,7 +43,7 @@ it('menjadikan tiap grup pengaturan satu menu sidebar yang aktif di semua halama
     $assignment = $this->admin->journalRoles()->with(['role', 'journal'])->first();
     $items      = collect(Navigation::for($assignment));
 
-    expect($items->pluck('label')->all())->toBe(['Profil Jurnal', 'Situs Publik', 'Pengiriman Naskah', 'Seksi & Jenis Naskah', 'Naskah', 'Tenggat Tahap', 'Pengguna & Peran', 'Pengaturan'])
+    expect($items->pluck('label')->all())->toBe(['Profil Jurnal', 'Situs Publik', 'Pengiriman Naskah', 'Naskah', 'Tenggat Tahap', 'Pengguna & Peran', 'Pengaturan'])
         ->and($items->where('active', true)->pluck('label')->all())->toBe([$menu]);
 })->with([
     ['journal.manage.settings.edit', 'Profil Jurnal'],
@@ -53,6 +53,7 @@ it('menjadikan tiap grup pengaturan satu menu sidebar yang aktif di semua halama
     ['journal.manage.announcements.index', 'Situs Publik'],
     ['journal.manage.team.index', 'Situs Publik'],
     ['journal.manage.links.index', 'Situs Publik'],
+    ['journal.manage.structure', 'Pengiriman Naskah'],
     ['journal.manage.flow.edit', 'Pengiriman Naskah'],
     ['journal.manage.requirements.index', 'Pengiriman Naskah'],
 ]);
@@ -85,6 +86,64 @@ it('membuka kembali modal tambah seksi bila validasi gagal', function () {
         ->assertSessionHasErrors('section_name');
 
     $this->actingAs($this->admin)->get(route('journal.manage.structure', $this->journal))->assertOk();
+});
+
+describe('panel Section Editor seksi', function () {
+    beforeEach(function () {
+        $this->section = Section::factory()->for($this->journal)->create(['name' => 'Seksi Panel']);
+        $this->member  = userWithRole(RoleSlug::SectionEditor, $this->journal);
+        $this->other   = userWithRole(RoleSlug::SectionEditor, $this->journal);
+        $this->section->editors()->attach($this->member);
+    });
+
+    it('menampilkan tombol anggota, daftar editor seksi, dan calon yang belum masuk', function () {
+        $outside = userWithRole(RoleSlug::SectionEditor, Journal::factory()->create());
+
+        $this->actingAs($this->admin)->get(route('journal.manage.structure', $this->journal))
+            ->assertOk()
+            ->assertSee('aria-label="Section Editor seksi Seksi Panel"', false)
+            ->assertSee('membersOpen: false', false)
+            ->assertSee(route('journal.manage.sections.editors.destroy', [$this->journal, $this->section, $this->member]), false)
+            ->assertDontSee(route('journal.manage.sections.editors.destroy', [$this->journal, $this->section, $this->other]), false)
+            ->assertSee('<option value="'.$this->other->id.'">', false)
+            ->assertDontSee('<option value="'.$this->member->id.'">', false)
+            ->assertDontSee('<option value="'.$outside->id.'">', false)
+            ->assertDontSee('name="sync_editors"', false);
+    });
+
+    it('menambah dan melepas editor lalu membuka panel itu kembali', function () {
+        $page = route('journal.manage.structure', $this->journal);
+
+        $this->actingAs($this->admin)->from($page)->post(route('journal.manage.sections.editors.store', [$this->journal, $this->section]), ['user_id' => $this->other->id, 'members_panel' => $this->section->id])
+            ->assertRedirect($page)
+            ->assertSessionHas('members_panel', $this->section->id);
+
+        $this->actingAs($this->admin)->get($page)->assertSee('membersOpen: true', false)->assertSee('ditugaskan pada seksi ini.');
+
+        $this->actingAs($this->admin)->from($page)->delete(route('journal.manage.sections.editors.destroy', [$this->journal, $this->section, $this->member]))
+            ->assertSessionHas('members_panel', $this->section->id);
+
+        expect($this->section->editors()->pluck('users.id')->all())->toBe([$this->other->id])
+            ->and($this->member->fresh()->hasRole(RoleSlug::SectionEditor, $this->journal))->toBeTrue();
+    });
+
+    it('langsung membuka panel anggota setelah seksi baru ditambahkan', function () {
+        $response = $this->actingAs($this->admin)->post(route('journal.manage.sections.store', $this->journal), ['section_name' => 'Seksi Baru']);
+
+        $response->assertSessionHas('members_panel', Section::where('name', 'Seksi Baru')->sole()->id);
+
+        $this->actingAs($this->admin)->get(route('journal.manage.structure', $this->journal))
+            ->assertSee('membersOpen: true', false)
+            ->assertSee('Naskah di seksi ini belum bisa diteruskan ke review.');
+    });
+
+    it('mengarahkan ke Pengguna & Peran bila tidak ada calon lagi', function () {
+        $this->section->editors()->attach($this->other);
+
+        $this->actingAs($this->admin)->get(route('journal.manage.structure', $this->journal))
+            ->assertSee('Semua Section Editor jurnal ini sudah masuk seksi ini.')
+            ->assertSee(route('journal.manage.members.index', $this->journal), false);
+    });
 });
 
 describe('modal ubah seksi dan jenis', function () {
@@ -168,5 +227,6 @@ it('tidak menampilkan kartu ringkasan di halaman pengaturan lainnya', function (
     'journal.manage.cover.edit',
     'journal.manage.crossref.edit',
     'journal.manage.pages.index',
+    'journal.manage.structure',
     'journal.manage.requirements.index',
 ]);

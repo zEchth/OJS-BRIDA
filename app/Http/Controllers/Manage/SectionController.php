@@ -26,14 +26,15 @@ class SectionController extends Controller
             ['section_name' => 'nama seksi', 'section_description' => 'deskripsi seksi']
         );
 
-        Section::create([
+        $section = Section::create([
             'journal_id'  => $journal->id,
             'name'        => $data['section_name'],
             'description' => $data['section_description'] ?? null,
             'is_active'   => true,
         ]);
 
-        return redirect()->route('journal.manage.structure', $journal)->with('status', 'Seksi ditambahkan.');
+        // Panel Section Editor seksi baru langsung dibuka agar seksi tidak tertinggal tanpa editor
+        return redirect()->route('journal.manage.structure', $journal)->with('status', 'Seksi ditambahkan.')->with('members_panel', $section->id);
     }
 
     public function update(Request $request, Journal $journal, Section $section): RedirectResponse
@@ -54,7 +55,7 @@ class SectionController extends Controller
 
         $section->update(Arr::only($data, ['name', 'description', 'is_active']));
 
-        // Modal ubah seksi mengirim `sync_editors`: daftar Section Editor diganti sesuai centang. Form ubah lama tidak mengirimnya.
+        // Dengan `sync_editors`, daftar Section Editor diganti seluruhnya. Halaman memakai addEditor dan removeEditor (panel anggota).
         if ($request->has('sync_editors')) {
             $allowed = $this->eligibleEditors($journal)->pluck('id')->merge($section->editors()->pluck('users.id'));
             $section->editors()->sync(collect($data['editors'] ?? [])->intersect($allowed)->values()->all());
@@ -87,12 +88,12 @@ class SectionController extends Controller
         $user = $this->eligibleEditors($journal)->whereKey($data['user_id'])->first();
 
         if (! $user) {
-            return back()->withErrors(['user_id' => 'Pengguna ini bukan Section Editor aktif di jurnal ini.']);
+            return back()->withInput()->withErrors(['user_id' => 'Pengguna ini bukan Section Editor aktif di jurnal ini.']);
         }
 
         $section->editors()->syncWithoutDetaching([$user->id]);
 
-        return back()->with('status', "{$user->name} ditugaskan pada seksi ini.");
+        return back()->with('status', "{$user->name} ditugaskan pada seksi ini.")->with('members_panel', $section->id);
     }
 
     /** {editor} di-resolve lewat $section->editors(): pengguna yang bukan editor seksi ini menghasilkan 404. */
@@ -100,7 +101,7 @@ class SectionController extends Controller
     {
         $section->editors()->detach($editor->id);
 
-        return back()->with('status', "{$editor->name} tidak lagi menangani seksi ini.");
+        return back()->with('status', "{$editor->name} tidak lagi menangani seksi ini.")->with('members_panel', $section->id);
     }
 
     /** Pengguna aktif dengan peran Section Editor yang aktif di jurnal ini. */

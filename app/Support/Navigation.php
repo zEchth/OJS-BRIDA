@@ -33,8 +33,7 @@ class Navigation
             'journal_admin' => [
                 ['Profil Jurnal',        'book-open', 'journal.manage.settings.edit',  ['journal.manage.settings.*', 'journal.manage.cover.*', 'journal.manage.crossref.*']],
                 ['Situs Publik',         'globe',     'journal.manage.pages.index',    ['journal.manage.pages.*', 'journal.manage.announcements.*', 'journal.manage.team.*', 'journal.manage.links.*']],
-                ['Pengiriman Naskah',    'send',      'journal.manage.flow.edit',      ['journal.manage.flow.*', 'journal.manage.requirements.*', 'journal.manage.templates.*']],
-                ['Seksi & Jenis Naskah', 'layers',    'journal.manage.structure',      ['journal.manage.structure', 'journal.manage.sections.*', 'journal.manage.types.*']],
+                ['Pengiriman Naskah',    'send',      'journal.manage.structure',      ['journal.manage.structure', 'journal.manage.sections.*', 'journal.manage.types.*', 'journal.manage.flow.*', 'journal.manage.requirements.*', 'journal.manage.templates.*']],
                 ['Naskah',               'file-text', 'journal.manage.editors.index', ['journal.manage.editors.*', 'journal.manage.accepted.*']],
                 ['Tenggat Tahap',        'clock',     'journal.manage.deadlines.edit', 'journal.manage.deadlines.*'],
                 ['Pengguna & Peran',     'users',     'journal.manage.members.index',  'journal.manage.members.*'],

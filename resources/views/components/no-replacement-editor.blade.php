@@ -24,7 +24,7 @@
         @if ($canManage)
             <p class="mt-1.5">Beri perannya di <a href="{{ route('journal.manage.members.index', $journal) }}" class="{{ $link }}">Pengguna &amp; Peran</a>, lalu pilih untuk seksi ini di <a href="{{ route('journal.manage.structure', $journal) }}" class="{{ $link }}">Seksi &amp; Jenis Naskah</a>.</p>
         @else
-            <p class="mt-1.5">Minta Admin Jurnal memberi perannya dan memilihnya untuk seksi ini di Seksi &amp; Jenis Naskah.</p>
+            <p class="mt-1.5">Minta Admin Jurnal memberi perannya dan memilihnya untuk seksi ini di menu Pengiriman Naskah, tab Seksi &amp; Jenis Naskah.</p>
         @endif
     </div>
 </span>
