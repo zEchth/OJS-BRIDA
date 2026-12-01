@@ -41,6 +41,17 @@ it('menampilkan nama dan email sekali di kepala kartu, dengan Edit sebagai satu-
         ->and(substr_count($main, 'bg-gold text-ink shadow-btn-gold'))->toBe(1);
 });
 
+it('menyusun data profil dalam baris: hanya Negara dan ORCID yang berdampingan', function () {
+    $html = $this->actingAs($this->user)->get(route('settings.profile'))
+        ->assertSeeInOrder(['Afiliasi / instansi', 'Negara', 'ORCID iD', 'Bidang keahlian', 'Biografi singkat'])
+        ->getContent();
+
+    $list = Str::betweenFirst(Str::after($html, '<dl class="grid lg:grid-cols-2">'), '', '</dl>');
+
+    expect(substr_count($list, 'lg:col-span-2'))->toBe(3)
+        ->and(substr_count($list, 'lg:border-r'))->toBe(1);
+});
+
 it('menulis Belum diisi untuk biografi dan bidang keahlian yang kosong', function () {
     $this->user->update(['bio' => null, 'interests' => null, 'affiliation' => 'Terisi', 'country' => 'ID', 'orcid' => '0000-0002-1825-0097']);
 

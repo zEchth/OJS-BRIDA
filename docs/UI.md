@@ -227,7 +227,7 @@ Di langkah **Masukkan Metadata**, mengubah daftar penulis memuat ulang halaman t
 
 Semua peran: Notifikasi (panel lonceng di header dan halaman Notifikasi) dan Pengaturan (Profil, Kata sandi, Daftar peran; menu samping dan menu profil). Judul notifikasi bertaut ke `notifications.open`, yang menandai notifikasi dibaca lalu mengarahkan ke tujuannya; tombol "Tandai dibaca" tetap ada untuk menandai tanpa membuka.
 
-**Profil (Pengaturan).** Satu kartu berkepala foto, nama, dan email dengan tombol Edit (satu-satunya tombol emas), lalu Afiliasi, Negara, ORCID, Bidang keahlian, dan Biografi dalam dua kolom (kosong = "Belum diisi"); di bawahnya satu baris Password dengan tombol "Ubah password" bergaris tepi. Bidang keahlian (`User::interestTags()`, label `<x-interest-tag>`) juga tampil di saran dan hasil cari reviewer pada halaman Section Editor.
+**Profil (Pengaturan).** Satu kartu berkepala foto, nama, dan email dengan tombol Edit (satu-satunya tombol emas), lalu Afiliasi, Negara, ORCID, Bidang keahlian, dan Biografi sebagai baris bergaris pemisah (`<x-detail-item row>`: label kiri selebar tetap, isi kanan; urutan Afiliasi, Negara dan ORCID berdampingan mulai `lg`, Bidang keahlian, Biografi, selain pasangan itu selebar kartu; kosong = "Belum diisi"); di bawahnya satu baris Password dengan tombol "Ubah password" bergaris tepi. Bidang keahlian (`User::interestTags()`, label `<x-interest-tag>`) juga tampil di saran dan hasil cari reviewer pada halaman Section Editor.
 
 ### Status naskah → badge
 

@@ -1,5 +1,6 @@
 {{-- settings/profile.blade.php -- Profil (hanya baca): kartu berkepala foto, nama, dan email dengan tombol Edit (satu-satunya
-     tombol emas), lalu data lainnya; di bawahnya satu baris Password. Perubahan lewat panel samping. --}}
+     tombol emas), lalu data lainnya berupa baris bergaris pemisah (mulai lg Negara dan ORCID berdua, data panjang selebar kartu); di bawahnya satu baris Password.
+     Perubahan lewat panel samping. --}}
 <x-layouts.app title="Pengaturan" heading="Pengaturan">
     <x-settings-tabs active="profile" />
 
@@ -26,7 +27,7 @@
 
     <div x-data="{ editOpen: {{ $errors->any() && ! $errors->hasAny(['current_password', 'password', 'password_confirmation', 'email_change']) ? 'true' : 'false' }}, passwordOpen: {{ $errors->hasAny(['current_password', 'password', 'password_confirmation']) ? 'true' : 'false' }} }">
         <x-panel>
-            <div class="flex flex-wrap items-center gap-4 border-b border-line-soft bg-linear-to-r from-gold-soft/70 to-transparent px-5 py-5">
+            <div class="flex flex-wrap items-center gap-4 border-b border-line bg-linear-to-r from-gold-soft/70 to-transparent px-5 py-5">
                 @if ($user->photoUrl())
                     <img src="{{ $user->photoUrl() }}" alt="Foto profil {{ $user->name }}" class="h-14 w-14 shrink-0 rounded-full object-cover ring-4 ring-gold/15">
                 @else
@@ -41,12 +42,13 @@
                 </x-button>
             </div>
 
-            <dl class="grid gap-5 p-5 md:grid-cols-2">
-                <x-detail-item label="Afiliasi / instansi" :value="$user->affiliation" />
-                <x-detail-item label="Negara" :value="$countries[$user->country] ?? null" />
-                <x-detail-item label="ORCID iD" :value="$user->orcid" />
+            {{-- Garis di setiap baris. Mulai lg hanya data pendek (Negara, ORCID) yang berdampingan, dipisah garis tegak --}}
+            <dl class="grid lg:grid-cols-2">
+                <x-detail-item row label="Afiliasi / instansi" :value="$user->affiliation" class="border-b border-line lg:col-span-2" />
+                <x-detail-item row label="Negara" :value="$countries[$user->country] ?? null" class="border-b border-line lg:border-r" />
+                <x-detail-item row label="ORCID iD" :value="$user->orcid" class="border-b border-line" />
 
-                <x-detail-item label="Bidang keahlian / minat riset">
+                <x-detail-item row label="Bidang keahlian" class="border-b border-line lg:col-span-2">
                     @if ($user->interestTags() !== [])
                         <span class="flex flex-wrap gap-1.5">
                             @foreach ($user->interestTags() as $tag)
@@ -57,20 +59,20 @@
                 </x-detail-item>
 
                 {{-- Slot dibiarkan kosong bila belum ada biografi, agar tampil "Belum diisi" --}}
-                <x-detail-item label="Biografi singkat" class="md:col-span-2">
+                <x-detail-item row label="Biografi singkat" class="lg:col-span-2">
                     @if (filled($user->bio))<span class="whitespace-pre-line">{{ $user->bio }}</span>@endif
                 </x-detail-item>
             </dl>
         </x-panel>
 
         <x-panel class="mt-stack">
-            <div class="flex flex-wrap items-center justify-between gap-3 p-5">
-                <dl>
-                    <x-detail-item label="Password">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 pr-panel">
+                <dl class="min-w-0">
+                    <x-detail-item row label="Password">
                         <span class="tracking-widest" aria-label="Disembunyikan">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span>
                     </x-detail-item>
                 </dl>
-                <x-button type="button" variant="outline" size="sm" class="ml-auto" x-on:click="passwordOpen = true">
+                <x-button type="button" variant="outline" size="sm" class="my-3 ml-auto" x-on:click="passwordOpen = true">
                     <x-icon name="pen-line" class="h-4 w-4" /> Ubah password
                 </x-button>
             </div>
