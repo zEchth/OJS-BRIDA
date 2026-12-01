@@ -82,7 +82,7 @@
         @endforeach
 
         @if ($journal->isActive())
-            <p class="text-sm"><a href="{{ route('journal.home', $journal) }}" target="_blank" rel="noopener" class="font-semibold text-gold hover:text-gold-dark">Lihat sidebar di halaman publik →</a></p>
+            <p class="text-sm"><a href="{{ route('journal.home', $journal) }}" target="_blank" rel="noopener" class="font-semibold text-gold-dark underline-offset-2 hover:text-ink hover:underline">Lihat sidebar di halaman publik →</a></p>
         @endif
 
         <x-side-panel model="editing !== null" close="editing = null" enctype="multipart/form-data" action-bind="links[editing]?.update_url"

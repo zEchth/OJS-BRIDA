@@ -18,7 +18,7 @@
                 @unless ($loop->last)
                     <span class="absolute left-1/2 top-4 -z-0 h-0.5 w-full {{ $done ? 'bg-gold' : 'bg-line' }}" aria-hidden="true"></span>
                 @endunless
-                <span class="relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold {{ $done ? 'bg-gold text-ink' : ($active ? 'bg-gold text-ink ring-4 ring-gold/25' : 'bg-line text-muted') }}">
+                <span class="relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold {{ $done ? 'bg-gold text-ink' : ($active ? 'bg-gold text-ink ring-4 ring-gold/25' : 'bg-line text-ink-soft') }}">
                     @if ($done)
                         <x-icon name="check" class="h-4 w-4" />
                     @else

@@ -270,7 +270,7 @@ Tenggat: sisa waktu normal = teks biasa, ≤ 3 hari = badge `warn`, lewat tengga
 
 - Responsif sampai lebar ponsel. Menu publik jadi laci maroon (bentuknya sama dengan sidebar dasbor) di bawah `lg`. Sidebar dasbor jadi laci.
 - Fokus keyboard terlihat (`focus-visible:ring-gold/50` sudah ada di tombol/input).
-- Kontras teks memenuhi WCAG AA. Jangan menaruh teks `muted` di atas `sand` untuk informasi penting.
+- Kontras teks memenuhi WCAG AA (4,5:1). Jangan menaruh teks `muted` di atas `sand` atau `line` (bilah bawah tabel dan lingkaran langkah memakai `ink-soft`). Emas muda `gold` hanya untuk latar, garis, dan ikon (3,0:1 di krem); tautan dan teks emas memakai `gold-dark`.
 - **Dasbor**: gerak hanya untuk menjawab aksi pengguna (buka menu, modal, panel samping, konfirmasi). Tanpa animasi masuk dekoratif, karena staf membuka halaman yang sama berulang kali.
 - **Halaman publik** (permintaan pengguna, 21 November 2026) memakai gerak secukupnya dengan alat yang sama:
   - Bagian di atas layar memudar naik saat dibuka: `animate-fade-up motion-reduce:animate-none`, jeda bertahap lewat `style="animation-delay: …"`.

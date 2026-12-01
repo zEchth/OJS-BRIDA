@@ -131,7 +131,7 @@
 
             <x-slot:footer>
                 <div class="flex flex-col items-center justify-between gap-3 sm:flex-row">
-                    <p class="text-muted">Menampilkan {{ $members->firstItem() ?? 0 }}–{{ $members->lastItem() ?? 0 }} dari {{ $members->total() }} penugasan</p>
+                    <p>Menampilkan {{ $members->firstItem() ?? 0 }}–{{ $members->lastItem() ?? 0 }} dari {{ $members->total() }} penugasan</p>
                     <div>{{ $members->links() }}</div>
                 </div>
             </x-slot:footer>

@@ -108,7 +108,7 @@
         </x-panel>
 
         @if ($journal->isActive())
-            <p class="text-sm"><a href="{{ route('journal.team', $journal) }}" target="_blank" rel="noopener" class="font-semibold text-gold hover:text-gold-dark">Lihat halaman publik →</a></p>
+            <p class="text-sm"><a href="{{ route('journal.team', $journal) }}" target="_blank" rel="noopener" class="font-semibold text-gold-dark underline-offset-2 hover:text-ink hover:underline">Lihat halaman publik →</a></p>
         @endif
 
         {{-- Pengantar --}}

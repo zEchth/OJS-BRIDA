@@ -193,7 +193,7 @@
 
                     <x-slot:footer>
                         <div class="flex flex-col items-center justify-between gap-3 sm:flex-row">
-                            <p class="text-muted">Menampilkan {{ $journals->firstItem() ?? 0 }}–{{ $journals->lastItem() ?? 0 }} dari {{ $journals->total() }} jurnal</p>
+                            <p>Menampilkan {{ $journals->firstItem() ?? 0 }}–{{ $journals->lastItem() ?? 0 }} dari {{ $journals->total() }} jurnal</p>
                             <div>{{ $journals->links() }}</div>
                         </div>
                     </x-slot:footer>
