@@ -30,12 +30,18 @@ class MySubmissionController extends Controller
 
     public function index(Request $request): View
     {
-        $status = SubmissionStatus::tryFrom((string) $request->query('status'));
-        $search = trim((string) $request->query('q'));
+        $filter      = (string) $request->query('status');
+        $needsAuthor = $filter === AuthorSubmissionStats::NEEDS_AUTHOR_FILTER;
+        $status      = SubmissionStatus::tryFrom($filter);
+        $search      = trim((string) $request->query('q'));
+
+        $statusOptions = [AuthorSubmissionStats::NEEDS_AUTHOR_FILTER => 'Perlu revisi atau perbaikan']
+            + collect(SubmissionStatus::cases())->mapWithKeys(fn (SubmissionStatus $case) => [$case->value => $case->label()])->all();
 
         $submissions = Submission::query()
             ->where('author_id', $request->user()->id)
             ->when($status, fn ($query) => $query->where('status', $status->value))
+            ->when($needsAuthor, fn ($query) => $query->whereIn('status', array_column(AuthorSubmissionStats::NEEDS_AUTHOR_STATUSES, 'value')))
             ->when($search !== '', fn ($query) => $query->matchingSearch($search))
             ->with('journal:id,name')
             ->orderByDesc('updated_at')
@@ -45,10 +51,10 @@ class MySubmissionController extends Controller
 
         return view('author.submissions-index', [
             'submissions'   => $submissions,
-            'status'        => $status,
+            'status'        => $needsAuthor || $status ? $filter : null,
             'search'        => $search,
             'stats'         => AuthorSubmissionStats::for($request->user()),
-            'statusOptions' => collect(SubmissionStatus::cases())->mapWithKeys(fn (SubmissionStatus $case) => [$case->value => $case->label()])->all(),
+            'statusOptions' => $statusOptions,
         ]);
     }
 

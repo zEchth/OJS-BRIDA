@@ -222,7 +222,7 @@ describe('keputusan revisi untuk author', function () {
         $this->actingAs($author)->get(route('submissions.index'))
             ->assertOk()
             ->assertSee('Perlu Revisi')
-            ->assertSee(route('submissions.index', ['status' => 'revision_required']), false);
+            ->assertSee(route('submissions.index', ['status' => 'perlu_revisi']), false);
 
         $this->actingAs($author)->get(route('submissions.index', ['status' => 'revision_required']))
             ->assertOk()->assertSee($this->submission->display_title);

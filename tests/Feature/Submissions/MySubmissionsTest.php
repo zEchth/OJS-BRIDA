@@ -253,6 +253,31 @@ it('menampilkan kartu ringkasan naskah di halaman Naskah', function () {
         ->and($stats['Terbit']['value'])->toBe(1);
 });
 
+it('menghitung naskah yang dikembalikan editor di kartu Perlu Revisi dan menampilkannya lewat filter yang sama', function () {
+    mine($this, ['status' => SubmissionStatus::RevisionRequired, 'title' => 'Perlu revisi reviewer']);
+    mine($this, ['status' => SubmissionStatus::ReturnedForFix, 'title' => 'Dikembalikan editor']);
+    mine($this, ['status' => SubmissionStatus::InReview, 'title' => 'Sedang direview']);
+    Submission::factory()->create(['status' => SubmissionStatus::ReturnedForFix, 'title' => 'Milik orang lain']);
+
+    $card = collect($this->actingAs($this->author)->get(route('submissions.index'))->viewData('stats'))->firstWhere('label', 'Perlu Revisi');
+
+    expect($card['value'])->toBe(2)
+        ->and($card['tone'])->toBe('warn')
+        ->and($card['href'])->toBe(route('submissions.index', ['status' => 'perlu_revisi']));
+
+    $this->get($card['href'])
+        ->assertOk()
+        ->assertSee('Status: Perlu revisi atau perbaikan')
+        ->assertViewHas('submissions', fn ($list) => $list->pluck('title')->sort()->values()->all() === ['Dikembalikan editor', 'Perlu revisi reviewer']);
+
+    // Filter tetap terpilih saat dipadukan dengan pencarian
+    $this->get(route('submissions.index', ['status' => 'perlu_revisi', 'q' => 'editor']))
+        ->assertViewHas('status', 'perlu_revisi')
+        ->assertViewHas('submissions', fn ($list) => $list->pluck('title')->all() === ['Dikembalikan editor']);
+
+    $this->get(route('submissions.index', ['status' => 'ngawur']))->assertViewHas('status', null)->assertViewHas('submissions', fn ($list) => $list->total() === 3);
+});
+
 describe('pencarian', function () {
     it('mencari naskah sendiri berdasarkan judul atau ID', function () {
         $alfa = mine($this, ['title' => 'Kajian Irigasi Sawah']);
