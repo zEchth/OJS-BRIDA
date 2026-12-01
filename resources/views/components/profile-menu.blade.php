@@ -72,7 +72,7 @@
             @endif
 
             <a href="{{ route('settings.profile') }}" class="{{ $item }} hover:bg-sand focus-visible:ring-gold/50">
-                <x-icon name="sliders" class="h-4 w-4" /> Pengaturan akun
+                <x-icon name="settings" class="h-4 w-4" /> Pengaturan akun
             </a>
             <a href="{{ route('home') }}" class="{{ $item }} hover:bg-sand focus-visible:ring-gold/50">
                 <x-icon name="home" class="h-4 w-4" /> Ke beranda publik

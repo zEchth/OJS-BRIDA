@@ -110,6 +110,16 @@ it('memindahkan pemilih peran ke menu profil', function () {
         ->and($sidebar)->not->toContain('Ganti peran');
 });
 
+it('menaruh Pengaturan di dasar sidebar, terpisah dari menu kerja', function () {
+    $assignment = $this->user->journalRoles()->with(['role', 'journal'])->first();
+
+    ['sidebar' => $sidebar] = dashboardParts($this);
+
+    expect(collect(Navigation::for($assignment))->where('pinned', true)->pluck('label')->all())->toBe(['Pengaturan'])
+        ->and(Str::after($sidebar, 'mt-auto border-t'))->toContain('href="'.route('settings.profile').'"')->not->toContain('href="'.route('submissions.index').'"')
+        ->and(Str::before($sidebar, 'mt-auto border-t'))->toContain('href="'.route('submissions.index').'"')->not->toContain(route('settings.profile'));
+});
+
 it('tidak lagi memasukkan Notifikasi ke daftar menu samping', function () {
     $assignment = $this->user->journalRoles()->with(['role', 'journal'])->first();
 

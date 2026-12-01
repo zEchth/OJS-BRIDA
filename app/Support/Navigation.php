@@ -13,9 +13,10 @@ class Navigation
      * dan otomatis aktif begitu route-nya dibuat di fase berikutnya.
      * Route berawalan "journal." otomatis diberi parameter jurnal dari penugasan aktif.
      *
-     * Notifikasi dan menu profil tidak ada di sini: keduanya di header dasbor.
+     * Notifikasi dan menu profil tidak ada di sini: keduanya di header dasbor. Item `pinned` (Pengaturan) ditaruh di
+     * dasar sidebar, terpisah dari menu kerja.
      *
-     * @return array<int, array{label: string, icon: string, href: ?string, active: bool}>
+     * @return array<int, array{label: string, icon: string, href: ?string, active: bool, pinned: bool}>
      */
     public static function for(?UserJournalRole $assignment): array
     {
@@ -56,7 +57,7 @@ class Navigation
         };
 
         // Menu umum untuk semua peran
-        $items[] = ['Pengaturan', 'sliders', 'settings.profile',    'settings.*'];
+        $items[] = ['Pengaturan', 'settings', 'settings.profile',   'settings.*'];
 
         return array_map(function (array $item) use ($assignment) {
             [$label, $icon, $routeName, $pattern] = array_pad($item, 4, null);
@@ -79,6 +80,7 @@ class Navigation
                 'icon'   => $icon,
                 'href'   => $enabled ? route($routeName, $params) : null,
                 'active' => $active,
+                'pinned' => $routeName === 'settings.profile',
             ];
         }, $items);
     }
