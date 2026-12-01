@@ -120,6 +120,28 @@ it('menaruh Pengaturan di dasar sidebar, terpisah dari menu kerja', function () 
         ->and(Str::before($sidebar, 'mt-auto border-t'))->toContain('href="'.route('submissions.index').'"')->not->toContain(route('settings.profile'));
 });
 
+it('menautkan nama jurnal di header ke halaman publiknya di tab baru', function () {
+    $eic = userWithRole(RoleSlug::Eic, $this->journal);
+
+    $header = Str::betweenFirst($this->actingAs($eic)->get(route('journal.editorial.screening', $this->journal))->assertOk()->getContent(), '<header', '</header>');
+
+    expect($header)->toMatch('#<a href="'.preg_quote(route('journal.home', $this->journal), '#').'" target="_blank" rel="noopener"#')
+        ->toContain('aria-label="'.e($this->journal->name).', buka halaman publik jurnal di tab baru"');
+});
+
+it('menampilkan nama jurnal sebagai teks biasa bila jurnalnya belum aktif', function () {
+    $journal = Journal::factory()->create(['status' => 'pending_config']);
+    $manager = userWithRole(RoleSlug::JournalAdmin, $journal);
+
+    $header = Str::betweenFirst($this->actingAs($manager)->get(route('journal.manage.settings.edit', $journal))->assertOk()->getContent(), '<header', '</header>');
+
+    expect($header)->toContain(e($journal->name))->not->toContain('href="'.route('journal.home', $journal).'"')->not->toContain('buka halaman publik jurnal');
+});
+
+it('tidak menautkan jurnal di header bagi Author', function () {
+    expect(dashboardParts($this)['header'])->not->toContain('buka halaman publik jurnal');
+});
+
 it('tidak lagi memasukkan Notifikasi ke daftar menu samping', function () {
     $assignment = $this->user->journalRoles()->with(['role', 'journal'])->first();
 

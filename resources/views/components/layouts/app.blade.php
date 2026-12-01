@@ -113,9 +113,20 @@
             <div class="min-w-0 flex-1">
                 <h1 class="font-bold tracking-tight wrap-anywhere max-sm:line-clamp-2 max-sm:text-lg max-sm:leading-tight sm:truncate sm:text-2xl">{{ $heading ?? $title }}</h1>
                 @if ($activeAssignment?->journal && $activeAssignment->role->slug !== 'author')
+                    @php $journalName = $activeAssignment->journal->name; @endphp
                     <p class="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
                         <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
-                        <span class="truncate">{{ $activeAssignment->journal->name }}</span>
+                        {{-- Nama jurnal menaut ke halaman publiknya di tab baru; halaman publik hanya terbuka bila jurnalnya aktif --}}
+                        @if ($activeAssignment->journal->isActive())
+                            <a href="{{ route('journal.home', $activeAssignment->journal) }}" target="_blank" rel="noopener"
+                               title="Buka halaman publik jurnal (tab baru)" aria-label="{{ $journalName }}, buka halaman publik jurnal di tab baru"
+                               class="group -my-1 flex min-w-0 items-center gap-1 rounded py-1 transition hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
+                                <span class="truncate underline-offset-2 group-hover:underline">{{ $journalName }}</span>
+                                <x-icon name="external-link" class="h-3 w-3 shrink-0" />
+                            </a>
+                        @else
+                            <span class="truncate">{{ $journalName }}</span>
+                        @endif
                     </p>
                 @endif
             </div>
