@@ -7,14 +7,11 @@
     $date = fn ($value) => $value?->translatedFormat('j F Y');
 @endphp
 
-<x-layouts.app :title="$journal->name" heading="Detail Jurnal">
+<x-layouts.app :title="$journal->name" heading="Detail Jurnal" :back="route('admin.journals.index')" back-label="daftar jurnal">
     <x-slot:actions>
-        <div class="flex items-center gap-2">
-            <x-button variant="outline" size="sm" :href="route('admin.journals.index')">Kembali</x-button>
-            <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-edit')">
-                <x-icon name="pen-line" class="h-4 w-4" /> Edit
-            </x-button>
-        </div>
+        <x-button type="button" variant="gold" size="sm" x-on:click="$dispatch('open-edit')">
+            <x-icon name="pen-line" class="h-4 w-4" /> Edit
+        </x-button>
     </x-slot:actions>
 
     <x-accreditation-alert :journal="$journal" class="mb-6" />

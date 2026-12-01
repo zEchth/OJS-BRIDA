@@ -4,11 +4,7 @@
     $size = \App\Support\FileSize::format(...);
 @endphp
 
-<x-layouts.app :title="$submission->display_id" heading="Review Berjalan">
-    <x-slot:actions>
-        <x-button size="sm" :href="route('journal.review.active', $journal)">&larr; Review Berjalan</x-button>
-    </x-slot:actions>
-
+<x-layouts.app :title="$submission->display_id" heading="Review Berjalan" :back="route('journal.review.active', $journal)" back-label="Review Berjalan">
     <div class="mb-4 flex flex-col items-start gap-2">
         <x-submission-id :id="$submission->id" />
         <h2 class="text-xl font-bold tracking-tight text-ink">{{ trim($submission->prefix.' '.$submission->display_title) }}</h2>

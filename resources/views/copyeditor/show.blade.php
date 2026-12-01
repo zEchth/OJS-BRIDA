@@ -9,11 +9,7 @@
     $correcting = $phase === \App\Models\Copyediting::PHASE_CORRECTING;
     $editable   = $canEdit && ($phase === \App\Models\Copyediting::PHASE_DRAFTING || $correcting);
 @endphp
-<x-layouts.app :title="$submission->display_id" heading="Tugas Copyediting">
-    <x-slot:actions>
-        <x-button size="sm" :href="route('journal.copyediting.index', $journal)">&larr; Penugasan</x-button>
-    </x-slot:actions>
-
+<x-layouts.app :title="$submission->display_id" heading="Tugas Copyediting" :back="route('journal.copyediting.index', $journal)" back-label="Penugasan">
     <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
         <x-submission-id :id="$submission->id" />
         <x-status-badge :status="$submission->status->value" />

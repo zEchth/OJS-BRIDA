@@ -1,6 +1,9 @@
-{{-- components/layouts/app.blade.php (dasbor: sidebar navy + header sticky) --}}
+{{-- components/layouts/app.blade.php (dasbor: sidebar navy + header sticky)
+     Props : title, heading (judul header), back (alamat halaman sebelumnya; bila diisi tampil tombol ikon panah di kiri judul),
+             backLabel (nama halaman tujuan untuk tooltip dan pembaca layar: "Kembali ke ...")
+     Slot  : default, actions (tombol tindakan di kanan header) --}}
 
-@props(['title' => null, 'heading' => null])
+@props(['title' => null, 'heading' => null, 'back' => null, 'backLabel' => null])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -177,6 +180,12 @@
             <button type="button" class="rounded-md p-2 text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 lg:hidden" @click="sidebar = true" aria-label="Buka menu">
                 <x-icon name="menu" />
             </button>
+
+            @if ($back)
+                <x-button variant="outline" size="icon" :href="$back" class="shrink-0" :title="'Kembali ke '.$backLabel" :aria-label="'Kembali ke '.$backLabel">
+                    <x-icon name="arrow-left" class="h-4.5 w-4.5" />
+                </x-button>
+            @endif
 
             <div class="min-w-0 flex-1">
                 <h1 class="truncate text-xl font-bold tracking-tight sm:text-2xl">{{ $heading ?? $title }}</h1>

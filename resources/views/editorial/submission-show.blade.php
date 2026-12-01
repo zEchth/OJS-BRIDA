@@ -6,11 +6,7 @@
     $snapshot = collect($submission->requirements_snapshot ?? []);
 @endphp
 
-<x-layouts.app :title="$submission->display_id" :heading="$heading ?? 'Screening'">
-    <x-slot:actions>
-        <x-button size="sm" :href="$backUrl ?? route('journal.editorial.screening', $journal)">&larr; {{ $backLabel ?? 'Screening' }}</x-button>
-    </x-slot:actions>
-
+<x-layouts.app :title="$submission->display_id" :heading="$heading ?? 'Screening'" :back="$backUrl ?? route('journal.editorial.screening', $journal)" :back-label="$backLabel ?? 'Screening'">
     <div x-data="{ historyOpen: false }">
 
     <x-progress-tracker :submission="$submission" class="mb-4" />

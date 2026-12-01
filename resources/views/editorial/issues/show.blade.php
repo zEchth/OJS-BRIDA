@@ -1,9 +1,5 @@
 {{-- editorial/issues/show.blade.php -- Susunan edisi: artikel di dalamnya (urutan, halaman) dan artikel siap dijadwalkan yang bisa dimasukkan. --}}
-<x-layouts.app :title="$issue->label()" :heading="$issue->label()">
-    <x-slot:actions>
-        <x-button size="sm" :href="route('journal.editorial.issues.index', $journal)">&larr; Edisi</x-button>
-    </x-slot:actions>
-
+<x-layouts.app :title="$issue->label()" :heading="$issue->label()" :back="route('journal.editorial.issues.index', $journal)" back-label="Edisi">
     <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <x-badge :tone="$issue->statusTone()">{{ $issue->statusLabel() }}</x-badge>
         @if ($issue->title)<span class="font-semibold text-ink">{{ $issue->title }}</span>@endif

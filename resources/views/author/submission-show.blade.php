@@ -5,11 +5,7 @@
     $statusLabel = fn (?string $value) => \App\Enums\SubmissionStatus::tryFrom((string) $value)?->label() ?? $value;
 @endphp
 
-<x-layouts.app :title="$submission->display_id" heading="Naskah">
-    <x-slot:actions>
-        <x-button size="sm" :href="route('submissions.index')">&larr; Naskah</x-button>
-    </x-slot:actions>
-
+<x-layouts.app :title="$submission->display_id" heading="Naskah" :back="route('submissions.index')" back-label="Naskah">
     <div x-data="{ historyOpen: false }">
 
     <x-progress-tracker :submission="$submission" class="mb-4" />

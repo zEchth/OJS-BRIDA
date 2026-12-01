@@ -1,15 +1,6 @@
 {{-- admin/users/show.blade.php -- Detail pengguna: kartu ringkasan (Edit lewat modal, kirim tautan reset password dengan konfirmasi) di atas tabel Peran. --}}
 @php $isActive = session()->hasOldInput() ? (bool) old('is_active') : (bool) $user->is_active; @endphp
-<x-layouts.app :title="$user->name" heading="Detail Pengguna">
-    <x-slot:actions>
-        <div class="flex items-center gap-2">
-            <x-button variant="outline" size="sm" :href="route('admin.users.index')">
-                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-                Semua pengguna
-            </x-button>
-        </div>
-    </x-slot:actions>
-
+<x-layouts.app :title="$user->name" heading="Detail Pengguna" :back="route('admin.users.index')" back-label="daftar pengguna">
     {{-- Susunan atas-bawah: ringkasan pengguna selebar halaman, lalu tabel Peran selebar halaman --}}
     <div class="space-y-stack">
         {{-- Ringkasan pengguna --}}
