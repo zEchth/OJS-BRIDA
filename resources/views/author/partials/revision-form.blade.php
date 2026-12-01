@@ -68,7 +68,7 @@
                 @csrf
                 <input type="hidden" name="upload_kind" value="supplementary">
                 <div class="flex-1 basis-64"><x-file-upload submit :max-size="50 * 1024 * 1024" name="file" id="file-supplementary" :show-error="$failedUpload === 'supplementary'" label="Berkas pendukung (opsional)" /></div>
-            <p class="w-full text-2xs text-muted">Maksimal {{ $max }} berkas, 50 MB per berkas.</p>
+            <p class="w-full text-2xs text-muted">Maksimal {{ $max }} berkas, 50 MB per berkas. Editor dapat meneruskannya ke reviewer, jadi hapus juga identitas penulis dari berkas ini.</p>
         </form>
         @endif
     </div>

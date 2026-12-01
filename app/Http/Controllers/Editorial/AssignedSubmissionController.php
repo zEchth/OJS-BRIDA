@@ -225,18 +225,20 @@ class AssignedSubmissionController extends Controller
 
         $data = $request->validate(
             [
-                'needs_re_review'    => ['required', 'boolean'],
-                'confirm_anonymized' => [Rule::when($request->boolean('needs_re_review'), ['accepted'])],
-                'check_notes'        => ['nullable', 'string', 'max:5000'],
-                'recommendation'     => [Rule::requiredIf(! $request->boolean('needs_re_review')), 'nullable', Rule::in(EditorRecommendation::RECOMMENDATIONS)],
-                'comments_to_eic'    => ['nullable', 'string', 'max:5000'],
+                'needs_re_review'             => ['required', 'boolean'],
+                'confirm_anonymized'          => [Rule::when($request->boolean('needs_re_review'), ['accepted'])],
+                'forward_supplementary_ids'   => ['nullable', 'array'],
+                'forward_supplementary_ids.*' => ['integer'],
+                'check_notes'                 => ['nullable', 'string', 'max:5000'],
+                'recommendation'              => [Rule::requiredIf(! $request->boolean('needs_re_review')), 'nullable', Rule::in(EditorRecommendation::RECOMMENDATIONS)],
+                'comments_to_eic'             => ['nullable', 'string', 'max:5000'],
             ],
             ['confirm_anonymized.accepted' => 'Centang konfirmasi bahwa berkas revisi dan balasan author tidak memuat identitas penulis.', 'needs_re_review.required' => 'Pilih apakah revisi perlu review ulang.', 'recommendation.required' => 'Pilih rekomendasi.', 'recommendation.in' => 'Rekomendasi tidak dikenal.'],
             ['recommendation' => 'rekomendasi', 'check_notes' => 'catatan pemeriksaan', 'comments_to_eic' => 'komentar untuk EIC']
         );
 
         try {
-            $checker->check($submission, $request->user(), (bool) $data['needs_re_review'], $data['check_notes'] ?? null, $data['recommendation'] ?? null, $data['comments_to_eic'] ?? null);
+            $checker->check($submission, $request->user(), (bool) $data['needs_re_review'], $data['check_notes'] ?? null, $data['recommendation'] ?? null, $data['comments_to_eic'] ?? null, array_map('intval', $data['forward_supplementary_ids'] ?? []));
         } catch (RevisionBlockedException $e) {
             return $this->backToShow($journal, $submission)->withInput()->withErrors([$e->field ?? 'revision' => $e->getMessage()]);
         }
@@ -244,6 +246,22 @@ class AssignedSubmissionController extends Controller
         return $this->backToShow($journal, $submission)->with('status', $data['needs_re_review']
             ? 'Ronde review baru dimulai. Reviewer sebelumnya diundang kembali; batalkan atau tambah reviewer sesuai kebutuhan.'
             : 'Revisi diperiksa dan rekomendasi dikirim ke EIC.');
+    }
+
+    /** Menyembunyikan kembali berkas pendukung yang sudah diteruskan ke reviewer. */
+    public function hideFromReviewers(Journal $journal, Submission $submission, SubmissionFile $file): RedirectResponse
+    {
+        Gate::authorize('manageReviews', $submission);
+        abort_unless(
+            $file->submission_id === $submission->id
+                && $file->file_type === SubmissionFile::TYPE_SUPPLEMENTARY
+                && in_array($file->file_stage, self::FILE_STAGES, true),
+            404
+        );
+
+        $file->update(['visible_to_reviewer' => false]);
+
+        return $this->backToShow($journal, $submission)->with('status', 'Berkas disembunyikan dari reviewer.');
     }
 
     /** Mengunduh lampiran review yang sudah pernah dikirim (draft reviewer tidak terlihat). */

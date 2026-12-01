@@ -30,7 +30,7 @@
         </form>
     </x-panel>
 
-    <x-panel class="mt-stack" title="Berkas pendukung" subtitle="Opsional, maksimal {{ $max }} berkas. Dokumen, tabel, presentasi, gambar, atau ZIP; maksimal 50 MB per berkas. Berkas pendukung tidak ditampilkan kepada reviewer kecuali diizinkan editor.">
+    <x-panel class="mt-stack" title="Berkas pendukung" subtitle="Opsional, maksimal {{ $max }} berkas. Dokumen, tabel, presentasi, gambar, atau ZIP; maksimal 50 MB per berkas. Berkas pendukung tidak ditampilkan kepada reviewer kecuali diteruskan editor, jadi hapus juga identitas penulis dari berkas ini.">
         @if ($supplementary->isNotEmpty())
             <ul class="space-y-1.5 px-5 pt-5">
                 @foreach ($supplementary as $file)

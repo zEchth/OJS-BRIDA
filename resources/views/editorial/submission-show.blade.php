@@ -85,17 +85,17 @@
                 <ul x-show="open" x-cloak class="mt-2 max-h-72 divide-y divide-line overflow-y-auto rounded-lg border border-line-strong bg-white">
                     @foreach ($files as $file)
                         <li>
-                            <x-file-card :name="$file->file_name" :url="route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file])"
+                            <x-file-card class="flex-wrap" :name="$file->file_name" :url="route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file])"
                                          :caption="$file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung'" :size="$size($file->file_size ?? 0)">
-                                @unless ($file->visible_to_reviewer)
-                                    <x-badge tone="neutral">Tidak terlihat reviewer</x-badge>
-                                @endunless
+                                @include('editorial.partials.reviewer-visibility')
                             </x-file-card>
                         </li>
                     @endforeach
                     @foreach ($revisionFiles as [$rev, $file])
-                        <li><x-file-card :name="$file->file_name" :url="route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file])"
-                                         :caption="$file->revisionLabel().' ke-'.$rev->revision_number" :size="$size($file->file_size ?? 0)" /></li>
+                        <li><x-file-card class="flex-wrap" :name="$file->file_name" :url="route($downloadRoute ?? 'journal.editorial.submissions.files.download', [$journal, $submission, $file])"
+                                         :caption="$file->revisionLabel().' ke-'.$rev->revision_number" :size="$size($file->file_size ?? 0)">
+                            @include('editorial.partials.reviewer-visibility')
+                        </x-file-card></li>
                     @endforeach
                     @foreach ($copyeditFiles as $file)
                         <li><x-file-card :name="$file->file_name" :url="route('journal.editorial.copyediting.files.download', [$journal, $submission, $file])"
@@ -125,7 +125,7 @@
         <x-alert type="warning" class="mb-6">Anda adalah penulis naskah ini sehingga tidak dapat memutuskannya dan tidak dapat melihat data review (identitas reviewer, komentar, rekomendasi). EIC lain harus memprosesnya.</x-alert>
     @elseif ($canScreen)
         <div class="mb-6"
-             x-data="{ forwardOpen: {{ $errors->hasAny(['section_editor_id', 'internal_notes', 'confirm_anonymized']) ? 'true' : 'false' }}, rejectOpen: {{ $errors->hasAny(['comments_to_author', 'reject_notes']) ? 'true' : 'false' }} }"
+             x-data="{ forwardOpen: {{ $errors->hasAny(['section_editor_id', 'internal_notes', 'confirm_anonymized', 'forward_supplementary_ids', 'forward_supplementary_ids.*']) ? 'true' : 'false' }}, rejectOpen: {{ $errors->hasAny(['comments_to_author', 'reject_notes']) ? 'true' : 'false' }} }"
              x-on:keydown.escape.window="forwardOpen = false; rejectOpen = false">
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/50 bg-white px-5 py-4 shadow-card">
                 <div class="flex min-w-0 items-center gap-3">
@@ -162,6 +162,10 @@
                             <div class="space-y-4 overflow-y-auto px-5 py-4">
                                 <x-select size="compact" name="section_editor_id" label="Section Editor" required :options="$candidates->mapWithKeys(fn ($editor) => [$editor->id => $submission->staffCandidateLabel($editor)])->all()" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
                                 <x-textarea size="compact" name="internal_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="3" maxlength="2000" :value="old('internal_notes')" />
+                                @php $supplements = $files->where('file_stage', \App\Models\SubmissionFile::STAGE_SUBMISSION)->where('file_type', \App\Models\SubmissionFile::TYPE_SUPPLEMENTARY); @endphp
+                                @if ($supplements->isNotEmpty())
+                                    @include('editorial.partials.forward-supplementary', ['supplements' => $supplements])
+                                @endif
                                 <div>
                                     <x-checkbox name="confirm_anonymized" value="1" required :checked="(bool) old('confirm_anonymized')"
                                                 label="Saya sudah memeriksa bahwa berkas untuk reviewer tidak memuat identitas penulis."

@@ -46,7 +46,7 @@ class ReviewController extends Controller
                 ->when($revision !== null, fn ($query) => $query->where('file_stage', SubmissionFile::STAGE_REVISION)->where('revision_id', $revision->id))
                 ->where('visible_to_reviewer', true)
                 ->orderBy('file_type')->orderBy('id')
-                ->get(['id', 'submission_id', 'file_stage', 'file_type', 'file_name', 'storage_path', 'file_size']),
+                ->get(['id', 'submission_id', 'revision_id', 'file_stage', 'file_type', 'file_name', 'storage_path', 'file_size']),
             'manuscript'      => SubmissionFile::TYPE_MANUSCRIPT,
             'canSubmit'       => $request->user()->can('submit', $review),
             'canEdit'         => $request->user()->can('edit', $review),

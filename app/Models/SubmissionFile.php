@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -90,9 +91,9 @@ class SubmissionFile extends Model
     public function reviewerName(Submission $submission): string
     {
         $label = match (true) {
-            $this->file_stage === self::STAGE_REVISION => $this->revisionLabel(),
-            $this->file_type === self::TYPE_MANUSCRIPT => 'Naskah utama',
-            default                                    => 'Berkas pendukung',
+            $this->file_type === self::TYPE_SUPPLEMENTARY => 'Berkas pendukung '.$this->supplementaryNumber(),
+            $this->file_stage === self::STAGE_REVISION    => $this->revisionLabel(),
+            default                                       => 'Naskah utama',
         };
 
         $extension = strtolower(pathinfo($this->file_name, PATHINFO_EXTENSION));
@@ -102,6 +103,42 @@ class SubmissionFile extends Model
         }
 
         return $label.' '.$submission->display_id.($extension !== '' ? '.'.$extension : '');
+    }
+
+    /**
+     * Nomor urut berkas pendukung di antara semua berkas pendukung setahap (dan serevisi), termasuk yang tidak
+     * diteruskan, sehingga nomornya tidak bergeser saat editor menyembunyikan berkas lain.
+     */
+    private function supplementaryNumber(): int
+    {
+        return self::query()
+            ->where('submission_id', $this->submission_id)
+            ->where('file_stage', $this->file_stage)
+            ->where('revision_id', $this->revision_id)
+            ->where('file_type', self::TYPE_SUPPLEMENTARY)
+            ->where('id', '<=', $this->id)
+            ->count();
+    }
+
+    /**
+     * Meneruskan berkas pendukung pilihan editor ke reviewer: yang dipilih menjadi terlihat, sisanya tersembunyi.
+     *
+     * @param  HasMany<self, Submission>  $supplements  berkas pendukung yang boleh dipilih
+     * @param  list<int>  $ids
+     * @return bool false (tanpa perubahan) bila ada pilihan di luar daftar itu
+     */
+    public static function forwardToReviewers(HasMany $supplements, array $ids): bool
+    {
+        $ids = array_values(array_unique($ids));
+
+        if ((clone $supplements)->whereKey($ids)->count() !== count($ids)) {
+            return false;
+        }
+
+        (clone $supplements)->update(['visible_to_reviewer' => false]);
+        (clone $supplements)->whereKey($ids)->update(['visible_to_reviewer' => true]);
+
+        return true;
     }
 
     public function submission(): BelongsTo

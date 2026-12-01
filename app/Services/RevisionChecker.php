@@ -9,6 +9,7 @@ use App\Models\EditorRecommendation;
 use App\Models\Review;
 use App\Models\ReviewRound;
 use App\Models\Submission;
+use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
 use App\Models\SubmissionRevision;
 use App\Models\User;
@@ -27,6 +28,8 @@ class RevisionChecker
     ) {}
 
     /**
+     * @param  list<int>  $supplementaryIds  berkas pendukung revisi yang diteruskan ke reviewer (hanya saat review ulang)
+     *
      * @throws RevisionBlockedException
      */
     public function check(
@@ -36,8 +39,9 @@ class RevisionChecker
         ?string $checkNotes,
         ?string $recommendation,
         ?string $commentsToEic,
+        array $supplementaryIds = [],
     ): SubmissionRevision {
-        return DB::transaction(function () use ($submission, $editor, $needsReReview, $checkNotes, $recommendation, $commentsToEic): SubmissionRevision {
+        return DB::transaction(function () use ($submission, $editor, $needsReReview, $checkNotes, $recommendation, $commentsToEic, $supplementaryIds): SubmissionRevision {
             $locked = Submission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
 
             $this->guardEditor($locked, $editor);
@@ -48,7 +52,7 @@ class RevisionChecker
             }
 
             if ($needsReReview) {
-                return $this->startReReview($locked, $editor, $revision, $checkNotes);
+                return $this->startReReview($locked, $editor, $revision, $checkNotes, $supplementaryIds);
             }
 
             if (! in_array($recommendation, EditorRecommendation::RECOMMENDATIONS, true)) {
@@ -113,8 +117,13 @@ class RevisionChecker
      * diundang kembali secara otomatis (yang tidak lagi memenuhi syarat dilewati). SE bebas membatalkan
      * undangan itu dan mengundang reviewer lain.
      */
-    private function startReReview(Submission $locked, User $editor, SubmissionRevision $revision, ?string $checkNotes): SubmissionRevision
+    private function startReReview(Submission $locked, User $editor, SubmissionRevision $revision, ?string $checkNotes, array $supplementaryIds): SubmissionRevision
     {
+        $supplements = $locked->files()->where('revision_id', $revision->id)->where('file_type', SubmissionFile::TYPE_SUPPLEMENTARY);
+        if (! SubmissionFile::forwardToReviewers($supplements, $supplementaryIds)) {
+            throw new RevisionBlockedException('Berkas pendukung yang dipilih tidak dapat diteruskan ke reviewer.', 'forward_supplementary_ids');
+        }
+
         $now      = now();
         $previous = $locked->reviewRounds()->reorder('round_number', 'desc')->lockForUpdate()->first();
 
@@ -162,7 +171,7 @@ class RevisionChecker
                 'needs_re_review'        => true,
                 'review_round_id'        => $round->id,
                 'carried_over_reviewers' => $reviewers->count(),
-            ],
+            ] + array_filter(['forwarded_supplementary_ids' => $supplementaryIds]),
         ]);
 
         foreach ($reviewers as $reviewer) {

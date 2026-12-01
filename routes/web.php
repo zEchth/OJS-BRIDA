@@ -514,6 +514,7 @@ Route::prefix('j/{journal:slug}')
                     Route::get('/', [AssignedSubmissionController::class, 'index'])->name('index');
                     Route::get('{submission}', [AssignedSubmissionController::class, 'show'])->name('show');
                     Route::get('{submission}/files/{file}', [AssignedSubmissionController::class, 'downloadFile'])->name('files.download');
+                    Route::post('{submission}/files/{file}/hide', [AssignedSubmissionController::class, 'hideFromReviewers'])->name('files.hide');
                     Route::get('{submission}/reviewers/candidates', [AssignedSubmissionController::class, 'reviewerCandidates'])->name('reviewers.candidates');
                     Route::post('{submission}/reviewers', [AssignedSubmissionController::class, 'invite'])->name('reviewers.invite');
                     Route::get('{submission}/reviews/{review}/files/{file}', [AssignedSubmissionController::class, 'downloadReviewFile'])->name('reviews.files.download');

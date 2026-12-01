@@ -151,9 +151,11 @@ class SubmissionController extends Controller
 
         $data = $request->validate(
             [
-                'section_editor_id'  => ['required', 'integer'],
-                'internal_notes'     => ['nullable', 'string', 'max:2000'],
-                'confirm_anonymized' => ['accepted'],
+                'section_editor_id'           => ['required', 'integer'],
+                'internal_notes'              => ['nullable', 'string', 'max:2000'],
+                'confirm_anonymized'          => ['accepted'],
+                'forward_supplementary_ids'   => ['nullable', 'array'],
+                'forward_supplementary_ids.*' => ['integer'],
             ],
             [
                 'confirm_anonymized.accepted' => 'Centang konfirmasi bahwa berkas untuk reviewer tidak memuat identitas penulis.',
@@ -164,7 +166,7 @@ class SubmissionController extends Controller
         );
 
         try {
-            $decided = $decider->sendToReview($submission, $request->user(), (int) $data['section_editor_id'], $data['internal_notes'] ?? null);
+            $decided = $decider->sendToReview($submission, $request->user(), (int) $data['section_editor_id'], $data['internal_notes'] ?? null, array_map('intval', $data['forward_supplementary_ids'] ?? []));
         } catch (ScreeningBlockedException $e) {
             return back()->withInput()->withErrors([$e->field ?? 'screening' => $e->getMessage()]);
         }

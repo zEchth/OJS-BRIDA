@@ -11,7 +11,7 @@
     $dlRoute     = $downloadRoute ?? 'journal.editorial.submissions.files.download';
     $roundNumber = $pending?->decision?->round?->round_number;
     $defaultReReview = (string) old('needs_re_review', $pending && $pending->decision->decision === 'major_revision' ? '1' : '0');
-    $opensOnLoad = $errors->hasAny(['needs_re_review', 'confirm_anonymized', 'recommendation', 'comments_to_eic', 'check_notes', 'revision']) || old('needs_re_review') !== null;
+    $opensOnLoad = $errors->hasAny(['needs_re_review', 'confirm_anonymized', 'forward_supplementary_ids', 'forward_supplementary_ids.*', 'recommendation', 'comments_to_eic', 'check_notes', 'revision']) || old('needs_re_review') !== null;
 @endphp
 
 <div class="mb-6" x-data="{ open: {{ $opensOnLoad ? 'true' : 'false' }}, reReview: '{{ $defaultReReview }}' }" x-on:keydown.escape.window="open = false">
@@ -72,11 +72,17 @@
                     <x-select name="needs_re_review" label="Apakah revisi perlu direview ulang?" required x-model="reReview" :value="$defaultReReview"
                               :options="['1' => 'Perlu review ulang: ronde baru, reviewer sebelumnya diundang otomatis', '0' => 'Tidak perlu review ulang: kirim rekomendasi baru ke EIC']" />
 
-                    <div x-show="reReview === '1'" x-cloak>
+                    <div x-show="reReview === '1'" x-cloak class="space-y-4">
+                        @php $supplements = $pending?->files->where('file_type', \App\Models\SubmissionFile::TYPE_SUPPLEMENTARY) ?? collect(); @endphp
+                        @if ($supplements->isNotEmpty())
+                            @include('editorial.partials.forward-supplementary', ['supplements' => $supplements, 'disabledWhen' => "reReview !== '1'"])
+                        @endif
+                        <div>
                         <x-checkbox name="confirm_anonymized" value="1" x-bind:required="reReview === '1'" :checked="(bool) old('confirm_anonymized')"
                                     label="Saya sudah memeriksa bahwa berkas revisi dan balasan author tidak memuat identitas penulis."
                                     description="Periksa isi, header, footer, properti dokumen, serta nama pada Track Changes dan komentar." />
                         @error('confirm_anonymized') <p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p> @enderror
+                        </div>
                     </div>
 
                     <div x-show="reReview === '0'" x-cloak class="space-y-4">

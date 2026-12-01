@@ -7,6 +7,7 @@ use App\Enums\RoleSlug;
 use App\Enums\SubmissionStatus;
 use App\Models\EditorialDecision;
 use App\Models\Submission;
+use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -22,13 +23,14 @@ class ScreeningDecider
     /**
      * Meloloskan naskah, menugaskan Section Editor, dan memulai tahap penugasan editor dalam satu aksi.
      *
+     * @param  list<int>  $supplementaryIds  berkas pendukung naskah awal yang diteruskan ke reviewer
      * @return bool false bila naskah sudah diputuskan (sudah bukan `submitted`)
      *
-     * @throws ScreeningBlockedException bila EIC tidak berhak atau Section Editor tidak valid
+     * @throws ScreeningBlockedException bila EIC tidak berhak, Section Editor atau berkas pilihan tidak valid
      */
-    public function sendToReview(Submission $submission, User $eic, int $sectionEditorId, ?string $internalNotes): bool
+    public function sendToReview(Submission $submission, User $eic, int $sectionEditorId, ?string $internalNotes, array $supplementaryIds = []): bool
     {
-        return DB::transaction(function () use ($submission, $eic, $sectionEditorId, $internalNotes): bool {
+        return DB::transaction(function () use ($submission, $eic, $sectionEditorId, $internalNotes, $supplementaryIds): bool {
             $locked = Submission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== SubmissionStatus::Submitted) {
@@ -45,6 +47,11 @@ class ScreeningDecider
                         : 'Section Editor yang dipilih tidak dapat ditugaskan pada seksi ini.',
                     'section_editor_id'
                 );
+            }
+
+            $supplements = $locked->files()->where('file_stage', SubmissionFile::STAGE_SUBMISSION)->where('file_type', SubmissionFile::TYPE_SUPPLEMENTARY);
+            if (! SubmissionFile::forwardToReviewers($supplements, $supplementaryIds)) {
+                throw new ScreeningBlockedException('Berkas pendukung yang dipilih tidak dapat diteruskan ke reviewer.', 'forward_supplementary_ids');
             }
 
             $now = now();
@@ -73,7 +80,7 @@ class ScreeningDecider
                 'action'        => 'sent_to_review',
                 'from_status'   => SubmissionStatus::Submitted->value,
                 'to_status'     => SubmissionStatus::InReview->value,
-                'meta'          => ['section_editor_id' => $editor->id],
+                'meta'          => array_filter(['section_editor_id' => $editor->id, 'forwarded_supplementary_ids' => $supplementaryIds]),
             ]);
 
             $this->notifier->sentToReview($locked, $editor);

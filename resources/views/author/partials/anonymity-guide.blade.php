@@ -10,6 +10,7 @@
         <li>Properti dokumen di Word: <span class="font-semibold">File → Info → Check for Issues → Inspect Document</span>, lalu hapus <span class="font-semibold">Document Properties and Personal Information</span></li>
         <li>Properti dokumen di LibreOffice: <span class="font-semibold">File → Properties → General</span>, hilangkan centang <span class="font-semibold">Apply user data</span> lalu tekan <span class="font-semibold">Reset Properties</span></li>
         <li>Berkas PDF dibuat dari dokumen yang sudah dibersihkan</li>
+        <li>Berkas pendukung juga, termasuk properti Excel dan isi ZIP, karena editor dapat meneruskannya ke reviewer</li>
     </ul>
     @isset($note)
         <p class="mt-1">{{ $note }}</p>

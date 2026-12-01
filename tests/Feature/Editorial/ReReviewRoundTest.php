@@ -80,6 +80,33 @@ it('menolak ronde ulang tanpa konfirmasi berkas revisi bebas identitas author', 
         ->and($this->submission->fresh()->status->value)->toBe('revision_submitted');
 });
 
+it('meneruskan berkas pendukung revisi pilihan Section Editor ke reviewer ronde ulang', function () {
+    startReReview($this, ['forward_supplementary_ids' => [$this->revisionSupplement->id]])->assertSessionHasNoErrors();
+
+    $review = round2($this)->reviews()->where('reviewer_id', $this->first->id)->sole();
+    $this->actingAs($this->first)->post(route('journal.review.invitations.accept', [$this->journal, $review]));
+
+    expect($this->revisionSupplement->fresh()->visible_to_reviewer)->toBeTrue();
+
+    $this->actingAs($this->first)->get(route('journal.review.show', [$this->journal, $review]))
+        ->assertSee("Berkas pendukung 1 BR-{$this->submission->id}.csv")
+        ->assertDontSee('data-pendukung.csv');
+    $this->get(route('journal.review.files.download', [$this->journal, $review, $this->revisionSupplement]))
+        ->assertDownload("Berkas pendukung 1 BR-{$this->submission->id}.csv");
+});
+
+it('menolak berkas yang bukan pendukung revisi ini saat meneruskan', function () {
+    startReReview($this, ['forward_supplementary_ids' => [$this->original->id]])->assertSessionHasErrors('forward_supplementary_ids');
+
+    expect(ReviewRound::where('submission_id', $this->submission->id)->where('round_number', 2)->exists())->toBeFalse();
+});
+
+it('mengabaikan pilihan berkas bila revisi tidak direview ulang', function () {
+    startReReview($this, ['needs_re_review' => '0', 'recommendation' => 'accept', 'forward_supplementary_ids' => [$this->revisionSupplement->id]])->assertSessionHasNoErrors();
+
+    expect($this->revisionSupplement->fresh()->visible_to_reviewer)->toBeFalse();
+});
+
 function round2(object $test): ReviewRound
 {
     return ReviewRound::where('submission_id', $test->submission->id)->where('round_number', 2)->firstOrFail();
