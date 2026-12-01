@@ -8,7 +8,7 @@ use App\Models\SubmissionLog;
 
 /**
  * Posisi naskah pada alur editorial untuk pelacak progres di bagian atas halaman detail.
- * Tahap diturunkan dari log perubahan status; bila alur mundur (mis. revisi mayor memicu review ulang),
+ * Tahap diturunkan dari log perubahan status; bila alur mundur (mis. revisi major memicu review ulang),
  * tahap yang ditinggalkan ditandai `abandoned` agar bisa digambar pudar dengan panah putus-putus.
  */
 class SubmissionProgress

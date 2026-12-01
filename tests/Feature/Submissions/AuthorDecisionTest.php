@@ -82,7 +82,7 @@ describe('blok Keputusan', function () {
 
         $body = $this->actingAs($this->submission->author)->get(route('submissions.show', $this->submission))->assertOk()->getContent();
 
-        foreach (['Budi Rahasia', 'Siti Tersembunyi', 'budi', 'RAHASIA-UNTUK-EDITOR', 'CATATAN-INTERNAL-EIC', 'REKOMENDASI-SE-RAHASIA', 'catatan-budi-rahasia.pdf', 'catatan-siti.pdf', 'Revisi mayor', 'Terima'] as $secret) {
+        foreach (['Budi Rahasia', 'Siti Tersembunyi', 'budi', 'RAHASIA-UNTUK-EDITOR', 'CATATAN-INTERNAL-EIC', 'REKOMENDASI-SE-RAHASIA', 'catatan-budi-rahasia.pdf', 'catatan-siti.pdf', 'Revisi major', 'Terima'] as $secret) {
             expect(str_contains($body, $secret))->toBeFalse("bocor: {$secret}");
         }
     });

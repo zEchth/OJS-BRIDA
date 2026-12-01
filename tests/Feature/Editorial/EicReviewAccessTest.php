@@ -61,7 +61,7 @@ describe('EIC membaca review', function () {
         $this->actingAs($this->eic)->get(eicShowUrl($this))
             ->assertOk()
             ->assertSee($this->reviewer->name)
-            ->assertSee('Revisi mayor')
+            ->assertSee('Revisi major')
             ->assertSee('Komentar untuk author versi pertama.')
             ->assertSee('Catatan rahasia versi pertama.')
             ->assertSee('anotasi.pdf')

@@ -82,7 +82,7 @@ class Review extends Model
         return match ($this->recommendation) {
             'accept'         => 'Terima',
             'minor_revision' => 'Revisi minor',
-            'major_revision' => 'Revisi mayor',
+            'major_revision' => 'Revisi major',
             'reject'         => 'Tolak',
             default          => $this->recommendation,
         };
