@@ -614,6 +614,27 @@ Alpine.data('fileUpload', (config, previews = new Map()) => ({
     },
 }));
 
+/**
+ * Popover bawaan browser (atribut popover) yang ditempatkan di dekat tombol pemicunya (x-ref="trigger" dan "panel").
+ * Popover tampil di lapisan teratas sehingga tidak terpotong tabel atau kartu; posisinya dihitung di bawah tombol,
+ * rata kanan, pindah ke atas bila ruang bawah tidak cukup, dan tetap di dalam layar.
+ */
+Alpine.data('anchoredPopover', () => ({
+    place() {
+        const { trigger, panel } = this.$refs;
+        if (! panel.matches(':popover-open')) return;
+
+        const gap = 8;
+        const anchor = trigger.getBoundingClientRect();
+        const left = Math.min(Math.max(gap, anchor.right - panel.offsetWidth), window.innerWidth - panel.offsetWidth - gap);
+        const below = anchor.bottom + gap;
+        const fitsBelow = below + panel.offsetHeight <= window.innerHeight - gap;
+
+        panel.style.left = `${left}px`;
+        panel.style.top = `${fitsBelow ? below : Math.max(gap, anchor.top - gap - panel.offsetHeight)}px`;
+    },
+}));
+
 /** Batas gambar yang disisipkan lewat editor teks kaya; sama dengan aturan server (max:5120). */
 const MAX_EDITOR_IMAGE_BYTES = 5 * 1024 * 1024;
 

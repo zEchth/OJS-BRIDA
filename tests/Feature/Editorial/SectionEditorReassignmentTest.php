@@ -267,6 +267,16 @@ describe('penjelasan saat belum ada pengganti', function () {
             ->assertSee(route('journal.manage.structure', $this->journal), false);
     });
 
+    it('menyembunyikan penjelasan di popover yang dibuka lewat ikon tanda seru', function () {
+        $id = "tanpa-pengganti-{$this->submission->id}";
+
+        $this->actingAs($this->admin)->get(route('journal.manage.editors.index', $this->journal))
+            ->assertSee('popovertarget="'.$id.'"', false)
+            ->assertSee('<div id="'.$id.'" popover', false)
+            ->assertSee('aria-label="Belum ada pengganti Section Editor, lihat penjelasan"', false)
+            ->assertSeeInOrder(['popovertarget="'.$id.'"', 'Belum ada pengganti.', 'Beri perannya di'], false);
+    });
+
     it('tidak muncul bila ada pengganti', function () {
         $this->section->editors()->attach($this->newSe->id);
 

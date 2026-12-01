@@ -336,7 +336,7 @@
                                             <x-select size="compact" name="section_editor_id" label="Section Editor pengganti" required :options="$sectionEditorCandidates->mapWithKeys(fn ($editor) => [$editor->id => $submission->staffCandidateLabel($editor)])->all()" placeholder="Pilih Section Editor" />
                                         </x-form-modal>
                                     @elseif (isset($sectionEditorCandidates) && auth()->user()->can('reassignSectionEditor', $submission))
-                                        <x-no-replacement-editor :journal="$journal" :submission="$submission" class="basis-full" />
+                                        <x-no-replacement-editor :journal="$journal" :submission="$submission" />
                                     @endif
                                 </dd>
                             </div>
