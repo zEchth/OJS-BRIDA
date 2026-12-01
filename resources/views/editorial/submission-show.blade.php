@@ -127,20 +127,23 @@
         <div class="mb-6"
              x-data="{ returnOpen: {{ $errors->hasAny(['fix_comments', 'fix_notes']) ? 'true' : 'false' }}, forwardOpen: {{ $errors->hasAny(['section_editor_id', 'internal_notes', 'confirm_anonymized', 'forward_supplementary_ids', 'forward_supplementary_ids.*']) ? 'true' : 'false' }}, rejectOpen: {{ $errors->hasAny(['comments_to_author', 'reject_notes']) ? 'true' : 'false' }} }"
              x-on:keydown.escape.window="forwardOpen = false; rejectOpen = false; returnOpen = false">
-            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/50 bg-white px-5 py-4 shadow-card">
-                <div class="flex min-w-0 items-center gap-3">
+            <div class="flex flex-col gap-4 rounded-xl border border-gold/50 bg-white px-5 py-4 shadow-card xl:flex-row xl:items-center xl:justify-between">
+                <div class="flex min-w-0 items-center gap-3 xl:flex-1">
                     <span class="h-6 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
                     <div class="min-w-0">
                         <h2 class="text-base font-bold tracking-tight text-ink">{{ $canScreen ? 'Keputusan screening' : 'Menunggu perbaikan author' }}</h2>
-                        <p class="mt-0.5 text-xs text-muted">{{ $canScreen ? 'Teruskan naskah ke review dengan memilih Section Editor, kembalikan agar berkasnya diperbaiki, atau tolak (desk reject).' : 'Naskah kembali ke antrean screening setelah author mengirim ulang. Bila tidak kunjung diperbaiki, naskah bisa ditolak.' }}</p>
+                        @unless ($canScreen)
+                            <p class="mt-0.5 text-xs text-muted">Naskah kembali ke antrean screening setelah author mengirim ulang. Bila tidak kunjung diperbaiki, naskah bisa ditolak.</p>
+                        @endunless
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
-                    @if ($canScreen)
-                        <x-button type="button" variant="gold" x-on:click="forwardOpen = true">Teruskan ke review</x-button>
-                        <x-button type="button" variant="outline" x-on:click="returnOpen = true">Kembalikan untuk diperbaiki</x-button>
-                    @endif
+                {{-- Tombol di kanan, aksi utama paling ujung; di ponsel ditumpuk selebar kartu dengan aksi utama di atas --}}
+                <div class="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end xl:shrink-0">
                     <x-button type="button" variant="danger" x-on:click="rejectOpen = true">Tolak naskah</x-button>
+                    @if ($canScreen)
+                        <x-button type="button" variant="outline" x-on:click="returnOpen = true">Kembalikan untuk diperbaiki</x-button>
+                        <x-button type="button" variant="gold" x-on:click="forwardOpen = true">Teruskan ke review</x-button>
+                    @endif
                 </div>
             </div>
 

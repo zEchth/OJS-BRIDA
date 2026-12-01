@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Author;
 use App\Enums\SubmissionStatus;
 use App\Http\Controllers\Controller;
 use App\Models\EditorialDecision;
+use App\Models\Journal;
 use App\Models\Submission;
 use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
@@ -38,8 +39,16 @@ class MySubmissionController extends Controller
         $statusOptions = [AuthorSubmissionStats::NEEDS_AUTHOR_FILTER => 'Perlu revisi atau perbaikan']
             + collect(SubmissionStatus::cases())->mapWithKeys(fn (SubmissionStatus $case) => [$case->value => $case->label()])->all();
 
+        // Pilihan jurnal hanya yang memuat naskah author ini
+        $journals = Journal::query()
+            ->whereIn('id', Submission::query()->where('author_id', $request->user()->id)->select('journal_id'))
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
+        $journal = $journals->firstWhere('slug', (string) $request->query('jurnal'));
+
         $submissions = Submission::query()
             ->where('author_id', $request->user()->id)
+            ->when($journal, fn ($query) => $query->where('journal_id', $journal->id))
             ->when($status, fn ($query) => $query->where('status', $status->value))
             ->when($needsAuthor, fn ($query) => $query->whereIn('status', array_column(AuthorSubmissionStats::NEEDS_AUTHOR_STATUSES, 'value')))
             ->when($search !== '', fn ($query) => $query->matchingSearch($search))
@@ -53,6 +62,8 @@ class MySubmissionController extends Controller
             'submissions'   => $submissions,
             'status'        => $needsAuthor || $status ? $filter : null,
             'search'        => $search,
+            'journal'       => $journal,
+            'journals'      => $journals->pluck('name', 'slug')->all(),
             'stats'         => AuthorSubmissionStats::for($request->user()),
             'statusOptions' => $statusOptions,
         ]);

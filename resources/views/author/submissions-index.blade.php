@@ -1,8 +1,9 @@
 {{-- author/submissions-index.blade.php -- Naskah: daftar naskah milik author. --}}
 @php
-    $url   = fn (array $except = []) => route('submissions.index', array_diff_key(array_filter(['q' => $search, 'status' => $status]), array_flip($except)));
+    $url   = fn (array $except = []) => route('submissions.index', array_diff_key(array_filter(['q' => $search, 'jurnal' => $journal?->slug, 'status' => $status]), array_flip($except)));
     $chips = array_values(array_filter([
         $search !== '' ? ['label' => 'Cari: '.$search, 'url' => $url(['q'])] : null,
+        $journal       ? ['label' => 'Jurnal: '.$journal->name, 'url' => $url(['jurnal'])] : null,
         $status        ? ['label' => 'Status: '.$statusOptions[$status], 'url' => $url(['status'])] : null,
     ]));
 @endphp
@@ -15,6 +16,9 @@
 
     <form method="GET" data-auto-submit action="{{ route('submissions.index') }}" class="mt-6 mb-4 flex flex-wrap items-end gap-3">
         <x-search-field size="compact" class="flex-1 basis-64 border-line-strong!" placeholder="Cari judul atau ID (mis. BR-12)..." />
+        <div class="w-full sm:w-72">
+            <x-select name="jurnal" size="compact" aria-label="Jurnal" :options="$journals" :value="$journal?->slug" placeholder="Semua jurnal" />
+        </div>
         <div class="w-full sm:w-52">
             <x-select name="status" size="compact" aria-label="Status" :options="$statusOptions" :value="$status" placeholder="Semua status" />
         </div>

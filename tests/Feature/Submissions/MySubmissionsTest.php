@@ -278,6 +278,46 @@ it('menghitung naskah yang dikembalikan editor di kartu Perlu Revisi dan menampi
     $this->get(route('submissions.index', ['status' => 'ngawur']))->assertViewHas('status', null)->assertViewHas('submissions', fn ($list) => $list->total() === 3);
 });
 
+describe('filter jurnal', function () {
+    beforeEach(function () {
+        $this->beta = Journal::factory()->create(['name' => 'Jurnal Beta']);
+        mine($this, ['title' => 'Naskah Alfa', 'status' => SubmissionStatus::Submitted]);
+        mine($this, ['title' => 'Naskah Beta Kirim', 'journal_id' => $this->beta->id, 'status' => SubmissionStatus::Submitted]);
+        mine($this, ['title' => 'Naskah Beta Draft', 'journal_id' => $this->beta->id]);
+    });
+
+    $titles = fn ($list) => $list->pluck('title')->sort()->values()->all();
+
+    it('menawarkan hanya jurnal yang memuat naskah author', function () {
+        Submission::factory()->create(['journal_id' => Journal::factory()->create(['name' => 'Jurnal Orang Lain'])->id]);
+
+        $this->actingAs($this->author)->get(route('submissions.index'))
+            ->assertViewHas('journals', [$this->journal->slug => 'Jurnal Alfa', $this->beta->slug => 'Jurnal Beta'])
+            ->assertSee('Semua jurnal');
+    });
+
+    it('menyaring menurut jurnal dan bisa dipadukan dengan status dan pencarian', function () use ($titles) {
+        $this->actingAs($this->author)->get(route('submissions.index', ['jurnal' => $this->beta->slug]))
+            ->assertSee('Jurnal: Jurnal Beta')
+            ->assertViewHas('submissions', fn ($list) => $titles($list) === ['Naskah Beta Draft', 'Naskah Beta Kirim']);
+
+        $this->get(route('submissions.index', ['jurnal' => $this->beta->slug, 'status' => 'submitted', 'q' => 'Naskah']))
+            ->assertViewHas('submissions', fn ($list) => $titles($list) === ['Naskah Beta Kirim']);
+    });
+
+    it('mengabaikan jurnal yang tidak dikenal atau tanpa naskah author', function () {
+        $foreign = Journal::factory()->create();
+        Submission::factory()->create(['journal_id' => $foreign->id, 'title' => 'Milik Orang Lain']);
+
+        foreach (['ngawur', $foreign->slug] as $slug) {
+            $this->actingAs($this->author)->get(route('submissions.index', ['jurnal' => $slug]))
+                ->assertViewHas('journal', null)
+                ->assertViewHas('submissions', fn ($list) => $list->total() === 3)
+                ->assertDontSee('Milik Orang Lain');
+        }
+    });
+});
+
 describe('pencarian', function () {
     it('mencari naskah sendiri berdasarkan judul atau ID', function () {
         $alfa = mine($this, ['title' => 'Kajian Irigasi Sawah']);
