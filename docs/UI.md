@@ -189,6 +189,8 @@ Di langkah **Masukkan Metadata**, mengubah daftar penulis memuat ulang halaman t
 
 **Periksa revisi (Section Editor).** Kartunya hanya menyebut revisi yang menunggu (nomor, tingkat, waktu kirim) dengan tombol **Lihat revisi & komentar** menuju tab ronde; balasan author dan berkas dibaca di kartu "Revisi naskah" di sana. Bila revisi diminta sebelum ada ronde review, kartu itu tidak ada, sehingga balasan utuh dan berkas tampil di kartu Periksa revisi.
 
+**Balasan author di halaman reviewer.** Pada ronde ulang, panel "Balasan author" berada di bawah daftar berkas dan di atas kartu review (dibaca sebelum menilai); tingginya dibatasi dan bisa digulir.
+
 ### Dasbor (sidebar navy)
 - Sidebar kiri 256px (`w-64`), navy. Di `lg` ke atas bisa diciutkan menjadi deretan ikon 72px (`w-18`) lewat tombol "Persempit menu" di bawah menu: label menjadi `sr-only` dengan tooltip `title`, badge menjadi angka kecil di pojok ikon, kartu pengguna tinggal avatar dan menunya membuka ke kanan. Pilihan disimpan di `localStorage` (`sidebar`) dan dipasang sebagai `data-sidebar="collapsed"` di `<html>` oleh skrip di `<head>` sebelum halaman digambar; gaya ciut memakai varian `lg:sidebar-collapsed:*`. Di bawah `lg` sidebar tetap laci penuh. Atas: logo. Tengah: menu (ikon + label; aktif = latar putih teks navy). Bawah: kartu pengguna (avatar lingkaran emas berinisial, nama, peran aktif). Pengguna multi-peran: kartu ini membuka **pemilih jurnal & peran**.
 - Konten: judul halaman `text-2xl font-bold`, tombol aksi emas di kanan atas.

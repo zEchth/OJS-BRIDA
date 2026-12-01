@@ -308,6 +308,17 @@ describe('reviewer di ronde ulang', function () {
             ->assertDontSee('data-pendukung.csv');
     });
 
+    it('menampilkan balasan author di atas kartu review, sebelum dan sesudah review dikirim', function () {
+        $this->actingAs($this->first)->post(route('journal.review.invitations.accept', [$this->journal, $this->newReview]));
+        $url = route('journal.review.show', [$this->journal, $this->newReview]);
+
+        $this->actingAs($this->first)->get($url)->assertSeeInOrder(['Balasan author', 'Kirim review', 'Abstrak']);
+
+        $this->newReview->refresh()->update(['status' => 'completed', 'recommendation' => 'accept', 'comments_to_author' => 'Sudah baik sekali.', 'submitted_at' => now()]);
+
+        $this->actingAs($this->first)->get($url)->assertSeeInOrder(['Balasan author', 'Review Anda', 'Abstrak']);
+    });
+
     it('mengunduh berkas revisi tetapi tidak naskah awal atau berkas pendukung di ronde ulang', function () {
         $this->actingAs($this->first)->post(route('journal.review.invitations.accept', [$this->journal, $this->newReview]));
 

@@ -41,6 +41,13 @@
         <x-alert type="error" class="mb-6">{{ $errors->first('review') }}</x-alert>
     @endif
 
+    {{-- Dibaca sebelum menilai, jadi di atas kartu review. Dibatasi tingginya agar balasan panjang tidak mendorong tombol jauh ke bawah --}}
+    @if ($authorResponse)
+        <x-panel class="mb-stack" title="Balasan author" subtitle="Tanggapan author atas ronde review sebelumnya. Berkas di atas adalah versi revisi.">
+            <p class="max-h-72 overflow-y-auto whitespace-pre-line px-panel-dense py-3 text-sm text-ink" tabindex="0">{{ $authorResponse }}</p>
+        </x-panel>
+    @endif
+
     @if ($review->status === 'completed')
         <x-panel class="mb-stack" title="Review Anda" :meta="'Dikirim '.\App\Support\Wita::format($review->submitted_at)">
             <dl class="divide-y divide-line text-sm">
@@ -102,12 +109,6 @@
                     <div class="grid gap-0.5 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink-soft">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
                 </dl>
             </x-panel>
-
-            @if ($authorResponse)
-                <x-panel title="Balasan author" subtitle="Tanggapan author atas ronde review sebelumnya. Naskah di bawah adalah versi revisi.">
-                    <p class="whitespace-pre-line px-panel-dense py-3 text-sm text-ink">{{ $authorResponse }}</p>
-                </x-panel>
-            @endif
         </div>
 
         <x-panel title="Ringkasan">
