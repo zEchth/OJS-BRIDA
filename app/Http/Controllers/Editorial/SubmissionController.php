@@ -139,8 +139,12 @@ class SubmissionController extends Controller
             'sectionEditorCandidates' => request()->user()->can('reassignSectionEditor', $submission) ? app(SectionEditorReassigner::class)->candidates($submission) : collect(),
             'canTerminate'            => request()->user()->can('terminate', $submission),
             'canScreen'               => $submission->status === SubmissionStatus::Submitted && request()->user()->can('screen', $submission),
-            'conflict'                => $submission->isWrittenBy($user),
-            'candidates'              => $submission->section->assignableEditors()->get(['users.id', 'users.name', 'users.email']),
+            'awaitingFix'             => $submission->status === SubmissionStatus::ReturnedForFix && request()->user()->can('screen', $submission),
+            'returnNotes'             => in_array($submission->status, [SubmissionStatus::Submitted, SubmissionStatus::ReturnedForFix], true) && request()->user()->can('screen', $submission)
+                ? $submission->editorialDecisions()->where('decision', EditorialDecision::RETURN_FOR_FIX)->with('editor:id,name')->get()
+                : collect(),
+            'conflict'   => $submission->isWrittenBy($user),
+            'candidates' => $submission->section->assignableEditors()->get(['users.id', 'users.name', 'users.email']),
         ]);
     }
 
@@ -172,6 +176,34 @@ class SubmissionController extends Controller
         }
 
         return $this->afterDecision($journal, $submission, $decided, 'Naskah diteruskan ke review dan Section Editor ditugaskan.');
+    }
+
+    /** Mengembalikan naskah agar author memperbaiki berkas, lalu mengirim ulang. */
+    public function returnForFix(Request $request, Journal $journal, Submission $submission, ScreeningDecider $decider): RedirectResponse
+    {
+        Gate::authorize('screen', $submission);
+
+        $data = $request->validate(
+            [
+                'fix_comments' => ['required', 'string', 'min:10', 'max:5000'],
+                'fix_notes'    => ['nullable', 'string', 'max:2000'],
+            ],
+            [
+                'fix_comments.required' => 'Tulis apa yang harus diperbaiki author.',
+                'fix_comments.min'      => 'Catatan untuk author minimal 10 karakter.',
+                'fix_comments.max'      => 'Catatan untuk author maksimal 5000 karakter.',
+                'fix_notes.max'         => 'Catatan internal maksimal 2000 karakter.',
+            ],
+            ['fix_comments' => 'catatan untuk author', 'fix_notes' => 'catatan internal']
+        );
+
+        try {
+            $decided = $decider->returnForFix($submission, $request->user(), $data['fix_comments'], $data['fix_notes'] ?? null);
+        } catch (ScreeningBlockedException $e) {
+            return back()->withInput()->withErrors(['screening' => $e->getMessage()]);
+        }
+
+        return $this->afterDecision($journal, $submission, $decided, 'Naskah dikembalikan kepada author untuk diperbaiki.');
     }
 
     /** Keputusan EIC sesudah review (accept atau reject); revisi menyusul. */
@@ -252,8 +284,11 @@ class SubmissionController extends Controller
             ['comments_to_author' => 'alasan untuk author', 'reject_notes' => 'catatan internal']
         );
 
+        // Form pada naskah yang menunggu perbaikan menandai dirinya, agar form lama tidak menolak naskah yang statusnya sudah berubah
+        $expected = $request->boolean('awaiting_fix') ? SubmissionStatus::ReturnedForFix : SubmissionStatus::Submitted;
+
         try {
-            $decided = $decider->deskReject($submission, $request->user(), $data['comments_to_author'], $data['reject_notes'] ?? null);
+            $decided = $decider->deskReject($submission, $request->user(), $data['comments_to_author'], $data['reject_notes'] ?? null, $expected);
         } catch (ScreeningBlockedException $e) {
             return back()->withInput()->withErrors(['screening' => $e->getMessage()]);
         }

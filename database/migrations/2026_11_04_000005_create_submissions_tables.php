@@ -24,7 +24,7 @@ return new class extends Migration
             // Kata kunci sebagai array string (3 sampai 8 butir, wajib saat kirim)
             $table->json('keywords')->nullable();
 
-            // draft | submitted | desk_rejected | in_review | awaiting_decision | rejected
+            // draft | submitted | returned_for_fix | desk_rejected | in_review | awaiting_decision | rejected
             // | revision_required | revision_submitted | in_copyediting | in_production
             // | scheduled | published | withdrawn
             $table->string('status', 50)->default('draft');

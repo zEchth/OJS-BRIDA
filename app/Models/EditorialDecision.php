@@ -20,6 +20,9 @@ class EditorialDecision extends Model
 
     public const DESK_REJECT = 'desk_reject';
 
+    /** Screening: naskah dikembalikan agar author memperbaiki berkas, lalu mengirim ulang. */
+    public const RETURN_FOR_FIX = 'return_for_fix';
+
     public const ACCEPT = 'accept';
 
     public const MINOR_REVISION = 'minor_revision';

@@ -16,6 +16,7 @@ use App\Http\Controllers\Author\ContributorController;
 use App\Http\Controllers\Author\CopyeditController as AuthorCopyeditController;
 use App\Http\Controllers\Author\MySubmissionController;
 use App\Http\Controllers\Author\ProofController as AuthorProofController;
+use App\Http\Controllers\Author\ResubmissionController;
 use App\Http\Controllers\Author\RevisionController;
 use App\Http\Controllers\Author\SubmissionFileController;
 use App\Http\Controllers\Author\SubmissionWizardController;
@@ -177,6 +178,11 @@ Route::middleware(['auth', 'active', 'verified', 'privacy', 'context'])->group(f
     Route::post('/submissions/{submission}/revision/files/{kind}', [RevisionController::class, 'storeFile'])->whereIn('kind', ['manuscript', 'supplementary', 'tracked_changes'])->middleware('throttle:author-uploads')->name('revision.files.store');
     Route::delete('/submissions/{submission}/revision/files/{file}', [RevisionController::class, 'destroyFile'])->scopeBindings()->name('revision.files.destroy');
     Route::post('/submissions/{submission}/revision/submit', [RevisionController::class, 'submit'])->name('revision.submit');
+    // Perbaikan berkas dan kirim ulang naskah yang dikembalikan pada screening
+    Route::post('/submissions/{submission}/fix/manuscript', [ResubmissionController::class, 'storeManuscript'])->middleware('throttle:author-uploads')->name('submissions.fix.manuscript');
+    Route::post('/submissions/{submission}/fix/supplementary', [ResubmissionController::class, 'storeSupplementary'])->middleware('throttle:author-uploads')->name('submissions.fix.supplementary');
+    Route::delete('/submissions/{submission}/fix/files/{file}', [ResubmissionController::class, 'destroyFile'])->scopeBindings()->name('submissions.fix.files.destroy');
+    Route::post('/submissions/{submission}/fix/resubmit', [ResubmissionController::class, 'submit'])->name('submissions.fix.resubmit');
     Route::get('/submissions/{submission}/decision-files/{file}', [MySubmissionController::class, 'downloadDecisionFile'])->withoutScopedBindings()->name('submissions.decision-files.download');
 
     // Hasil copyediting: jawaban author dan unduhan hasil sunting yang sudah dikirim kepadanya
@@ -482,6 +488,7 @@ Route::prefix('j/{journal:slug}')
                     Route::post('submissions/{submission}/decision', [EditorialSubmissionController::class, 'decide'])->name('submissions.decide');
                     Route::post('submissions/{submission}/section-editor', [SectionEditorController::class, 'update'])->name('submissions.section-editor');
                     Route::post('submissions/{submission}/terminate', [EditorialSubmissionController::class, 'terminate'])->name('submissions.terminate');
+                    Route::post('submissions/{submission}/return-for-fix', [EditorialSubmissionController::class, 'returnForFix'])->name('submissions.return-for-fix');
                     Route::post('submissions/{submission}/desk-reject', [EditorialSubmissionController::class, 'deskReject'])->name('submissions.desk-reject');
                     Route::get('submissions/{submission}/files/{file}', [EditorialSubmissionController::class, 'downloadFile'])->name('submissions.files.download');
                 });

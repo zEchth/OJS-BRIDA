@@ -63,6 +63,10 @@
         </div>
     </x-panel>
 
+    @if ($fix)
+        @include('author.partials.fix-panel')
+    @endif
+
     @php
         $tabs = array_filter([
             'keputusan'   => $screeningRejection || $decisions->isNotEmpty() ? ['label' => 'Keputusan', 'icon' => 'messages-square'] : null,

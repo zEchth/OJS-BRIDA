@@ -15,7 +15,7 @@ class SubmissionProgress
 {
     /** @var list<array{key: string, label: string, statuses: list<SubmissionStatus>, icon: string}> */
     public const STAGES = [
-        ['key' => 'submitted', 'label' => 'Dikirim', 'statuses' => [SubmissionStatus::Submitted], 'icon' => 'send'],
+        ['key' => 'submitted', 'label' => 'Dikirim', 'statuses' => [SubmissionStatus::Submitted, SubmissionStatus::ReturnedForFix], 'icon' => 'send'],
         ['key' => 'review', 'label' => 'Review', 'statuses' => [SubmissionStatus::InReview], 'icon' => 'messages-square'],
         ['key' => 'decision', 'label' => 'Keputusan', 'statuses' => [SubmissionStatus::AwaitingDecision], 'icon' => 'scale'],
         ['key' => 'revision', 'label' => 'Revisi', 'statuses' => [SubmissionStatus::RevisionRequired, SubmissionStatus::RevisionSubmitted], 'icon' => 'file-pen'],
@@ -81,9 +81,10 @@ class SubmissionProgress
             };
 
             $note = match (true) {
-                $stage['key'] === 'review' && $rounds > 1            => 'Ronde '.$rounds,
-                $stage['key'] === 'revision' && $state === 'current' => $status->label(),
-                default                                              => null,
+                $stage['key'] === 'review' && $rounds > 1                                     => 'Ronde '.$rounds,
+                $stage['key'] === 'revision' && $state === 'current'                          => $status->label(),
+                $status === SubmissionStatus::ReturnedForFix && $stage['key'] === 'submitted' => $status->label(),
+                default                                                                       => null,
             };
 
             $stages[] = ['key' => $stage['key'], 'label' => $stage['label'], 'icon' => $stage['icon'], 'state' => $state, 'note' => $note];

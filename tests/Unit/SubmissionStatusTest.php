@@ -8,6 +8,7 @@ it('mengizinkan author menarik naskah sebelum diterima', function (SubmissionSta
 })->with([
     SubmissionStatus::Draft,
     SubmissionStatus::Submitted,
+    SubmissionStatus::ReturnedForFix,
     SubmissionStatus::InReview,
     SubmissionStatus::AwaitingDecision,
     SubmissionStatus::RevisionRequired,
@@ -29,6 +30,7 @@ it('menolak penarikan author setelah diterima atau berstatus akhir', function (S
 it('menurunkan daftar naskah berjalan dari case enum', function () {
     expect(SubmissionStatus::active())->toBe([
         'submitted',
+        'returned_for_fix',
         'in_review',
         'awaiting_decision',
         'revision_required',
@@ -42,11 +44,18 @@ it('menurunkan daftar naskah berjalan dari case enum', function () {
 it('menurunkan daftar pipeline editorial dari case enum', function () {
     expect(SubmissionStatus::pipeline())->toBe([
         'submitted',
+        'returned_for_fix',
         'in_review',
         'awaiting_decision',
         'revision_required',
         'revision_submitted',
     ]);
+});
+
+it('mengizinkan pengembalian hanya pada screening, lalu kirim ulang, tolak, atau tarik', function () {
+    expect(SubmissionStatus::Submitted->canTransitionTo(SubmissionStatus::ReturnedForFix))->toBeTrue()
+        ->and(SubmissionStatus::ReturnedForFix->allowedNext())->toBe([SubmissionStatus::Submitted, SubmissionStatus::DeskRejected, SubmissionStatus::Withdrawn])
+        ->and(SubmissionStatus::InReview->canTransitionTo(SubmissionStatus::ReturnedForFix))->toBeFalse();
 });
 
 it('menjadikan status akhir sebagai status tanpa transisi', function () {

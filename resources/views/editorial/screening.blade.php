@@ -57,6 +57,7 @@
                         <td class="max-w-sm px-5 py-4">
                             <a href="{{ route('journal.editorial.submissions.show', [$journal, $submission]) }}" class="line-clamp-2 font-medium text-ink hover:underline" title="{{ $submission->display_title }}">{{ $submission->display_title }}</a>
                             <span class="text-xs text-muted">{{ $submission->manuscriptType->name }}</span>
+                            @if ($submission->was_returned) <x-badge tone="gold">Dikirim ulang</x-badge> @endif
                         <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 md:hidden"><x-due-badge :at="$submission->due_at" /><span class="text-xs text-muted">{{ $submission->author->name }} · {{ $submission->section->name }}</span></div></td>
                         <td class="hidden md:table-cell px-5 py-4 text-ink-soft">{{ $submission->author->name }}</td>
                         <td class="hidden md:table-cell px-5 py-4 text-ink-soft">{{ $submission->section->name }}</td>
@@ -72,4 +73,19 @@
             </div>
         @endif
     </x-panel>
+
+    @if ($returned->isNotEmpty())
+        <x-panel class="mt-stack" title="Menunggu perbaikan author" subtitle="Dikembalikan agar berkasnya diperbaiki. Naskah masuk lagi ke antrean di atas setelah dikirim ulang.">
+            <ul class="divide-y divide-line">
+                @foreach ($returned as $submission)
+                    <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm">
+                        <x-submission-id :id="$submission->id" />
+                        <a href="{{ route('journal.editorial.submissions.show', [$journal, $submission]) }}" class="min-w-0 flex-1 basis-56 font-medium text-ink hover:underline">{{ $submission->display_title }}</a>
+                        <span class="text-xs text-muted">{{ $submission->author->name }} · {{ $submission->section->name }}</span>
+                        <span class="text-xs text-muted">Dikembalikan {{ \App\Support\Wita::date(\Illuminate\Support\Carbon::parse($submission->returned_at), 'd M Y') }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </x-panel>
+    @endif
 </x-layouts.app>

@@ -10,6 +10,7 @@ use App\Models\SubmissionFile;
 use App\Models\SubmissionLog;
 use App\Models\SubmissionRevision;
 use App\Services\DraftCleaner;
+use App\Services\SubmissionFixer;
 use App\Services\SubmissionWithdrawer;
 use App\Support\AuthorDecisionLetters;
 use App\Support\AuthorSubmissionStats;
@@ -100,6 +101,14 @@ class MySubmissionController extends Controller
             'countries'          => Countries::all(),
             'screeningRejection' => $submission->status === SubmissionStatus::DeskRejected
                 ? EditorialDecision::where('submission_id', $submission->id)->where('decision', EditorialDecision::DESK_REJECT)->latest('id')->value('comments_to_author')
+                : null,
+            'fix' => request()->user()->can('fixFiles', $submission)
+                ? [
+                    'note'        => EditorialDecision::where('submission_id', $submission->id)->where('decision', EditorialDecision::RETURN_FOR_FIX)->latest('id')->value('comments_to_author'),
+                    'manuscript'  => $submission->files()->where('file_stage', SubmissionFile::STAGE_SUBMISSION)->where('file_type', SubmissionFile::TYPE_MANUSCRIPT)->first(),
+                    'supplements' => $submission->files()->where('file_stage', SubmissionFile::STAGE_SUBMISSION)->where('file_type', SubmissionFile::TYPE_SUPPLEMENTARY)->orderBy('id')->get(),
+                    'changed'     => SubmissionFixer::hasChanges($submission),
+                ]
                 : null,
             'decisions'      => AuthorDecisionLetters::for($submission),
             'canRevise'      => $canRevise,

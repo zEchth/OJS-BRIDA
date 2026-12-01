@@ -36,6 +36,12 @@ class SubmissionPolicy
         return $this->isOwner($user, $submission) && $submission->isDraft();
     }
 
+    /** Memperbaiki berkas dan mengirim ulang: pemilik, selama naskah dikembalikan EIC pada screening. */
+    public function fixFiles(User $user, Submission $submission): bool
+    {
+        return $this->isOwner($user, $submission) && $submission->status === SubmissionStatus::ReturnedForFix;
+    }
+
     /** Menghapus naskah: hanya draft (naskah terkirim ditarik, tidak dihapus). */
     public function delete(User $user, Submission $submission): bool
     {

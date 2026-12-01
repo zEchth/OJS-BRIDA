@@ -67,6 +67,32 @@ class SubmissionNotifier
         );
     }
 
+    /** Dikembalikan untuk diperbaiki: ke author. Catatan EIC dibaca di detail naskah, bukan di notifikasi. */
+    public function returnedForFix(Submission $submission): void
+    {
+        $this->notify(
+            $submission->author,
+            $submission,
+            'submission_returned',
+            'Naskah Anda dikembalikan untuk diperbaiki',
+            "{$submission->display_id}: {$submission->display_title}. Buka detail naskah untuk membaca catatannya, perbaiki berkas, lalu kirim ulang."
+        );
+    }
+
+    /** Author mengirim ulang naskah yang diperbaiki: ke semua EIC aktif yang bukan penulisnya. */
+    public function resubmitted(Submission $submission): void
+    {
+        $this->activeEics($submission)
+            ->reject(fn (User $eic) => $submission->isWrittenBy($eic))
+            ->each(fn (User $eic) => $this->notify(
+                $eic,
+                $submission,
+                'submission_resubmitted',
+                'Naskah dikirim ulang, menunggu screening',
+                "{$submission->display_id}: {$submission->display_title}"
+            ));
+    }
+
     /** Undangan review: ke reviewer. Hanya judul dan ID naskah; tidak ada data author (double-blind). */
     public function reviewerInvited(Submission $submission, User $reviewer): void
     {

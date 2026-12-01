@@ -22,6 +22,9 @@ class SubmissionLog extends Model
     public const AUTHOR_VISIBLE = [
         'submitted'         => 'Naskah dikirim',
         'sent_to_review'    => 'Diteruskan ke review',
+        'returned_for_fix'  => 'Dikembalikan untuk diperbaiki',
+        'fix_files_changed' => 'Berkas diperbaiki',
+        'resubmitted'       => 'Naskah dikirim ulang',
         'desk_rejected'     => 'Ditolak pada tahap screening',
         'decision_made'     => 'Keputusan editorial',
         'revision_uploaded' => 'Revisi dikirim',

@@ -29,6 +29,8 @@ class UserNotification extends Model
         'editor_reassigned',
         'copyedit_assigned',
         'decision_made',
+        'submission_returned',
+        'submission_resubmitted',
         'revision_requested',
         'published',
         'role_requested',

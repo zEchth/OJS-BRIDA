@@ -6,6 +6,7 @@ enum SubmissionStatus: string
 {
     case Draft             = 'draft';
     case Submitted         = 'submitted';
+    case ReturnedForFix    = 'returned_for_fix';
     case DeskRejected      = 'desk_rejected';
     case InReview          = 'in_review';
     case AwaitingDecision  = 'awaiting_decision';
@@ -23,6 +24,7 @@ enum SubmissionStatus: string
         return match ($this) {
             self::Draft             => 'Draft',
             self::Submitted         => 'Submitted',
+            self::ReturnedForFix    => 'Perlu perbaikan berkas',
             self::DeskRejected      => 'Ditolak (desk reject)',
             self::InReview          => 'Dalam review',
             self::AwaitingDecision  => 'Menunggu keputusan',
@@ -44,7 +46,7 @@ enum SubmissionStatus: string
             self::Draft, self::Withdrawn                                    => 'neutral',
             self::Submitted, self::Published                                => 'ok',
             self::InReview, self::AwaitingDecision, self::RevisionSubmitted => 'gold',
-            self::RevisionRequired                                          => 'warn',
+            self::RevisionRequired, self::ReturnedForFix                    => 'warn',
             self::InCopyediting, self::InProduction, self::Scheduled        => 'navy',
             self::DeskRejected, self::Rejected                              => 'bad',
         };
@@ -62,7 +64,8 @@ enum SubmissionStatus: string
     {
         return match ($this) {
             self::Draft             => [self::Submitted, self::Withdrawn],
-            self::Submitted         => [self::InReview, self::DeskRejected, self::Withdrawn],
+            self::Submitted         => [self::InReview, self::DeskRejected, self::ReturnedForFix, self::Withdrawn],
+            self::ReturnedForFix    => [self::Submitted, self::DeskRejected, self::Withdrawn],
             self::InReview          => [self::AwaitingDecision, self::Rejected, self::RevisionRequired, self::InCopyediting, self::Withdrawn],
             self::AwaitingDecision  => [self::Rejected, self::RevisionRequired, self::InCopyediting, self::Withdrawn],
             self::RevisionRequired  => [self::RevisionSubmitted, self::Withdrawn],
@@ -77,7 +80,7 @@ enum SubmissionStatus: string
     /** Naskah yang masih bisa ditarik author: belum diterima (draft ikut, tetapi draft dihapus, bukan ditarik). */
     public function canBeWithdrawnByAuthor(): bool
     {
-        return in_array($this, [self::Draft, self::Submitted, self::InReview, self::AwaitingDecision, self::RevisionRequired, self::RevisionSubmitted], true);
+        return in_array($this, [self::Draft, self::Submitted, self::ReturnedForFix, self::InReview, self::AwaitingDecision, self::RevisionRequired, self::RevisionSubmitted], true);
     }
 
     /** Naskah yang sudah diterima tetapi belum terbit: boleh dihentikan EIC atau Admin Jurnal. */

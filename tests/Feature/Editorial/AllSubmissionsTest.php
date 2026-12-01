@@ -28,10 +28,10 @@ describe('daftar', function () {
         }
         Submission::factory()->submitted()->create(['title' => 'Naskah jurnal lain']);
 
-        // 12 status non-draft: 10 di halaman 1, 2 di halaman 2; draft dan jurnal lain tidak ikut
+        // 13 status non-draft: 10 di halaman 1, 3 di halaman 2; draft dan jurnal lain tidak ikut
         $this->actingAs($this->eic)->get(allUrl($this))
             ->assertOk()
-            ->assertSee('Menampilkan 1–10 dari 12')
+            ->assertSee('Menampilkan 1–10 dari 13')
             ->assertDontSee('Naskah draft')
             ->assertDontSee('Naskah jurnal lain');
     });

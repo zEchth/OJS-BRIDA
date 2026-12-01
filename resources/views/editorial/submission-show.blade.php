@@ -123,64 +123,94 @@
 
     @if ($conflict)
         <x-alert type="warning" class="mb-6">Anda adalah penulis naskah ini sehingga tidak dapat memutuskannya dan tidak dapat melihat data review (identitas reviewer, komentar, rekomendasi). EIC lain harus memprosesnya.</x-alert>
-    @elseif ($canScreen)
+    @elseif ($canScreen || ($awaitingFix ?? false))
         <div class="mb-6"
-             x-data="{ forwardOpen: {{ $errors->hasAny(['section_editor_id', 'internal_notes', 'confirm_anonymized', 'forward_supplementary_ids', 'forward_supplementary_ids.*']) ? 'true' : 'false' }}, rejectOpen: {{ $errors->hasAny(['comments_to_author', 'reject_notes']) ? 'true' : 'false' }} }"
-             x-on:keydown.escape.window="forwardOpen = false; rejectOpen = false">
+             x-data="{ returnOpen: {{ $errors->hasAny(['fix_comments', 'fix_notes']) ? 'true' : 'false' }}, forwardOpen: {{ $errors->hasAny(['section_editor_id', 'internal_notes', 'confirm_anonymized', 'forward_supplementary_ids', 'forward_supplementary_ids.*']) ? 'true' : 'false' }}, rejectOpen: {{ $errors->hasAny(['comments_to_author', 'reject_notes']) ? 'true' : 'false' }} }"
+             x-on:keydown.escape.window="forwardOpen = false; rejectOpen = false; returnOpen = false">
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/50 bg-white px-5 py-4 shadow-card">
                 <div class="flex min-w-0 items-center gap-3">
                     <span class="h-6 w-1 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>
                     <div class="min-w-0">
-                        <h2 class="text-base font-bold tracking-tight text-ink">Keputusan screening</h2>
-                        <p class="mt-0.5 text-xs text-muted">Teruskan naskah ke review dengan memilih Section Editor, atau tolak (desk reject).</p>
+                        <h2 class="text-base font-bold tracking-tight text-ink">{{ $canScreen ? 'Keputusan screening' : 'Menunggu perbaikan author' }}</h2>
+                        <p class="mt-0.5 text-xs text-muted">{{ $canScreen ? 'Teruskan naskah ke review dengan memilih Section Editor, kembalikan agar berkasnya diperbaiki, atau tolak (desk reject).' : 'Naskah kembali ke antrean screening setelah author mengirim ulang. Bila tidak kunjung diperbaiki, naskah bisa ditolak.' }}</p>
                     </div>
                 </div>
-                <div class="flex shrink-0 flex-wrap items-center gap-2">
-                    <x-button type="button" variant="gold" x-on:click="forwardOpen = true">Teruskan ke review</x-button>
+                <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
+                    @if ($canScreen)
+                        <x-button type="button" variant="gold" x-on:click="forwardOpen = true">Teruskan ke review</x-button>
+                        <x-button type="button" variant="outline" x-on:click="returnOpen = true">Kembalikan untuk diperbaiki</x-button>
+                    @endif
                     <x-button type="button" variant="danger" x-on:click="rejectOpen = true">Tolak naskah</x-button>
                 </div>
             </div>
 
-            <div x-show="forwardOpen" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="forward-modal-title">
-                <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" x-show="forwardOpen" x-transition.opacity.duration.150ms x-on:click="forwardOpen = false" aria-hidden="true"></div>
+            @if ($canScreen)
+                <div x-show="forwardOpen" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="forward-modal-title">
+                    <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" x-show="forwardOpen" x-transition.opacity.duration.150ms x-on:click="forwardOpen = false" aria-hidden="true"></div>
 
-                <div x-show="forwardOpen" x-transition.duration.150ms class="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line-strong bg-white shadow-pop">
-                    <header class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-                        <h2 id="forward-modal-title" class="text-sm font-bold tracking-tight text-ink">Teruskan ke review</h2>
-                        <button type="button" class="rounded-md p-1.5 text-muted transition hover:bg-sand hover:text-ink" x-on:click="forwardOpen = false" aria-label="Tutup"><x-icon name="x" class="h-5 w-5" /></button>
-                    </header>
+                    <div x-show="forwardOpen" x-transition.duration.150ms class="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line-strong bg-white shadow-pop">
+                        <header class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+                            <h2 id="forward-modal-title" class="text-sm font-bold tracking-tight text-ink">Teruskan ke review</h2>
+                            <button type="button" class="rounded-md p-1.5 text-muted transition hover:bg-sand hover:text-ink" x-on:click="forwardOpen = false" aria-label="Tutup"><x-icon name="x" class="h-5 w-5" /></button>
+                        </header>
 
-                    @if ($candidates->isEmpty())
-                        <div class="px-5 py-4">
-                            <x-alert type="warning">Seksi ini belum punya Section Editor aktif. Minta Admin Jurnal menambahkannya di Seksi &amp; Jenis Naskah sebelum naskah dapat diteruskan.</x-alert>
-                        </div>
-                    @else
-                        <form method="POST" action="{{ route('journal.editorial.submissions.send-to-review', [$journal, $submission]) }}"
-                              data-confirm="Teruskan naskah ini ke review? Section Editor yang dipilih akan ditugaskan." data-confirm-title="Teruskan ke review" data-confirm-ok="Ya, teruskan" data-confirm-tone="gold"
+                        @if ($candidates->isEmpty())
+                            <div class="px-5 py-4">
+                                <x-alert type="warning">Seksi ini belum punya Section Editor aktif. Minta Admin Jurnal menambahkannya di Seksi &amp; Jenis Naskah sebelum naskah dapat diteruskan.</x-alert>
+                            </div>
+                        @else
+                            <form method="POST" action="{{ route('journal.editorial.submissions.send-to-review', [$journal, $submission]) }}"
+                                  data-confirm="Teruskan naskah ini ke review? Section Editor yang dipilih akan ditugaskan." data-confirm-title="Teruskan ke review" data-confirm-ok="Ya, teruskan" data-confirm-tone="gold"
+                                  class="flex min-h-0 flex-col">
+                                @csrf
+                                <div class="space-y-4 overflow-y-auto px-5 py-4">
+                                    <x-select size="compact" name="section_editor_id" label="Section Editor" required :options="$candidates->mapWithKeys(fn ($editor) => [$editor->id => $submission->staffCandidateLabel($editor)])->all()" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
+                                    <x-textarea size="compact" name="internal_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="3" maxlength="2000" :value="old('internal_notes')" />
+                                    @php $supplements = $files->where('file_stage', \App\Models\SubmissionFile::STAGE_SUBMISSION)->where('file_type', \App\Models\SubmissionFile::TYPE_SUPPLEMENTARY); @endphp
+                                    @if ($supplements->isNotEmpty())
+                                        @include('editorial.partials.forward-supplementary', ['supplements' => $supplements])
+                                    @endif
+                                    <div>
+                                        <x-checkbox name="confirm_anonymized" value="1" required :checked="(bool) old('confirm_anonymized')"
+                                                    label="Saya sudah memeriksa bahwa berkas untuk reviewer tidak memuat identitas penulis."
+                                                    description="Periksa isi, header, footer, dan properti dokumen." />
+                                        @error('confirm_anonymized') <p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p> @enderror
+                                    </div>
+                                </div>
+                                <footer class="flex justify-end gap-2 border-t border-line bg-sand/60 px-5 py-3">
+                                    <x-button type="button" variant="outline" x-on:click="forwardOpen = false">Batal</x-button>
+                                    <x-button type="submit" variant="gold">Teruskan ke review</x-button>
+                                </footer>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+
+                <div x-show="returnOpen" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="return-modal-title">
+                    <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" x-show="returnOpen" x-transition.opacity.duration.150ms x-on:click="returnOpen = false" aria-hidden="true"></div>
+
+                    <div x-show="returnOpen" x-transition.duration.150ms class="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line-strong bg-white shadow-pop">
+                        <header class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+                            <h2 id="return-modal-title" class="text-sm font-bold tracking-tight text-ink">Kembalikan untuk diperbaiki</h2>
+                            <button type="button" class="rounded-md p-1.5 text-muted transition hover:bg-sand hover:text-ink" x-on:click="returnOpen = false" aria-label="Tutup"><x-icon name="x" class="h-5 w-5" /></button>
+                        </header>
+
+                        <form method="POST" action="{{ route('journal.editorial.submissions.return-for-fix', [$journal, $submission]) }}"
+                              data-confirm="Kembalikan naskah ini kepada author? Naskah keluar dari antrean screening sampai dikirim ulang." data-confirm-title="Kembalikan naskah" data-confirm-ok="Ya, kembalikan" data-confirm-tone="gold"
                               class="flex min-h-0 flex-col">
                             @csrf
                             <div class="space-y-4 overflow-y-auto px-5 py-4">
-                                <x-select size="compact" name="section_editor_id" label="Section Editor" required :options="$candidates->mapWithKeys(fn ($editor) => [$editor->id => $submission->staffCandidateLabel($editor)])->all()" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
-                                <x-textarea size="compact" name="internal_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="3" maxlength="2000" :value="old('internal_notes')" />
-                                @php $supplements = $files->where('file_stage', \App\Models\SubmissionFile::STAGE_SUBMISSION)->where('file_type', \App\Models\SubmissionFile::TYPE_SUPPLEMENTARY); @endphp
-                                @if ($supplements->isNotEmpty())
-                                    @include('editorial.partials.forward-supplementary', ['supplements' => $supplements])
-                                @endif
-                                <div>
-                                    <x-checkbox name="confirm_anonymized" value="1" required :checked="(bool) old('confirm_anonymized')"
-                                                label="Saya sudah memeriksa bahwa berkas untuk reviewer tidak memuat identitas penulis."
-                                                description="Periksa isi, header, footer, dan properti dokumen." />
-                                    @error('confirm_anonymized') <p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p> @enderror
-                                </div>
+                                <x-textarea size="compact" name="fix_comments" label="Apa yang harus diperbaiki" required rows="4" maxlength="5000" :value="old('fix_comments')" hint="Catatan ini ditampilkan kepada author. Author hanya dapat mengubah berkas." />
+                                <x-textarea size="compact" name="fix_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="2" maxlength="2000" :value="old('fix_notes')" />
                             </div>
                             <footer class="flex justify-end gap-2 border-t border-line bg-sand/60 px-5 py-3">
-                                <x-button type="button" variant="outline" x-on:click="forwardOpen = false">Batal</x-button>
-                                <x-button type="submit" variant="gold">Teruskan ke review</x-button>
+                                <x-button type="button" variant="outline" x-on:click="returnOpen = false">Batal</x-button>
+                                <x-button type="submit" variant="gold">Kembalikan naskah</x-button>
                             </footer>
                         </form>
-                    @endif
+                    </div>
                 </div>
-            </div>
+            @endif
 
             <div x-show="rejectOpen" x-cloak class="fixed inset-0 z-[70] flex items-end justify-center p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="reject-modal-title">
                 <div class="absolute inset-0 bg-ink/50 backdrop-blur-sm" x-show="rejectOpen" x-transition.opacity.duration.150ms x-on:click="rejectOpen = false" aria-hidden="true"></div>
@@ -195,6 +225,7 @@
                           data-confirm="Tolak naskah ini? Keputusan desk reject bersifat final dan tidak dapat dibatalkan." data-confirm-title="Tolak naskah" data-confirm-ok="Ya, tolak naskah"
                           class="flex min-h-0 flex-col">
                         @csrf
+                        @if ($awaitingFix ?? false) <input type="hidden" name="awaiting_fix" value="1"> @endif
                         <div class="space-y-4 overflow-y-auto px-5 py-4">
                             <x-textarea size="compact" name="comments_to_author" label="Alasan untuk author" required rows="4" maxlength="5000" :value="old('comments_to_author')" hint="Alasan ini ditampilkan kepada author." />
                             <x-textarea size="compact" name="reject_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="2" maxlength="2000" :value="old('reject_notes')" />
@@ -207,6 +238,22 @@
                 </div>
             </div>
         </div>
+    @endif
+
+    @if (($returnNotes ?? collect())->isNotEmpty())
+        <x-panel class="mb-stack" title="Riwayat pengembalian" subtitle="Naskah pernah dikembalikan agar author memperbaiki berkas.">
+            <ol class="divide-y divide-line">
+                @foreach ($returnNotes->reverse() as $return)
+                    <li class="px-4 py-3 text-sm">
+                        <p class="text-xs text-muted">{{ \App\Support\Wita::format($return->decided_at) }} · {{ $return->editor->name }}</p>
+                        <p class="mt-1 whitespace-pre-line text-ink">{{ $return->comments_to_author }}</p>
+                        @if ($return->internal_notes)
+                            <p class="mt-1 whitespace-pre-line text-xs text-ink-soft"><span class="font-semibold">Catatan internal:</span> {{ $return->internal_notes }}</p>
+                        @endif
+                    </li>
+                @endforeach
+            </ol>
+        </x-panel>
     @endif
 
     @if ($errors->has('termination') || $errors->has('termination_reason'))

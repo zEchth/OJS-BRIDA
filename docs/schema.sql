@@ -1,6 +1,6 @@
 -- =====================================================================
 -- OJS BRIDA (Multi-Jurnal) - Skema Database
--- Versi   : 3.24  (hapus situs web jurnal)
+-- Versi   : 3.25  (kembalikan naskah untuk diperbaiki)
 -- Target  : MySQL 8.4, InnoDB, utf8mb4
 -- Catatan : Sumber kebenaran adalah folder database/migrations.
 --           File ini dokumentasi/referensi dan harus selalu diperbarui
@@ -9,6 +9,8 @@
 -- =====================================================================
 --
 -- RIWAYAT PERUBAHAN
+-- v3.25 submissions.status: tambah returned_for_fix. editorial_decisions.decision: tambah return_for_fix (tahap screening).
+--       submission_logs.action: tambah returned_for_fix, fix_files_changed, resubmitted. Tanpa migration, tidak ada tabel baru.
 -- v3.24 journals: hapus kolom website (tidak dipakai fitur mana pun dan tidak tampil ke publik). Tidak ada tabel baru.
 -- v3.23 article_metadata: tambah doi_deposit_mode (server tujuan kiriman terakhir) dan status tested (lolos server uji,
 --       belum terdaftar). submission_logs.action: tambah doi_requested, doi_tested. Tidak ada tabel baru.
@@ -497,7 +499,7 @@ CREATE TABLE `submissions` (
   `abstract` TEXT NULL COMMENT 'Boleh kosong saat draft, wajib saat submit',
   `comments_for_editor` TEXT NULL,
   `keywords` JSON NULL COMMENT 'Array string, 3 sampai 8 butir; wajib saat kirim, boleh kosong saat draft',
-  `status` VARCHAR(50) NOT NULL DEFAULT 'draft' COMMENT 'draft | submitted | desk_rejected | in_review | awaiting_decision | rejected | revision_required | revision_submitted | in_copyediting | in_production | scheduled | published | withdrawn',
+  `status` VARCHAR(50) NOT NULL DEFAULT 'draft' COMMENT 'draft | submitted | returned_for_fix | desk_rejected | in_review | awaiting_decision | rejected | revision_required | revision_submitted | in_copyediting | in_production | scheduled | published | withdrawn',
   `current_stage` VARCHAR(30) NULL COMMENT 'Tahap kecil (nilai sama dengan journal_stage_deadlines.stage); NULL untuk draft/status akhir',
   `stage_entered_at` TIMESTAMP NULL,
   `draft_warned_at` TIMESTAMP NULL COMMENT 'Peringatan draft terbengkalai akan dihapus; NULL = belum pernah',
@@ -622,7 +624,7 @@ CREATE TABLE `editorial_decisions` (
   `review_round_id` BIGINT UNSIGNED NULL COMMENT 'NULL untuk keputusan screening',
   `editor_id` BIGINT UNSIGNED NOT NULL COMMENT 'EIC pengambil keputusan',
   `decision_stage` VARCHAR(20) NOT NULL COMMENT 'screening | review',
-  `decision` VARCHAR(50) NOT NULL COMMENT 'send_to_review | desk_reject | minor_revision | major_revision | accept | reject',
+  `decision` VARCHAR(50) NOT NULL COMMENT 'send_to_review | return_for_fix | desk_reject | minor_revision | major_revision | accept | reject',
   `comments_to_author` TEXT NULL,
   `internal_notes` TEXT NULL COMMENT 'Tidak terlihat author',
   `decided_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

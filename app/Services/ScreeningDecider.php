@@ -90,19 +90,70 @@ class ScreeningDecider
     }
 
     /**
-     * Menolak naskah pada tahap screening (final). Alasan untuk author wajib; catatan internal tidak
-     * pernah terlihat author.
+     * Mengembalikan naskah agar author memperbaiki berkas (mis. identitas penulis masih tercantum) lalu mengirim
+     * ulang. Selama menunggu author tidak ada tahap maupun tenggat. Catatan untuk author wajib.
      *
      * @return bool false bila naskah sudah diputuskan (sudah bukan `submitted`)
      *
      * @throws ScreeningBlockedException bila EIC tidak berhak
      */
-    public function deskReject(Submission $submission, User $eic, string $commentsToAuthor, ?string $internalNotes): bool
+    public function returnForFix(Submission $submission, User $eic, string $commentsToAuthor, ?string $internalNotes): bool
     {
         return DB::transaction(function () use ($submission, $eic, $commentsToAuthor, $internalNotes): bool {
             $locked = Submission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== SubmissionStatus::Submitted) {
+                return false;
+            }
+
+            $this->guardEic($locked, $eic);
+
+            $locked->update([
+                'status'        => SubmissionStatus::ReturnedForFix,
+                'current_stage' => null,
+                'due_at'        => null,
+            ]);
+
+            EditorialDecision::create([
+                'submission_id'      => $locked->id,
+                'editor_id'          => $eic->id,
+                'decision_stage'     => EditorialDecision::STAGE_SCREENING,
+                'decision'           => EditorialDecision::RETURN_FOR_FIX,
+                'comments_to_author' => trim($commentsToAuthor),
+                'internal_notes'     => filled($internalNotes) ? trim($internalNotes) : null,
+                'decided_at'         => now(),
+            ]);
+
+            SubmissionLog::create([
+                'submission_id' => $locked->id,
+                'user_id'       => $eic->id,
+                'action'        => 'returned_for_fix',
+                'from_status'   => SubmissionStatus::Submitted->value,
+                'to_status'     => SubmissionStatus::ReturnedForFix->value,
+            ]);
+
+            $this->notifier->returnedForFix($locked);
+
+            return true;
+        });
+    }
+
+    /**
+     * Menolak naskah pada tahap screening (final). Alasan untuk author wajib; catatan internal tidak
+     * pernah terlihat author.
+     *
+     * @param  SubmissionStatus  $expected  status yang dilihat EIC saat memutuskan: `submitted`, atau
+     *                                      `returned_for_fix` untuk menutup naskah yang tidak kunjung diperbaiki
+     * @return bool false bila status naskah sudah berubah sejak dilihat EIC
+     *
+     * @throws ScreeningBlockedException bila EIC tidak berhak
+     */
+    public function deskReject(Submission $submission, User $eic, string $commentsToAuthor, ?string $internalNotes, SubmissionStatus $expected = SubmissionStatus::Submitted): bool
+    {
+        return DB::transaction(function () use ($submission, $eic, $commentsToAuthor, $internalNotes, $expected): bool {
+            $locked = Submission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status !== $expected || ! $expected->canTransitionTo(SubmissionStatus::DeskRejected)) {
                 return false;
             }
 
@@ -130,7 +181,7 @@ class ScreeningDecider
                 'submission_id' => $locked->id,
                 'user_id'       => $eic->id,
                 'action'        => 'desk_rejected',
-                'from_status'   => SubmissionStatus::Submitted->value,
+                'from_status'   => $expected->value,
                 'to_status'     => SubmissionStatus::DeskRejected->value,
             ]);
 
