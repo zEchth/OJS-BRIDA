@@ -13,9 +13,11 @@ class Navigation
      * dan otomatis aktif begitu route-nya dibuat di fase berikutnya.
      * Route berawalan "journal." otomatis diberi parameter jurnal dari penugasan aktif.
      *
-     * @return array<int, array{label: string, icon: string, href: ?string, active: bool, badge: ?int}>
+     * Notifikasi dan menu profil tidak ada di sini: keduanya di header dasbor.
+     *
+     * @return array<int, array{label: string, icon: string, href: ?string, active: bool}>
      */
-    public static function for(?UserJournalRole $assignment, int $unread = 0): array
+    public static function for(?UserJournalRole $assignment): array
     {
         $items = match ($assignment?->role->slug) {
             'system_admin' => [
@@ -54,10 +56,9 @@ class Navigation
         };
 
         // Menu umum untuk semua peran
-        $items[] = ['Notifikasi', 'bell',    'notifications.index', 'notifications.*'];
         $items[] = ['Pengaturan', 'sliders', 'settings.profile',    'settings.*'];
 
-        return array_map(function (array $item) use ($unread, $assignment) {
+        return array_map(function (array $item) use ($assignment) {
             [$label, $icon, $routeName, $pattern] = array_pad($item, 4, null);
 
             $enabled = $routeName !== null && Route::has($routeName);
@@ -78,7 +79,6 @@ class Navigation
                 'icon'   => $icon,
                 'href'   => $enabled ? route($routeName, $params) : null,
                 'active' => $active,
-                'badge'  => ($routeName === 'notifications.index' && $unread > 0) ? $unread : null,
             ];
         }, $items);
     }

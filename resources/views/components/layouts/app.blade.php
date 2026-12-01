@@ -1,7 +1,7 @@
 {{-- components/layouts/app.blade.php (dasbor: sidebar navy + header sticky)
      Props : title, heading (judul header), back (alamat halaman sebelumnya; bila diisi tampil tombol ikon panah di kiri judul),
              backLabel (nama halaman tujuan untuk tooltip dan pembaca layar: "Kembali ke ...")
-     Slot  : default, actions (tombol tindakan di kanan header) --}}
+     Slot  : default, actions (tombol tindakan di kanan header, sebelum lonceng notifikasi dan menu profil) --}}
 
 @props(['title' => null, 'heading' => null, 'back' => null, 'backLabel' => null])
 
@@ -32,11 +32,6 @@
       @scroll.window.passive="scrolled = window.scrollY > 4"
       @beforeunload.window="navigating = true; clearTimeout(navTimer); navTimer = setTimeout(() => navigating = false, 8000)"
       @pageshow.window="navigating = false">
-    @php
-        $user = auth()->user();
-        $initial = mb_strtoupper(mb_substr($user->name, 0, 1));
-    @endphp
-
     {{-- Lompat ke konten (pembaca layar & keyboard) --}}
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-md focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">
         Lewati ke konten
@@ -88,11 +83,6 @@
                         @endif
                         <x-icon :name="$item['icon']" class="h-4.5 w-4.5 shrink-0 transition duration-200 {{ $item['active'] ? 'text-gold' : 'text-white/60 group-hover:text-white' }}" />
                         <span class="flex-1 lg:sidebar-collapsed:sr-only">{{ $item['label'] }}</span>
-                        @if ($item['badge'])
-                            <span class="rounded-full bg-gold px-2 py-0.5 text-2xs lg:sidebar-collapsed:absolute lg:sidebar-collapsed:right-0.5 lg:sidebar-collapsed:top-0.5 lg:sidebar-collapsed:px-1.5 lg:sidebar-collapsed:py-0 font-bold tabular-nums text-ink">
-                                {{ $item['badge'] > 99 ? '99+' : $item['badge'] }}
-                            </span>
-                        @endif
                     </a>
                 @else
                     <span class="flex cursor-not-allowed items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-white/40 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0" title="{{ $item['label'] }} (segera tersedia)" aria-disabled="true">
@@ -103,79 +93,12 @@
                 @endif
             @endforeach
         </nav>
-
-        {{-- Kartu pengguna + pemilih peran + tombol keluar --}}
-        <div class="relative border-t border-white/10 p-3" x-data="{ open: false }" @keydown.escape.window="open = false">
-            <div x-show="open" x-cloak @click.outside="open = false"
-                 x-transition:enter="transition duration-150 ease-out"
-                 x-transition:enter-start="translate-y-1 scale-95 opacity-0"
-                 x-transition:enter-end="translate-y-0 scale-100 opacity-100"
-                 x-transition:leave="transition duration-100 ease-in"
-                 x-transition:leave-start="translate-y-0 scale-100 opacity-100"
-                 x-transition:leave-end="translate-y-1 scale-95 opacity-0"
-                 class="absolute bottom-full left-3 right-3 mb-2 max-h-80 origin-bottom lg:sidebar-collapsed:bottom-3 lg:sidebar-collapsed:left-full lg:sidebar-collapsed:right-auto lg:sidebar-collapsed:mb-0 lg:sidebar-collapsed:ml-2 lg:sidebar-collapsed:w-64 lg:sidebar-collapsed:origin-bottom-left overflow-y-auto rounded-xl border border-line-strong bg-white p-2 text-ink shadow-pop">
-
-                @if ($myAssignments->count() > 1)
-                    <p class="px-3 pb-1 pt-2 eyebrow font-bold text-muted">Ganti peran</p>
-
-                    @foreach ($myAssignments as $a)
-                        @php
-                            $isAuthorRole = $a->role->slug === 'author';
-                            $isCurrent    = $a->id === $activeAssignment?->id || ($isAuthorRole && $activeAssignment?->role->slug === 'author');
-                        @endphp
-                        <form method="POST" action="{{ route('context.update') }}">
-                            @csrf
-                            <input type="hidden" name="assignment_id" value="{{ $a->id }}">
-                            <button type="submit"
-                                    class="flex w-full items-start gap-2 rounded-md px-3 py-2 text-left text-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 {{ $isCurrent ? 'bg-gold-soft' : 'hover:bg-sand' }}">
-                                <span class="min-w-0 flex-1">
-                                    <span class="block font-semibold">{{ $a->role->name }}</span>
-                                    <span class="block truncate text-xs text-muted">{{ $isAuthorRole ? 'Semua jurnal' : ($a->journal?->name ?? 'Seluruh sistem') }}</span>
-                                </span>
-                                @if ($isCurrent)
-                                    <x-icon name="check-circle" class="mt-0.5 h-4 w-4 shrink-0 text-ok" />
-                                @endif
-                            </button>
-                        </form>
-                    @endforeach
-
-                    <div class="my-2 border-t border-line"></div>
-                @endif
-
-                <a href="{{ route('home') }}" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
-                    <x-icon name="home" class="h-4 w-4" /> Ke beranda publik
-                </a>
-
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-bad transition hover:bg-bad-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-bad/40">
-                        <x-icon name="log-out" class="h-4 w-4" /> Keluar
-                    </button>
-                </form>
-            </div>
-
-            <button type="button" @click="open = !open"
-                    class="flex w-full min-w-0 items-center gap-3 rounded-lg p-2 text-left transition hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:p-1"
-                    title="{{ $user->name }}"
-                    :class="open && 'bg-white/10'"
-                    aria-haspopup="true" :aria-expanded="open">
-                @if ($user->photoUrl())
-                    <img src="{{ $user->photoUrl() }}" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-gold/40 ring-offset-2 ring-offset-navy">
-                @else
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-ink ring-2 ring-gold/40 ring-offset-2 ring-offset-navy">{{ $initial }}</span>
-                @endif
-                <span class="min-w-0 flex-1 leading-tight lg:sidebar-collapsed:sr-only">
-                    <span class="block truncate text-sm font-semibold">{{ $user->name }}</span>
-                    <span class="block truncate text-xs text-gold-soft/90">{{ $activeAssignment?->role->name ?? 'Belum ada peran' }}</span>
-                </span>
-                <x-icon name="chevrons-up-down" class="h-4 w-4 shrink-0 text-white/60 lg:sidebar-collapsed:hidden" />
-            </button>
-        </div>
     </aside>
 
     {{-- Area konten --}}
     <div class="transition-[padding] duration-300 ease-out lg:pl-64 lg:sidebar-collapsed:pl-18">
-        <header class="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-cream/85 px-4 py-3.5 backdrop-blur-md transition-shadow duration-300 sm:gap-4 sm:px-6 sm:py-4"
+        {{-- Di ponsel tombol tindakan halaman turun ke baris sendiri agar judul tidak terdesak lonceng dan avatar --}}
+        <header class="sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b border-line bg-cream/85 px-4 py-3.5 backdrop-blur-md transition-shadow duration-300 sm:gap-4 sm:px-6 sm:py-4"
                 :class="scrolled && 'shadow-header'">
             <button type="button" class="rounded-md p-2 text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 lg:hidden" @click="sidebar = true" aria-label="Buka menu">
                 <x-icon name="menu" />
@@ -198,8 +121,13 @@
             </div>
 
             @isset($actions)
-                <div class="shrink-0">{{ $actions }}</div>
+                <div class="order-last flex w-full justify-end sm:order-none sm:w-auto sm:shrink-0">{{ $actions }}</div>
             @endisset
+
+            <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+                <x-header-notifications />
+                <x-profile-menu />
+            </div>
         </header>
 
         <main id="konten" tabindex="-1" class="mx-auto w-full max-w-7xl px-4 py-6 focus:outline-none sm:px-6 sm:py-8">

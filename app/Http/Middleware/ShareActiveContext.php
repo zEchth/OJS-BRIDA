@@ -41,7 +41,7 @@ class ShareActiveContext
                 'activeAssignment' => $assignment,
                 'myAssignments'    => ActiveContext::switchable($user->activeAssignments()),
                 'unreadCount'      => $unread,
-                'navItems'         => Navigation::for($assignment, $unread),
+                'navItems'         => Navigation::for($assignment),
             ]);
         }
 
