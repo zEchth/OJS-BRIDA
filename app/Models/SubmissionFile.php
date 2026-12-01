@@ -83,6 +83,27 @@ class SubmissionFile extends Model
         };
     }
 
+    /**
+     * Nama berkas untuk reviewer, mis. "Naskah utama BR-12.docx": nama asli bisa memuat identitas author (double blind).
+     * Ekstensi nama asli dipakai hanya bila dikenal, karena teks sesudah titik terakhir juga bisa berisi nama.
+     */
+    public function reviewerName(Submission $submission): string
+    {
+        $label = match (true) {
+            $this->file_stage === self::STAGE_REVISION => $this->revisionLabel(),
+            $this->file_type === self::TYPE_MANUSCRIPT => 'Naskah utama',
+            default                                    => 'Berkas pendukung',
+        };
+
+        $extension = strtolower(pathinfo($this->file_name, PATHINFO_EXTENSION));
+
+        if (! in_array($extension, [...self::MANUSCRIPT_EXTENSIONS, ...self::SUPPLEMENTARY_EXTENSIONS], true)) {
+            $extension = pathinfo($this->storage_path, PATHINFO_EXTENSION);
+        }
+
+        return $label.' '.$submission->display_id.($extension !== '' ? '.'.$extension : '');
+    }
+
     public function submission(): BelongsTo
     {
         return $this->belongsTo(Submission::class);

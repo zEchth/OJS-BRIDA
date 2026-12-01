@@ -97,7 +97,7 @@ describe('keputusan screening', function () {
     it('memberi tahu Section Editor dan author saat diteruskan ke review', function () {
         $this->actingAs($this->eic)->post(
             route('journal.editorial.submissions.send-to-review', [$this->journal, $this->submission]),
-            ['section_editor_id' => $this->editor->id, 'internal_notes' => 'RAHASIA-INTERNAL']
+            ['section_editor_id' => $this->editor->id, 'confirm_anonymized' => '1', 'internal_notes' => 'RAHASIA-INTERNAL']
         );
 
         expect(notificationsFor($this->editor, 'editor_assigned'))->toBe(1)
@@ -126,11 +126,11 @@ describe('keputusan screening', function () {
         $url    = route('journal.editorial.submissions.send-to-review', [$this->journal, $this->submission]);
 
         // Section Editor tidak sah: tidak ada notifikasi
-        $this->actingAs($this->eic)->post($url, ['section_editor_id' => User::factory()->create()->id]);
+        $this->actingAs($this->eic)->post($url, ['confirm_anonymized' => '1', 'section_editor_id' => User::factory()->create()->id]);
         expect(UserNotification::count())->toBe(0);
 
-        $this->actingAs($this->eic)->post($url, ['section_editor_id' => $this->editor->id]);
-        $this->actingAs($second)->post($url, ['section_editor_id' => $this->editor->id]);
+        $this->actingAs($this->eic)->post($url, ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id]);
+        $this->actingAs($second)->post($url, ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id]);
         $this->actingAs($this->eic)->post(route('journal.editorial.submissions.desk-reject', [$this->journal, $this->submission]), ['comments_to_author' => 'Alasan yang cukup panjang.']);
 
         expect(UserNotification::count())->toBe(2);
@@ -148,7 +148,7 @@ describe('keputusan screening', function () {
     });
 
     it('menampilkan notifikasi di halaman Notifikasi penerima', function () {
-        $this->actingAs($this->eic)->post(route('journal.editorial.submissions.send-to-review', [$this->journal, $this->submission]), ['section_editor_id' => $this->editor->id]);
+        $this->actingAs($this->eic)->post(route('journal.editorial.submissions.send-to-review', [$this->journal, $this->submission]), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id]);
 
         $this->actingAs($this->editor)->get(route('notifications.index'))->assertSee('Anda ditugaskan pada sebuah naskah');
         $this->actingAs($this->author)->get(route('notifications.index'))->assertSee('Naskah Anda diteruskan ke review');

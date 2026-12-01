@@ -151,12 +151,14 @@ class SubmissionController extends Controller
 
         $data = $request->validate(
             [
-                'section_editor_id' => ['required', 'integer'],
-                'internal_notes'    => ['nullable', 'string', 'max:2000'],
+                'section_editor_id'  => ['required', 'integer'],
+                'internal_notes'     => ['nullable', 'string', 'max:2000'],
+                'confirm_anonymized' => ['accepted'],
             ],
             [
-                'section_editor_id.required' => 'Pilih Section Editor.',
-                'internal_notes.max'         => 'Catatan internal maksimal 2000 karakter.',
+                'confirm_anonymized.accepted' => 'Centang konfirmasi bahwa berkas untuk reviewer tidak memuat identitas penulis.',
+                'section_editor_id.required'  => 'Pilih Section Editor.',
+                'internal_notes.max'          => 'Catatan internal maksimal 2000 karakter.',
             ],
             ['section_editor_id' => 'Section Editor', 'internal_notes' => 'catatan internal']
         );

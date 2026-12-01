@@ -36,7 +36,7 @@ describe('meneruskan ke review', function () {
         DB::table('journal_stage_deadlines')->insert(['journal_id' => $this->journal->id, 'stage' => 'editor_assignment', 'duration_days' => 5, 'is_active' => true]);
 
         $this->actingAs($this->eic)
-            ->post(sendUrl($this), ['section_editor_id' => $this->editor->id, 'internal_notes' => 'Tolong cepat.'])
+            ->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id, 'internal_notes' => 'Tolong cepat.'])
             ->assertRedirect(detailUrl($this))
             ->assertSessionHasNoErrors();
 
@@ -50,7 +50,7 @@ describe('meneruskan ke review', function () {
     });
 
     it('mencatat satu keputusan screening dan satu log', function () {
-        $this->actingAs($this->eic)->post(sendUrl($this), ['section_editor_id' => $this->editor->id, 'internal_notes' => 'Catatan']);
+        $this->actingAs($this->eic)->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id, 'internal_notes' => 'Catatan']);
 
         $decision = EditorialDecision::sole();
         expect($decision->submission_id)->toBe($this->submission->id)
@@ -69,7 +69,7 @@ describe('meneruskan ke review', function () {
     });
 
     it('menerima catatan internal kosong', function () {
-        $this->actingAs($this->eic)->post(sendUrl($this), ['section_editor_id' => $this->editor->id])->assertSessionHasNoErrors();
+        $this->actingAs($this->eic)->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id])->assertSessionHasNoErrors();
 
         expect(EditorialDecision::sole()->internal_notes)->toBeNull();
     });
@@ -80,7 +80,7 @@ describe('meneruskan ke review', function () {
             DB::table('journal_stage_deadlines')->insert(['journal_id' => $this->journal->id, 'stage' => 'editor_assignment', 'duration_days' => 9, 'is_active' => $rowActive]);
         }
 
-        $this->actingAs($this->eic)->post(sendUrl($this), ['section_editor_id' => $this->editor->id])->assertSessionHasNoErrors();
+        $this->actingAs($this->eic)->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id])->assertSessionHasNoErrors();
 
         $due = $this->submission->fresh()->due_at;
         if ($rowActive === false) {
@@ -131,7 +131,7 @@ describe('Section Editor', function () {
         };
 
         $this->actingAs($this->eic)
-            ->post(sendUrl($this), ['section_editor_id' => $candidate->id])
+            ->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $candidate->id])
             ->assertSessionHasErrors('section_editor_id');
 
         expect($this->submission->fresh()->status)->toBe(SubmissionStatus::Submitted)
@@ -145,15 +145,27 @@ describe('Section Editor', function () {
         $this->actingAs($this->eic)->get(detailUrl($this))->assertSee('belum punya Section Editor aktif');
 
         $this->actingAs($this->eic)
-            ->post(sendUrl($this), ['section_editor_id' => $this->editor->id])
+            ->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id])
             ->assertSessionHasErrors('section_editor_id');
 
         expect($this->submission->fresh()->status)->toBe(SubmissionStatus::Submitted);
     });
 
+    it('mewajibkan konfirmasi bahwa berkas untuk reviewer bebas identitas author', function () {
+        $this->actingAs($this->eic)->post(sendUrl($this), ['section_editor_id' => $this->editor->id])
+            ->assertSessionHasErrors('confirm_anonymized');
+
+        expect($this->submission->fresh()->status->value)->toBe('submitted');
+
+        // Modal terbuka lagi dengan pesan galat
+        $this->followingRedirects()->from(detailUrl($this))->post(sendUrl($this), ['section_editor_id' => $this->editor->id])
+            ->assertSee('forwardOpen: true', false)
+            ->assertSee('Centang konfirmasi bahwa berkas untuk reviewer tidak memuat identitas penulis.');
+    });
+
     it('mewajibkan pilihan Section Editor dan membatasi catatan internal', function () {
         $this->actingAs($this->eic)->post(sendUrl($this), [])->assertSessionHasErrors('section_editor_id');
-        $this->actingAs($this->eic)->post(sendUrl($this), ['section_editor_id' => $this->editor->id, 'internal_notes' => str_repeat('a', 2001)])->assertSessionHasErrors('internal_notes');
+        $this->actingAs($this->eic)->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id, 'internal_notes' => str_repeat('a', 2001)])->assertSessionHasErrors('internal_notes');
     });
 });
 
@@ -161,7 +173,7 @@ describe('konflik kepentingan', function () {
     it('melarang EIC yang mengirim naskah itu', function () {
         $this->submission->update(['author_id' => $this->eic->id]);
 
-        $this->actingAs($this->eic)->post(sendUrl($this), ['section_editor_id' => $this->editor->id])->assertForbidden();
+        $this->actingAs($this->eic)->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id])->assertForbidden();
         $this->actingAs($this->eic)->get(detailUrl($this))->assertOk()->assertSee('penulis naskah ini')->assertDontSee('Teruskan ke review');
 
         expect($this->submission->fresh()->status)->toBe(SubmissionStatus::Submitted);
@@ -170,7 +182,7 @@ describe('konflik kepentingan', function () {
     it('melarang EIC yang tercatat sebagai co-author dengan akun tertaut', function () {
         SubmissionAuthor::factory()->create(['submission_id' => $this->submission->id, 'user_id' => $this->eic->id]);
 
-        $this->actingAs($this->eic)->post(sendUrl($this), ['section_editor_id' => $this->editor->id])->assertForbidden();
+        $this->actingAs($this->eic)->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id])->assertForbidden();
 
         expect(EditorialDecision::count())->toBe(0);
     });
@@ -179,7 +191,7 @@ describe('konflik kepentingan', function () {
         $this->submission->update(['author_id' => $this->eic->id]);
         $other = userWithRole(RoleSlug::Eic, $this->journal);
 
-        $this->actingAs($other)->post(sendUrl($this), ['section_editor_id' => $this->editor->id])->assertSessionHasNoErrors();
+        $this->actingAs($other)->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id])->assertSessionHasNoErrors();
 
         expect($this->submission->fresh()->status)->toBe(SubmissionStatus::InReview)
             ->and(EditorialDecision::sole()->editor_id)->toBe($other->id);
@@ -192,8 +204,8 @@ describe('keputusan ganda', function () {
         $other  = userWithRole(RoleSlug::SectionEditor, $this->journal);
         $this->section->editors()->attach($other->id);
 
-        $this->actingAs($this->eic)->post(sendUrl($this), ['section_editor_id' => $this->editor->id])->assertSessionHasNoErrors();
-        $this->actingAs($second)->post(sendUrl($this), ['section_editor_id' => $other->id])
+        $this->actingAs($this->eic)->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id])->assertSessionHasNoErrors();
+        $this->actingAs($second)->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $other->id])
             ->assertRedirect(detailUrl($this))
             ->assertSessionHasErrors('screening');
 
@@ -203,8 +215,8 @@ describe('keputusan ganda', function () {
     });
 
     it('mengulang permintaan yang sama tidak menggandakan apa pun', function () {
-        $this->actingAs($this->eic)->post(sendUrl($this), ['section_editor_id' => $this->editor->id]);
-        $this->actingAs($this->eic)->post(sendUrl($this), ['section_editor_id' => $this->editor->id])->assertSessionHasErrors('screening');
+        $this->actingAs($this->eic)->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id]);
+        $this->actingAs($this->eic)->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id])->assertSessionHasErrors('screening');
 
         expect(EditorialDecision::count())->toBe(1)
             ->and(SubmissionLog::where('action', 'sent_to_review')->count())->toBe(1);
@@ -232,14 +244,14 @@ describe('otorisasi', function () {
         $foreign = Submission::factory()->submitted()->create(['journal_id' => $other->id]);
         $draft   = Submission::factory()->create(['journal_id' => $this->journal->id]);
 
-        $this->actingAs($this->eic)->post(sendUrl($this, $foreign), ['section_editor_id' => $this->editor->id])->assertNotFound();
-        $this->actingAs($this->eic)->post(sendUrl($this, $draft), ['section_editor_id' => $this->editor->id])->assertForbidden();
+        $this->actingAs($this->eic)->post(sendUrl($this, $foreign), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id])->assertNotFound();
+        $this->actingAs($this->eic)->post(sendUrl($this, $draft), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id])->assertForbidden();
     });
 
     it('tidak meloloskan naskah yang bukan submitted', function () {
         $this->submission->update(['status' => SubmissionStatus::Withdrawn]);
 
-        $this->actingAs($this->eic)->post(sendUrl($this), ['section_editor_id' => $this->editor->id])->assertSessionHasErrors('screening');
+        $this->actingAs($this->eic)->post(sendUrl($this), ['confirm_anonymized' => '1', 'section_editor_id' => $this->editor->id])->assertSessionHasErrors('screening');
 
         expect(EditorialDecision::count())->toBe(0);
     });

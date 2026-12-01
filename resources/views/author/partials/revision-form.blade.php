@@ -19,6 +19,10 @@
         <x-alert type="error" class="m-5">{{ $errors->first('revision') }}</x-alert>
     @endif
 
+    <div class="border-b border-line p-panel-dense">
+        @include('author.partials.anonymity-guide')
+    </div>
+
     <div class="border-b border-line">
         @if ($manuscriptFile)
             <div class="px-4 pt-4">
@@ -29,7 +33,7 @@
             @csrf
             <input type="hidden" name="upload_kind" value="manuscript">
             <div class="flex-1 basis-64"><x-file-upload submit :max-size="20 * 1024 * 1024" name="file" id="file-manuscript" :show-error="$failedUpload === 'manuscript'" :label="$manuscriptFile ? 'Ganti naskah revisi' : 'Naskah revisi (wajib)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
-        <p class="w-full text-2xs text-muted">DOCX, DOC, ODT, RTF, atau PDF, maksimal 20 MB. Jangan mencantumkan identitas penulis di dalam berkas.</p>
+        <p class="w-full text-2xs text-muted">DOCX, DOC, ODT, RTF, atau PDF, maksimal 20 MB.</p>
         </form>
     </div>
 
@@ -44,7 +48,7 @@
             @csrf
             <input type="hidden" name="upload_kind" value="tracked_changes">
             <div class="flex-1 basis-64"><x-file-upload submit :max-size="20 * 1024 * 1024" name="file" id="file-tracked-changes" :show-error="$failedUpload === 'tracked_changes'" :label="$trackedFile ? 'Ganti naskah dengan tanda perubahan' : 'Naskah dengan tanda perubahan (opsional)'" accept=".docx,.doc,.odt,.rtf,.pdf" /></div>
-        <p class="w-full text-2xs text-muted">Versi naskah revisi dengan Track Changes atau sorotan, agar editor dan reviewer mudah melihat yang berubah. Naskah revisi di atas tetap versi bersih.</p>
+        <p class="w-full text-2xs text-muted">Versi naskah revisi dengan perubahan yang ditandai, agar editor dan reviewer mudah melihat yang berubah. Sebaiknya tandai dengan <span class="font-semibold text-ink">sorotan warna</span>: Track Changes dan komentar Word dapat menyimpan nama Anda dan terlihat oleh reviewer. Naskah revisi di atas tetap versi bersih.</p>
         </form>
     </div>
 
@@ -100,7 +104,7 @@
                 <div class="space-y-4 overflow-y-auto px-5 py-4 text-sm">
                     <p class="flex items-center gap-1.5 text-xs text-muted"><x-icon name="paperclip" class="h-3.5 w-3.5 shrink-0" /> {{ $manuscriptFile->file_name }}{{ $trackedFile ? ', versi tanda perubahan' : '' }}{{ $supplementary->isNotEmpty() ? ' dan '.$supplementary->count().' berkas pendukung' : '' }}</p>
                     <x-textarea name="author_response" label="Balasan untuk reviewer" required rows="7" maxlength="5000" :value="old('author_response')"
-                                hint="Jelaskan tanggapan Anda atas setiap masukan dan perubahan yang dibuat." />
+                                hint="Jelaskan tanggapan Anda atas setiap masukan dan perubahan yang dibuat. Jangan menulis nama, afiliasi, atau tanda tangan; balasan ini dibaca reviewer." />
                 </div>
 
                 <footer class="flex justify-end gap-2 border-t border-line bg-sand/60 px-5 py-3">

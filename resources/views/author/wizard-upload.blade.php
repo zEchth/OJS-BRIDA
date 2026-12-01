@@ -9,7 +9,11 @@
 <x-layouts.app title="Kirim Naskah" heading="Kirim Naskah">
     <x-wizard-stepper :current="2" :journal="$journal" />
 
-    <x-panel title="Berkas naskah utama" subtitle="Wajib. DOCX, DOC, ODT, RTF, atau PDF, maksimal 20 MB. Pastikan identitas penulis tidak tercantum di dalam berkas bila jurnal memakai double-blind.">
+    <x-panel title="Berkas naskah utama" subtitle="Wajib. DOCX, DOC, ODT, RTF, atau PDF, maksimal 20 MB.">
+        <div class="px-5 pt-5">
+            @include('author.partials.anonymity-guide', ['note' => 'Data penulis cukup diisi di panel Penulis pada langkah berikutnya, bukan di dalam berkas.'])
+        </div>
+
         @if ($manuscript)
             <div class="px-5 pt-5">
                 <x-file-row :name="$manuscript->file_name" :url="route('submissions.files.download', [$submission, $manuscript])" :meta="$size($manuscript->file_size ?? 0)" badge="Terunggah" />

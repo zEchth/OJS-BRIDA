@@ -18,7 +18,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Naskah yang sedang ditelaah reviewer. Double-blind: view hanya menerima kolom naskah yang dipilih
- * eksplisit (tanpa author, co-author, riwayat, komentar untuk editor); berkas hanya yang terlihat reviewer.
+ * eksplisit (tanpa author, co-author, riwayat, komentar untuk editor); berkas hanya yang terlihat reviewer,
+ * dengan nama netral (SubmissionFile::reviewerName) pada daftar dan unduhan.
  * Form jurnal belum menyediakan pilihan jenis review; `single_blind` dan `open` (bila ada di data lama) diperlakukan seperti `double_blind`.
  */
 class ReviewController extends Controller
@@ -45,7 +46,7 @@ class ReviewController extends Controller
                 ->when($revision !== null, fn ($query) => $query->where('file_stage', SubmissionFile::STAGE_REVISION)->where('revision_id', $revision->id))
                 ->where('visible_to_reviewer', true)
                 ->orderBy('file_type')->orderBy('id')
-                ->get(['id', 'submission_id', 'file_type', 'file_name', 'file_size']),
+                ->get(['id', 'submission_id', 'file_stage', 'file_type', 'file_name', 'storage_path', 'file_size']),
             'manuscript'      => SubmissionFile::TYPE_MANUSCRIPT,
             'canSubmit'       => $request->user()->can('submit', $review),
             'canEdit'         => $request->user()->can('edit', $review),
@@ -136,7 +137,7 @@ class ReviewController extends Controller
         Gate::authorize('downloadFile', [$review, $file]);
         abort_unless(Storage::disk($file->disk)->exists($file->storage_path), 404);
 
-        return Storage::disk($file->disk)->download($file->storage_path, $file->file_name);
+        return Storage::disk($file->disk)->download($file->storage_path, $file->reviewerName($review->round->submission));
     }
 
     /** Review milik reviewer lain atau jurnal lain diperlakukan seperti tidak ada (404). */

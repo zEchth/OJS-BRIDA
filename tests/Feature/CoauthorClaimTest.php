@@ -34,7 +34,7 @@ it('membiarkan EIC yang emailnya dicantumkan author tetap memutuskan screening, 
         ->assertDontSee('Anda adalah penulis naskah ini');
 
     $this->actingAs($this->eic)
-        ->post(route('journal.editorial.submissions.send-to-review', [$this->journal, $this->submission]), ['section_editor_id' => $this->editor->id])
+        ->post(route('journal.editorial.submissions.send-to-review', [$this->journal, $this->submission]), ['section_editor_id' => $this->editor->id, 'confirm_anonymized' => '1'])
         ->assertSessionHasNoErrors();
 
     expect($this->submission->fresh()->status)->toBe(SubmissionStatus::InReview);

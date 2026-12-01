@@ -124,7 +124,7 @@ describe('konflik kepentingan dan keputusan ganda', function () {
         $this->submission->update(['section_id' => $section->id]);
         $second = userWithRole(RoleSlug::Eic, $this->journal);
 
-        $this->actingAs($this->eic)->post(route('journal.editorial.submissions.send-to-review', [$this->journal, $this->submission]), ['section_editor_id' => $editor->id]);
+        $this->actingAs($this->eic)->post(route('journal.editorial.submissions.send-to-review', [$this->journal, $this->submission]), ['section_editor_id' => $editor->id, 'confirm_anonymized' => '1']);
         $this->actingAs($second)->post(rejectUrl($this), ['comments_to_author' => $this->reason])->assertSessionHasErrors('screening');
 
         expect($this->submission->fresh()->status)->toBe(SubmissionStatus::InReview)

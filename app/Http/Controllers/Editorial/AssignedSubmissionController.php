@@ -225,12 +225,13 @@ class AssignedSubmissionController extends Controller
 
         $data = $request->validate(
             [
-                'needs_re_review' => ['required', 'boolean'],
-                'check_notes'     => ['nullable', 'string', 'max:5000'],
-                'recommendation'  => [Rule::requiredIf(! $request->boolean('needs_re_review')), 'nullable', Rule::in(EditorRecommendation::RECOMMENDATIONS)],
-                'comments_to_eic' => ['nullable', 'string', 'max:5000'],
+                'needs_re_review'    => ['required', 'boolean'],
+                'confirm_anonymized' => [Rule::when($request->boolean('needs_re_review'), ['accepted'])],
+                'check_notes'        => ['nullable', 'string', 'max:5000'],
+                'recommendation'     => [Rule::requiredIf(! $request->boolean('needs_re_review')), 'nullable', Rule::in(EditorRecommendation::RECOMMENDATIONS)],
+                'comments_to_eic'    => ['nullable', 'string', 'max:5000'],
             ],
-            ['needs_re_review.required' => 'Pilih apakah revisi perlu review ulang.', 'recommendation.required' => 'Pilih rekomendasi.', 'recommendation.in' => 'Rekomendasi tidak dikenal.'],
+            ['confirm_anonymized.accepted' => 'Centang konfirmasi bahwa berkas revisi dan balasan author tidak memuat identitas penulis.', 'needs_re_review.required' => 'Pilih apakah revisi perlu review ulang.', 'recommendation.required' => 'Pilih rekomendasi.', 'recommendation.in' => 'Rekomendasi tidak dikenal.'],
             ['recommendation' => 'rekomendasi', 'check_notes' => 'catatan pemeriksaan', 'comments_to_eic' => 'komentar untuk EIC']
         );
 

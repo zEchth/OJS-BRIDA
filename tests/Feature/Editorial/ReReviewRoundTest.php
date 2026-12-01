@@ -69,9 +69,16 @@ function startReReview(object $test, array $data = [], $as = null)
 {
     return test()->actingAs($as ?? $test->editor)->post(
         route('journal.editorial.assigned.revision-check', [$test->journal, $test->submission]),
-        $data + ['needs_re_review' => '1', 'check_notes' => 'Revisi besar, perlu ditelaah ulang.']
+        $data + ['needs_re_review' => '1', 'confirm_anonymized' => '1', 'check_notes' => 'Revisi besar, perlu ditelaah ulang.']
     );
 }
+
+it('menolak ronde ulang tanpa konfirmasi berkas revisi bebas identitas author', function () {
+    startReReview($this, ['confirm_anonymized' => ''])->assertSessionHasErrors('confirm_anonymized');
+
+    expect(ReviewRound::where('submission_id', $this->submission->id)->where('round_number', 2)->exists())->toBeFalse()
+        ->and($this->submission->fresh()->status->value)->toBe('revision_submitted');
+});
 
 function round2(object $test): ReviewRound
 {
@@ -269,7 +276,7 @@ describe('reviewer di ronde ulang', function () {
             ->assertOk()
             ->assertSee('Balasan author')
             ->assertSee('Kami telah menulis ulang bagian metode sesuai saran reviewer.')
-            ->assertSee('naskah-revisi.docx')
+            ->assertSee("Naskah revisi BR-{$this->submission->id}.docx")->assertDontSee('naskah-revisi.docx')
             ->assertDontSee('naskah-awal.docx')
             ->assertDontSee('data-pendukung.csv');
     });
@@ -285,8 +292,8 @@ describe('reviewer di ronde ulang', function () {
     it('di ronde 1 hanya melihat naskah awal, bukan berkas revisi', function () {
         $this->actingAs($this->first)->get(route('journal.review.show', [$this->journal, $this->review1]))
             ->assertOk()
-            ->assertSee('naskah-awal.docx')
-            ->assertDontSee('naskah-revisi.docx')
+            ->assertSee("Naskah utama BR-{$this->submission->id}.docx")->assertDontSee('naskah-awal.docx')
+            ->assertDontSee("Naskah revisi BR-{$this->submission->id}")
             ->assertDontSee('Balasan author');
 
         $this->actingAs($this->first)->get(route('journal.review.files.download', [$this->journal, $this->review1, $this->original]))->assertOk();

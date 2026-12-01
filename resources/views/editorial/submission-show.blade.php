@@ -125,7 +125,7 @@
         <x-alert type="warning" class="mb-6">Anda adalah penulis naskah ini sehingga tidak dapat memutuskannya dan tidak dapat melihat data review (identitas reviewer, komentar, rekomendasi). EIC lain harus memprosesnya.</x-alert>
     @elseif ($canScreen)
         <div class="mb-6"
-             x-data="{ forwardOpen: {{ $errors->hasAny(['section_editor_id', 'internal_notes']) ? 'true' : 'false' }}, rejectOpen: {{ $errors->hasAny(['comments_to_author', 'reject_notes']) ? 'true' : 'false' }} }"
+             x-data="{ forwardOpen: {{ $errors->hasAny(['section_editor_id', 'internal_notes', 'confirm_anonymized']) ? 'true' : 'false' }}, rejectOpen: {{ $errors->hasAny(['comments_to_author', 'reject_notes']) ? 'true' : 'false' }} }"
              x-on:keydown.escape.window="forwardOpen = false; rejectOpen = false">
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/50 bg-white px-5 py-4 shadow-card">
                 <div class="flex min-w-0 items-center gap-3">
@@ -162,6 +162,12 @@
                             <div class="space-y-4 overflow-y-auto px-5 py-4">
                                 <x-select size="compact" name="section_editor_id" label="Section Editor" required :options="$candidates->mapWithKeys(fn ($editor) => [$editor->id => $submission->staffCandidateLabel($editor)])->all()" :value="old('section_editor_id')" placeholder="Pilih Section Editor" />
                                 <x-textarea size="compact" name="internal_notes" label="Catatan internal (opsional, tidak terlihat author)" rows="3" maxlength="2000" :value="old('internal_notes')" />
+                                <div>
+                                    <x-checkbox name="confirm_anonymized" value="1" required :checked="(bool) old('confirm_anonymized')"
+                                                label="Saya sudah memeriksa bahwa berkas untuk reviewer tidak memuat identitas penulis."
+                                                description="Periksa isi, header, footer, dan properti dokumen." />
+                                    @error('confirm_anonymized') <p class="mt-1 text-xs font-medium text-bad">{{ $message }}</p> @enderror
+                                </div>
                             </div>
                             <footer class="flex justify-end gap-2 border-t border-line bg-sand/60 px-5 py-3">
                                 <x-button type="button" variant="outline" x-on:click="forwardOpen = false">Batal</x-button>

@@ -29,7 +29,7 @@
                 </div>
                 <ul x-show="open" x-cloak class="mt-2 max-h-72 divide-y divide-line overflow-y-auto rounded-lg border border-line-strong bg-white">
                     @foreach ($files as $file)
-                        <li><x-file-card :name="$file->file_name" :url="route('journal.review.files.download', [$journal, $review, $file])"
+                        <li><x-file-card :name="$file->reviewerName($submission)" :url="route('journal.review.files.download', [$journal, $review, $file])"
                                          :caption="$file->file_type === \App\Models\SubmissionFile::TYPE_TRACKED_CHANGES ? $file->revisionLabel() : ($file->file_type === $manuscript ? 'Naskah utama' : 'Berkas pendukung')" :size="$size($file->file_size ?? 0)" /></li>
                     @endforeach
                 </ul>

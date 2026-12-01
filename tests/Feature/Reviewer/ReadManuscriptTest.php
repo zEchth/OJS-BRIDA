@@ -63,7 +63,8 @@ describe('membaca naskah', function () {
             ->assertSee('Abstrak lengkap untuk reviewer.')
             ->assertSee('riset, teknologi, daerah')
             ->assertSee($this->submission->section->name)
-            ->assertSee('naskah-buta.pdf')
+            ->assertSee("Naskah utama BR-{$this->submission->id}.pdf")
+            ->assertDontSee('naskah-buta.pdf')
             ->assertDontSee('identitas-author.pdf');
     });
 
@@ -159,7 +160,26 @@ describe('akses ditolak', function () {
 describe('unduh berkas', function () {
     it('mengizinkan berkas yang terlihat reviewer', function () {
         $this->actingAs($this->reviewer)->get(reviewFileUrl($this, $this->manuscript))
-            ->assertOk()->assertDownload('naskah-buta.pdf');
+            ->assertOk()->assertDownload("Naskah utama BR-{$this->submission->id}.pdf");
+    });
+
+    it('tidak meneruskan bagian apa pun dari nama asli, termasuk teks sesudah titik terakhir', function (string $original, string $extension) {
+        $this->manuscript->update(['file_name' => $original]);
+
+        $this->actingAs($this->reviewer)->get(reviewShowUrl($this))->assertDontSee('Budi');
+        $this->actingAs($this->reviewer)->get(reviewFileUrl($this, $this->manuscript))
+            ->assertDownload("Naskah utama BR-{$this->submission->id}.{$extension}");
+    })->with([
+        'ekstensi dikenal, huruf besar' => ['Artikel_Budi.DOCX', 'docx'],
+        'nama sesudah titik'            => ['artikel.Budi', 'pdf'],
+        'tanpa ekstensi'                => ['Artikel Budi', 'pdf'],
+    ]);
+
+    it('tetap memberi editor nama asli berkas', function () {
+        $eic = userWithRole(RoleSlug::Eic, $this->journal);
+
+        $this->actingAs($eic)->get(route('journal.editorial.submissions.files.download', [$this->journal, $this->submission, $this->manuscript]))
+            ->assertDownload('naskah-buta.pdf');
     });
 
     it('melarang berkas yang tidak terlihat reviewer dan berkas di luar tahap submission', function () {
