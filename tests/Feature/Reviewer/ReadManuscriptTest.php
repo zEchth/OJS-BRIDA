@@ -68,6 +68,14 @@ describe('membaca naskah', function () {
             ->assertDontSee('identitas-author.pdf');
     });
 
+    it('menggabungkan keterangan naskah dalam satu kartu Metadata', function () {
+        $this->actingAs($this->reviewer)->get(reviewShowUrl($this))
+            ->assertSeeInOrder(['Metadata', 'Seksi', 'Jenis naskah', 'Tenggat review', 'Judul', 'Abstrak', 'Kata kunci'])
+            ->assertDontSee('Ringkasan')
+            ->assertDontSee('Komentar untuk editor</dt>', false)
+            ->assertDontSee('Author (pengirim)');
+    });
+
     it('tidak membocorkan author, co-author, riwayat, atau komentar untuk editor', function () {
         $author = $this->submission->author;
 

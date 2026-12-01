@@ -55,14 +55,23 @@
          x-transition:leave-end="opacity-0"
          class="fixed inset-0 z-40 bg-ink/50 backdrop-blur-sm lg:hidden" @click="sidebar = false" aria-hidden="true"></div>
 
-    {{-- Sidebar: di lg ke atas bisa diciutkan menjadi deretan ikon (w-18) lewat tombol di bawah menu; label tetap ada untuk pembaca layar --}}
-    <aside class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-linear-to-b from-navy to-[#0b1730] text-white transition-[translate,width] duration-300 ease-out lg:translate-x-0 lg:sidebar-collapsed:w-18"
+    {{-- Sidebar: di lg ke atas bisa diciutkan menjadi deretan ikon (w-18) lewat tombol di samping logo; label tetap ada untuk pembaca layar --}}
+    <aside id="menu-samping" class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-linear-to-b from-navy to-[#0b1730] text-white transition-[translate,width] duration-300 ease-out lg:translate-x-0 lg:sidebar-collapsed:w-18"
            :class="sidebar ? 'translate-x-0 shadow-pop' : '-translate-x-full'">
-        <div class="border-b border-white/10 px-6 pb-5 pt-6 lg:sidebar-collapsed:px-0 lg:sidebar-collapsed:text-center">
+        <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-5 pl-6 pr-3 pt-6 lg:sidebar-collapsed:flex-col lg:sidebar-collapsed:gap-3 lg:sidebar-collapsed:px-0 lg:sidebar-collapsed:pb-3">
             <a href="{{ route('home') }}" aria-label="OJS BRIDA, ke beranda" class="inline-block rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-navy">
                 <span class="lg:sidebar-collapsed:hidden"><x-logo tone="light" /></span>
                 <span class="hidden lg:sidebar-collapsed:block"><x-logo tone="light" :mark-only="true" /></span>
             </a>
+
+            {{-- Ciutkan/lebarkan sidebar (lg ke atas): ikon saja, di samping logo; saat ciut turun ke bawah logo. Pilihan diingat per browser --}}
+            <button type="button" x-on:click="toggleCollapsed()" aria-controls="menu-samping" x-bind:aria-expanded="(! collapsed).toString()"
+                    title="Persempit menu" aria-label="Persempit menu"
+                    x-bind:title="collapsed ? 'Lebarkan menu' : 'Persempit menu'" x-bind:aria-label="collapsed ? 'Lebarkan menu' : 'Persempit menu'"
+                    class="hidden shrink-0 rounded-md p-2 text-white/60 transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 lg:inline-flex">
+                <x-icon name="panel-left-close" class="h-4.5 w-4.5 sidebar-collapsed:hidden" />
+                <x-icon name="panel-left-open" class="hidden h-4.5 w-4.5 sidebar-collapsed:block" />
+            </button>
         </div>
 
         <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 [scrollbar-color:rgb(255_255_255/0.2)_transparent] [scrollbar-width:thin]" aria-label="Menu utama">
@@ -91,17 +100,6 @@
                 @endif
             @endforeach
         </nav>
-
-        {{-- Ciutkan/lebarkan sidebar (lg ke atas); pilihan diingat per browser --}}
-        <div class="hidden px-3 pb-2 lg:block">
-            <button type="button" x-on:click="toggleCollapsed()" x-bind:aria-expanded="(! collapsed).toString()"
-                    x-bind:title="collapsed ? 'Lebarkan menu' : 'Persempit menu'"
-                    class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-white/60 transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0">
-                <x-icon name="panel-left-close" class="h-4.5 w-4.5 shrink-0 lg:sidebar-collapsed:hidden" />
-                <x-icon name="panel-left-open" class="hidden h-4.5 w-4.5 shrink-0 lg:sidebar-collapsed:block" />
-                <span class="lg:sidebar-collapsed:sr-only" x-text="collapsed ? 'Lebarkan menu' : 'Persempit menu'">Persempit menu</span>
-            </button>
-        </div>
 
         {{-- Kartu pengguna + pemilih peran + tombol keluar --}}
         <div class="relative border-t border-white/10 p-3" x-data="{ open: false }" @keydown.escape.window="open = false">

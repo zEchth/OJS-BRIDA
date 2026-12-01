@@ -1,5 +1,6 @@
 {{-- reviewer/show.blade.php -- Naskah untuk reviewer (double-blind): tanpa data author, riwayat, atau komentar untuk editor. --}}
 @php
+    $row  = 'grid gap-0.5 px-4 py-2 text-sm sm:grid-cols-4';
     $size = \App\Support\FileSize::format(...);
 @endphp
 
@@ -98,25 +99,22 @@
         ])
     @endif
 
-    <div class="grid items-start gap-6 xl:grid-cols-3">
-        <div class="space-y-stack xl:col-span-2">
-            <x-panel title="Naskah">
-                <dl class="divide-y divide-line text-sm">
-                    @if ($submission->subtitle)
-                        <div class="grid gap-0.5 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink-soft">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
-                    @endif
-                    <div class="grid gap-0.5 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink-soft">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
-                    <div class="grid gap-0.5 px-4 py-2 sm:grid-cols-4"><dt class="font-semibold text-ink-soft">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
-                </dl>
-            </x-panel>
-        </div>
-
-        <x-panel title="Ringkasan">
-            <dl class="divide-y divide-line text-sm">
-                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink-soft">Seksi</dt><dd>{{ $submission->section->name }}</dd></div>
-                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink-soft">Jenis naskah</dt><dd>{{ $submission->manuscriptType->name }}</dd></div>
-                <div class="px-4 py-2"><dt class="text-sm font-semibold text-ink-soft">Tenggat review</dt><dd><x-due-badge :at="$review->deadline" :closed="$review->status !== \App\Models\Review::STATUS_ACCEPTED" /></dd></div>
+    {{-- Satu kartu seperti Metadata di sisi editorial, tetapi tanpa data author dan komentar untuk editor (double blind) --}}
+    <x-panel icon="file-text" title="Metadata">
+        <div class="space-y-3 p-panel-dense">
+            <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong">
+                <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Seksi</dt><dd class="sm:col-span-3">{{ $submission->section->name }}</dd></div>
+                <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Jenis naskah</dt><dd class="sm:col-span-3">{{ $submission->manuscriptType->name }}</dd></div>
+                <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Tenggat review</dt><dd class="sm:col-span-3"><x-due-badge :at="$review->deadline" :closed="$review->status !== \App\Models\Review::STATUS_ACCEPTED" /></dd></div>
             </dl>
-        </x-panel>
-    </div>
+            <dl class="divide-y divide-line overflow-hidden rounded-lg border border-line-strong">
+                <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Judul</dt><dd class="font-semibold sm:col-span-3">{{ trim($submission->prefix.' '.$submission->display_title) }}</dd></div>
+                @if ($submission->subtitle)
+                    <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Subjudul</dt><dd class="sm:col-span-3">{{ $submission->subtitle }}</dd></div>
+                @endif
+                <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Abstrak</dt><dd class="whitespace-pre-line sm:col-span-3">{{ $submission->abstract ?: '-' }}</dd></div>
+                <div class="{{ $row }}"><dt class="font-semibold text-ink-soft">Kata kunci</dt><dd class="sm:col-span-3">{{ implode(', ', $submission->keywords ?? []) ?: '-' }}</dd></div>
+            </dl>
+        </div>
+    </x-panel>
 </x-layouts.app>
