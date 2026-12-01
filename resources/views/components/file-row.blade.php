@@ -3,7 +3,9 @@
      keterangan, lencana status, dan ikon hapus di kanan.
      Props : name, url (opsional), meta (mis. ukuran), thumb (alamat gambar mini, opsional), badge (teks lencana, opsional),
              deleteAction (alamat route DELETE; tanpa ini tidak ada ikon hapus), confirm (pesan konfirmasi hapus),
-             deleteDisabled (ikon hapus tampil tetapi nonaktif), deleteTitle (teks bantuan ikon hapus, mis. alasan nonaktif) --}}
+             deleteDisabled (ikon hapus tampil tetapi nonaktif), deleteTitle (teks bantuan ikon hapus, mis. alasan nonaktif)
+     Tanpa thumb, tautan dianggap unduhan (atribut download) agar tidak memicu peringatan "berkas belum diunggah"
+     dari <x-file-upload submit>; dengan thumb, tautan membuka gambar seperti biasa. --}}
 @props(['name', 'url' => null, 'meta' => null, 'thumb' => null, 'badge' => null, 'deleteAction' => null, 'confirm' => 'Hapus berkas ini?', 'deleteDisabled' => false, 'deleteTitle' => 'Hapus berkas ini'])
 
 <div {{ $attributes->merge(['class' => 'flex items-center gap-3 rounded-md border border-line-strong bg-white px-3 py-2 text-sm']) }}>
@@ -15,7 +17,7 @@
 
     <span class="min-w-0 flex-1">
         @if ($url)
-            <a href="{{ $url }}" class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $name }}</a>
+            <a href="{{ $url }}" @if (! $thumb) download @endif class="block truncate font-semibold text-ink underline decoration-gold underline-offset-2">{{ $name }}</a>
         @else
             <span class="block truncate font-semibold text-ink">{{ $name }}</span>
         @endif

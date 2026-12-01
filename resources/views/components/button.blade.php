@@ -43,6 +43,7 @@
             x-data="{ busy: false }"
             x-init="$el.form?.addEventListener('submit', e => setTimeout(() => { if (e.submitter === $el && ! e.defaultPrevented) busy = true }, 0))"
             x-on:pageshow.window="busy = false"
+            x-on:leave-cancelled.window="busy = false"
             x-bind:aria-busy="busy"
             x-bind:class="busy && 'pointer-events-none opacity-80'"
         @endif

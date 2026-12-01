@@ -419,13 +419,39 @@ Alpine.data('reorderList', (config = {}) => ({
 }));
 
 /**
+ * Peringatan sebelum halaman ditinggalkan bila ada berkas terpilih yang belum diunggah (atribut data-upload-pending
+ * pada <x-file-upload submit>): pindah halaman, muat ulang, tutup tab, atau mengirim form lain. Mengirim form unggah
+ * itu sendiri tidak diperingatkan. Teks dialog ditentukan browser. Bila pengguna memilih tetap di halaman, event
+ * leave-cancelled mematikan spinner tombol form lain yang batal terkirim.
+ */
+let submittingForm = null;
+
+// Didaftarkan di window agar berjalan setelah penangan lain yang bisa membatalkan pengiriman (mis. data-confirm)
+window.addEventListener('submit', (event) => {
+    if (! event.defaultPrevented) submittingForm = event.target;
+});
+
+window.addEventListener('beforeunload', (event) => {
+    const losesSelection = [...document.querySelectorAll('[data-upload-pending]')]
+        .some((list) => ! submittingForm || list.closest('form') !== submittingForm);
+    if (! losesSelection) return;
+
+    submittingForm = null;
+    event.preventDefault();
+    event.returnValue = '';
+    setTimeout(() => window.dispatchEvent(new CustomEvent('leave-cancelled')), 0);
+});
+
+/**
  * Kolom unggah berkas (komponen Blade <x-file-upload>), terinspirasi blok File Upload dari Arc UI.
  * Zona seret-lepas berperan sebagai tombol (Enter atau Spasi membuka pemilih berkas), berkas terpilih tampil
  * sebagai daftar dengan tombol hapus, dan berkas yang melanggar jenis atau ukuran tetap tampil dengan pesan galat
  * tetapi tidak ikut terkirim. Input berkas asli tetap ada di dalam form, jadi pengiriman form biasa tidak berubah.
  * Pengumuman status lewat wilayah aria-live; setelah berkas dihapus, fokus pindah ke tombol hapus tetangga atau ke zona.
+ * Berkas gambar tampil dengan pratinjau. Alamat pratinjau (blob) disimpan di Map yang sengaja tidak reaktif, supaya
+ * membebaskannya di reset() tidak membuat x-effect pemanggil ikut bergantung pada daftar berkas.
  */
-Alpine.data('fileUpload', (config) => ({
+Alpine.data('fileUpload', (config, previews = new Map()) => ({
     accept: (config.accept || '').split(',').map((token) => token.trim().toLowerCase()).filter(Boolean),
     maxSize: config.maxSize || null,
     multiple: Boolean(config.multiple),
@@ -466,13 +492,36 @@ Alpine.data('fileUpload', (config) => ({
         return ! this.multiple && this.items.some((item) => ! item.error);
     },
 
+    /** Ada berkas valid yang sudah dipilih tetapi belum dikirim lewat tombol Unggah (hanya mode submit). */
+    get pending() {
+        return this.submitMode && this.items.some((item) => ! item.error);
+    },
+
     /** Bersihkan pilihan bila kolom dipakai ulang untuk data lain (mis. panel samping yang berganti item). */
     reset(key) {
         if (key === this.lastKey) return;
         this.lastKey = key;
+        this.releasePreviews();
         this.items = [];
         this.status = '';
         this.$refs.input.value = '';
+    },
+
+    createPreview(id, file) {
+        if (! file.type.startsWith('image/')) return null;
+        previews.set(id, URL.createObjectURL(file));
+        return previews.get(id);
+    },
+
+    releasePreviews(ids = [...previews.keys()]) {
+        ids.filter((id) => previews.has(id)).forEach((id) => {
+            URL.revokeObjectURL(previews.get(id));
+            previews.delete(id);
+        });
+    },
+
+    destroy() {
+        this.releasePreviews();
     },
 
     open() {
@@ -493,11 +542,14 @@ Alpine.data('fileUpload', (config) => ({
     add(files) {
         if (! files.length) return;
 
-        const incoming = (this.multiple ? files : files.slice(0, 1)).map((file) => ({
-            id: this.nextId++,
-            file,
-            error: this.problem(file),
-        }));
+        if (! this.multiple) this.releasePreviews();
+
+        const incoming = (this.multiple ? files : files.slice(0, 1)).map((file) => {
+            const id = this.nextId++;
+            const error = this.problem(file);
+
+            return { id, file, error, preview: error ? null : this.createPreview(id, file) };
+        });
 
         this.items = this.multiple ? [...this.items, ...incoming] : incoming;
         this.sync();
@@ -506,6 +558,7 @@ Alpine.data('fileUpload', (config) => ({
         const accepted = incoming.length - rejected.length;
         const parts = [];
         if (accepted) parts.push(accepted === 1 ? `Berkas ${incoming.find((item) => ! item.error).file.name} ditambahkan.` : `${accepted} berkas ditambahkan.`);
+        if (accepted) parts.push(this.submitMode ? 'Belum diunggah, tekan tombol Unggah.' : 'Belum tersimpan, tekan tombol Simpan.');
         rejected.forEach((item) => parts.push(`Berkas ${item.file.name} ditolak: ${item.error}`));
         this.status = parts.join(' ');
     },
@@ -518,13 +571,17 @@ Alpine.data('fileUpload', (config) => ({
     },
 
     remove(index) {
+        // Diambil sebelum splice: sesudah baris x-for hilang, $root dan $refs dari tombol di baris itu tidak terbaca lagi
+        const root = this.$root;
+        const zone = this.$refs.zone;
         const [removed] = this.items.splice(index, 1);
+        this.releasePreviews([removed.id]);
         this.sync();
         this.status = this.submitMode ? `Pilihan berkas ${removed.file.name} dibatalkan.` : `Berkas ${removed.file.name} dihapus.`;
 
         this.$nextTick(() => {
-            const buttons = this.$root.querySelectorAll('[data-file-remove]');
-            (buttons[Math.min(index, buttons.length - 1)] ?? this.$refs.zone).focus();
+            const buttons = root.querySelectorAll('[data-file-remove]');
+            (buttons[Math.min(index, buttons.length - 1)] ?? zone).focus();
         });
     },
 }));

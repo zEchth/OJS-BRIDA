@@ -9,7 +9,11 @@
              removeName (nama input tersembunyi yang dikirim bernilai 1 bila berkas lama dihapus, mis. remove_cover; tanpa ini berkas lama hanya bisa diganti),
              resetOn (ekspresi Alpine; pilihan berkas dibersihkan setiap nilainya berubah),
              zoneClass (kelas tambahan untuk zona unggah, mis. "py-6!" untuk memperbesar tinggi),
-             submit (true = tanda centang pada baris berkas valid menjadi tombol kirim form, menggantikan tombol Unggah terpisah; tombol X membatalkan pilihan),
+             submit (true = baris berkas valid mendapat tombol "Unggah" sebagai tombol kirim form; tombol X membatalkan pilihan.
+             Agar tidak lupa ditekan, baris berlatar kuning bertulisan "Belum diunggah", tombolnya berdenyut tiga kali,
+             dan browser memperingatkan bila halaman ditinggalkan sebelum berkas diunggah.
+             false = berkas ikut terkirim saat form disimpan; form wajib punya tombol "Simpan ...", dan baris berlatar biru
+             bertulisan "Belum tersimpan, tekan Simpan" tanpa tanda centang),
              id (bawaan name; wajib unik bila beberapa kolom ber-name sama ada di satu halaman),
              showError (bawaan true; false = galat server untuk name ini milik kolom lain di halaman yang sama)
      Atribut lain (required, x-bind:required, disabled, ...) diteruskan ke <input type="file">.
@@ -73,7 +77,7 @@
         {{ $attributes->merge(['class' => 'sr-only']) }}
     >
 
-    <ul class="mt-2 space-y-1.5" x-show="existing || items.length" x-cloak>
+    <ul class="mt-2 space-y-1.5" x-show="existing || items.length" x-bind:data-upload-pending="pending" x-cloak>
         {{-- Berkas yang sudah tersimpan --}}
         <template x-if="existing">
             <li class="flex items-center gap-3 rounded-md border border-line-strong bg-white px-3 py-2 text-sm" x-bind:class="(removed || replaced) ? 'opacity-60' : ''">
@@ -106,27 +110,29 @@
 
         {{-- Berkas yang baru dipilih --}}
         <template x-for="(item, index) in items" :key="item.id">
-            <li class="flex items-center gap-3 rounded-md border bg-white px-3 py-2 text-sm"
+            <li class="flex flex-wrap items-center gap-3 rounded-md border px-3 py-2 text-sm"
                 x-transition.opacity.duration.150ms
-                x-bind:class="item.error ? 'border-bad/40 bg-bad-soft/40' : 'border-line-strong'">
-                <x-icon name="file-text" class="h-4 w-4 shrink-0 text-muted" />
-                <span class="min-w-0 flex-1">
+                x-bind:class="item.error ? 'border-bad/40 bg-bad-soft/40' : (submitMode ? 'border-warn/50 bg-warn-soft' : 'border-info/40 bg-info-soft')">
+                <template x-if="item.preview"><img x-bind:src="item.preview" alt="" class="h-10 w-10 shrink-0 rounded-md object-cover"></template>
+                <template x-if="! item.preview"><x-icon name="file-text" class="h-4 w-4 shrink-0 text-muted" /></template>
+                <span class="min-w-0 flex-1 basis-40">
                     <span class="block truncate font-semibold text-ink" x-text="item.file.name"></span>
-                    <span class="block text-xs" x-bind:class="item.error ? 'font-medium text-bad' : 'text-muted'" x-text="item.error || formatSize(item.file.size) + (submitMode ? ' · Tekan centang untuk mengunggah' : '')"></span>
+                    <span class="block text-xs" x-bind:class="item.error ? 'font-medium text-bad' : (submitMode ? 'font-semibold text-warn' : 'font-semibold text-info')" x-text="item.error || formatSize(item.file.size) + (submitMode ? ' · Belum diunggah' : ' · Belum tersimpan, tekan Simpan')"></span>
                 </span>
-                @if ($submit)
-                    <button type="submit" x-show="! item.error" title="Unggah berkas ini" x-bind:aria-label="'Unggah ' + item.file.name"
-                            class="rounded-md bg-ok-soft p-1.5 text-ok transition hover:bg-ok hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ok/50">
-                        <x-icon name="check" class="h-4 w-4" />
+                <span class="ml-auto flex shrink-0 items-center gap-2">
+                    @if ($submit)
+                        <button type="submit" x-show="! item.error" title="Unggah berkas ini" x-bind:aria-label="'Unggah ' + item.file.name"
+                                class="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-ok px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-ok/85 focus:outline-none focus-visible:animate-none focus-visible:ring-2 focus-visible:ring-ok/50 focus-visible:ring-offset-2 motion-safe:animate-pulse-ring">
+                            <x-icon name="check" class="h-4 w-4" />
+                            Unggah
+                        </button>
+                    @endif
+                    <button type="button" data-file-remove x-on:click="remove(index)"
+                            class="rounded-md p-1.5 text-muted transition hover:bg-sand hover:text-bad focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
+                            x-bind:title="submitMode ? 'Batalkan pilihan' : 'Hapus berkas'" x-bind:aria-label="(submitMode ? 'Batalkan ' : 'Hapus ') + item.file.name">
+                        <x-icon name="x" class="h-4 w-4" />
                     </button>
-                @else
-                    <x-icon name="check" class="h-4 w-4 shrink-0 text-ok" x-show="! item.error" />
-                @endif
-                <button type="button" data-file-remove x-on:click="remove(index)"
-                        class="rounded-md p-1.5 text-muted transition hover:bg-sand hover:text-bad focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50"
-                        x-bind:title="submitMode ? 'Batalkan pilihan' : 'Hapus berkas'" x-bind:aria-label="(submitMode ? 'Batalkan ' : 'Hapus ') + item.file.name">
-                    <x-icon name="x" class="h-4 w-4" />
-                </button>
+                </span>
             </li>
         </template>
     </ul>

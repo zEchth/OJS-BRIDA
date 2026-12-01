@@ -94,6 +94,18 @@
     /* Gerak: dipakai hemat (kartu ringkasan saat halaman dibuka) */
     --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
 
+    /* Denyut cincin hijau tiga kali lalu diam: mengingatkan bahwa berkas terpilih pada <x-file-upload submit> belum diunggah */
+    --animate-pulse-ring: pulse-ring 1.4s ease-out 3;
+
+    @keyframes pulse-ring {
+        from {
+            box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-ok) 65%, transparent);
+        }
+        to {
+            box-shadow: 0 0 0 calc(var(--spacing) * 2.5) transparent;
+        }
+    }
+
     @keyframes fade-up {
         from {
             opacity: 0;

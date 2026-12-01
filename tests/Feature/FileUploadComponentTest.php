@@ -34,14 +34,26 @@ it('menampilkan galat dari server di bawah zona unggah', function () {
     expect($html)->toContain('Berkas terlalu besar.')->toContain('aria-invalid="true"')->toContain('aria-describedby="file-error"');
 });
 
-it('menjadikan tanda centang tombol kirim form bila mode submit aktif, tanpa tombol Unggah terpisah', function () {
+it('menampilkan tombol Unggah sebagai tombol kirim form beserta tanda belum diunggah bila mode submit aktif', function () {
     $this->withViewErrors([]);
 
     $withSubmit = Blade::render('<x-file-upload submit name="file" />');
     $plain      = Blade::render('<x-file-upload name="file" />');
 
-    expect($withSubmit)->toContain('type="submit"')->toContain('Tekan centang untuk mengunggah')->toContain('Batalkan ')
-        ->and($plain)->not->toContain('type="submit"');
+    expect($withSubmit)->toContain('type="submit"')->toMatch('/>\s*Unggah\s*<\/button>/')->toContain('Belum diunggah')->toContain('Batalkan ')
+        ->toContain('data-upload-pending')->toContain('motion-safe:animate-pulse-ring')
+        ->and($plain)->not->toContain('type="submit"')->not->toContain('animate-pulse-ring');
+});
+
+it('menandai berkas pilihan belum tersimpan tanpa tanda centang bila ikut disimpan bersama form', function () {
+    $this->withViewErrors([]);
+
+    $html = Blade::render('<x-file-upload name="photo" accept=".jpg,.png" />');
+
+    expect($html)
+        ->toContain('Belum tersimpan, tekan Simpan')
+        ->toContain('item.preview')
+        ->not->toContain('text-ok');
 });
 
 it('menampilkan berkas yang sudah tersimpan sebagai baris dengan ikon hapus dan input penghapusan', function () {
@@ -81,6 +93,16 @@ it('menampilkan baris berkas tersimpan dengan ikon hapus bila ada route hapus', 
 
     expect($with)->toContain('naskah.docx')->toContain('Terunggah')->toContain('action="/hapus"')->toContain('_method')->toContain('Hapus naskah.docx')
         ->and($without)->not->toContain('<form');
+});
+
+it('menandai tautan unduhan dengan atribut download, kecuali baris bergambar mini', function () {
+    $card  = Blade::render('<x-file-card name="galley.pdf" url="/unduh" />');
+    $row   = Blade::render('<x-file-row name="naskah.docx" url="/unduh" />');
+    $image = Blade::render('<x-file-row name="Sampul" url="/sampul" thumb="/sampul" />');
+
+    expect(substr_count($card, 'href="/unduh" download'))->toBe(2)
+        ->and($row)->toMatch('/href="\/unduh"\s+download/')
+        ->and($image)->not->toMatch('/href="\/sampul"\s+download/');
 });
 
 it('menampilkan kartu lampiran dengan judul biru, ikon lampiran, keterangan, ukuran, dan tombol unduh tanpa garis kiri', function () {
