@@ -211,6 +211,11 @@
     top: calc(var(--spacing) * 24 + var(--sticky-file-bar, 0px) + var(--spacing) * 2);
 }
 
+/* Jarak gulir agar bagian yang dituju berhenti tepat di bawah header dan bilah berkas naskah yang menempel */
+@utility scroll-mt-below-file-bar {
+    scroll-margin-top: calc(var(--spacing) * 24 + var(--sticky-file-bar, 0px) + var(--spacing) * 2);
+}
+
 /* Label kecil huruf kapital (kepala tabel, badge, label kartu ringkasan, label kolom baca-saja).
    Hanya ukuran, kapital, dan jarak huruf; ketebalan dan warna ditulis di elemennya (mis. eyebrow font-bold text-muted). */
 @utility eyebrow {

@@ -67,6 +67,30 @@ describe('melihat revisi', function () {
             ->assertSee('Revisi major biasanya perlu review ulang');
     });
 
+    it('tidak mengulang balasan author dan berkas di kartu Periksa revisi bila sudah ada kartu Revisi naskah', function () {
+        $html = $this->actingAs($this->editor)->get(route('journal.editorial.assigned.show', [$this->journal, $this->submission]))
+            ->assertSee('Lihat revisi &amp; komentar', false)
+            ->assertSee('Revisi naskah')
+            ->assertSee('href="#revisi-ronde-1"', false)
+            ->assertSee('id="revisi-ronde-1"', false)
+            ->getContent();
+
+        expect(substr_count($html, 'Semua masukan reviewer telah ditindaklanjuti.'))->toBe(1);
+    });
+
+    it('menampilkan balasan dan berkas di kartu Periksa revisi bila revisi diminta sebelum ada ronde review', function () {
+        $this->revision->decision->update(['review_round_id' => null]);
+        $this->submission->recommendations()->delete();
+        $this->round->delete();
+
+        $this->actingAs($this->editor)->get(route('journal.editorial.assigned.show', [$this->journal, $this->submission]))
+            ->assertOk()
+            ->assertDontSee('Revisi naskah')
+            ->assertDontSee('Lihat revisi &amp; komentar', false)
+            ->assertSee('Semua masukan reviewer telah ditindaklanjuti.')
+            ->assertSee('naskah-revisi.docx');
+    });
+
     it('mengunduh berkas revisi sebagai SE dan EIC', function () {
         $this->actingAs($this->editor)->get(route('journal.editorial.assigned.files.download', [$this->journal, $this->submission, $this->revisionFile]))->assertOk();
         $this->actingAs($this->eic)->get(route('journal.editorial.submissions.files.download', [$this->journal, $this->submission, $this->revisionFile]))->assertOk();

@@ -1,4 +1,7 @@
-{{-- editorial/partials/revision-check-form.blade.php -- Pemeriksaan revisi author (Section Editor): ringkasan revisi pada kartu, form dua sesi di modal. Param: $revisions --}}
+{{-- editorial/partials/revision-check-form.blade.php -- Pemeriksaan revisi author (Section Editor): form dua sesi di modal.
+     Balasan dan berkas revisi dibaca di kartu "Revisi naskah" pada tab ronde, jadi kartu ini hanya menyebut revisi mana yang
+     menunggu. Bila keputusan revisi dibuat sebelum ada ronde review, kartu itu tidak ada sehingga ringkasannya tampil di sini.
+     Param: $revisions --}}
 @php
     $recOptions  = [
         'accept'         => 'Terima: naskah layak diterbitkan',
@@ -23,7 +26,9 @@
             </div>
             <div class="flex items-center gap-2">
                 @if ($roundNumber)
-                    <x-button variant="outline" size="sm" href="#ronde-{{ $roundNumber }}">Lihat komentar reviewer</x-button>
+                    {{-- Lewat event, bukan hanya tautan: tautan ke alamat yang sama tidak menggulir lagi saat diklik ulang --}}
+                    <x-button variant="outline" size="sm" href="#revisi-ronde-{{ $roundNumber }}"
+                              x-on:click.prevent="$dispatch('reveal-in-round', { round: {{ $roundNumber }}, target: 'revisi-ronde-{{ $roundNumber }}' })">Lihat revisi &amp; komentar</x-button>
                 @endif
                 <x-button type="button" variant="gold" size="sm" x-on:click="open = true">Periksa revisi</x-button>
             </div>
@@ -32,13 +37,15 @@
         @if ($pending)
             <div class="space-y-2 border-t border-line bg-info-soft/30 px-4 py-3 text-xs">
                 <p class="font-semibold text-ink">Revisi ke-{{ $pending->revision_number }} ({{ $levelLabels[$pending->decision->decision] ?? 'Revisi' }}) · dikirim {{ \App\Support\Wita::format($pending->submitted_at) }}</p>
-                <p class="line-clamp-3 whitespace-pre-line text-ink-soft"><span class="font-semibold text-ink-soft">Balasan author:</span> {{ $pending->author_response }}</p>
-                <ul class="flex flex-wrap gap-x-4 gap-y-1">
-                    @foreach ($pending->files as $file)
-                        <li class="flex items-center gap-1"><x-icon name="paperclip" class="h-3 w-3 text-muted" /><a href="{{ route($dlRoute, [$journal, $submission, $file]) }}" class="font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
-                            <span class="text-2xs text-muted">{{ $file->revisionLabel() }}</span></li>
-                    @endforeach
-                </ul>
+                @unless ($roundNumber)
+                    <p class="whitespace-pre-line text-ink-soft"><span class="font-semibold text-ink-soft">Balasan author:</span> {{ $pending->author_response }}</p>
+                    <ul class="flex flex-wrap gap-x-4 gap-y-1">
+                        @foreach ($pending->files as $file)
+                            <li class="flex items-center gap-1"><x-icon name="paperclip" class="h-3 w-3 text-muted" /><a href="{{ route($dlRoute, [$journal, $submission, $file]) }}" class="font-semibold text-ink underline decoration-gold underline-offset-2">{{ $file->file_name }}</a>
+                                <span class="text-2xs text-muted">{{ $file->revisionLabel() }}</span></li>
+                        @endforeach
+                    </ul>
+                @endunless
             </div>
         @endif
     </div>

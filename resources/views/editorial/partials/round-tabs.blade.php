@@ -17,7 +17,8 @@
                  if (hit && document.getElementById('ronde-panel-' + hit[1])) { this.tab = Number(hit[1]); this.$el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
              },
              pick(n) { this.tab = n; history.replaceState(null, '', '#ronde-' + n); },
-         }" x-on:hashchange.window="fromHash()">
+             reveal(n, target) { this.pick(n); this.$nextTick(() => document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' })); },
+         }" x-on:hashchange.window="fromHash()" x-on:reveal-in-round.window="reveal($event.detail.round, $event.detail.target)">
 
     <div role="tablist" aria-label="Ronde review" class="mb-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line-strong">
         @forelse ($rounds as $item)
@@ -78,13 +79,16 @@
             </x-panel>
 
             @if ($item['revisions']->isNotEmpty())
-                <x-panel icon="file-pen" title="Revisi naskah" subtitle="Berkas dan balasan author atas keputusan ronde ini. Terpisah dari diskusi di atas.">
-                    <div class="space-y-4 p-panel">
-                        @foreach ($item['revisions'] as $sent)
-                            @include('editorial.partials.round-revision')
-                        @endforeach
-                    </div>
-                </x-panel>
+                {{-- Sasaran gulir tombol "Lihat revisi & komentar". Di pembungkus: scroll-margin pada elemen overflow-hidden (x-panel) diabaikan browser --}}
+                <div id="revisi-ronde-{{ $n }}" class="scroll-mt-below-file-bar">
+                    <x-panel icon="file-pen" title="Revisi naskah" subtitle="Berkas dan balasan author atas keputusan ronde ini. Terpisah dari diskusi di atas.">
+                        <div class="space-y-4 p-panel">
+                            @foreach ($item['revisions'] as $sent)
+                                @include('editorial.partials.round-revision')
+                            @endforeach
+                        </div>
+                    </x-panel>
+                </div>
             @endif
         </div>
     @empty
