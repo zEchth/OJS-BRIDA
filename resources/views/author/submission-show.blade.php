@@ -17,7 +17,7 @@
         <h2 class="order-last w-full text-xl font-bold tracking-tight text-ink">{{ $submission->display_title }}</h2>
     </div>
 
-    <x-panel class="sticky top-24 z-20 mb-stack" x-data="{ stuck: false }" x-init="stuck = $el.getBoundingClientRect().top <= 97" x-on:scroll.window.passive="stuck = $el.getBoundingClientRect().top <= 97"
+    <x-panel class="sticky top-18 z-20 mb-stack" x-data="{ stuck: false }" x-init="stuck = $el.getBoundingClientRect().top <= 73" x-on:scroll.window.passive="stuck = $el.getBoundingClientRect().top <= 73"
              x-bind:class="stuck && 'shadow-sticky!'">
         @php
             $copyeditFiles = $copyedit['files'] ?? collect();

@@ -98,7 +98,8 @@
 
     {{-- Area konten --}}
     <div class="transition-[padding] duration-300 ease-out lg:pl-64 lg:sidebar-collapsed:pl-18">
-        <header class="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-cream/85 px-4 py-3.5 backdrop-blur-md transition-shadow duration-300 sm:gap-4 sm:px-6 sm:py-4"
+        {{-- Tinggi tetap h-18: bilah berkas naskah menempel tepat di bawahnya (top-18) --}}
+        <header class="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-cream/85 px-4 h-18 backdrop-blur-md transition-shadow duration-300 sm:gap-4 sm:px-6"
                 :class="scrolled && 'shadow-header'">
             <button type="button" class="rounded-md p-2 text-ink transition hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 lg:hidden" @click="sidebar = true" aria-label="Buka menu">
                 <x-icon name="menu" />

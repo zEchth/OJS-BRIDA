@@ -205,15 +205,15 @@
     min-height: calc(100svh - var(--spacing) * 16);
 }
 
-/* Posisi sticky tepat di bawah bilah berkas naskah (yang sendiri sticky di top-24).
+/* Posisi sticky tepat di bawah bilah berkas naskah (yang sendiri sticky di top-18, tepat di bawah header dasbor).
    Tinggi bilah berkas diukur langsung ke --sticky-file-bar oleh halaman naskah; jarak 8px di antara keduanya. */
 @utility top-below-file-bar {
-    top: calc(var(--spacing) * 24 + var(--sticky-file-bar, 0px) + var(--spacing) * 2);
+    top: calc(var(--spacing) * 18 + var(--sticky-file-bar, 0px) + var(--spacing) * 2);
 }
 
 /* Jarak gulir agar bagian yang dituju berhenti tepat di bawah header dan bilah berkas naskah yang menempel */
 @utility scroll-mt-below-file-bar {
-    scroll-margin-top: calc(var(--spacing) * 24 + var(--sticky-file-bar, 0px) + var(--spacing) * 2);
+    scroll-margin-top: calc(var(--spacing) * 18 + var(--sticky-file-bar, 0px) + var(--spacing) * 2);
 }
 
 /* Label kecil huruf kapital (kepala tabel, badge, label kartu ringkasan, label kolom baca-saja).
